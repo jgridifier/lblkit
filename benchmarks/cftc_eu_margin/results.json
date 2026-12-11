@@ -1,0 +1,1719 @@
+{
+  "corpora": {
+    "eu_clauses": 375,
+    "us_clauses": 404,
+    "eu_in_elements": 285,
+    "us_in_elements": 173
+  },
+  "R1_align_tierA": {
+    "tfidf": {
+      "eu_clauses": 137,
+      "hit@1": 0.18248175182481752,
+      "hit@3": 0.2846715328467153,
+      "hit@5": 0.40145985401459855,
+      "hit@10": 0.5766423357664233,
+      "section_hit@1": 0.43795620437956206,
+      "section_hit@3": 0.8175182481751825
+    },
+    "random_hit@1": 0.05143817301438173,
+    "random_hit@10": 0.38676906391789495,
+    "sections": 12,
+    "tfidf+glossary": {
+      "eu_clauses": 137,
+      "hit@1": 0.1897810218978102,
+      "hit@3": 0.31386861313868614,
+      "hit@5": 0.4233576642335766,
+      "hit@10": 0.5766423357664233,
+      "section_hit@1": 0.4233576642335766,
+      "section_hit@3": 0.8029197080291971
+    }
+  },
+  "R1_align_tierAB": {
+    "tfidf": {
+      "eu_clauses": 285,
+      "hit@1": 0.23859649122807017,
+      "hit@3": 0.3894736842105263,
+      "hit@5": 0.48771929824561405,
+      "hit@10": 0.6385964912280702,
+      "section_hit@1": 0.43157894736842106,
+      "section_hit@3": 0.743859649122807
+    },
+    "random_hit@1": 0.06301893347229459,
+    "random_hit@10": 0.4359202928008686,
+    "sections": 12,
+    "tfidf+glossary": {
+      "eu_clauses": 285,
+      "hit@1": 0.23508771929824562,
+      "hit@3": 0.41754385964912283,
+      "hit@5": 0.519298245614035,
+      "hit@10": 0.6350877192982456,
+      "section_hit@1": 0.41754385964912283,
+      "section_hit@3": 0.7298245614035088
+    }
+  },
+  "gold_links": 296,
+  "R2_weak_random": {
+    "links": {
+      "mean": 296.0,
+      "sd": 0.0
+    },
+    "wrong": {
+      "mean": 30.0,
+      "sd": 0.0
+    },
+    "auc_weak_score": {
+      "mean": 0.9204135338345866,
+      "sd": 0.01391549702781204
+    },
+    "auc_similarity_only": {
+      "mean": 0.9067794486215538,
+      "sd": 0.017217180940179714
+    },
+    "precision_at_k": {
+      "mean": 0.5166666666666666,
+      "sd": 0.0532290647422377
+    },
+    "flag_precision": {
+      "mean": 0.4276759678723111,
+      "sd": 0.013839889587050841
+    },
+    "flag_recall": {
+      "mean": 0.8766666666666666,
+      "sd": 0.04841946348777984
+    }
+  },
+  "R2_weak_hard": {
+    "links": {
+      "mean": 295.55,
+      "sd": 0.6689544080129827
+    },
+    "wrong": {
+      "mean": 29.55,
+      "sd": 0.6689544080129826
+    },
+    "auc_weak_score": {
+      "mean": 0.234716038865637,
+      "sd": 0.018003723922009603
+    },
+    "auc_similarity_only": {
+      "mean": 0.26361723273701493,
+      "sd": 0.031386701597237394
+    },
+    "precision_at_k": {
+      "mean": 0.008448275862068966,
+      "sd": 0.014635551435949527
+    },
+    "flag_precision": {
+      "mean": 0.00670351853401389,
+      "sd": 0.011633594520961738
+    },
+    "flag_recall": {
+      "mean": 0.008448275862068966,
+      "sd": 0.014635551435949527
+    }
+  },
+  "R3_R4": {
+    "per_element": [
+      {
+        "element": "products",
+        "tier": "A",
+        "noted_differences": 2,
+        "links": 15,
+        "flagged_links": 4,
+        "conflicts": 0,
+        "direction": {
+          "broader": 1,
+          "equivalent": 1,
+          "narrower": 1,
+          "overlap": 7,
+          "undetermined": 5
+        }
+      },
+      {
+        "element": "entities",
+        "tier": "A",
+        "noted_differences": 2,
+        "links": 10,
+        "flagged_links": 9,
+        "conflicts": 0,
+        "direction": {
+          "broader": 1,
+          "overlap": 9
+        }
+      },
+      {
+        "element": "inter_affiliate",
+        "tier": "A",
+        "noted_differences": 3,
+        "links": 45,
+        "flagged_links": 30,
+        "conflicts": 0,
+        "direction": {
+          "broader": 2,
+          "narrower": 2,
+          "overlap": 28,
+          "undetermined": 13
+        }
+      },
+      {
+        "element": "im_calculation",
+        "tier": "A",
+        "noted_differences": 3,
+        "links": 41,
+        "flagged_links": 37,
+        "conflicts": 0,
+        "direction": {
+          "broader": 11,
+          "equivalent": 5,
+          "narrower": 5,
+          "overlap": 18,
+          "undetermined": 2
+        }
+      },
+      {
+        "element": "vm_calculation",
+        "tier": "A",
+        "noted_differences": 1,
+        "links": 12,
+        "flagged_links": 8,
+        "conflicts": 0,
+        "direction": {
+          "broader": 1,
+          "equivalent": 1,
+          "narrower": 1,
+          "overlap": 8,
+          "undetermined": 1
+        }
+      },
+      {
+        "element": "model_approval",
+        "tier": "A",
+        "noted_differences": 2,
+        "links": 1,
+        "flagged_links": 1,
+        "conflicts": 0,
+        "direction": {
+          "narrower": 1
+        }
+      },
+      {
+        "element": "timing",
+        "tier": "A",
+        "noted_differences": 2,
+        "links": 19,
+        "flagged_links": 13,
+        "conflicts": 0,
+        "direction": {
+          "broader": 1,
+          "narrower": 1,
+          "overlap": 14,
+          "undetermined": 3
+        }
+      },
+      {
+        "element": "im_threshold",
+        "tier": "A",
+        "noted_differences": 1,
+        "links": 4,
+        "flagged_links": 4,
+        "conflicts": 0,
+        "direction": {
+          "overlap": 4
+        }
+      },
+      {
+        "element": "minimum_transfer",
+        "tier": "A",
+        "noted_differences": 1,
+        "links": 1,
+        "flagged_links": 0,
+        "conflicts": 0,
+        "direction": {
+          "overlap": 1
+        }
+      },
+      {
+        "element": "eligible_collateral",
+        "tier": "B",
+        "noted_differences": 0,
+        "links": 92,
+        "flagged_links": 80,
+        "conflicts": 0,
+        "direction": {
+          "broader": 6,
+          "equivalent": 8,
+          "narrower": 22,
+          "overlap": 47,
+          "undetermined": 9
+        }
+      },
+      {
+        "element": "custody",
+        "tier": "B",
+        "noted_differences": 0,
+        "links": 27,
+        "flagged_links": 26,
+        "conflicts": 0,
+        "direction": {
+          "broader": 2,
+          "narrower": 6,
+          "overlap": 18,
+          "undetermined": 1
+        }
+      },
+      {
+        "element": "documentation",
+        "tier": "B",
+        "noted_differences": 0,
+        "links": 29,
+        "flagged_links": 18,
+        "conflicts": 0,
+        "direction": {
+          "broader": 1,
+          "overlap": 25,
+          "undetermined": 3
+        }
+      }
+    ],
+    "flag_rate_elements_with_noted_differences": 0.7162162162162162,
+    "flag_rate_elements_without": 0.8378378378378378,
+    "conflicts": [],
+    "weak_flags_on_clean_mapping": [
+      {
+        "source": "eu:Article 12(2)",
+        "target": "us:\u00a7 23.152(a)",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #192 of 404 for this source; target never mentions extended; us:\u00a7 23.154(b)(1)(iii)(A) looks closer (similarity 0.12)."
+      },
+      {
+        "source": "eu:Article 2(2)(c)#2",
+        "target": "us:\u00a7 23.158(a)",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #288 of 404 for this source; target never mentions event, termination, default; us:\u00a7 23.151 \"Eligible master netting agreement\"(1) looks closer (similarity 0.20)."
+      },
+      {
+        "source": "eu:Article 2(2)(f)",
+        "target": "us:\u00a7 23.158(a)",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #302 of 404 for this source; target never mentions reporting, senior, exception, management, ii."
+      },
+      {
+        "source": "eu:Article 2(2)(g)#2",
+        "target": "us:\u00a7 23.158(a)",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #289 of 404 for this source; target never mentions law, transactions, government; us:\u00a7 23.151 \"Sovereign entity\" looks closer (similarity 0.11)."
+      },
+      {
+        "source": "eu:Article 2(2)(h)",
+        "target": "us:\u00a7 23.158(a)",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #287 of 404 for this source; target never mentions periodic, verification, exchanged, collateral."
+      },
+      {
+        "source": "eu:Article 22(5)(c)",
+        "target": "us:\u00a7 23.151 \"Eligible collateral\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #52 of 404 for this source; target never mentions estimate, validation, significant, change, process, calculation; us:\u00a7 23.155(a) looks closer (similarity 0.11)."
+      },
+      {
+        "source": "eu:Article 27 \u00b61",
+        "target": "us:\u00a7 23.151 \"Cross-currency swap\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #211 of 404 for this source; target never mentions management, procedures, risk, collected; us:\u00a7 23.156(a) looks closer (similarity 0.22)."
+      },
+      {
+        "source": "eu:Article 3(b)",
+        "target": "us:\u00a7 23.158(a)",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #289 of 404 for this source; target never mentions segregation, arrangements; us:\u00a7 23.160(c)(2)(ii)(J) looks closer (similarity 0.27)."
+      },
+      {
+        "source": "eu:Article 3(g)",
+        "target": "us:\u00a7 23.158(a)",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #289 of 404 for this source; target never mentions event, considered, termination, default; us:\u00a7 23.151 \"Eligible master netting agreement\"(1) looks closer (similarity 0.12)."
+      },
+      {
+        "source": "eu:Article 30(1)",
+        "target": "us:\u00a7 23.151 \"Cross-currency swap\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #196 of 404 for this source; target never mentions connection."
+      },
+      {
+        "source": "eu:Article 30(1)(a)",
+        "target": "us:\u00a7 23.151 \"Cross-currency swap\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #223 of 404 for this source; target never mentions covered, issuer, pool, due; us:\u00a7 23.156(b) looks closer (similarity 0.22)."
+      },
+      {
+        "source": "eu:Article 30(1)(b)",
+        "target": "us:\u00a7 23.151 \"Cross-currency swap\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #179 of 404 for this source; target never mentions neither, posting, collected, initial, margin; us:\u00a7 23.156(a) looks closer (similarity 0.30)."
+      },
+      {
+        "source": "eu:Article 30(2)",
+        "target": "us:\u00a7 23.151 \"Cross-currency swap\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #95 of 404 for this source; target never mentions conditions, following; us:\u00a7 23.161(d)(2) looks closer (similarity 0.28)."
+      },
+      {
+        "source": "eu:Article 30(2)(e)",
+        "target": "us:\u00a7 23.151 \"Cross-currency swap\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #169 of 404 for this source; target never mentions pool, derivative, netting, including; us:\u00a7 23.152(c) looks closer (similarity 0.18)."
+      },
+      {
+        "source": "eu:Article 30(2)(f)",
+        "target": "us:\u00a7 23.151 \"Cross-currency swap\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #166 of 404 for this source; target never mentions meet, eu, regulation, covered."
+      },
+      {
+        "source": "eu:Article 30(2)(g)",
+        "target": "us:\u00a7 23.151 \"Cross-currency swap\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #179 of 404 for this source; target never mentions regulatory, pool, subject, requirements, covered; us:\u00a7 23.160(b)(2)(iv)(A) looks closer (similarity 0.15)."
+      },
+      {
+        "source": "eu:Article 32(1)(b)",
+        "target": "us:\u00a7 23.151 \"Margin affiliate\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #97 of 404 for this source; target never mentions delegated, document, information, eu, regulation; us:\u00a7 23.161(d)(2)(v)(B) looks closer (similarity 0.17)."
+      },
+      {
+        "source": "eu:Article 32(4)(a)",
+        "target": "us:\u00a7 23.151 \"Margin affiliate\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #94 of 404 for this source; target never mentions exemption, full."
+      },
+      {
+        "source": "eu:Article 32(4)(b)",
+        "target": "us:\u00a7 23.151 \"Margin affiliate\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #97 of 404 for this source; target never mentions exemption, limited, cleared; us:\u00a7 23.151 \"Financial end user\"(2)(v) looks closer (similarity 0.23)."
+      },
+      {
+        "source": "eu:Article 33(a)",
+        "target": "us:\u00a7 23.151 \"Margin affiliate\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #115 of 404 for this source; target never mentions control, currency, exchange; us:\u00a7 23.155(b) looks closer (similarity 0.22)."
+      },
+      {
+        "source": "eu:Article 37(1)(b)",
+        "target": "us:\u00a7 23.151 \"Margin affiliate\"",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #151 of 404 for this source; target never mentions force, march, months, after, counterparty; us:\u00a7 23.161(a)(2) looks closer (similarity 0.22)."
+      },
+      {
+        "source": "eu:Article 9(2)(a)",
+        "target": "us:\u00a7 23.152(a)",
+        "score": 1.0,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #176 of 404 for this source; target never mentions new, executed, cleared, derivative; us:\u00a7 23.153(d) looks closer (similarity 0.16)."
+      },
+      {
+        "source": "eu:Article 22(5)(d)",
+        "target": "us:\u00a7 23.151 \"Eligible collateral\"",
+        "score": 0.993,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #47 of 404 for this source; target never mentions reliability, verification, sources, estimates; us:\u00a7 23.158(b)(2) looks closer (similarity 0.27)."
+      },
+      {
+        "source": "eu:Article 22(5)(e)",
+        "target": "us:\u00a7 23.151 \"Eligible collateral\"",
+        "score": 0.94,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #26 of 404 for this source; target never mentions assumptions, volatility."
+      },
+      {
+        "source": "eu:Article 17(2)(e)",
+        "target": "us:\u00a7 23.152(d)(2)",
+        "score": 0.8,
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #145 of 404 for this source."
+      },
+      {
+        "source": "eu:Article 19(8)",
+        "target": "us:\u00a7 23.157(c)",
+        "score": 0.662,
+        "reason": "Weak link: similarity 0.01 is no higher than 25% of random pairs; the target ranks #84 of 404 for this source; target never mentions credit, assess, external, rely."
+      },
+      {
+        "source": "eu:Article 2(2)(j)",
+        "target": "us:\u00a7 23.158(a)",
+        "score": 0.657,
+        "reason": "Weak link: similarity 0.01 is no higher than 24% of random pairs; the target ranks #54 of 404 for this source; target never mentions regular, monitoring, arising, exposures, settlement."
+      },
+      {
+        "source": "eu:Article 2(2)(c)",
+        "target": "us:\u00a7 23.158(a)",
+        "score": 0.656,
+        "reason": "Weak link: similarity 0.01 is no higher than 24% of random pairs; the target ranks #116 of 404 for this source; target never mentions segregation, management, collateral."
+      },
+      {
+        "source": "eu:Article 2(2)(a)",
+        "target": "us:\u00a7 23.158(a)",
+        "score": 0.648,
+        "reason": "Weak link: similarity 0.01 is no higher than 22% of random pairs; the target ranks #109 of 404 for this source; target never mentions eligibility, collateral; us:\u00a7 23.156(c) looks closer (similarity 0.13)."
+      },
+      {
+        "source": "eu:Article 32(4)",
+        "target": "us:\u00a7 23.159(a)(1)(ii)",
+        "score": 0.644,
+        "reason": "Weak link: similarity 0.01 is no higher than 21% of random pairs; the target ranks #53 of 404 for this source; target never mentions writing, positive, states."
+      },
+      {
+        "source": "eu:Article 32(8)",
+        "target": "us:\u00a7 23.159(a)(1)(ii)",
+        "score": 0.636,
+        "reason": "Weak link: similarity 0.01 is no higher than 22% of random pairs; the target ranks #45 of 404 for this source; target never mentions information, union, months, received."
+      },
+      {
+        "source": "eu:Article 9(2)(b)",
+        "target": "us:\u00a7 23.153(d)(1)",
+        "score": 0.629,
+        "reason": "Weak link: the target ranks #51 of 404 for this source; target never mentions expires, cleared, derivative; us:\u00a7 23.153(d) looks closer (similarity 0.16)."
+      },
+      {
+        "source": "eu:Article 9(2)(d)",
+        "target": "us:\u00a7 23.153(e)(2)(i)",
+        "score": 0.628,
+        "reason": "Weak link: the target ranks #126 of 404 for this source; target never mentions reduced, approach; us:\u00a7 23.159(a) looks closer (similarity 0.12)."
+      },
+      {
+        "source": "eu:Article 36(1)(a)",
+        "target": "us:\u00a7 23.151 \"Margin affiliate\"(1)(iii)",
+        "score": 0.626,
+        "reason": "Weak link: the target ranks #67 of 404 for this source; target never mentions force, derivatives, billion, months."
+      },
+      {
+        "source": "eu:Article 30(2)(a)",
+        "target": "us:\u00a7 23.151 \"Cross-currency swap\"",
+        "score": 0.615,
+        "reason": "Weak link: the target ranks #68 of 404 for this source; target never mentions terminated, resolution, covered, issuer, insolvency."
+      },
+      {
+        "source": "eu:Article 30(2)(b)",
+        "target": "us:\u00a7 23.151 \"Cross-currency swap\"",
+        "score": 0.614,
+        "reason": "Weak link: the target ranks #42 of 404 for this source; target never mentions unless."
+      },
+      {
+        "source": "eu:Article 32(3)",
+        "target": "us:\u00a7 23.159(a)(1)(ii)",
+        "score": 0.61,
+        "reason": "Weak link: similarity 0.01 is no higher than 20% of random pairs; the target ranks #36 of 404 for this source; target never mentions information, months, received, authority."
+      },
+      {
+        "source": "eu:Article 22(5)(a)",
+        "target": "us:\u00a7 23.156(a)(3)(i)",
+        "score": 0.608,
+        "reason": "Weak link: the target ranks #37 of 404 for this source; target never mentions occur, annually, estimates, process, counterparty's; us:\u00a7 23.154(b)(5)(iv) looks closer (similarity 0.13)."
+      },
+      {
+        "source": "eu:Article 28(2)",
+        "target": "us:\u00a7 23.151 \"Financial end user\"(2)(v)",
+        "score": 0.601,
+        "reason": "Weak link: the target ranks #47 of 404 for this source; target never mentions group, including, count."
+      },
+      {
+        "source": "eu:Article 9(2)(d)",
+        "target": "us:\u00a7 23.152(a)(1)",
+        "score": 0.6,
+        "reason": "Weak link: the target ranks #69 of 404 for this source; target never mentions reduced, approach."
+      }
+    ],
+    "uncovered_total": 127,
+    "uncovered_in_cited_units": 37,
+    "uncovered_by_article": {
+      "Article 17": {
+        "clauses": 1,
+        "likely_gap": 0,
+        "missing_link": 1,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.150": 1
+        }
+      },
+      "Article 34": {
+        "clauses": 3,
+        "likely_gap": 0,
+        "missing_link": 3,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.160": 2,
+          "\u00a7 23.151": 1
+        }
+      },
+      "Article 39": {
+        "clauses": 9,
+        "likely_gap": 0,
+        "missing_link": 9,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.151": 5,
+          "\u00a7 23.160": 2,
+          "\u00a7 23.157": 1,
+          "\u00a7 23.161": 1
+        }
+      },
+      "Article 32": {
+        "clauses": 6,
+        "likely_gap": 0,
+        "missing_link": 6,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.160": 1,
+          "\u00a7 23.161": 3,
+          "\u00a7 23.151": 2
+        }
+      },
+      "Article 16": {
+        "clauses": 10,
+        "likely_gap": 0,
+        "missing_link": 10,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.160": 2,
+          "\u00a7 23.154": 6,
+          "\u00a7 23.153": 1,
+          "\u00a7 23.156": 1
+        }
+      },
+      "Article 30": {
+        "clauses": 9,
+        "likely_gap": 0,
+        "missing_link": 9,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.151": 2,
+          "\u00a7 23.161": 2,
+          "\u00a7 23.160": 2,
+          "\u00a7 23.156": 2,
+          "\u00a7 23.152": 1
+        }
+      },
+      "Annex III": {
+        "clauses": 13,
+        "likely_gap": 0,
+        "missing_link": 13,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.154": 4,
+          "\u00a7 23.156": 6,
+          "\u00a7 23.151": 1,
+          "\u00a7 23.160": 1,
+          "\u00a7 23.161": 1
+        }
+      },
+      "Article 28": {
+        "clauses": 1,
+        "likely_gap": 0,
+        "missing_link": 1,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.151": 1
+        }
+      },
+      "Article 38": {
+        "clauses": 2,
+        "likely_gap": 0,
+        "missing_link": 2,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.161": 2
+        }
+      },
+      "Article 31": {
+        "clauses": 11,
+        "likely_gap": 0,
+        "missing_link": 11,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.154": 4,
+          "\u00a7 23.150": 1,
+          "\u00a7 23.151": 2,
+          "\u00a7 23.160": 2,
+          "\u00a7 23.159": 1,
+          "\u00a7 23.156": 1
+        }
+      },
+      "Article 2": {
+        "clauses": 12,
+        "likely_gap": 0,
+        "missing_link": 12,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.156": 3,
+          "\u00a7 23.154": 2,
+          "\u00a7 23.160": 2,
+          "\u00a7 23.151": 2,
+          "\u00a7 23.153": 1,
+          "\u00a7 23.155": 1,
+          "\u00a7 23.152": 1
+        }
+      },
+      "Article 18": {
+        "clauses": 9,
+        "likely_gap": 0,
+        "missing_link": 9,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.154": 6,
+          "\u00a7 23.159": 1,
+          "\u00a7 23.151": 1,
+          "\u00a7 23.155": 1
+        }
+      },
+      "Article 35": {
+        "clauses": 1,
+        "likely_gap": 0,
+        "missing_link": 1,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.158": 1
+        }
+      },
+      "Article 15": {
+        "clauses": 3,
+        "likely_gap": 0,
+        "missing_link": 3,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.151": 1,
+          "\u00a7 23.152": 1,
+          "\u00a7 23.156": 1
+        }
+      },
+      "Article 22": {
+        "clauses": 4,
+        "likely_gap": 0,
+        "missing_link": 4,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.154": 2,
+          "\u00a7 23.155": 1,
+          "\u00a7 23.158": 1
+        }
+      },
+      "Article 19": {
+        "clauses": 1,
+        "likely_gap": 0,
+        "missing_link": 1,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.151": 1
+        }
+      },
+      "Article 36": {
+        "clauses": 1,
+        "likely_gap": 0,
+        "missing_link": 1,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.161": 1
+        }
+      },
+      "Article 26": {
+        "clauses": 3,
+        "likely_gap": 0,
+        "missing_link": 3,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.159": 1,
+          "\u00a7 23.152": 1,
+          "\u00a7 23.160": 1
+        }
+      },
+      "Article 29": {
+        "clauses": 4,
+        "likely_gap": 0,
+        "missing_link": 4,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.156": 1,
+          "\u00a7 23.160": 1,
+          "\u00a7 23.151": 2
+        }
+      },
+      "Article 12": {
+        "clauses": 1,
+        "likely_gap": 0,
+        "missing_link": 1,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.154": 1
+        }
+      },
+      "Article 9": {
+        "clauses": 1,
+        "likely_gap": 0,
+        "missing_link": 1,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.159": 1
+        }
+      },
+      "Article 11": {
+        "clauses": 5,
+        "likely_gap": 0,
+        "missing_link": 5,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.153": 1,
+          "\u00a7 23.156": 3,
+          "\u00a7 23.159": 1
+        }
+      },
+      "Article 3": {
+        "clauses": 2,
+        "likely_gap": 0,
+        "missing_link": 2,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.151": 1,
+          "\u00a7 23.160": 1
+        }
+      },
+      "Article 1": {
+        "clauses": 4,
+        "likely_gap": 0,
+        "missing_link": 4,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.160": 1,
+          "\u00a7 23.154": 1,
+          "\u00a7 23.156": 1,
+          "\u00a7 23.151": 1
+        }
+      },
+      "Article 13": {
+        "clauses": 1,
+        "likely_gap": 0,
+        "missing_link": 1,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.159": 1
+        }
+      },
+      "Article 25": {
+        "clauses": 6,
+        "likely_gap": 0,
+        "missing_link": 6,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.151": 4,
+          "\u00a7 23.156": 1,
+          "\u00a7 23.152": 1
+        }
+      },
+      "Article 27": {
+        "clauses": 1,
+        "likely_gap": 0,
+        "missing_link": 1,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.156": 1
+        }
+      },
+      "Article 33": {
+        "clauses": 1,
+        "likely_gap": 0,
+        "missing_link": 1,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.155": 1
+        }
+      },
+      "Article 37": {
+        "clauses": 1,
+        "likely_gap": 0,
+        "missing_link": 1,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.161": 1
+        }
+      },
+      "Article 40": {
+        "clauses": 1,
+        "likely_gap": 0,
+        "missing_link": 1,
+        "undetermined": 0,
+        "best_us_sections": {
+          "\u00a7 23.161": 1
+        }
+      }
+    },
+    "summary": {
+      "source_clauses": 375,
+      "target_clauses": 404,
+      "links": 296,
+      "sources_covered": 248,
+      "coverage": 0.6613,
+      "direction_labels": {
+        "overlap": 179,
+        "equivalent": 15,
+        "undetermined": 37,
+        "narrower": 39,
+        "broader": 26
+      },
+      "findings": 864,
+      "by_kind": {
+        "combination_gap": 164,
+        "direction": 296,
+        "gap_pattern": 30,
+        "inconsistent_coverage": 12,
+        "partial_coverage": 195,
+        "uncovered": 127,
+        "weak_link": 40
+      },
+      "by_severity": {
+        "high": 147,
+        "medium": 460,
+        "low": 179,
+        "info": 78
+      }
+    }
+  },
+  "units": {
+    "eu_units": 44,
+    "us_units": 79,
+    "gold_links": 152
+  },
+  "U1_align_tierA": {
+    "tfidf": {
+      "eu_articles": 22,
+      "hit@1": 0.4090909090909091,
+      "hit@3": 0.5909090909090909,
+      "hit@5": 0.7272727272727273,
+      "hit@10": 0.8636363636363636
+    },
+    "tfidf+glossary": {
+      "eu_articles": 22,
+      "hit@1": 0.45454545454545453,
+      "hit@3": 0.6818181818181818,
+      "hit@5": 0.7727272727272727,
+      "hit@10": 0.8636363636363636
+    },
+    "random_hit@1": 0.05581127733026469,
+    "random_hit@3": 0.1569187132347451,
+    "us_units": 79
+  },
+  "U1_align_tierAB": {
+    "tfidf": {
+      "eu_articles": 34,
+      "hit@1": 0.47058823529411764,
+      "hit@3": 0.6470588235294118,
+      "hit@5": 0.7352941176470589,
+      "hit@10": 0.8823529411764706
+    },
+    "tfidf+glossary": {
+      "eu_articles": 34,
+      "hit@1": 0.5,
+      "hit@3": 0.6764705882352942,
+      "hit@5": 0.7647058823529411,
+      "hit@10": 0.8823529411764706
+    },
+    "random_hit@1": 0.05658972449739389,
+    "random_hit@3": 0.15943244198675133,
+    "us_units": 79
+  },
+  "U2_weak_random": {
+    "links": {
+      "mean": 151.95,
+      "sd": 0.2179449471770337
+    },
+    "wrong": {
+      "mean": 14.95,
+      "sd": 0.21794494717703367
+    },
+    "auc_weak_score": {
+      "mean": 0.7805822036843935,
+      "sd": 0.046181593058979946
+    },
+    "auc_similarity_only": {
+      "mean": 0.775805526590198,
+      "sd": 0.04027019842692611
+    },
+    "precision_at_k": {
+      "mean": 0.26404761904761903,
+      "sd": 0.09016833589562326
+    },
+    "flag_precision": {
+      "mean": 0.2127054392526313,
+      "sd": 0.028619197886171323
+    },
+    "flag_recall": {
+      "mean": 0.7726190476190476,
+      "sd": 0.1270801967941251
+    }
+  },
+  "U2_weak_hard": {
+    "links": {
+      "mean": 149.8,
+      "sd": 1.4000000000000001
+    },
+    "wrong": {
+      "mean": 12.8,
+      "sd": 1.4000000000000001
+    },
+    "auc_weak_score": {
+      "mean": 0.15173268337501913,
+      "sd": 0.01341315772590056
+    },
+    "auc_similarity_only": {
+      "mean": 0.22254813313207472,
+      "sd": 0.028229334433965234
+    },
+    "precision_at_k": {
+      "mean": 0.0,
+      "sd": 0.0
+    },
+    "flag_precision": {
+      "mean": 0.0,
+      "sd": 0.0
+    },
+    "flag_recall": {
+      "mean": 0.0,
+      "sd": 0.0
+    }
+  },
+  "U3_U4": {
+    "per_element": [
+      {
+        "element": "products",
+        "tier": "A",
+        "noted_differences": 2,
+        "links": 8,
+        "direction": {
+          "broader": 1,
+          "overlap": 7
+        },
+        "conflicts": []
+      },
+      {
+        "element": "entities",
+        "tier": "A",
+        "noted_differences": 2,
+        "links": 21,
+        "direction": {
+          "narrower": 1,
+          "overlap": 17,
+          "undetermined": 3
+        },
+        "conflicts": []
+      },
+      {
+        "element": "inter_affiliate",
+        "tier": "A",
+        "noted_differences": 3,
+        "links": 16,
+        "direction": {
+          "narrower": 1,
+          "overlap": 12,
+          "undetermined": 3
+        },
+        "conflicts": []
+      },
+      {
+        "element": "im_calculation",
+        "tier": "A",
+        "noted_differences": 3,
+        "links": 28,
+        "direction": {
+          "broader": 2,
+          "equivalent": 1,
+          "narrower": 1,
+          "overlap": 18,
+          "undetermined": 6
+        },
+        "conflicts": []
+      },
+      {
+        "element": "vm_calculation",
+        "tier": "A",
+        "noted_differences": 1,
+        "links": 9,
+        "direction": {
+          "broader": 2,
+          "overlap": 6,
+          "undetermined": 1
+        },
+        "conflicts": []
+      },
+      {
+        "element": "model_approval",
+        "tier": "A",
+        "noted_differences": 2,
+        "links": 1,
+        "direction": {
+          "narrower": 1
+        },
+        "conflicts": []
+      },
+      {
+        "element": "timing",
+        "tier": "A",
+        "noted_differences": 2,
+        "links": 10,
+        "direction": {
+          "narrower": 1,
+          "overlap": 8,
+          "undetermined": 1
+        },
+        "conflicts": []
+      },
+      {
+        "element": "im_threshold",
+        "tier": "A",
+        "noted_differences": 1,
+        "links": 2,
+        "direction": {
+          "overlap": 2
+        },
+        "conflicts": []
+      },
+      {
+        "element": "minimum_transfer",
+        "tier": "A",
+        "noted_differences": 1,
+        "links": 2,
+        "direction": {
+          "overlap": 2
+        },
+        "conflicts": []
+      },
+      {
+        "element": "eligible_collateral",
+        "tier": "B",
+        "noted_differences": 0,
+        "links": 45,
+        "direction": {
+          "broader": 1,
+          "conflict": 2,
+          "equivalent": 2,
+          "narrower": 1,
+          "overlap": 36,
+          "undetermined": 3
+        },
+        "conflicts": [
+          "collateral: source 15 %, target 8 %; collateral: source 40 %, target 8 %",
+          "collateral: source 15 %, target 8 %; collateral: source 40 %, target 8 %"
+        ]
+      },
+      {
+        "element": "custody",
+        "tier": "B",
+        "noted_differences": 0,
+        "links": 6,
+        "direction": {
+          "equivalent": 1,
+          "overlap": 5
+        },
+        "conflicts": []
+      },
+      {
+        "element": "documentation",
+        "tier": "B",
+        "noted_differences": 0,
+        "links": 4,
+        "direction": {
+          "overlap": 3,
+          "undetermined": 1
+        },
+        "conflicts": []
+      }
+    ],
+    "weak_flags_on_clean_mapping": [
+      {
+        "source": "Annex I",
+        "target": "\u00a7 23.156(d)",
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #68 of 79 for this source; target never mentions credit, table, corresponding."
+      },
+      {
+        "source": "Article 23",
+        "target": "\u00a7 23.150(a)",
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #57 of 79 for this source; target never mentions institution, exchanged."
+      },
+      {
+        "source": "Article 23",
+        "target": "\u00a7 23.151 \"Swap entity\"",
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #77 of 79 for this source; target never mentions institution, exchanged."
+      },
+      {
+        "source": "Article 24",
+        "target": "\u00a7 23.150(a)",
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #67 of 79 for this source; target never mentions non, establish, conditions, eu, financial, meet."
+      },
+      {
+        "source": "Article 30",
+        "target": "\u00a7 23.151 \"Foreign exchange forward\"",
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #72 of 79 for this source; target never mentions covered, pool."
+      },
+      {
+        "source": "Article 30",
+        "target": "\u00a7 23.151 \"Foreign exchange swap\"",
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #73 of 79 for this source; target never mentions covered, pool."
+      },
+      {
+        "source": "Annex I",
+        "target": "\u00a7 23.151 \"Eligible collateral\"",
+        "reason": "Weak link: similarity 0.00 is no higher than 100% of random pairs; the target ranks #44 of 79 for this source; target never mentions credit, table, corresponding."
+      },
+      {
+        "source": "Article 24",
+        "target": "\u00a7 23.151 \"Swap entity\"",
+        "reason": "Weak link: similarity 0.00 is no higher than 77% of random pairs; the target ranks #63 of 79 for this source; target never mentions non, establish, conditions, eu, financial, meet."
+      },
+      {
+        "source": "Article 23",
+        "target": "\u00a7 23.152(a)",
+        "reason": "Weak link: similarity 0.00 is no higher than 77% of random pairs; the target ranks #53 of 79 for this source; target never mentions institution, exchanged."
+      },
+      {
+        "source": "Article 28",
+        "target": "\u00a7 23.150(a)",
+        "reason": "Weak link: similarity 0.00 is no higher than 77% of random pairs; the target ranks #67 of 79 for this source; target never mentions group, funds, aggregate, investment, distinct."
+      },
+      {
+        "source": "Article 37",
+        "target": "\u00a7 23.159(b)",
+        "reason": "Weak link: similarity 0.01 is no higher than 73% of random pairs; the target ranks #61 of 79 for this source; target never mentions date, forwards, force; \u00a7 23.161(a) looks closer (similarity 0.13)."
+      },
+      {
+        "source": "Article 23",
+        "target": "\u00a7 23.153(a)",
+        "reason": "Weak link: similarity 0.01 is no higher than 72% of random pairs; the target ranks #49 of 79 for this source; target never mentions institution, exchanged."
+      },
+      {
+        "source": "Article 30",
+        "target": "\u00a7 23.151 \"Uncleared swap\"",
+        "reason": "Weak link: similarity 0.01 is no higher than 71% of random pairs; the target ranks #56 of 79 for this source; target never mentions covered, pool."
+      },
+      {
+        "source": "Article 33",
+        "target": "\u00a7 23.159(c)",
+        "reason": "Weak link: similarity 0.01 is no higher than 69% of random pairs; the target ranks #53 of 79 for this source; target never mentions legal, funds, liability, repayment."
+      },
+      {
+        "source": "Article 24",
+        "target": "\u00a7 23.152(a)",
+        "reason": "Weak link: similarity 0.01 is no higher than 66% of random pairs; the target ranks #53 of 79 for this source; target never mentions non, establish, conditions, eu, financial, meet."
+      },
+      {
+        "source": "Article 37",
+        "target": "\u00a7 23.159(a)",
+        "reason": "Weak link: similarity 0.01 is no higher than 66% of random pairs; the target ranks #55 of 79 for this source; target never mentions date, forwards, force; \u00a7 23.161(a) looks closer (similarity 0.13)."
+      },
+      {
+        "source": "Article 33",
+        "target": "\u00a7 23.159(b)",
+        "reason": "Weak link: similarity 0.01 is no higher than 63% of random pairs; the target ranks #45 of 79 for this source; target never mentions legal, funds, liability, repayment."
+      },
+      {
+        "source": "Article 32",
+        "target": "\u00a7 23.159(c)",
+        "reason": "Weak link: similarity 0.01 is no higher than 61% of random pairs; the target ranks #44 of 79 for this source; target never mentions authority, received, information, notification."
+      },
+      {
+        "source": "Article 5",
+        "target": "\u00a7 23.156(d)",
+        "reason": "Weak link: similarity 0.01 is no higher than 62% of random pairs; the target ranks #40 of 79 for this source; target never mentions eligible, investment, assets, united, value."
+      },
+      {
+        "source": "Article 28",
+        "target": "\u00a7 23.151 \"Swap entity\"",
+        "reason": "Weak link: similarity 0.01 is no higher than 57% of random pairs; the target ranks #55 of 79 for this source; target never mentions group, funds, aggregate, investment, distinct."
+      },
+      {
+        "source": "Article 32",
+        "target": "\u00a7 23.159(b)",
+        "reason": "Weak link: similarity 0.01 is no higher than 61% of random pairs; the target ranks #42 of 79 for this source; target never mentions authority, received, information, notification."
+      },
+      {
+        "source": "Article 4",
+        "target": "\u00a7 23.151 \"Eligible collateral\"",
+        "reason": "Weak link: similarity 0.01 is no higher than 57% of random pairs; the target ranks #54 of 79 for this source; target never mentions debt, issued, securities, government, member; \u00a7 23.151 \"Sovereign entity\" looks closer (similarity 0.13)."
+      },
+      {
+        "source": "Article 22",
+        "target": "\u00a7 23.156(d)",
+        "reason": "Weak link: similarity 0.01 is no higher than 60% of random pairs; the target ranks #38 of 79 for this source; target never mentions estimates, volatility, process, own."
+      },
+      {
+        "source": "Article 32",
+        "target": "\u00a7 23.159(a)",
+        "reason": "Weak link: similarity 0.01 is no higher than 60% of random pairs; the target ranks #38 of 79 for this source; target never mentions authority, received, information, notification."
+      },
+      {
+        "source": "Article 22",
+        "target": "\u00a7 23.151 \"Eligible collateral\"",
+        "reason": "Weak link: similarity 0.01 is no higher than 59% of random pairs; the target ranks #37 of 79 for this source; target never mentions estimates, volatility, process, own."
+      },
+      {
+        "source": "Article 27",
+        "target": "\u00a7 23.151 \"Uncleared swap\"",
+        "reason": "Weak link: similarity 0.01 is no higher than 53% of random pairs; the target ranks #52 of 79 for this source; target never mentions exchange, date, fixed, currency, trade, agreed."
+      },
+      {
+        "source": "Annex I",
+        "target": "\u00a7 23.156(c)",
+        "reason": "Weak link: similarity 0.01 is no higher than 69% of random pairs; the target ranks #21 of 79 for this source; target never mentions credit, table, corresponding."
+      },
+      {
+        "source": "Article 17",
+        "target": "\u00a7 23.152(d)",
+        "reason": "Weak link: similarity 0.01 is no higher than 59% of random pairs; the target ranks #29 of 79 for this source; target never mentions diversification, hedging, offset, underlying, classes, risk."
+      },
+      {
+        "source": "Article 28",
+        "target": "\u00a7 23.150(b)",
+        "reason": "Weak link: similarity 0.02 is no higher than 45% of random pairs; the target ranks #47 of 79 for this source; target never mentions group, funds, aggregate, investment, distinct."
+      },
+      {
+        "source": "Article 32",
+        "target": "\u00a7 23.151 \"Margin affiliate\"",
+        "reason": "Weak link: similarity 0.01 is no higher than 53% of random pairs; the target ranks #31 of 79 for this source; target never mentions authority, received, information, notification."
+      },
+      {
+        "source": "Article 37",
+        "target": "\u00a7 23.159(c)",
+        "reason": "Weak link: similarity 0.02 is no higher than 46% of random pairs; the target ranks #43 of 79 for this source; target never mentions date, forwards, force; \u00a7 23.161(a) looks closer (similarity 0.13)."
+      },
+      {
+        "source": "Article 14",
+        "target": "\u00a7 23.152(d)",
+        "reason": "Weak link: similarity 0.02 is no higher than 46% of random pairs; the target ranks #42 of 79 for this source; target never mentions testing, model, capture, back, risk, factors."
+      },
+      {
+        "source": "Article 23",
+        "target": "\u00a7 23.150(b)",
+        "reason": "Weak link: similarity 0.01 is no higher than 53% of random pairs; the target ranks #23 of 79 for this source; target never mentions institution, exchanged."
+      },
+      {
+        "source": "Article 33",
+        "target": "\u00a7 23.159(a)",
+        "reason": "Weak link: similarity 0.02 is no higher than 48% of random pairs; the target ranks #27 of 79 for this source; target never mentions legal, funds, liability, repayment."
+      },
+      {
+        "source": "Article 21",
+        "target": "\u00a7 23.151 \"Eligible collateral\"",
+        "reason": "Weak link: similarity 0.02 is no higher than 38% of random pairs; the target ranks #42 of 79 for this source; target never mentions methodology, adjusted, currency, value, agreement."
+      },
+      {
+        "source": "Article 8",
+        "target": "\u00a7 23.151 \"Eligible collateral\"",
+        "reason": "Weak link: similarity 0.02 is no higher than 37% of random pairs; the target ranks #43 of 79 for this source; target never mentions collected, eur, initial, counterparty, classes, institution."
+      },
+      {
+        "source": "Article 4",
+        "target": "\u00a7 23.156(c)",
+        "reason": "Weak link: similarity 0.02 is no higher than 40% of random pairs; the target ranks #33 of 79 for this source; target never mentions debt, issued, securities, government, member; \u00a7 23.151 \"Sovereign entity\" looks closer (similarity 0.13)."
+      },
+      {
+        "source": "Article 13",
+        "target": "\u00a7 23.153(e)",
+        "reason": "Weak link: similarity 0.02 is no higher than 34% of random pairs; the target ranks #42 of 79 for this source; target never mentions disputed, calculation, determined, initial, date, business."
+      },
+      {
+        "source": "Article 28",
+        "target": "\u00a7 23.151 \"Covered counterparty\"",
+        "reason": "Weak link: similarity 0.02 is no higher than 33% of random pairs; the target ranks #42 of 79 for this source; target never mentions group, funds, aggregate, investment, distinct."
+      },
+      {
+        "source": "Article 6",
+        "target": "\u00a7 23.156(d)",
+        "reason": "Weak link: similarity 0.02 is no higher than 41% of random pairs; the target ranks #23 of 79 for this source; target never mentions credit, assess, counterparty."
+      },
+      {
+        "source": "Article 6",
+        "target": "\u00a7 23.151 \"Eligible collateral\"",
+        "reason": "Weak link: similarity 0.02 is no higher than 39% of random pairs; the target ranks #21 of 79 for this source; target never mentions credit, assess, counterparty."
+      },
+      {
+        "source": "Annex IV",
+        "target": "\u00a7 23.152(d)",
+        "reason": "Weak link: similarity 0.02 is no higher than 32% of random pairs; the target ranks #29 of 79 for this source; target never mentions netting, gross, category, cost, net."
+      },
+      {
+        "source": "Article 4",
+        "target": "\u00a7 23.156(d)",
+        "reason": "Weak link: similarity 0.02 is no higher than 35% of random pairs; the target ranks #24 of 79 for this source; target never mentions debt, issued, securities, government, member; \u00a7 23.151 \"Sovereign entity\" looks closer (similarity 0.13)."
+      },
+      {
+        "source": "Article 15",
+        "target": "\u00a7 23.152(d)",
+        "reason": "Weak link: similarity 0.02 is no higher than 49% of random pairs; the target ranks #39 of 79 for this source; target never mentions market."
+      },
+      {
+        "source": "Article 36",
+        "target": "\u00a7 23.159(b)",
+        "reason": "Weak link: similarity 0.02 is no higher than 32% of random pairs; the target ranks #33 of 79 for this source; target never mentions counterparty, billion, eur, average."
+      },
+      {
+        "source": "Article 13",
+        "target": "\u00a7 23.154(c)",
+        "reason": "Weak link: similarity 0.03 is no higher than 26% of random pairs; the target ranks #37 of 79 for this source; target never mentions disputed, calculation, determined, date, business."
+      },
+      {
+        "source": "Article 21",
+        "target": "\u00a7 23.156(d)",
+        "reason": "Weak link: similarity 0.03 is no higher than 26% of random pairs; the target ranks #26 of 79 for this source; target never mentions methodology, adjusted, currency, value, agreement."
+      }
+    ],
+    "uncovered": [
+      {
+        "article": "Article 38",
+        "cited": false,
+        "label": "missing_link",
+        "p": 0.176,
+        "best_us": [
+          "\u00a7 23.161(d)",
+          "\u00a7 23.151 \"Uncleared swap\"",
+          "\u00a7 23.151 \"Initial margin model\""
+        ]
+      },
+      {
+        "article": "Article 35",
+        "cited": false,
+        "label": "missing_link",
+        "p": 0.294,
+        "best_us": [
+          "\u00a7 23.158(b)",
+          "\u00a7 23.150(b)",
+          "\u00a7 23.151 \"Initial margin model\""
+        ]
+      },
+      {
+        "article": "Article 32",
+        "cited": true,
+        "label": "missing_link",
+        "p": 0.324,
+        "best_us": [
+          "\u00a7 23.160(c)",
+          "\u00a7 23.150(b)",
+          "\u00a7 23.151 \"Non-financial end user\""
+        ]
+      },
+      {
+        "article": "Article 34",
+        "cited": false,
+        "label": "missing_link",
+        "p": 0.382,
+        "best_us": [
+          "\u00a7 23.151 \"Currency of Settlement\"",
+          "\u00a7 23.151 \"Minimum transfer amount\"",
+          "\u00a7 23.160(a)"
+        ]
+      },
+      {
+        "article": "Article 1",
+        "cited": false,
+        "label": "missing_link",
+        "p": 0.559,
+        "best_us": [
+          "\u00a7 23.151 \"Variation margin amount\"",
+          "\u00a7 23.156(b)",
+          "\u00a7 23.154(b)"
+        ]
+      },
+      {
+        "article": "Article 26",
+        "cited": false,
+        "label": "missing_link",
+        "p": 0.588,
+        "best_us": [
+          "\u00a7 23.159(a)",
+          "\u00a7 23.152(c)",
+          "\u00a7 23.153(d)"
+        ]
+      },
+      {
+        "article": "Article 40",
+        "cited": false,
+        "label": "missing_link",
+        "p": 0.647,
+        "best_us": [
+          "\u00a7 23.161(d)",
+          "\u00a7 23.151 \"Day of execution\"",
+          "\u00a7 23.153(a)"
+        ]
+      },
+      {
+        "article": "Annex III",
+        "cited": false,
+        "label": "missing_link",
+        "p": 0.676,
+        "best_us": [
+          "\u00a7 23.154(b)",
+          "\u00a7 23.156(a)",
+          "\u00a7 23.156(b)"
+        ]
+      },
+      {
+        "article": "Article 31",
+        "cited": false,
+        "label": "missing_link",
+        "p": 0.735,
+        "best_us": [
+          "\u00a7 23.160(d)",
+          "\u00a7 23.154(c)",
+          "\u00a7 23.160(e)"
+        ]
+      },
+      {
+        "article": "Article 39",
+        "cited": false,
+        "label": "missing_link",
+        "p": 0.735,
+        "best_us": [
+          "\u00a7 23.151 \"Market intermediary\"",
+          "\u00a7 23.161(a)",
+          "\u00a7 23.151 \"Eligible seeded fund\""
+        ]
+      },
+      {
+        "article": "Article 18",
+        "cited": false,
+        "label": "missing_link",
+        "p": 0.794,
+        "best_us": [
+          "\u00a7 23.154(b)",
+          "\u00a7 23.151 \"Initial margin model\"",
+          "\u00a7 23.155(b)"
+        ]
+      }
+    ],
+    "other_findings": [
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 3"
+        ],
+        "target": [
+          "\u00a7 23.154(b)"
+        ],
+        "reason": "The target puts collateral, exchange, procedures, type together (\u00a7 23.154(b)) but never with law, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 1"
+        ],
+        "target": [
+          "\u00a7 23.154(b)"
+        ],
+        "reason": "The target puts counterparty, market, netting together (\u00a7 23.154(b)) but never with mark, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 22"
+        ],
+        "target": [
+          "\u00a7 23.154(b)"
+        ],
+        "reason": "The target puts estimates, process, volatility together (\u00a7 23.154(b)) but never with own, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 33"
+        ],
+        "target": [
+          "\u00a7 23.160(a)"
+        ],
+        "reason": "The target puts funds, legal, liability together (\u00a7 23.160(a)) but never with repayment, though each appears somewhere on its own."
+      },
+      {
+        "kind": "conflict",
+        "source": [
+          "Article 8"
+        ],
+        "target": [
+          "\u00a7 23.156(a)"
+        ],
+        "reason": "Linked clauses disagree: collateral: source 15 %, target 8 %; collateral: source 40 %, target 8 %."
+      },
+      {
+        "kind": "conflict",
+        "source": [
+          "Article 8"
+        ],
+        "target": [
+          "\u00a7 23.156(b)"
+        ],
+        "reason": "Linked clauses disagree: collateral: source 15 %, target 8 %; collateral: source 40 %, target 8 %."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 24"
+        ],
+        "target": [
+          "\u00a7 23.156(a)"
+        ],
+        "reason": "The target puts establish, financial, meet, non together (\u00a7 23.156(a)) but never with conditions, eu, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 37"
+        ],
+        "target": [
+          "\u00a7 23.161(a)"
+        ],
+        "reason": "The target puts date, forwards together (\u00a7 23.161(a)) but never with force, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 40"
+        ],
+        "target": [
+          "\u00a7 23.161(d)"
+        ],
+        "reason": "The target puts european, force together (\u00a7 23.161(d)) but never with public, though each appears somewhere on its own."
+      },
+      {
+        "kind": "inconsistent_coverage",
+        "source": [
+          "Article 39"
+        ],
+        "target": [
+          "\u00a7 23.153(a)"
+        ],
+        "reason": "Look-alike source clauses (Article 28) are mapped, this one is not; their target \u00a7 23.153(a) is a candidate."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Annex III"
+        ],
+        "target": [
+          "\u00a7 23.154(b)"
+        ],
+        "reason": "The target puts period, type, volatility together (\u00a7 23.154(b)) but never with haircut, liquidation, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 10"
+        ],
+        "target": [
+          "\u00a7 23.151 \"Variation margin amount\""
+        ],
+        "reason": "The target puts less, plus, variation together (\u00a7 23.151 \"Variation margin amount\") but never with already, was, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 28"
+        ],
+        "target": [
+          "\u00a7 23.151 \"Eligible seeded fund\""
+        ],
+        "reason": "The target puts distinct, funds, investment together (\u00a7 23.151 \"Eligible seeded fund\") but never with aggregate, group, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 36"
+        ],
+        "target": [
+          "\u00a7 23.151 \"Market intermediary\""
+        ],
+        "reason": "The target puts average, billion, counterparty together (\u00a7 23.151 \"Market intermediary\") but never with eur, financial, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 25"
+        ],
+        "target": [
+          "\u00a7 23.151 \"Minimum transfer amount\""
+        ],
+        "reason": "The target puts amount, minimum, transfer together (\u00a7 23.151 \"Minimum transfer amount\") but never with agreed, due, last, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 29"
+        ],
+        "target": [
+          "\u00a7 23.151 \"Financial end user\""
+        ],
+        "reason": "The target puts counterparty, funds, investment together (\u00a7 23.151 \"Financial end user\") but never with eur, group, million, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 31"
+        ],
+        "target": [
+          "\u00a7 23.151 \"Eligible master netting agreement\""
+        ],
+        "reason": "The target puts legal, review together (\u00a7 23.151 \"Eligible master netting agreement\") but never with country, union, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 32"
+        ],
+        "target": [
+          "\u00a7 23.160(c)"
+        ],
+        "reason": "The target puts authority, information together (\u00a7 23.160(c)) but never with notification, received, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 35"
+        ],
+        "target": [
+          "\u00a7 23.151 \"Margin affiliate\""
+        ],
+        "reason": "The target puts begins, date together (\u00a7 23.151 \"Margin affiliate\") but never with application, regulation, though each appears somewhere on its own."
+      },
+      {
+        "kind": "combination_gap",
+        "source": [
+          "Article 39"
+        ],
+        "target": [
+          "\u00a7 23.151 \"Market intermediary\""
+        ],
+        "reason": "The target puts april, march together (\u00a7 23.151 \"Market intermediary\") but never with distinct, group, though each appears somewhere on its own."
+      }
+    ],
+    "summary": {
+      "source_clauses": 44,
+      "target_clauses": 79,
+      "links": 152,
+      "sources_covered": 33,
+      "coverage": 0.75,
+      "direction_labels": {
+        "conflict": 2,
+        "undetermined": 18,
+        "equivalent": 4,
+        "broader": 6,
+        "narrower": 6,
+        "overlap": 116
+      },
+      "findings": 239,
+      "by_kind": {
+        "combination_gap": 17,
+        "conflict": 2,
+        "direction": 150,
+        "inconsistent_coverage": 1,
+        "partial_coverage": 11,
+        "uncovered": 11,
+        "weak_link": 47
+      },
+      "by_severity": {
+        "high": 28,
+        "medium": 67,
+        "low": 116,
+        "info": 28
+      }
+    }
+  },
+  "seconds": 28.5
+}

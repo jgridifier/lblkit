@@ -1,0 +1,487 @@
+"""Materiality rules: what kind of change is this, and how much does it matter.
+
+All rules are transparent regex / lexicon checks over the inline token diff, so every
+flag can be traced to the words that triggered it (see `evidence["triggers"]`).
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from dataclasses import dataclass, field
+
+from ._kernels import _kernel_token_opcodes
+from .text import clean, diff_tokens, words
+
+# --------------------------------------------------------------------------- deontic lexicon
+
+# Order matters: earlier patterns mask their span so "shall not" is not also read as "shall".
+_DEONTIC_PATTERNS: list[tuple[str, re.Pattern]] = [
+    ("structural", re.compile(r"\b(?:shall|will)\s+(?:mean|have\s+the\s+meaning|enter\s+into\s+force|be\s+deemed|take\s+effect)\b"
+                              r"|\b(?:shall|will)\s+apply(?=\s+(?:to|only|in|with|for|where|when|if|unless|as|on|from)\b|\s*[,.;:)]|\s*$)"
+                              r"|\bmeans\b|\b(?:is|are)\s+deemed\b", re.I)),
+    ("exemption", re.compile(r"\b(?:is|are)\s+not\s+(?:required|obliged|obligated)\s+to\b|\bneed\s+not\b|\bshall\s+not\s+be\s+required\s+to\b|\bis\s+exempt(?:ed)?\s+from\b|\bare\s+exempt(?:ed)?\s+from\b", re.I)),
+    ("prohibition", re.compile(r"\b(?:shall|must|may|will)\s+(?:not|never)\b|\b(?:is|are|shall\s+be)\s+(?:prohibited|forbidden|not\s+permitted|not\s+allowed)\b|\bno\s+(?:\w+\s+){1,3}(?:shall|may)\b|\bprohibit(?:s|ed)?\b", re.I)),
+    ("obligation", re.compile(r"\b(?:shall|must)\b|\b(?:is|are)\s+(?:required|obliged|obligated)\s+to\b|\b(?:has|have)\s+to\b|\brequires?\b", re.I)),
+    ("permission", re.compile(r"\bmay\b|\b(?:is|are)\s+(?:permitted|allowed|authori[sz]ed|entitled)\s+to\b|\bcan\b", re.I)),
+    ("recommendation", re.compile(r"\bshould\b|\bis\s+encouraged\s+to\b|\bare\s+encouraged\s+to\b", re.I)),
+]
+BINDING = {"obligation", "prohibition"}
+NON_BINDING = {"permission", "exemption", "recommendation"}
+
+
+def deontic_spans(text: str, structural: bool = False) -> list[tuple[int, int, str]]:
+    """(start, end, class) for every modal expression, non-overlapping. Definitional and
+    applicability phrasing ("shall mean", "shall apply to", "shall be deemed") is masked so it
+    does not count as an obligation; ``structural=True`` returns it as class "structural"."""
+    taken = [False] * (len(text) + 1)
+    out = []
+    for cls, rx in _DEONTIC_PATTERNS:
+        for m in rx.finditer(text):
+            if any(taken[m.start():m.end()]):
+                continue
+            for k in range(m.start(), m.end()):
+                taken[k] = True
+            if cls != "structural" or structural:
+                out.append((m.start(), m.end(), cls))
+    return sorted(out)
+
+
+def deontic_profile(text: str) -> dict[str, int]:
+    prof: dict[str, int] = {}
+    for _, _, c in deontic_spans(text):
+        prof[c] = prof.get(c, 0) + 1
+    return prof
+
+
+def is_binding(text: str) -> bool:
+    return any(c in BINDING for _, _, c in deontic_spans(text))
+
+
+# --------------------------------------------------------------------------- numbers, dates, refs
+
+_MONTHS = r"(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan\.?|Feb\.?|Mar\.?|Apr\.?|Jun\.?|Jul\.?|Aug\.?|Sept?\.?|Oct\.?|Nov\.?|Dec\.?)"
+DATE_RX = re.compile(
+    rf"\b{_MONTHS}\s+\d{{1,2}},?\s+\d{{4}}\b|\b\d{{1,2}}\s+{_MONTHS}\s+\d{{4}}\b|\b\d{{4}}-\d{{2}}-\d{{2}}\b|\b\d{{1,2}}/\d{{1,2}}/\d{{2,4}}\b|\b{_MONTHS}\s+\d{{4}}\b",
+)
+_NUM_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40, "forty-five": 45,
+    "fifty": 50, "sixty": 60, "ninety": 90, "hundred": 100, "thousand": 1000, "million": 1_000_000, "billion": 1_000_000_000,
+}
+NUM_RX = re.compile(
+    r"(?<![\w.])[$€£]?\s?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|(?<![\w.])[$€£]?\s?\d+(?:\.\d+)?%?|\b(?:"
+    + "|".join(sorted(_NUM_WORDS, key=len, reverse=True))
+    + r")\b",
+    re.I,
+)
+_SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
+UNIT_RX = re.compile(
+    r"^\s*(percent|per\s*cent|%|basis\s+points|bps|business\s+days|calendar\s+days|days|months|years|weeks|hours|dollars|euros?|EUR|USD|million|billion|thousand)\b",
+    re.I,
+)
+COMPARATIVE_RX = re.compile(
+    r"\b(?:at\s+least|not\s+less\s+than|no\s+less\s+than|more\s+than|greater\s+than|in\s+excess\s+of|exceed(?:s|ing)?|over|"
+    r"below|under|less\s+than|fewer\s+than|not\s+more\s+than|no\s+more\s+than|up\s+to|at\s+most|maximum|minimum|threshold|"
+    r"limit|cap|within|equal\s+to\s+or\s+(?:greater|less)\s+than|or\s+more|or\s+less|ceiling|floor)\b",
+    re.I,
+)
+XREF_RX = re.compile(
+    r"§+\s*\d+[A-Za-z]?\.\d+[a-z]?(?:\([0-9a-zA-Z]+\))*|\b\d+\s+U\.S\.C\.\s+\d+\w*|\b\d+\s+CFR\s+(?:part\s+)?\d+(?:\.\d+)?|"
+    r"\b(?:paragraphs?|sections?|articles?|annex(?:es)?|appendix|appendices|points?|subparagraphs?|parts?|subparts?|"
+    r"chapters?|titles?)\s+(?:\(?[0-9a-zA-Z]{1,6}\)?)(?:\([0-9a-zA-Z]{1,6}\))*|"
+    r"\bRegulation\s+\((?:EU|EC|EEC)\)\s+(?:No\s+)?\d+/\d+|\bDirective\s+\d+/\d+/(?:EU|EC|EEC)",
+    re.I,
+)
+DEF_RX = re.compile(r"\bmeans\b|\bshall\s+mean\b|\bthe\s+terms?\b|\bis\s+defined\s+as\b|\brefers\s+to\b|\bhas\s+the\s+meaning\b", re.I)
+TERM_RX = re.compile(r'"([^"]{2,60})"')
+# unquoted definitions: "Holding company means ..." at the start of a clause body
+LEAD_TERM_RX = re.compile(r"^\s*(?:\(?[a-zA-Z0-9]{1,4}[.)]\s*)*([A-Z][\w'’-]*(?:\s+[\w'’-]+){0,5}?)\s+(?:means|shall\s+mean|is\s+defined\s+as|has\s+the\s+meaning)\b")
+
+
+def defined_terms(text: str) -> list[str]:
+    """Terms a clause defines: quoted terms next to a definition verb, or a leading term."""
+    if not DEF_RX.search(text):
+        return []
+    q = TERM_RX.findall(text)
+    if q:
+        return q
+    m = LEAD_TERM_RX.match(text)
+    return [m.group(1)] if m else []
+
+NARROW = ["except", "unless", "other than", "excluding", "exclude", "excluded", "exempt", "exemption", "does not apply",
+          "do not apply", "shall not apply", "only", "solely", "notwithstanding", "provided that", "provided, however",
+          "if", "where", "to the extent", "subject to", "limited to", "but not"]
+BROAD = ["including", "includes", "include", "any", "all", "each", "every", "also", "regardless", "whether or not",
+         "or", "and/or", "without limitation"]
+
+
+def parse_number(s: str) -> float | None:
+    t = s.strip().lower().replace("$", "").replace("€", "").replace("£", "").replace("%", "").replace(",", "").strip()
+    if t in _NUM_WORDS:
+        return float(_NUM_WORDS[t])
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+
+def find_numbers(text: str) -> list[dict]:
+    """Numbers outside dates, with unit and whether a comparative sits just before."""
+    masked = DATE_RX.sub(lambda m: " " * len(m.group(0)), text)
+    masked = XREF_RX.sub(lambda m: " " * len(m.group(0)), masked)
+    out = []
+    consumed = -1  # end of the last number's unit ("$50 billion": "billion" is not a second number)
+    for m in NUM_RX.finditer(masked):
+        if m.start() < consumed:
+            continue
+        raw = m.group(0).strip()
+        val = parse_number(raw)
+        if val is None:
+            continue
+        after = masked[m.end(): m.end() + 30]
+        um = UNIT_RX.match(after)
+        unit = um.group(1).lower() if um else ("%" if raw.endswith("%") else ("$" if raw.startswith("$") else ("€" if raw.startswith("€") else "")))
+        consumed = m.end() + (len(um.group(0)) if um else 0)
+        if um and um.group(1).lower() in _SCALE:
+            val *= _SCALE[um.group(1).lower()]
+        before = masked[max(0, m.start() - 45): m.start()]
+        comp = COMPARATIVE_RX.search(before) or COMPARATIVE_RX.match(after[len(um.group(0)) if um else 0:].lstrip() or "")
+        out.append({"raw": raw, "value": val, "unit": unit, "comparative": bool(comp), "start": m.start(), "end": m.end()})
+    return out
+
+
+# --------------------------------------------------------------------------- change model
+
+SCORES = {
+    "deontic_shift": 0.92,
+    "negation_change": 0.90,
+    "obligation_removed": 0.88,
+    "obligation_added": 0.85,
+    "threshold_changed": 0.85,
+    "date_changed": 0.75,
+    "number_changed": 0.72,
+    "scope_changed": 0.68,
+    "definition_changed": 0.65,
+    "definition_added": 0.60,
+    "definition_removed": 0.62,
+    "clause_deleted": 0.55,
+    "clause_added": 0.50,
+    "cross_reference_changed": 0.45,
+    "text_modified": 0.30,  # + up to 0.4 by size
+    "heading_changed": 0.25,
+    "clause_moved": 0.20,
+    "content_split": 0.18,
+    "content_merged": 0.18,
+    "renumbered": 0.10,
+    "editorial": 0.05,
+    "resegmented": 0.03,
+}
+
+KINDS = set(SCORES)
+
+
+@dataclass
+class Segment:
+    tag: str  # replace | delete | insert
+    old: str
+    new: str
+
+
+@dataclass
+class ChangeFacts:
+    categories: list[str] = field(default_factory=list)
+    triggers: dict[str, list] = field(default_factory=dict)
+    score: float = 0.0
+    rule_conf: float = 1.0
+    changed_fraction: float = 0.0
+    segments: list[Segment] = field(default_factory=list)
+    summary: str = ""
+
+    def add(self, cat: str, trig=None) -> None:
+        if cat not in self.categories:
+            self.categories.append(cat)
+        if trig is not None:
+            self.triggers.setdefault(cat, []).append(trig)
+
+
+def inline_diff(old: str, new: str) -> tuple[list[tuple[str, str]], list[Segment], float]:
+    """Token-level diff. Returns (ops, segments, changed_fraction).
+
+    ops is a list of (tag, text) with tag in equal/delete/insert, ready to render.
+    """
+    a, b = diff_tokens(old), diff_tokens(new)
+    ops: list[tuple[str, str]] = []
+    segs: list[Segment] = []
+    changed = 0
+    for tag, i1, i2, j1, j2 in _kernel_token_opcodes(a, b):
+        if tag == "equal":
+            ops.append(("equal", "".join(a[i1:i2])))
+            continue
+        o, n = "".join(a[i1:i2]), "".join(b[j1:j2])
+        changed += sum(1 for t in a[i1:i2] if not t.isspace()) + sum(1 for t in b[j1:j2] if not t.isspace())
+        if o:
+            ops.append(("delete", o))
+        if n:
+            ops.append(("insert", n))
+        if o.strip() or n.strip():
+            segs.append(Segment(tag, o, n))
+    total = sum(1 for t in a if not t.isspace()) + sum(1 for t in b if not t.isspace())
+    # merge whitespace-only equal runs between edits so "a b c" -> "x y z" reads as one edit
+    merged: list[tuple[str, str]] = []
+    for tag, txt in ops:
+        if merged and tag == merged[-1][0]:
+            merged[-1] = (tag, merged[-1][1] + txt)
+        else:
+            merged.append((tag, txt))
+    return merged, segs, (changed / total if total else 0.0)
+
+
+def _contains_phrase(text: str, phrases: list[str]) -> list[str]:
+    t = " " + re.sub(r"[^a-z/ ]+", " ", text.lower()) + " "
+    return [p for p in phrases if f" {p} " in t]
+
+
+def _short(s: str, n: int = 80) -> str:
+    s = clean(s)
+    return s if len(s) <= n else s[: n - 1] + "…"
+
+
+def classify_modified(old: str, new: str) -> ChangeFacts:
+    f = ChangeFacts()
+    ops, segs, frac = inline_diff(old, new)
+    f.segments, f.changed_fraction = segs, frac
+
+    if words(old) == words(new):
+        f.add("editorial", "only punctuation, case or spacing changed")
+        f.score = SCORES["editorial"]
+        f.summary = "punctuation, case or spacing only"
+        return f
+
+    # ---- deontic
+    po, pn = deontic_profile(old), deontic_profile(new)
+    seg_old = " ".join(s.old for s in segs)
+    seg_new = " ".join(s.new for s in segs)
+    # judge modals in the context of the changed spans (a window around each edit)
+    ctxs = _contexts_from_ops(ops, old, new)
+    if ctxs is None:
+        ctxs = (_context(old, [s.old for s in segs]), _context(new, [s.new for s in segs]))
+    ctx_old, ctx_new = ctxs
+    d_old = [c for _, _, c in deontic_spans(ctx_old, structural=True)]
+    d_new = [c for _, _, c in deontic_spans(ctx_new, structural=True)]
+    # multiset difference: "requires ... shall" to "requires ... may" still loses one obligation
+    old_cls = set(Counter(d_old) - Counter(d_new))
+    new_cls = set(Counter(d_new) - Counter(d_old))
+    if old_cls and new_cls:
+        pref = {"prohibition": 0, "obligation": 1, "exemption": 2, "permission": 3, "recommendation": 4, "structural": 5}
+        o = min(old_cls, key=lambda c: pref.get(c, 9))
+        n = min(new_cls, key=lambda c: pref.get(c, 9))
+        direction = (
+            "weakened" if (o in BINDING and n in NON_BINDING)
+            else "strengthened" if (o in NON_BINDING and n in BINDING)
+            else "reversed" if {o, n} == {"obligation", "prohibition"}
+            else "changed"
+        )
+        f.add("deontic_shift", {"from": o, "to": n, "direction": direction})
+        f.summary = f"{o} → {n} ({direction})"
+    elif sum(po.get(c, 0) for c in BINDING) < sum(pn.get(c, 0) for c in BINDING) and (new_cls & BINDING):
+        f.add("obligation_added", {"modal": sorted(new_cls & BINDING)})
+    elif sum(po.get(c, 0) for c in BINDING) > sum(pn.get(c, 0) for c in BINDING) and (old_cls & BINDING):
+        f.add("obligation_removed", {"modal": sorted(old_cls & BINDING)})
+
+    # ---- negation
+    neg_rx = re.compile(r"\b(?:not|no|never|neither|nor|without)\b", re.I)
+    neg_del = [s for s in segs if neg_rx.search(s.old) and not neg_rx.search(s.new)]
+    neg_ins = [s for s in segs if neg_rx.search(s.new) and not neg_rx.search(s.old)]
+    if (neg_del or neg_ins) and "deontic_shift" not in f.categories:
+        f.add("negation_change", {"removed": [_short(s.old, 40) for s in neg_del], "added": [_short(s.new, 40) for s in neg_ins]})
+
+    # ---- dates
+    do = DATE_RX.findall(old)
+    dn = DATE_RX.findall(new)
+    if sorted(do) != sorted(dn) and (DATE_RX.search(ctx_old) or DATE_RX.search(ctx_new)):
+        gone = [d for d in do if d not in dn]
+        came = [d for d in dn if d not in do]
+        f.add("date_changed", {"old": gone, "new": came})
+
+    # ---- numbers (compare the multisets in the changed context)
+    no_ = find_numbers(ctx_old)
+    nn_ = find_numbers(ctx_new)
+    vo = sorted((x["value"], x["unit"]) for x in no_)
+    vn = sorted((x["value"], x["unit"]) for x in nn_)
+    if vo != vn and (no_ or nn_):
+        gone = [x for x in no_ if (x["value"], x["unit"]) not in vn]
+        came = [x for x in nn_ if (x["value"], x["unit"]) not in vo]
+        if gone or came:
+            comp = any(x["comparative"] for x in gone + came)
+            cat = "threshold_changed" if comp else "number_changed"
+            trig = {"old": [x["raw"] + (" " + x["unit"] if x["unit"] and x["unit"] not in "%$€" else "") for x in gone],
+                    "new": [x["raw"] + (" " + x["unit"] if x["unit"] and x["unit"] not in "%$€" else "") for x in came]}
+            if len(gone) == 1 and len(came) == 1 and gone[0]["value"]:
+                trig["ratio"] = round(came[0]["value"] / gone[0]["value"], 4)
+                trig["direction"] = "up" if came[0]["value"] > gone[0]["value"] else "down"
+            f.add(cat, trig)
+
+    # ---- scope
+    nar_in = _contains_phrase(seg_new, NARROW)
+    nar_out = _contains_phrase(seg_old, NARROW)
+    br_in = _contains_phrase(seg_new, BROAD)
+    br_out = _contains_phrase(seg_old, BROAD)
+    nar_in2 = [x for x in nar_in if x not in nar_out]
+    nar_out2 = [x for x in nar_out if x not in nar_in]
+    br_in2 = [x for x in br_in if x not in br_out]
+    br_out2 = [x for x in br_out if x not in br_in]
+    strong_br = [x for x in br_in2 + br_out2 if x not in ("or", "and/or", "all", "each")]
+    if nar_in2 or nar_out2 or strong_br:
+        direction = (
+            "narrowed" if (nar_in2 or br_out2) and not (nar_out2 or br_in2)
+            else "broadened" if (nar_out2 or br_in2) and not (nar_in2 or br_out2)
+            else "changed"
+        )
+        f.add("scope_changed", {"direction": direction, "added": nar_in2 + br_in2, "removed": nar_out2 + br_out2})
+
+    # ---- cross references
+    xo = set(m.group(0) for m in XREF_RX.finditer(seg_old))
+    xn = set(m.group(0) for m in XREF_RX.finditer(seg_new))
+    if xo != xn and (xo or xn):
+        f.add("cross_reference_changed", {"old": sorted(xo), "new": sorted(xn)})
+
+    # ---- definitions
+    if DEF_RX.search(old) or DEF_RX.search(new):
+        terms = defined_terms(new) or defined_terms(old)
+        f.add("definition_changed", {"term": terms[0] if terms else None})
+
+    f.add("text_modified")
+    f.score = max(_score(c, frac) for c in f.categories)
+    # rule confidence: strong lexical triggers vs. size-only
+    primary = top_category(f.categories, frac)
+    f.rule_conf = {"scope_changed": 0.6, "definition_changed": 0.75, "text_modified": 0.8, "negation_change": 0.75}.get(primary, 0.9)
+    if not f.summary:
+        f.summary = _describe(primary, f.triggers.get(primary, [None])[0], segs)
+    return f
+
+
+def _context(full: str, pieces: list[str], pad: int = 40) -> str:
+    """Text around each changed piece, overlapping windows merged so nothing counts twice."""
+    spans = []
+    pos = 0
+    for piece in pieces:
+        if not piece.strip():
+            continue
+        k = full.find(piece, pos)
+        if k < 0:
+            k = full.find(piece)
+        if k < 0:
+            spans.append(None)
+            continue
+        spans.append((max(0, k - pad), min(len(full), k + len(piece) + pad)))
+        pos = k + len(piece)
+    merged: list[list[int]] = []
+    for sp in sorted(x for x in spans if x):
+        if merged and sp[0] <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], sp[1])
+        else:
+            merged.append(list(sp))
+    out = [full[a:b] for a, b in merged]
+    out += [p for p, sp in zip([p for p in pieces if p.strip()], spans) if sp is None]
+    return " … ".join(out)
+
+
+def _contexts_from_ops(ops, old: str, new: str, pad: int = 40) -> tuple[str, str] | None:
+    """Windows around every edit, taken at the same place in both texts (a pure insertion
+    still gets the old text around its insertion point). None if ops don't rebuild the texts."""
+    po = pn = 0
+    so: list[list[int]] = []
+    sn: list[list[int]] = []
+    for tag, txt in ops:
+        if tag == "equal":
+            po += len(txt)
+            pn += len(txt)
+            continue
+        a0, b0 = po, pn
+        if tag == "delete":
+            po += len(txt)
+        else:
+            pn += len(txt)
+        so.append([max(0, a0 - pad), min(len(old), po + pad)])
+        sn.append([max(0, b0 - pad), min(len(new), pn + pad)])
+    if po != len(old) or pn != len(new):
+        return None
+
+    def merge(spans, full):
+        out: list[list[int]] = []
+        for sp in spans:
+            if out and sp[0] <= out[-1][1]:
+                out[-1][1] = max(out[-1][1], sp[1])
+            else:
+                out.append(list(sp))
+        return " … ".join(full[a:b] for a, b in out)
+
+    return merge(so, old), merge(sn, new)
+
+
+def _window(full: str, piece: str, pad: int = 40) -> str:
+    """Text around the first occurrence of `piece` in `full` (context for modal checks)."""
+    k = full.find(piece)
+    if k < 0:
+        return piece
+    return full[max(0, k - pad): k + len(piece) + pad]
+
+
+def _score(cat: str, frac: float) -> float:
+    if cat == "text_modified":
+        return min(0.7, SCORES[cat] + 0.4 * frac)
+    return SCORES[cat]
+
+
+def top_category(cats: list[str], frac: float = 0.0) -> str:
+    return max(cats, key=lambda c: (_score(c, frac), -list(SCORES).index(c)))
+
+
+def _describe(cat: str, trig, segs: list[Segment]) -> str:
+    if cat in ("number_changed", "threshold_changed") and trig:
+        return f"{', '.join(trig['old']) or '—'} → {', '.join(trig['new']) or '—'}"
+    if cat == "date_changed" and trig:
+        return f"{', '.join(trig['old']) or '—'} → {', '.join(trig['new']) or '—'}"
+    if cat == "scope_changed" and trig:
+        bits = []
+        if trig["added"]:
+            bits.append("added " + ", ".join(f'"{x}"' for x in trig["added"]))
+        if trig["removed"]:
+            bits.append("removed " + ", ".join(f'"{x}"' for x in trig["removed"]))
+        return f"scope {trig['direction']}: " + "; ".join(bits)
+    if cat == "cross_reference_changed" and trig:
+        return f"reference {', '.join(trig['old']) or '—'} → {', '.join(trig['new']) or '—'}"
+    if cat == "negation_change" and trig:
+        return "negation " + ("added" if trig["added"] else "removed")
+    if cat in ("obligation_added", "obligation_removed") and trig:
+        return f"{cat.replace('_', ' ')}: {', '.join(trig['modal'])}"
+    if cat == "definition_changed":
+        return "definition reworded" + (f' ("{trig["term"]}")' if trig and trig.get("term") else "")
+    if segs:
+        s = segs[0]
+        if s.old.strip() and s.new.strip():
+            return f'"{_short(s.old, 50)}" → "{_short(s.new, 50)}"' + (f" (+{len(segs) - 1} more edits)" if len(segs) > 1 else "")
+        if s.new.strip():
+            return f'inserted "{_short(s.new, 70)}"' + (f" (+{len(segs) - 1} more edits)" if len(segs) > 1 else "")
+        return f'deleted "{_short(s.old, 70)}"' + (f" (+{len(segs) - 1} more edits)" if len(segs) > 1 else "")
+    return "text changed"
+
+
+def classify_whole(text: str, added: bool) -> ChangeFacts:
+    """A clause that exists on one side only."""
+    f = ChangeFacts(changed_fraction=1.0)
+    prof = deontic_profile(text)
+    if any(prof.get(c) for c in BINDING):
+        cat = "obligation_added" if added else "obligation_removed"
+        f.add(cat, {"modal": sorted(c for c in prof if c in BINDING)})
+    terms = defined_terms(text)
+    if terms:
+        f.add("definition_added" if added else "definition_removed", {"term": terms[0]})
+    nums = [n["raw"] for n in find_numbers(text) if n["comparative"]]
+    if nums:
+        f.triggers["thresholds"] = nums
+    f.add("clause_added" if added else "clause_deleted")
+    f.score = max(SCORES[c] for c in f.categories)
+    f.rule_conf = 0.95
+    return f

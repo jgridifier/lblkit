@@ -1,0 +1,120 @@
+{
+  "source": "2018-01305.xml",
+  "seconds": 5.38,
+  "per_type": [
+    {
+      "type": "shall_to_may",
+      "n": 15,
+      "located": 15,
+      "kind_hit": 15,
+      "any_hit": 15,
+      "overstated": 0
+    },
+    {
+      "type": "may_to_shall",
+      "n": 15,
+      "located": 15,
+      "kind_hit": 15,
+      "any_hit": 15,
+      "overstated": 0
+    },
+    {
+      "type": "insert_not",
+      "n": 15,
+      "located": 15,
+      "kind_hit": 15,
+      "any_hit": 15,
+      "overstated": 0
+    },
+    {
+      "type": "number_change",
+      "n": 15,
+      "located": 15,
+      "kind_hit": 15,
+      "any_hit": 15,
+      "overstated": 0
+    },
+    {
+      "type": "dollar_change",
+      "n": 15,
+      "located": 15,
+      "kind_hit": 15,
+      "any_hit": 15,
+      "overstated": 0
+    },
+    {
+      "type": "date_change",
+      "n": 15,
+      "located": 15,
+      "kind_hit": 15,
+      "any_hit": 15,
+      "overstated": 0
+    },
+    {
+      "type": "scope_narrow",
+      "n": 15,
+      "located": 15,
+      "kind_hit": 15,
+      "any_hit": 15,
+      "overstated": 0
+    },
+    {
+      "type": "scope_broad",
+      "n": 8,
+      "located": 8,
+      "kind_hit": 8,
+      "any_hit": 8,
+      "overstated": 0
+    },
+    {
+      "type": "editorial",
+      "n": 15,
+      "located": 15,
+      "kind_hit": 15,
+      "any_hit": 15,
+      "overstated": 0
+    },
+    {
+      "type": "neutral_wording",
+      "n": 15,
+      "located": 15,
+      "kind_hit": 15,
+      "any_hit": 15,
+      "overstated": 0
+    },
+    {
+      "type": "delete_obligation",
+      "n": 15,
+      "located": 15,
+      "kind_hit": 11,
+      "any_hit": 15,
+      "overstated": 0
+    },
+    {
+      "type": "insert_obligation",
+      "n": 15,
+      "located": 15,
+      "kind_hit": 15,
+      "any_hit": 15,
+      "overstated": 0
+    },
+    {
+      "type": "move_paragraph",
+      "n": 15,
+      "located": 15,
+      "kind_hit": 15,
+      "any_hit": 15,
+      "overstated": 0
+    }
+  ],
+  "total": {
+    "n": 188,
+    "located": 188,
+    "kind_hit": 184,
+    "any_hit": 188,
+    "overstated": 0
+  },
+  "spurious_material": 0,
+  "spurious_examples": [],
+  "misses": []
+}

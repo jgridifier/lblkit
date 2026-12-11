@@ -1,0 +1,153 @@
+source_id,target_id,element,tier
+Article 27,"§ 23.151 ""Cross-currency swap""",products,A
+Article 27,"§ 23.151 ""Foreign exchange forward""",products,A
+Article 27,"§ 23.151 ""Foreign exchange swap""",products,A
+Article 27,"§ 23.151 ""Uncleared swap""",products,A
+Article 30,"§ 23.151 ""Cross-currency swap""",products,A
+Article 30,"§ 23.151 ""Foreign exchange forward""",products,A
+Article 30,"§ 23.151 ""Foreign exchange swap""",products,A
+Article 30,"§ 23.151 ""Uncleared swap""",products,A
+Article 23,§ 23.150(a),entities,A
+Article 23,§ 23.150(b),entities,A
+Article 23,"§ 23.151 ""Covered counterparty""",entities,A
+Article 23,"§ 23.151 ""Financial end user""",entities,A
+Article 23,"§ 23.151 ""Swap entity""",entities,A
+Article 23,§ 23.152(a),entities,A
+Article 23,§ 23.153(a),entities,A
+Article 24,§ 23.150(a),entities,A
+Article 24,§ 23.150(b),entities,A
+Article 24,"§ 23.151 ""Covered counterparty""",entities,A
+Article 24,"§ 23.151 ""Financial end user""",entities,A
+Article 24,"§ 23.151 ""Swap entity""",entities,A
+Article 24,§ 23.152(a),entities,A
+Article 24,§ 23.153(a),entities,A
+Article 28,§ 23.150(a),entities,A
+Article 28,§ 23.150(b),entities,A
+Article 28,"§ 23.151 ""Covered counterparty""",entities,A
+Article 28,"§ 23.151 ""Financial end user""",entities,A
+Article 28,"§ 23.151 ""Swap entity""",entities,A
+Article 28,§ 23.152(a),entities,A
+Article 28,§ 23.153(a),entities,A
+Article 32,"§ 23.151 ""Margin affiliate""",inter_affiliate,A
+Article 32,§ 23.159(a),inter_affiliate,A
+Article 32,§ 23.159(b),inter_affiliate,A
+Article 32,§ 23.159(c),inter_affiliate,A
+Article 33,"§ 23.151 ""Margin affiliate""",inter_affiliate,A
+Article 33,§ 23.159(a),inter_affiliate,A
+Article 33,§ 23.159(b),inter_affiliate,A
+Article 33,§ 23.159(c),inter_affiliate,A
+Article 36,"§ 23.151 ""Margin affiliate""",inter_affiliate,A
+Article 36,§ 23.159(a),inter_affiliate,A
+Article 36,§ 23.159(b),inter_affiliate,A
+Article 36,§ 23.159(c),inter_affiliate,A
+Article 37,"§ 23.151 ""Margin affiliate""",inter_affiliate,A
+Article 37,§ 23.159(a),inter_affiliate,A
+Article 37,§ 23.159(b),inter_affiliate,A
+Article 37,§ 23.159(c),inter_affiliate,A
+Annex IV,§ 23.152(d),im_calculation,A
+Annex IV,§ 23.154(a),im_calculation,A
+Annex IV,§ 23.154(b),im_calculation,A
+Annex IV,§ 23.154(c),im_calculation,A
+Article 11,§ 23.152(d),im_calculation,A
+Article 11,§ 23.154(a),im_calculation,A
+Article 11,§ 23.154(b),im_calculation,A
+Article 11,§ 23.154(c),im_calculation,A
+Article 13,§ 23.152(d),im_calculation,A
+Article 13,§ 23.154(a),im_calculation,A
+Article 13,§ 23.154(b),im_calculation,A
+Article 13,§ 23.154(c),im_calculation,A
+Article 14,§ 23.152(d),im_calculation,A
+Article 14,§ 23.154(a),im_calculation,A
+Article 14,§ 23.154(b),im_calculation,A
+Article 14,§ 23.154(c),im_calculation,A
+Article 15,§ 23.152(d),im_calculation,A
+Article 15,§ 23.154(a),im_calculation,A
+Article 15,§ 23.154(b),im_calculation,A
+Article 15,§ 23.154(c),im_calculation,A
+Article 16,§ 23.152(d),im_calculation,A
+Article 16,§ 23.154(a),im_calculation,A
+Article 16,§ 23.154(b),im_calculation,A
+Article 16,§ 23.154(c),im_calculation,A
+Article 17,§ 23.152(d),im_calculation,A
+Article 17,§ 23.154(a),im_calculation,A
+Article 17,§ 23.154(b),im_calculation,A
+Article 17,§ 23.154(c),im_calculation,A
+Article 10,§ 23.153(d),vm_calculation,A
+Article 10,§ 23.153(e),vm_calculation,A
+Article 10,§ 23.155(a),vm_calculation,A
+Article 12,§ 23.153(d),vm_calculation,A
+Article 12,§ 23.153(e),vm_calculation,A
+Article 12,§ 23.155(a),vm_calculation,A
+Article 9,§ 23.153(d),vm_calculation,A
+Article 9,§ 23.153(e),vm_calculation,A
+Article 9,§ 23.155(a),vm_calculation,A
+Article 2,§ 23.154(b),model_approval,A
+Article 12,§ 23.152(a),timing,A
+Article 12,§ 23.153(a),timing,A
+Article 12,§ 23.153(b),timing,A
+Article 13,§ 23.152(a),timing,A
+Article 13,§ 23.153(a),timing,A
+Article 13,§ 23.153(b),timing,A
+Article 13,§ 23.153(e),timing,A
+Article 9,§ 23.152(a),timing,A
+Article 9,§ 23.153(a),timing,A
+Article 9,§ 23.153(b),timing,A
+Article 29,"§ 23.151 ""Initial margin threshold amount""",im_threshold,A
+Article 29,§ 23.154(a),im_threshold,A
+Article 25,"§ 23.151 ""Minimum transfer amount""",minimum_transfer,A
+Article 25,§ 23.152(b),minimum_transfer,A
+Annex I,"§ 23.151 ""Eligible collateral""",eligible_collateral,B
+Annex I,§ 23.156(a),eligible_collateral,B
+Annex I,§ 23.156(b),eligible_collateral,B
+Annex I,§ 23.156(c),eligible_collateral,B
+Annex I,§ 23.156(d),eligible_collateral,B
+Annex II,"§ 23.151 ""Eligible collateral""",eligible_collateral,B
+Annex II,§ 23.156(a),eligible_collateral,B
+Annex II,§ 23.156(b),eligible_collateral,B
+Annex II,§ 23.156(c),eligible_collateral,B
+Annex II,§ 23.156(d),eligible_collateral,B
+Article 21,"§ 23.151 ""Eligible collateral""",eligible_collateral,B
+Article 21,§ 23.156(a),eligible_collateral,B
+Article 21,§ 23.156(b),eligible_collateral,B
+Article 21,§ 23.156(c),eligible_collateral,B
+Article 21,§ 23.156(d),eligible_collateral,B
+Article 22,"§ 23.151 ""Eligible collateral""",eligible_collateral,B
+Article 22,§ 23.156(a),eligible_collateral,B
+Article 22,§ 23.156(b),eligible_collateral,B
+Article 22,§ 23.156(c),eligible_collateral,B
+Article 22,§ 23.156(d),eligible_collateral,B
+Article 4,"§ 23.151 ""Eligible collateral""",eligible_collateral,B
+Article 4,§ 23.156(a),eligible_collateral,B
+Article 4,§ 23.156(b),eligible_collateral,B
+Article 4,§ 23.156(c),eligible_collateral,B
+Article 4,§ 23.156(d),eligible_collateral,B
+Article 5,"§ 23.151 ""Eligible collateral""",eligible_collateral,B
+Article 5,§ 23.156(a),eligible_collateral,B
+Article 5,§ 23.156(b),eligible_collateral,B
+Article 5,§ 23.156(c),eligible_collateral,B
+Article 5,§ 23.156(d),eligible_collateral,B
+Article 6,"§ 23.151 ""Eligible collateral""",eligible_collateral,B
+Article 6,§ 23.156(a),eligible_collateral,B
+Article 6,§ 23.156(b),eligible_collateral,B
+Article 6,§ 23.156(c),eligible_collateral,B
+Article 6,§ 23.156(d),eligible_collateral,B
+Article 7,"§ 23.151 ""Eligible collateral""",eligible_collateral,B
+Article 7,§ 23.156(a),eligible_collateral,B
+Article 7,§ 23.156(b),eligible_collateral,B
+Article 7,§ 23.156(c),eligible_collateral,B
+Article 7,§ 23.156(d),eligible_collateral,B
+Article 8,"§ 23.151 ""Eligible collateral""",eligible_collateral,B
+Article 8,§ 23.156(a),eligible_collateral,B
+Article 8,§ 23.156(b),eligible_collateral,B
+Article 8,§ 23.156(c),eligible_collateral,B
+Article 8,§ 23.156(d),eligible_collateral,B
+Article 19,§ 23.157(a),custody,B
+Article 19,§ 23.157(b),custody,B
+Article 19,§ 23.157(c),custody,B
+Article 20,§ 23.157(a),custody,B
+Article 20,§ 23.157(b),custody,B
+Article 20,§ 23.157(c),custody,B
+Article 2,§ 23.158(a),documentation,B
+Article 2,§ 23.158(b),documentation,B
+Article 3,§ 23.158(a),documentation,B
+Article 3,§ 23.158(b),documentation,B

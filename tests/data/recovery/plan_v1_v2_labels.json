@@ -1,0 +1,33 @@
+{
+  "note": "Hand labels for the synthetic pair plan_v1.md -> plan_v2.md (written for this test set, not from any real bank).",
+  "alignment": [
+    ["Summary of the recovery plan", "Summary of the recovery plan"],
+    ["Governance", "Governance"],
+    ["Recovery indicators", "Recovery indicators"],
+    ["Recovery options", "Recovery options"],
+    ["Scenarios", "Scenarios"],
+    ["Communication plan", "Communication plan"],
+    ["Preparatory measures", "Preparatory measures"]
+  ],
+  "only_in_b": ["Playbook testing"],
+  "only_in_a": [],
+  "changes": [
+    {"kind": "threshold_changed", "key": "cet1_ratio", "category": "indicators_thresholds"},
+    {"kind": "indicator_added", "key": "tlac_mrel", "category": "indicators_thresholds"},
+    {"kind": "option_removed", "key": "securitisation", "category": "recovery_options"},
+    {"kind": "option_added", "key": "covered_bond", "category": "recovery_options"},
+    {"kind": "scenario_added", "key": "cyber", "category": "scenarios"},
+    {"kind": "scenario_added", "key": "fast_moving", "category": "scenarios"},
+    {"kind": "entity_added", "key": "Example Digital Services Ltd", "category": "structure_entities"},
+    {"kind": "responsibility_changed", "key": "chief risk officer", "category": "governance"},
+    {"kind": "figure_changed", "key": "EUR 800 million", "category": "recovery_options"},
+    {"kind": "section_added", "key": "Playbook testing", "category": "preparatory_measures"}
+  ],
+  "not_changes": ["entity_added:Chief Financial", "section_removed", "option_removed:asset_sale", "option_removed:business_sale"],
+  "checklist_brrd_plan_b": {
+    "BRRD-A(1)": "covered", "BRRD-A(2)": "missing", "BRRD-A(3)": "covered", "BRRD-A(4)": "covered",
+    "BRRD-A(5)": "partial", "BRRD-A(7)": "missing", "BRRD-A(9)": "covered", "BRRD-A(10)": "covered",
+    "BRRD-A(11)": "covered", "BRRD-A(13)": "missing", "BRRD-A(15)": "partial", "BRRD-A(17)": "covered",
+    "BRRD-A(19)": "covered", "BRRD-A(20)": "covered"
+  }
+}

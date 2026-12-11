@@ -1,0 +1,127 @@
+import json
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+
+from lblkit import validate
+from lblkit.cli import main
+from lblkit.gaps import audit
+from lblkit.gaps.calibrate import VennAbers, auc, benjamini_hochberg, conformal_pvalues
+from lblkit.gaps.cycles import round_trip, spectral_sync, triangle
+from lblkit.gaps.lattice import combination_gap, jsm_hypotheses
+from lblkit.gaps.natlog import PairView, compare
+
+TOY = Path(__file__).parent.parent / "examples" / "toy"
+
+
+def _kinds(res):
+    return {f.kind for f in res.findings}
+
+
+def test_toy_audit_finds_planted_issues():
+    res = audit(TOY / "eu.md", TOY / "us.md", TOY / "mapping.csv")
+    assert validate(json.loads(res.to_json())) == []
+    by = {(f.kind, tuple(f.source)) for f in res.findings}
+    assert ("conflict", ("eu:Article 11(7)",)) in by  # must not reuse vs may reuse
+    assert ("weak_link", ("eu:Article 11(8)",)) in by  # reconciliation linked to reporting
+    unc = {f.source[0] for f in res.findings if f.kind == "uncovered"}
+    assert {"eu:Article 11(6)", "eu:Article 11(9)"} <= unc
+    weak = next(f for f in res.findings if f.kind == "weak_link" and f.source == ["eu:Article 11(8)"])
+    assert weak.evidence["better_candidate"]["target_id"] == "us:§ 23.502(a)"
+
+
+def test_checks_switch_off():
+    res = audit(TOY / "eu.md", TOY / "us.md", TOY / "mapping.csv", checks=["uncovered"])
+    assert _kinds(res) <= {"uncovered"}
+
+
+def test_custom_similarity_and_bad_ids():
+    src = pl.DataFrame({"clause_id": ["a", "b"], "text": ["shall report trades", "shall post margin"]})
+    tgt = pl.DataFrame({"clause_id": ["x", "y"], "text": ["must report swaps", "must collect margin"]})
+    m = pl.DataFrame({"source": ["a", "zz"], "target": ["x", "y"]})
+    res = audit(src, tgt, m, similarity=np.array([[0.9, 0.1], [0.1, 0.8]]))
+    assert res.warnings and res.summary["links"] == 1
+    unc = [f for f in res.findings if f.kind == "uncovered"]
+    assert unc and unc[0].evidence["candidates"][0]["target_id"] == "y"
+
+
+def test_cli_gaps(tmp_path):
+    out = tmp_path / "r.json"
+    links = tmp_path / "links.csv"
+    rc = main(["gaps", str(TOY / "eu.md"), str(TOY / "us.md"), str(TOY / "mapping.csv"), "-o", str(out), "--links-out", str(links)])
+    assert rc == 0 and validate(json.loads(out.read_text())) == []
+    assert pl.read_csv(links).height == 7
+
+
+def test_conformal_and_bh():
+    p = conformal_pvalues([0.0, 0.5, 1.0], [0.1, 0.2, 0.3, 0.4], higher_is_stranger=False)
+    assert p[0] == 1 / 5 and p[2] == 1.0
+    q = benjamini_hochberg([0.01, 0.04, 0.03, 0.5])
+    assert np.all(q >= [0.01, 0.04, 0.03, 0.5]) and q[0] <= q[1]
+
+
+def test_venn_abers_calibrates():
+    rng = np.random.default_rng(0)
+    s = rng.uniform(size=600)
+    y = (rng.uniform(size=600) < s).astype(int)  # true P(y=1|s) = s
+    p, p0, p1 = VennAbers().fit(s[:400], y[:400]).predict(s[400:])
+    assert np.all(p0 <= p1 + 1e-12)
+    assert abs(p.mean() - y[400:].mean()) < 0.08
+    assert auc(p, y[400:]) > 0.7
+
+
+def test_fca_combination_gap():
+    ctx = [frozenset({"margin", "daily"}), frozenset({"affiliate", "threshold"}), frozenset({"margin", "affiliate"})]
+    cg = combination_gap(["margin", "affiliate", "daily"], ctx)
+    assert cg is not None and cg["covered_fraction"] == 2 / 3
+    assert combination_gap(["margin", "daily"], ctx) is None  # covered together
+    assert combination_gap(["margin", "crypto"], ctx) is None  # crypto missing entirely: plain gap, not combination
+
+
+def test_jsm_pattern_and_dead_end():
+    pos = [frozenset({"crypto", "custody", "x"}), frozenset({"crypto", "custody", "y"}), frozenset({"crypto", "z"})]
+    neg = [frozenset({"custody", "margin"}), frozenset({"crypto", "report"})]
+    hyps = jsm_hypotheses(pos, neg)
+    assert hyps[0]["attributes"] == ["crypto", "custody"] and len(hyps[0]["support"]) == 2
+    assert ["crypto", "custody"] in hyps[0]["tests"]
+
+
+def test_cycles():
+    assert round_trip([("a", "x"), ("b", "y")], [("x", "a"), ("y", "c")]) == [{"source": "b", "target": "y", "reverse_targets": ["c"]}]
+    tri = triangle([("a", "m1"), ("b", "m2")], [("m1", "c1"), ("m2", "c2")], [("a", "c1"), ("b", "c9")])
+    assert [d["target"] for d in tri["unsupported"]] == []  # c9 has no incoming middle link: not informative
+    assert {(d["source"], d["target"]) for d in tri["missing"]} == {("b", "c2")}
+
+
+def test_spectral_sync_fixes_one_bad_map():
+    rng = np.random.default_rng(1)
+    n, m = 6, 4
+    sig = [rng.permutation(n) for _ in range(m)]
+    perms = {}
+    for i in range(m):
+        for j in range(i + 1, m):
+            T = np.zeros((n, n))
+            for a in range(n):
+                T[np.where(sig[j] == sig[i][a])[0][0], a] = 1
+            perms[(i, j)] = T
+    good = perms[(0, 1)].copy()
+    bad = good[:, [1, 0, 2, 3, 4, 5]]
+    perms[(0, 1)] = bad
+    synced, flags = spectral_sync(perms, m, n)
+    assert np.array_equal(synced[(0, 1)], good)
+    assert flags[(0, 1)].sum() == 2
+
+
+def test_natlog_labels():
+    idf = {}
+    a = PairView.of("Counterparties shall exchange initial margin daily.", ["exchange", "initial", "margin", "daily"])
+    b = PairView.of("Counterparties may exchange initial margin daily.", ["exchange", "initial", "margin", "daily"])
+    assert compare(a, b, idf)["label"] == "narrower"  # must -> may
+    c = PairView.of("Counterparties shall not exchange initial margin daily.", ["exchange", "initial", "margin", "daily"])
+    assert compare(a, c, idf)["label"] == "conflict"
+    d = PairView.of("Counterparties shall exchange initial margin daily if they exceed EUR 8 billion.", ["exchange", "initial", "margin", "daily"])
+    assert compare(a, d, idf)["label"] == "narrower"  # extra condition
+    e = PairView.of("Threshold of EUR 50 million.", ["threshold"])
+    f = PairView.of("Threshold of EUR 25 million.", ["threshold"])
+    assert compare(e, f, idf)["label"] == "conflict"

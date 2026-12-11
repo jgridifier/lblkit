@@ -1,0 +1,854 @@
+[
+ {
+  "reg": "1024",
+  "old": "2011-31722",
+  "new": "2013-00740",
+  "format": "txt",
+  "seconds": 0.91,
+  "lines_old": 758,
+  "lines_new": 771,
+  "clauses_old": 758,
+  "clauses_new": 771,
+  "truth_changed": 15,
+  "tp": 15,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 0,
+  "pairs_ok": 0,
+  "pair_acc": null,
+  "notice_total": 1,
+  "notice_hit": 1,
+  "notice_identical": 1,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [],
+  "findings": 15,
+  "kinds": {
+   "obligation_added": 4,
+   "clause_added": 10,
+   "clause_deleted": 1
+  }
+ },
+ {
+  "reg": "1024",
+  "old": "2013-00740",
+  "new": "2013-01248",
+  "format": "txt",
+  "seconds": 11.77,
+  "lines_old": 771,
+  "lines_new": 1414,
+  "clauses_old": 771,
+  "clauses_new": 1414,
+  "truth_changed": 883,
+  "tp": 875,
+  "fp": 5,
+  "fn": 8,
+  "precision": 0.9943181818181818,
+  "recall": 0.9909399773499433,
+  "pairs_total": 16,
+  "pairs_ok": 16,
+  "pair_acc": 1.0,
+  "notice_total": 35,
+  "notice_hit": 33,
+  "notice_identical": 30,
+  "notice_recall": 0.9428571428571428,
+  "notice_missed": [
+   "1024-33",
+   "1024-17-m"
+  ],
+  "fn_examples": [
+   {
+    "side": "old",
+    "label": "1024-21",
+    "text": "\u00a7 1024.21 Mortgage servicing transfers.",
+    "clauses": [
+     405
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      405,
+      699
+     ]
+    ]
+   },
+   {
+    "side": "old",
+    "label": "1024-23",
+    "text": "\u00a7 1024.23 ESIGN applicability.",
+    "clauses": [
+     467
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      467,
+      347
+     ]
+    ]
+   },
+   {
+    "side": "old",
+    "label": "1024-MS2-h1-h2-p9",
+    "text": "_____________________ .",
+    "clauses": [],
+    "ops": []
+   },
+   {
+    "side": "old",
+    "label": "1024-MS2-h1-h2-p22",
+    "text": "__________.",
+    "clauses": [],
+    "ops": []
+   },
+   {
+    "side": "old",
+    "label": "1024-MS2-h1-h2-p26",
+    "text": "____________________ ]",
+    "clauses": [],
+    "ops": []
+   },
+   {
+    "side": "new",
+    "label": "1024-3",
+    "text": "\u00a7 1024.3 E-Sign applicability.",
+    "clauses": [
+     347
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      467,
+      347
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1024-33",
+    "text": "\u00a7 1024.33 Mortgage servicing transfers.",
+    "clauses": [
+     699
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      405,
+      699
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1024-38-b-4-ii-Interp",
+    "text": "Paragraph 38(b)(4)(ii).",
+    "clauses": [
+     1194
+    ],
+    "ops": [
+     [
+      "equal",
+      "fuzzy",
+      0.756,
+      675,
+      1194
+     ]
+    ]
+   }
+  ],
+  "fp_examples": [
+   {
+    "side": "old",
+    "label": "1024-6-d-1",
+    "text": "(1)"
+   },
+   {
+    "side": "old",
+    "label": "1024-6-d-1-ii",
+    "text": "(ii)"
+   },
+   {
+    "side": "new",
+    "label": "1024-D-title",
+    "text": "Appendix D to Part 1024"
+   },
+   {
+    "side": "new",
+    "label": "1024-6-d-1",
+    "text": "(1)"
+   },
+   {
+    "side": "new",
+    "label": "1024-6-d-1-ii",
+    "text": "(ii)"
+   }
+  ],
+  "pair_fail": [],
+  "findings": 1176,
+  "kinds": {
+   "deontic_shift": 3,
+   "negation_change": 9,
+   "obligation_removed": 18,
+   "obligation_added": 167,
+   "number_changed": 3,
+   "scope_changed": 6,
+   "definition_changed": 12,
+   "definition_removed": 2,
+   "definition_added": 11,
+   "text_modified": 22,
+   "clause_deleted": 37,
+   "clause_added": 518,
+   "cross_reference_changed": 1,
+   "clause_moved": 346,
+   "content_merged": 6,
+   "content_split": 9,
+   "renumbered": 5,
+   "editorial": 1
+  }
+ },
+ {
+  "reg": "1024",
+  "old": "2011-31722",
+  "new": "2013-09750",
+  "format": "txt",
+  "seconds": 0.44,
+  "lines_old": 758,
+  "lines_new": 765,
+  "clauses_old": 758,
+  "clauses_new": 765,
+  "truth_changed": 7,
+  "tp": 3,
+  "fp": 4,
+  "fn": 4,
+  "precision": 0.42857142857142855,
+  "recall": 0.42857142857142855,
+  "pairs_total": 0,
+  "pairs_ok": 0,
+  "pair_acc": null,
+  "notice_total": 1,
+  "notice_hit": 1,
+  "notice_identical": 0,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [
+   {
+    "side": "new",
+    "label": "1024-13-a",
+    "text": "(a) State laws that are inconsistent with RESPA or this part are preempted to the extent of the inconsistency. However, RESPA and these regulations do not annul",
+    "clauses": [
+     213
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      206,
+      213
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1024-13-b",
+    "text": "(b) Upon request by any person, the Bureau is authorized to determine if inconsistencies with state law exist; in doing so, the Bureau shall consult with approp",
+    "clauses": [
+     214
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      207,
+      214
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1024-13-b-1",
+    "text": "(1) The Bureau may not determine that a state law or regulation is inconsistent with any provision of RESPA or this part, if the Bureau determines that such law",
+    "clauses": [
+     215
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      208,
+      215
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1024-13-b-2",
+    "text": "(2) In determining whether provisions of state law or regulations concerning affiliated business arrangements are inconsistent with RESPA or this part, the Bure",
+    "clauses": [
+     216
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      209,
+      216
+     ]
+    ]
+   }
+  ],
+  "fp_examples": [
+   {
+    "side": "new",
+    "label": "1024-5-c-1",
+    "text": "(1) State laws that are inconsistent with RESPA or this part are preempted to the extent of the inconsistency. However, RESPA and these regulations do not annul"
+   },
+   {
+    "side": "new",
+    "label": "1024-5-c-2",
+    "text": "(2) Upon request by any person, the Bureau is authorized to determine if inconsistencies with State law exist; in doing so, the Bureau shall consult with approp"
+   },
+   {
+    "side": "new",
+    "label": "1024-5-c-2-i",
+    "text": "(i) The Bureau may not determine that a State law or regulation is inconsistent with any provision of RESPA or this part, if the Bureau determines that such law"
+   },
+   {
+    "side": "new",
+    "label": "1024-5-c-2-ii",
+    "text": "(ii) In determining whether provisions of State law or regulations concerning affiliated business arrangements are inconsistent with RESPA or this part, the Bur"
+   }
+  ],
+  "pair_fail": [],
+  "findings": 7,
+  "kinds": {
+   "clause_added": 1,
+   "content_split": 6
+  }
+ },
+ {
+  "reg": "1024",
+  "old": "2013-01248",
+  "new": "2013-15466",
+  "format": "txt",
+  "seconds": 1.86,
+  "lines_old": 1414,
+  "lines_new": 1450,
+  "clauses_old": 1414,
+  "clauses_new": 1450,
+  "truth_changed": 118,
+  "tp": 116,
+  "fp": 0,
+  "fn": 2,
+  "precision": 1.0,
+  "recall": 0.9830508474576272,
+  "pairs_total": 17,
+  "pairs_ok": 16,
+  "pair_acc": 0.9411764705882353,
+  "notice_total": 17,
+  "notice_hit": 17,
+  "notice_identical": 6,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [
+   {
+    "side": "old",
+    "label": "1024-13",
+    "text": "\u00a7 1024.13 Relation to state laws.",
+    "clauses": [
+     377
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      377,
+      366
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1024-5-c",
+    "text": "(c) Relation to State laws.",
+    "clauses": [
+     366
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      377,
+      366
+     ]
+    ]
+   }
+  ],
+  "fp_examples": [],
+  "pair_fail": [
+   {
+    "label": "1024-Subpart-A-title",
+    "old": "General",
+    "new": "General Provisions",
+    "tool_paired_to": [
+     null
+    ]
+   }
+  ],
+  "findings": 109,
+  "kinds": {
+   "deontic_shift": 1,
+   "negation_change": 2,
+   "obligation_removed": 4,
+   "obligation_added": 18,
+   "threshold_changed": 1,
+   "number_changed": 1,
+   "scope_changed": 2,
+   "clause_deleted": 7,
+   "clause_added": 35,
+   "text_modified": 11,
+   "cross_reference_changed": 2,
+   "heading_changed": 1,
+   "clause_moved": 9,
+   "content_merged": 6,
+   "content_split": 2,
+   "renumbered": 7
+  }
+ },
+ {
+  "reg": "1024",
+  "old": "2013-01248",
+  "new": "2013-16962_20140110",
+  "format": "txt",
+  "seconds": 0.6,
+  "lines_old": 1414,
+  "lines_new": 1419,
+  "clauses_old": 1414,
+  "clauses_new": 1419,
+  "truth_changed": 11,
+  "tp": 9,
+  "fp": 0,
+  "fn": 2,
+  "precision": 1.0,
+  "recall": 0.8181818181818182,
+  "pairs_total": 1,
+  "pairs_ok": 0,
+  "pair_acc": 0.0,
+  "notice_total": 3,
+  "notice_hit": 2,
+  "notice_identical": 0,
+  "notice_recall": 0.6666666666666666,
+  "notice_missed": [
+   "1024-5-c"
+  ],
+  "fn_examples": [
+   {
+    "side": "old",
+    "label": "1024-13",
+    "text": "\u00a7 1024.13 Relation to state laws.",
+    "clauses": [
+     377
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      377,
+      366
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1024-5-c",
+    "text": "(c) Relation to State laws.",
+    "clauses": [
+     366
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      377,
+      366
+     ]
+    ]
+   }
+  ],
+  "fp_examples": [],
+  "pair_fail": [
+   {
+    "label": "1024-Subpart-A-title",
+    "old": "General",
+    "new": "General Provisions",
+    "tool_paired_to": [
+     null
+    ]
+   }
+  ],
+  "findings": 16,
+  "kinds": {
+   "clause_deleted": 1,
+   "clause_added": 6,
+   "cross_reference_changed": 1,
+   "clause_moved": 6,
+   "renumbered": 2
+  }
+ },
+ {
+  "reg": "1024",
+  "old": "2013-24521",
+  "new": "2013-28210",
+  "format": "txt",
+  "seconds": 2.12,
+  "lines_old": 1458,
+  "lines_new": 1458,
+  "clauses_old": 1458,
+  "clauses_new": 1458,
+  "truth_changed": 122,
+  "tp": 122,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 26,
+  "pairs_ok": 25,
+  "pair_acc": 0.9615384615384616,
+  "notice_total": 14,
+  "notice_hit": 14,
+  "notice_identical": 7,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [
+   {
+    "label": "1024-41-b-3-Interp",
+    "old": "41(b)(3) Determining Protections.",
+    "new": "41(b)(3) Timelines.",
+    "tool_paired_to": [
+     null
+    ]
+   }
+  ],
+  "findings": 87,
+  "kinds": {
+   "deontic_shift": 1,
+   "negation_change": 5,
+   "obligation_removed": 10,
+   "obligation_added": 11,
+   "threshold_changed": 2,
+   "number_changed": 4,
+   "scope_changed": 2,
+   "clause_deleted": 5,
+   "clause_added": 15,
+   "text_modified": 11,
+   "cross_reference_changed": 2,
+   "content_merged": 8,
+   "content_split": 1,
+   "renumbered": 4,
+   "editorial": 6
+  }
+ },
+ {
+  "reg": "1024",
+  "old": "2013-28210",
+  "new": "2015-01321",
+  "format": "txt",
+  "seconds": 0.79,
+  "lines_old": 1458,
+  "lines_new": 1458,
+  "clauses_old": 1458,
+  "clauses_new": 1458,
+  "truth_changed": 2,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 1,
+  "pairs_ok": 1,
+  "pair_acc": 1.0,
+  "notice_total": 1,
+  "notice_hit": 1,
+  "notice_identical": 0,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [],
+  "findings": 1,
+  "kinds": {
+   "number_changed": 1
+  }
+ },
+ {
+  "reg": "1024",
+  "old": "2015-01321",
+  "new": "2015-18239",
+  "format": "txt",
+  "seconds": 0.73,
+  "lines_old": 1458,
+  "lines_new": 1458,
+  "clauses_old": 1458,
+  "clauses_new": 1458,
+  "truth_changed": 0,
+  "tp": 0,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 0,
+  "pairs_ok": 0,
+  "pair_acc": null,
+  "notice_total": 0,
+  "notice_hit": 0,
+  "notice_identical": 0,
+  "notice_recall": null,
+  "notice_missed": [],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [],
+  "findings": 0,
+  "kinds": {}
+ },
+ {
+  "reg": "1024",
+  "old": "2015-18239",
+  "new": "2016-18901_20171019",
+  "format": "txt",
+  "seconds": 5.45,
+  "lines_old": 1458,
+  "lines_new": 1615,
+  "clauses_old": 1458,
+  "clauses_new": 1615,
+  "truth_changed": 329,
+  "tp": 328,
+  "fp": 1,
+  "fn": 1,
+  "precision": 0.9969604863221885,
+  "recall": 0.9969604863221885,
+  "pairs_total": 33,
+  "pairs_ok": 31,
+  "pair_acc": 0.9393939393939394,
+  "notice_total": 67,
+  "notice_hit": 67,
+  "notice_identical": 2,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [
+   {
+    "side": "new",
+    "label": "1024-37-e-2-vi",
+    "text": "(vi) A statement that:",
+    "clauses": [
+     878
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      879,
+      878
+     ]
+    ]
+   }
+  ],
+  "fp_examples": [
+   {
+    "side": "new",
+    "label": "1024-37-c-2-v",
+    "text": "(v) A statement that:"
+   }
+  ],
+  "pair_fail": [
+   {
+    "label": "1024-MS-3(B)",
+    "old": "MS-3(B)\u2014 Model Form for Force-Placed Insurance Notice Containing Information Required By \u00a7 1024.37(d)(2)(i)",
+    "new": "MS-3(B)\u2014Model Form for Force-Placed Insurance Notice Containing Information Required By \u00a7 1024.37(d)(2)(i)",
+    "tool_paired_to": [
+     null
+    ]
+   },
+   {
+    "label": "1024-MS-3(C)",
+    "old": "MS-3(C)\u2014 Model Form for Force-Placed Insurance Notice Containing Information Required By \u00a7 1024.37(d)(2)(ii)",
+    "new": "MS-3(C)\u2014Model Form for Force-Placed Insurance Notice Containing Information Required By \u00a7 1024.37(d)(2)(ii)",
+    "tool_paired_to": [
+     null
+    ]
+   }
+  ],
+  "findings": 277,
+  "kinds": {
+   "deontic_shift": 3,
+   "negation_change": 17,
+   "obligation_removed": 11,
+   "obligation_added": 78,
+   "threshold_changed": 2,
+   "number_changed": 2,
+   "scope_changed": 6,
+   "definition_added": 1,
+   "clause_deleted": 15,
+   "clause_added": 95,
+   "text_modified": 16,
+   "cross_reference_changed": 4,
+   "content_merged": 1,
+   "content_split": 13,
+   "renumbered": 8,
+   "editorial": 4,
+   "resegmented": 1
+  }
+ },
+ {
+  "reg": "1024",
+  "old": "2015-18239",
+  "new": "2016-18901_20180419",
+  "format": "txt",
+  "seconds": 6.59,
+  "lines_old": 1458,
+  "lines_new": 1650,
+  "clauses_old": 1458,
+  "clauses_new": 1650,
+  "truth_changed": 364,
+  "tp": 363,
+  "fp": 3,
+  "fn": 1,
+  "precision": 0.9918032786885246,
+  "recall": 0.9972527472527473,
+  "pairs_total": 33,
+  "pairs_ok": 31,
+  "pair_acc": 0.9393939393939394,
+  "notice_total": 13,
+  "notice_hit": 13,
+  "notice_identical": 0,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [
+   {
+    "side": "new",
+    "label": "1024-37-e-2-vi",
+    "text": "(vi) A statement that:",
+    "clauses": [
+     910
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      879,
+      910
+     ]
+    ]
+   }
+  ],
+  "fp_examples": [
+   {
+    "side": "old",
+    "label": "1024-6-d-1",
+    "text": "(1)"
+   },
+   {
+    "side": "new",
+    "label": "1024-37-c-2-v",
+    "text": "(v) A statement that:"
+   },
+   {
+    "side": "new",
+    "label": "1024-38-b-1-vi",
+    "text": "(vi)"
+   }
+  ],
+  "pair_fail": [
+   {
+    "label": "1024-MS-3(B)",
+    "old": "MS-3(B)\u2014 Model Form for Force-Placed Insurance Notice Containing Information Required By \u00a7 1024.37(d)(2)(i)",
+    "new": "MS-3(B)\u2014Model Form for Force-Placed Insurance Notice Containing Information Required By \u00a7 1024.37(d)(2)(i)",
+    "tool_paired_to": [
+     null
+    ]
+   },
+   {
+    "label": "1024-MS-3(C)",
+    "old": "MS-3(C)\u2014 Model Form for Force-Placed Insurance Notice Containing Information Required By \u00a7 1024.37(d)(2)(ii)",
+    "new": "MS-3(C)\u2014Model Form for Force-Placed Insurance Notice Containing Information Required By \u00a7 1024.37(d)(2)(ii)",
+    "tool_paired_to": [
+     null
+    ]
+   }
+  ],
+  "findings": 314,
+  "kinds": {
+   "deontic_shift": 3,
+   "negation_change": 17,
+   "obligation_removed": 11,
+   "obligation_added": 88,
+   "threshold_changed": 2,
+   "number_changed": 2,
+   "scope_changed": 6,
+   "definition_added": 3,
+   "clause_deleted": 16,
+   "clause_added": 119,
+   "text_modified": 16,
+   "cross_reference_changed": 4,
+   "content_merged": 1,
+   "content_split": 13,
+   "renumbered": 8,
+   "editorial": 4,
+   "resegmented": 1
+  }
+ },
+ {
+  "reg": "1024",
+  "old": "2017-13796",
+  "new": "2017-21912",
+  "format": "txt",
+  "seconds": 0.65,
+  "lines_old": 1652,
+  "lines_new": 1652,
+  "clauses_old": 1652,
+  "clauses_new": 1652,
+  "truth_changed": 2,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 0,
+  "pairs_ok": 0,
+  "pair_acc": null,
+  "notice_total": 1,
+  "notice_hit": 1,
+  "notice_identical": 0,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [],
+  "findings": 1,
+  "kinds": {
+   "negation_change": 1
+  }
+ }
+]

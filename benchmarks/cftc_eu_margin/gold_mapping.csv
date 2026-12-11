@@ -1,0 +1,297 @@
+source_id,target_id,element
+eu:Article 2(2),us:§ 23.158(b)(1),documentation
+eu:Article 2(2)(a),us:§ 23.158(a),documentation
+eu:Article 2(2)(b),us:§ 23.158(a),documentation
+eu:Article 2(2)(c),us:§ 23.158(a),documentation
+eu:Article 2(2)(d),us:§ 23.158(b)(1),documentation
+eu:Article 2(2)(e),us:§ 23.158(b)(2),documentation
+eu:Article 2(2)(f),us:§ 23.158(a),documentation
+eu:Article 2(2)(g),us:§ 23.158(a),documentation
+eu:Article 2(2)(h),us:§ 23.158(a),documentation
+eu:Article 2(2)(i),us:§ 23.158(b)(3),documentation
+eu:Article 2(2)(j),us:§ 23.158(a),documentation
+eu:Article 2(2) ¶1,us:§ 23.158(a),documentation
+eu:Article 2(2)(a)#2,us:§ 23.158(b)(2),documentation
+eu:Article 2(2)(b)#2,us:§ 23.158(a),documentation
+eu:Article 2(2)(c)#2,us:§ 23.158(a),documentation
+eu:Article 2(2)(d)#2,us:§ 23.158(b)(1),documentation
+eu:Article 2(2)(e)#2,us:§ 23.158(a),documentation
+eu:Article 2(2)(f)#2,us:§ 23.158(a),documentation
+eu:Article 2(2)(g)#2,us:§ 23.158(a),documentation
+eu:Article 2(6),us:§ 23.154(b)(7)(i),model_approval
+eu:Article 3 ¶1,us:§ 23.158(a),documentation
+eu:Article 3(a),us:§ 23.158(a),documentation
+eu:Article 3(b),us:§ 23.158(a),documentation
+eu:Article 3(c),us:§ 23.158(a),documentation
+eu:Article 3(d),us:§ 23.158(b)(3),documentation
+eu:Article 3(e),us:§ 23.158(b)(3),documentation
+eu:Article 3(f),us:§ 23.158(b)(3),documentation
+eu:Article 3(g),us:§ 23.158(a),documentation
+eu:Article 3(h),us:§ 23.158(a),documentation
+eu:Article 3(i),us:§ 23.158(a),documentation
+eu:Article 4(1),us:§ 23.156(a)(1),eligible_collateral
+eu:Article 4(1)(a),us:§ 23.156(b)(2)(i)(A),eligible_collateral
+eu:Article 4(1)(b),us:§ 23.156(a)(1)(x),eligible_collateral
+eu:Article 4(1)(c),us:§ 23.156(a)(1)(iv),eligible_collateral
+eu:Article 4(1)(d),us:§ 23.156(a)(1)(v),eligible_collateral
+eu:Article 4(1)(e),us:§ 23.156(a)(1)(v),eligible_collateral
+eu:Article 4(1)(f),us:§ 23.156(a)(1)(v),eligible_collateral
+eu:Article 4(1)(g),us:§ 23.156(a)(2),eligible_collateral
+eu:Article 4(1)(h),us:§ 23.156(a)(1)(vi),eligible_collateral
+eu:Article 4(1)(i),us:§ 23.156(a)(1)(vi),eligible_collateral
+eu:Article 4(1)(j),us:§ 23.156(a)(1)(iv),eligible_collateral
+eu:Article 4(1)(k),us:§ 23.156(a)(1)(v),eligible_collateral
+eu:Article 4(1)(l),us:§ 23.156(a)(1)(v),eligible_collateral
+eu:Article 4(1)(m),us:§ 23.156(a)(1)(v),eligible_collateral
+eu:Article 4(1)(n),us:§ 23.156(a) ¶1,eligible_collateral
+eu:Article 4(1)(o),us:§ 23.156(a)(1)(iv),eligible_collateral
+eu:Article 4(1)(p),us:§ 23.156(a)(1)(viii)(A),eligible_collateral
+eu:Article 4(1)(q),us:§ 23.156(a)(1)(viii)(A),eligible_collateral
+eu:Article 4(1)(r),us:§ 23.156(a)(2)(i),eligible_collateral
+eu:Article 4(2),us:§ 23.156(a)(3)(ii),eligible_collateral
+eu:Article 4(2)(a),us:§ 23.156(a)(2),eligible_collateral
+eu:Article 4(2)(b),us:§ 23.156(a)(2),eligible_collateral
+eu:Article 4(2)(c),us:§ 23.156(a)(3)(i),eligible_collateral
+eu:Article 5(1),us:§ 23.156(b)(1),eligible_collateral
+eu:Article 5(1)(a),us:§ 23.156(a)(1)(iii),eligible_collateral
+eu:Article 5(1)(b),us:§ 23.156(b)(1),eligible_collateral
+eu:Article 5(1)(c),us:§ 23.156(a)(1)(iv),eligible_collateral
+eu:Article 5(1) ¶1,us:§ 23.156(a)(1)(ix),eligible_collateral
+eu:Article 5(1) ¶2,us:§ 23.156(a)(1)(ix),eligible_collateral
+eu:Article 5(2),us:§ 23.156(b)(1),eligible_collateral
+eu:Article 5(2) ¶1,us:§ 23.156(a)(1)(vii),eligible_collateral
+eu:Article 5(3),us:§ 23.156(b)(1),eligible_collateral
+eu:Article 6(1),us:§ 23.156(b)(2)(i)(A),eligible_collateral
+eu:Article 6(1)(a),us:§ 23.156(b)(1)(ii),eligible_collateral
+eu:Article 6(1)(b),us:§ 23.156(a)(3)(i)(A),eligible_collateral
+eu:Article 6(1)(c),us:§ 23.156(a)(1)(iii),eligible_collateral
+eu:Article 6(2),us:§ 23.156(a)(2),eligible_collateral
+eu:Article 6(3),us:§ 23.156(b)(1),eligible_collateral
+eu:Article 6(4),us:§ 23.156(b)(1),eligible_collateral
+eu:Article 6(5),us:§ 23.156(b)(1),eligible_collateral
+eu:Article 6(6),us:§ 23.156(a)(3)(i),eligible_collateral
+eu:Article 7(1),us:§ 23.156(a)(3)(i),eligible_collateral
+eu:Article 7(2),us:§ 23.156(b)(2)(i)(A),eligible_collateral
+eu:Article 7(3),us:§ 23.156(b)(1),eligible_collateral
+eu:Article 7(3)(a),us:§ 23.156(a)(2),eligible_collateral
+eu:Article 7(3)(b),us:§ 23.156(a)(2),eligible_collateral
+eu:Article 7(4),us:§ 23.156(a)(3)(i)(B),eligible_collateral
+eu:Article 7(4)(a),us:§ 23.156(a)(3)(i),eligible_collateral
+eu:Article 7(4)(b),us:§ 23.156(a)(3)(i),eligible_collateral
+eu:Article 7(4)(c),us:§ 23.156(b)(2)(i)(B),eligible_collateral
+eu:Article 7(4)(d),us:§ 23.156(a)(3),eligible_collateral
+eu:Article 7(5),us:§ 23.156(a)(1),eligible_collateral
+eu:Article 8(1),us:§ 23.156(a),eligible_collateral
+eu:Article 8(1)(a),us:§ 23.156(a)(2),eligible_collateral
+eu:Article 8(1)(b),us:§ 23.156(a)(2),eligible_collateral
+eu:Article 8(1) ¶1,us:§ 23.156(a)(1)(ix),eligible_collateral
+eu:Article 8(2),us:§ 23.156(a),eligible_collateral
+eu:Article 8(2)(a),us:§ 23.156(a),eligible_collateral
+eu:Article 8(2)(b),us:§ 23.156(a),eligible_collateral
+eu:Article 8(3),us:§ 23.156(a)(1),eligible_collateral
+eu:Article 8(3)(a),us:§ 23.156(a)(2)(ii),eligible_collateral
+eu:Article 8(3)(b),us:§ 23.156(a)(2)(ii),eligible_collateral
+eu:Article 8(3)(c),us:§ 23.156(b)(2)(i),eligible_collateral
+eu:Article 8(4),us:§ 23.156(a),eligible_collateral
+eu:Article 8(5),us:§ 23.156(a),eligible_collateral
+eu:Article 8(6),us:§ 23.156(b)(1)(ii),eligible_collateral
+eu:Article 8(7),us:§ 23.156(a),eligible_collateral
+eu:Article 8(8),us:§ 23.156(a),eligible_collateral
+eu:Article 9(1),us:§ 23.155(a)(1),vm_calculation
+eu:Article 9(1),us:§ 23.153(a),timing
+eu:Article 9(2),us:§ 23.155(a)(1),vm_calculation
+eu:Article 9(2),us:§ 23.152(a)(1),timing
+eu:Article 9(2)(a),us:§ 23.155(a)(1),vm_calculation
+eu:Article 9(2)(a),us:§ 23.152(a),timing
+eu:Article 9(2)(b),us:§ 23.153(d)(1),vm_calculation
+eu:Article 9(2)(b),us:§ 23.153(b),timing
+eu:Article 9(2)(c),us:§ 23.153(e)(2)(i),vm_calculation
+eu:Article 9(2)(d),us:§ 23.153(e)(2)(i),vm_calculation
+eu:Article 9(2)(d),us:§ 23.152(a)(1),timing
+eu:Article 9(2)(e),us:§ 23.155(a),vm_calculation
+eu:Article 9(2)(e),us:§ 23.153(b),timing
+eu:Article 9(3),us:§ 23.155(a),vm_calculation
+eu:Article 9(3),us:§ 23.153(a),timing
+eu:Article 9(3)(a),us:§ 23.155(a),vm_calculation
+eu:Article 9(3)(a),us:§ 23.153(b),timing
+eu:Article 9(3)(b),us:§ 23.155(a),vm_calculation
+eu:Article 9(3)(b),us:§ 23.152(a)(1),timing
+eu:Article 10 ¶1,us:§ 23.153(e)(2)(i),vm_calculation
+eu:Article 11(1),us:§ 23.154(a)(1),im_calculation
+eu:Article 12(1),us:§ 23.153(a),timing
+eu:Article 12(1)(a),us:§ 23.153(b),timing
+eu:Article 12(1)(b),us:§ 23.153(b),timing
+eu:Article 12(2),us:§ 23.152(a),timing
+eu:Article 12(2)(a),us:§ 23.152(a),timing
+eu:Article 12(2)(b),us:§ 23.152(a),timing
+eu:Article 12(2) ¶1,us:§ 23.153(a),timing
+eu:Article 12(3),us:§ 23.153(d)(1),vm_calculation
+eu:Article 12(3),us:§ 23.153(a),timing
+eu:Article 13(2),us:§ 23.153(b),timing
+eu:Article 13(3),us:§ 23.154(a)(1),im_calculation
+eu:Article 13(3),us:§ 23.152(a)(1),timing
+eu:Article 14(1),us:§ 23.154(a)(1)(i),im_calculation
+eu:Article 14(2),us:§ 23.154(a)(1)(i),im_calculation
+eu:Article 14(2)(a),us:§ 23.154(b)(2)(iv),im_calculation
+eu:Article 14(2)(b),us:§ 23.154(b)(2)(iii),im_calculation
+eu:Article 14(2)(c),us:§ 23.154(b)(2)(iii),im_calculation
+eu:Article 14(2)(d),us:§ 23.154(b)(2)(iii),im_calculation
+eu:Article 14(2)(e),us:§ 23.154(b)(2)(iii),im_calculation
+eu:Article 14(2)(f),us:§ 23.154(b)(2)(ix),im_calculation
+eu:Article 14(2)(g),us:§ 23.154(b)(2)(xiv),im_calculation
+eu:Article 14(2)(h),us:§ 23.154(b)(2)(i),im_calculation
+eu:Article 14(2)(i),us:§ 23.154(b)(2)(iii),im_calculation
+eu:Article 14(2)(j),us:§ 23.154(b)(2)(iii),im_calculation
+eu:Article 14(2)(k),us:§ 23.154(b)(2),im_calculation
+eu:Article 14(3),us:§ 23.154(b)(2)(xiii),im_calculation
+eu:Article 14(4),us:§ 23.154(c),im_calculation
+eu:Article 14(5),us:§ 23.154(b)(2),im_calculation
+eu:Article 14(6),us:§ 23.154(b)(2)(xii),im_calculation
+eu:Article 14(7),us:§ 23.154(b)(2)(xiv),im_calculation
+eu:Article 14(8),us:§ 23.154(b)(2)(iii),im_calculation
+eu:Article 15(1),us:§ 23.154(b)(2)(i),im_calculation
+eu:Article 16(1),us:§ 23.154(b)(2)(ii),im_calculation
+eu:Article 16(2),us:§ 23.154(b)(2)(xiii),im_calculation
+eu:Article 17(1),us:§ 23.154(b)(2)(v),im_calculation
+eu:Article 17(2),us:§ 23.154(b)(2)(v),im_calculation
+eu:Article 17(2)(a),us:§ 23.154(c) ¶1,im_calculation
+eu:Article 17(2)(b),us:§ 23.154(b)(2)(iii),im_calculation
+eu:Article 17(2)(c),us:§ 23.154(c) ¶1,im_calculation
+eu:Article 17(2)(d),us:§ 23.154(b)(2)(iii),im_calculation
+eu:Article 17(2)(e),us:§ 23.152(d)(2),im_calculation
+eu:Article 19(1),us:§ 23.157(a),custody
+eu:Article 19(1)(a),us:§ 23.157(c)(1),custody
+eu:Article 19(1)(b),us:§ 23.157(c)(3),custody
+eu:Article 19(1)(c),us:§ 23.157(c)(1),custody
+eu:Article 19(1)(d),us:§ 23.157(b),custody
+eu:Article 19(1)(e),us:§ 23.157(b),custody
+eu:Article 19(1)(f),us:§ 23.157(c)(2),custody
+eu:Article 19(1)(g),us:§ 23.157(b),custody
+eu:Article 19(1)(h),us:§ 23.157(c)(1),custody
+eu:Article 19(1)(i),us:§ 23.157(c)(3),custody
+eu:Article 19(2),us:§ 23.157(a),custody
+eu:Article 19(2)(a),us:§ 23.157(c),custody
+eu:Article 19(2)(b),us:§ 23.157(c)(3)(i),custody
+eu:Article 19(2)(c),us:§ 23.157(c)(3)(i),custody
+eu:Article 19(3),us:§ 23.157(b),custody
+eu:Article 19(3)(a),us:§ 23.157(c)(3),custody
+eu:Article 19(3)(b),us:§ 23.157(c)(2),custody
+eu:Article 19(4),us:§ 23.157(c)(1),custody
+eu:Article 19(4)(a),us:§ 23.157(b),custody
+eu:Article 19(4)(b),us:§ 23.157(a),custody
+eu:Article 19(4)(c),us:§ 23.157(c)(1),custody
+eu:Article 19(5),us:§ 23.157(c)(3),custody
+eu:Article 19(6),us:§ 23.157(c)(3),custody
+eu:Article 19(7),us:§ 23.157(c)(2),custody
+eu:Article 19(8),us:§ 23.157(c),custody
+eu:Article 20(1),us:§ 23.157(b),custody
+eu:Article 20(2),us:§ 23.157(c)(3),custody
+eu:Article 21(1),us:§ 23.156(a)(3)(ii),eligible_collateral
+eu:Article 21(2),us:§ 23.156(a)(3)(i),eligible_collateral
+eu:Article 22(1),us:§ 23.156(a)(3)(ii),eligible_collateral
+eu:Article 22(2),us:§ 23.156(c),eligible_collateral
+eu:Article 22(3),us:§ 23.156(a)(3),eligible_collateral
+eu:Article 22(4),us:§ 23.156(c),eligible_collateral
+eu:Article 22(5),us:§ 23.156(a)(1),eligible_collateral
+eu:Article 22(5)(a),us:§ 23.156(a)(3)(i),eligible_collateral
+eu:Article 22(5)(b),us:§ 23.156(a)(3),eligible_collateral
+eu:Article 22(5)(c),"us:§ 23.151 ""Eligible collateral""",eligible_collateral
+eu:Article 22(5)(d),"us:§ 23.151 ""Eligible collateral""",eligible_collateral
+eu:Article 22(5)(e),"us:§ 23.151 ""Eligible collateral""",eligible_collateral
+eu:Article 22(6),us:§ 23.156(b)(2)(i)(B),eligible_collateral
+eu:Article 23 ¶1,"us:§ 23.151 ""Financial end user""(1)(ii)",entities
+eu:Article 24 ¶1,"us:§ 23.151 ""Covered counterparty""",entities
+eu:Article 24(a),us:§ 23.150(b),entities
+eu:Article 24(b),"us:§ 23.151 ""Financial end user""(2)(iv)",entities
+eu:Article 25(1),"us:§ 23.151 ""Minimum transfer amount""",minimum_transfer
+eu:Article 27 ¶1,"us:§ 23.151 ""Cross-currency swap""",products
+eu:Article 27(a),"us:§ 23.151 ""Foreign exchange forward""",products
+eu:Article 27(b),"us:§ 23.151 ""Cross-currency swap""",products
+eu:Article 27(c),"us:§ 23.151 ""Cross-currency swap""",products
+eu:Article 28(1),us:§ 23.153(a),entities
+eu:Article 28(1) ¶1,us:§ 23.152(a)(1),entities
+eu:Article 28(2),"us:§ 23.151 ""Financial end user""(2)(v)",entities
+eu:Article 28(3),"us:§ 23.151 ""Financial end user""(1)(vii)",entities
+eu:Article 28(3)(a),"us:§ 23.151 ""Financial end user""(1)(viii)",entities
+eu:Article 28(3)(b),"us:§ 23.151 ""Financial end user""(1)(xi)",entities
+eu:Article 29(1),us:§ 23.154(a)(3),im_threshold
+eu:Article 29(1)(a),"us:§ 23.151 ""Initial margin threshold amount""",im_threshold
+eu:Article 29(1)(b),"us:§ 23.151 ""Initial margin threshold amount""",im_threshold
+eu:Article 29(1)(c),"us:§ 23.151 ""Initial margin threshold amount""",im_threshold
+eu:Article 30(1),"us:§ 23.151 ""Cross-currency swap""",products
+eu:Article 30(1)(a),"us:§ 23.151 ""Cross-currency swap""",products
+eu:Article 30(1)(b),"us:§ 23.151 ""Cross-currency swap""",products
+eu:Article 30(2),"us:§ 23.151 ""Cross-currency swap""",products
+eu:Article 30(2)(a),"us:§ 23.151 ""Cross-currency swap""",products
+eu:Article 30(2)(b),"us:§ 23.151 ""Cross-currency swap""",products
+eu:Article 30(2)(c),"us:§ 23.151 ""Uncleared swap""",products
+eu:Article 30(2)(d),"us:§ 23.151 ""Cross-currency swap""",products
+eu:Article 30(2)(e),"us:§ 23.151 ""Cross-currency swap""",products
+eu:Article 30(2)(f),"us:§ 23.151 ""Cross-currency swap""",products
+eu:Article 30(2)(g),"us:§ 23.151 ""Cross-currency swap""",products
+eu:Article 32(1),us:§ 23.159(c)(2),inter_affiliate
+eu:Article 32(1)(a),us:§ 23.159(a)(1),inter_affiliate
+eu:Article 32(1)(b),"us:§ 23.151 ""Margin affiliate""",inter_affiliate
+eu:Article 32(2),us:§ 23.159(a)(1),inter_affiliate
+eu:Article 32(3),us:§ 23.159(a)(1)(ii),inter_affiliate
+eu:Article 32(4),us:§ 23.159(a)(1)(ii),inter_affiliate
+eu:Article 32(4)(a),"us:§ 23.151 ""Margin affiliate""",inter_affiliate
+eu:Article 32(4)(b),"us:§ 23.151 ""Margin affiliate""",inter_affiliate
+eu:Article 32(5),us:§ 23.159(a)(1)(ii),inter_affiliate
+eu:Article 32(5)(a),us:§ 23.159(a)(1),inter_affiliate
+eu:Article 32(5)(b),us:§ 23.159(a)(1),inter_affiliate
+eu:Article 32(6),us:§ 23.159(a)(1),inter_affiliate
+eu:Article 32(7),us:§ 23.159(c)(2)(i),inter_affiliate
+eu:Article 32(8),us:§ 23.159(a)(1)(ii),inter_affiliate
+eu:Article 32(9),us:§ 23.159(c)(2)(i),inter_affiliate
+eu:Article 32(10),us:§ 23.159(a)(1),inter_affiliate
+eu:Article 32(11),"us:§ 23.151 ""Margin affiliate""(1)",inter_affiliate
+eu:Article 33 ¶1,"us:§ 23.151 ""Margin affiliate""(2)",inter_affiliate
+eu:Article 33(a),"us:§ 23.151 ""Margin affiliate""",inter_affiliate
+eu:Article 33(b),us:§ 23.159(c)(2)(i),inter_affiliate
+eu:Article 33(c),"us:§ 23.151 ""Margin affiliate""(2)",inter_affiliate
+eu:Article 33(d),"us:§ 23.151 ""Margin affiliate""(2)",inter_affiliate
+eu:Article 33(e),us:§ 23.159(a)(2)(i),inter_affiliate
+eu:Article 36(1),us:§ 23.159(c)(2),inter_affiliate
+eu:Article 36(1)(a),"us:§ 23.151 ""Margin affiliate""(1)(iii)",inter_affiliate
+eu:Article 36(1)(b),"us:§ 23.151 ""Margin affiliate""(1)(iii)",inter_affiliate
+eu:Article 36(1)(c),"us:§ 23.151 ""Margin affiliate""(1)(iii)",inter_affiliate
+eu:Article 36(1)(d),"us:§ 23.151 ""Margin affiliate""(1)(iii)",inter_affiliate
+eu:Article 36(1)(e),"us:§ 23.151 ""Margin affiliate""(1)(iii)",inter_affiliate
+eu:Article 36(2),us:§ 23.159(a)(1),inter_affiliate
+eu:Article 36(2)(a),us:§ 23.159(c)(1),inter_affiliate
+eu:Article 36(2)(b),us:§ 23.159(a)(1)(ii),inter_affiliate
+eu:Article 36(3),us:§ 23.159(a)(1),inter_affiliate
+eu:Article 36(3)(a),us:§ 23.159(c)(2)(ii),inter_affiliate
+eu:Article 36(3)(b),us:§ 23.159(c)(2)(i),inter_affiliate
+eu:Article 36(3)(c),"us:§ 23.151 ""Margin affiliate""(1)(ii)",inter_affiliate
+eu:Article 36(3)(d),"us:§ 23.151 ""Margin affiliate""(1)(iii)",inter_affiliate
+eu:Article 36(3)(e),us:§ 23.159(a)(1)(i),inter_affiliate
+eu:Article 36(3)(f),"us:§ 23.151 ""Margin affiliate""(1)(iii)",inter_affiliate
+eu:Article 37(1),us:§ 23.159(c)(2),inter_affiliate
+eu:Article 37(1)(a),"us:§ 23.151 ""Margin affiliate""(1)(iii)",inter_affiliate
+eu:Article 37(1)(b),"us:§ 23.151 ""Margin affiliate""",inter_affiliate
+eu:Article 37(2),us:§ 23.159(c),inter_affiliate
+eu:Article 37(2)(a),us:§ 23.159(c)(2)(iii),inter_affiliate
+eu:Article 37(2)(b),"us:§ 23.151 ""Margin affiliate""(2)",inter_affiliate
+eu:Annex I ¶1,us:§ 23.156(a)(3)(i)(B),eligible_collateral
+eu:Annex I ¶2,us:§ 23.156(a)(3)(i)(B),eligible_collateral
+eu:Annex II(1),us:§ 23.156(a)(3),eligible_collateral
+eu:Annex II(2),us:§ 23.156(a)(3),eligible_collateral
+eu:Annex II(2) ¶1,us:§ 23.156(a)(3),eligible_collateral
+eu:Annex II(2) ¶2,us:§ 23.156(a)(3),eligible_collateral
+eu:Annex II(3),us:§ 23.156(a)(1)(x),eligible_collateral
+eu:Annex II(4),us:§ 23.156(a)(3),eligible_collateral
+eu:Annex II(5),us:§ 23.156(b),eligible_collateral
+eu:Annex II(6),us:§ 23.156(b),eligible_collateral
+eu:Annex II(7),us:§ 23.156(a)(3)(i)(A),eligible_collateral
+eu:Annex IV(1),us:§ 23.154(c)(2)(ii)(A),im_calculation
+eu:Annex IV(1) ¶1,us:§ 23.154(c) ¶1,im_calculation
+eu:Annex IV(2),us:§ 23.154(c)(2)(ii)(A),im_calculation
+eu:Annex IV(3),us:§ 23.154(b)(2)(ii),im_calculation
+eu:Annex IV(3)(a),us:§ 23.154(b)(2)(iv),im_calculation
+eu:Annex IV(3)(b),us:§ 23.154(b)(2)(vii),im_calculation
+eu:Annex IV(3)(c),us:§ 23.154(c)(2)(ii)(B),im_calculation
+eu:Annex IV(3)(d),us:§ 23.154(c)(2)(ii)(D),im_calculation
+eu:Annex IV(3)(e),us:§ 23.154(c)(2)(ii)(C),im_calculation
+eu:Annex IV(3)(f),us:§ 23.154(c)(2)(ii)(A),im_calculation

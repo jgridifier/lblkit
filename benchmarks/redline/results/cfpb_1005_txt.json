@@ -1,0 +1,1024 @@
+[
+ {
+  "reg": "1005",
+  "old": "2012-1728",
+  "new": "2012-16245",
+  "format": "txt",
+  "seconds": 2.9,
+  "lines_old": 1724,
+  "lines_new": 1593,
+  "clauses_old": 1724,
+  "clauses_new": 1593,
+  "truth_changed": 185,
+  "tp": 185,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 2,
+  "pairs_ok": 2,
+  "pair_acc": 1.0,
+  "notice_total": 6,
+  "notice_hit": 6,
+  "notice_identical": 6,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [],
+  "findings": 183,
+  "kinds": {
+   "obligation_removed": 3,
+   "number_changed": 2,
+   "clause_deleted": 140,
+   "clause_added": 17,
+   "content_merged": 13,
+   "content_split": 8
+  }
+ },
+ {
+  "reg": "1005",
+  "old": "2013-06861",
+  "new": "2012-1728",
+  "format": "txt",
+  "seconds": 6.93,
+  "lines_old": 1139,
+  "lines_new": 1724,
+  "clauses_old": 1139,
+  "clauses_new": 1724,
+  "truth_changed": 593,
+  "tp": 593,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 4,
+  "pairs_ok": 4,
+  "pair_acc": 1.0,
+  "notice_total": 20,
+  "notice_hit": 20,
+  "notice_identical": 0,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [],
+  "findings": 589,
+  "kinds": {
+   "obligation_added": 101,
+   "number_changed": 2,
+   "scope_changed": 1,
+   "definition_added": 18,
+   "clause_added": 444,
+   "text_modified": 1,
+   "content_split": 22
+  }
+ },
+ {
+  "reg": "1005",
+  "old": "2012-16245",
+  "new": "2012-19702",
+  "format": "txt",
+  "seconds": 2.42,
+  "lines_old": 1593,
+  "lines_new": 1656,
+  "clauses_old": 1593,
+  "clauses_new": 1656,
+  "truth_changed": 123,
+  "tp": 123,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 11,
+  "pairs_ok": 11,
+  "pair_acc": 1.0,
+  "notice_total": 31,
+  "notice_hit": 31,
+  "notice_identical": 0,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [],
+  "findings": 100,
+  "kinds": {
+   "negation_change": 1,
+   "obligation_added": 26,
+   "threshold_changed": 3,
+   "number_changed": 3,
+   "scope_changed": 2,
+   "definition_changed": 1,
+   "definition_added": 2,
+   "clause_deleted": 1,
+   "text_modified": 13,
+   "clause_added": 34,
+   "cross_reference_changed": 1,
+   "heading_changed": 1,
+   "content_merged": 2,
+   "content_split": 4,
+   "renumbered": 5,
+   "editorial": 1
+  }
+ },
+ {
+  "reg": "1005",
+  "old": "2011-31725",
+  "new": "2013-06861",
+  "format": "txt",
+  "seconds": 0.79,
+  "lines_old": 1149,
+  "lines_new": 1139,
+  "clauses_old": 1149,
+  "clauses_new": 1139,
+  "truth_changed": 20,
+  "tp": 20,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 4,
+  "pairs_ok": 4,
+  "pair_acc": 1.0,
+  "notice_total": 6,
+  "notice_hit": 6,
+  "notice_identical": 0,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [],
+  "findings": 15,
+  "kinds": {
+   "obligation_removed": 3,
+   "obligation_added": 1,
+   "clause_deleted": 4,
+   "text_modified": 3,
+   "content_merged": 3,
+   "editorial": 1
+  }
+ },
+ {
+  "reg": "1005",
+  "old": "2012-19702",
+  "new": "2013-10604",
+  "format": "txt",
+  "seconds": 3.42,
+  "lines_old": 1656,
+  "lines_new": 1685,
+  "clauses_old": 1656,
+  "clauses_new": 1685,
+  "truth_changed": 179,
+  "tp": 179,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 50,
+  "pairs_ok": 48,
+  "pair_acc": 0.96,
+  "notice_total": 66,
+  "notice_hit": 65,
+  "notice_identical": 13,
+  "notice_recall": 0.9848484848484849,
+  "notice_missed": [
+   "1005-33-a-Interp-9"
+  ],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [
+   {
+    "label": "1005-32-c-3",
+    "old": "(3) Other fees.",
+    "new": "(3) Other fees. Covered third-party fees.",
+    "tool_paired_to": [
+     null
+    ]
+   },
+   {
+    "label": "1005-32-c-4",
+    "old": "(4) Other taxes imposed in the recipient country. In disclosing taxes imposed in the recipient country as required under \u00a7 1005.31(b)(1)(vi)",
+    "new": "(4) Other taxes imposed in the recipient country. Amount of currency that will be received by the designated recipient. In disclosing the am",
+    "tool_paired_to": [
+     null
+    ]
+   }
+  ],
+  "findings": 128,
+  "kinds": {
+   "deontic_shift": 1,
+   "negation_change": 9,
+   "obligation_removed": 2,
+   "obligation_added": 11,
+   "threshold_changed": 1,
+   "number_changed": 5,
+   "scope_changed": 14,
+   "definition_changed": 3,
+   "definition_added": 2,
+   "clause_deleted": 16,
+   "clause_added": 31,
+   "text_modified": 16,
+   "cross_reference_changed": 4,
+   "content_merged": 2,
+   "content_split": 7,
+   "renumbered": 4
+  }
+ },
+ {
+  "reg": "1005",
+  "old": "2013-10604",
+  "new": "2013-19503",
+  "format": "txt",
+  "seconds": 1.19,
+  "lines_old": 1685,
+  "lines_new": 1685,
+  "clauses_old": 1685,
+  "clauses_new": 1685,
+  "truth_changed": 4,
+  "tp": 4,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 0,
+  "pairs_ok": 0,
+  "pair_acc": null,
+  "notice_total": 3,
+  "notice_hit": 3,
+  "notice_identical": 0,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [],
+  "findings": 5,
+  "kinds": {
+   "obligation_added": 1,
+   "clause_added": 1,
+   "content_merged": 2,
+   "renumbered": 1
+  }
+ },
+ {
+  "reg": "1005",
+  "old": "2013-19503",
+  "new": "2014-20681",
+  "format": "txt",
+  "seconds": 1.51,
+  "lines_old": 1685,
+  "lines_new": 1690,
+  "clauses_old": 1685,
+  "clauses_new": 1690,
+  "truth_changed": 29,
+  "tp": 29,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 10,
+  "pairs_ok": 10,
+  "pair_acc": 1.0,
+  "notice_total": 23,
+  "notice_hit": 18,
+  "notice_identical": 0,
+  "notice_recall": 0.782608695652174,
+  "notice_missed": [
+   "1005-31-b-2-Interp-5",
+   "1005-31-b-2-Interp-6",
+   "1005-31-b-2-Interp-7",
+   "1005-33-a-Interp-8",
+   "1005-33-a-Interp-11"
+  ],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [],
+  "findings": 20,
+  "kinds": {
+   "deontic_shift": 1,
+   "negation_change": 3,
+   "obligation_added": 2,
+   "date_changed": 1,
+   "number_changed": 1,
+   "scope_changed": 2,
+   "definition_changed": 1,
+   "clause_added": 3,
+   "text_modified": 3,
+   "renumbered": 3
+  }
+ },
+ {
+  "reg": "1005",
+  "old": "2016-24506",
+  "new": "2016-24503",
+  "format": "txt",
+  "seconds": 11.44,
+  "lines_old": 1690,
+  "lines_new": 2030,
+  "clauses_old": 1690,
+  "clauses_new": 2030,
+  "truth_changed": 510,
+  "tp": 499,
+  "fp": 11,
+  "fn": 11,
+  "precision": 0.9784313725490196,
+  "recall": 0.9784313725490196,
+  "pairs_total": 31,
+  "pairs_ok": 30,
+  "pair_acc": 0.967741935483871,
+  "notice_total": 46,
+  "notice_hit": 46,
+  "notice_identical": 1,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [
+   {
+    "side": "old",
+    "label": "1005-A-7-b-p7",
+    "text": "For errors involving new accounts, point-of-sale, or foreign-initiated transactions, we may take up to 90 days to investigate your complaint or question. For ne",
+    "clauses": [
+     726
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      726,
+      962
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-4-a",
+    "text": "(a)",
+    "clauses": [
+     81
+    ],
+    "ops": [
+     [
+      "equal",
+      "fuzzy",
+      0.8,
+      63,
+      81
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-18-e-1-i",
+    "text": "(i) For purposes of \u00a7 1005.6(b)(3), the 60-day period for reporting any unauthorized transfer shall begin on the earlier of:",
+    "clauses": [
+     476
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      327,
+      476
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-7-b-p8",
+    "text": "We will tell you the results within three business days after completing our investigation. If we decide that there was no error, we will send you a written exp",
+    "clauses": [
+     963
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      727,
+      963
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-7-b-p10",
+    "text": "You may ask for copies of the documents that we used in our investigation.",
+    "clauses": [
+     964
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      728,
+      964
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-30c-p1",
+    "text": "[graphic: ]",
+    "clauses": [
+     1013
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      763,
+      1013
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-30d-p1",
+    "text": "[graphic: ]",
+    "clauses": [
+     1015
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      765,
+      1015
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-30(a)-p1",
+    "text": "[graphic: ]",
+    "clauses": [
+     1017
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      767,
+      1017
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-30(b)-p2",
+    "text": "[graphic: ]",
+    "clauses": [
+     1019
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      769,
+      1019
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-30(c)-p3",
+    "text": "[graphic: ]",
+    "clauses": [
+     1021
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      771,
+      1021
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-30(d)-p4",
+    "text": "[graphic: ]",
+    "clauses": [
+     1023
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      773,
+      1023
+     ]
+    ]
+   }
+  ],
+  "fp_examples": [
+   {
+    "side": "old",
+    "label": "1005-A-5-b-p7",
+    "text": "For errors involving new accounts, point-of-sale, or foreign-initiated transactions, we may take up to 90 days to investigate your complaint or question. For ne"
+   },
+   {
+    "side": "new",
+    "label": "1005-2-b-3-ii-D",
+    "text": "(D)"
+   },
+   {
+    "side": "new",
+    "label": "1005-15-e-3-i",
+    "text": "(i) For purposes of \u00a7 1005.6(b)(3), the 60-day period for reporting any unauthorized transfer shall begin on the earlier of:"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-5-b-p7",
+    "text": "We will tell you the results within three business days after completing our investigation. If we decide that there was no error, we will send you a written exp"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-5-b-p8",
+    "text": "You may ask for copies of the documents that we used in our investigation."
+   },
+   {
+    "side": "new",
+    "label": "1005-A-10-a-p1",
+    "text": "[graphic: ]"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-10-b-p1",
+    "text": "[graphic: ]"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-10-c-p1",
+    "text": "[graphic: ]"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-10-d-p1",
+    "text": "[graphic: ]"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-10-e-p1",
+    "text": "[graphic: ]"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-10-f-p1",
+    "text": "[graphic: ]"
+   }
+  ],
+  "pair_fail": [
+   {
+    "label": "1005-A-5-b-p6",
+    "old": "We will determine whether an error occurred within 10 business days after we hear from you and will correct any error promptly. If we need m",
+    "new": "If you tell us orally, we may require that you send us your complaint or question in writing within 10 business days. We will determine whet",
+    "tool_paired_to": [
+     null
+    ]
+   }
+  ],
+  "findings": 436,
+  "kinds": {
+   "negation_change": 15,
+   "obligation_added": 108,
+   "threshold_changed": 4,
+   "date_changed": 1,
+   "number_changed": 8,
+   "scope_changed": 8,
+   "definition_changed": 2,
+   "definition_added": 16,
+   "clause_deleted": 4,
+   "clause_added": 204,
+   "text_modified": 34,
+   "cross_reference_changed": 2,
+   "heading_changed": 1,
+   "content_merged": 1,
+   "content_split": 18,
+   "renumbered": 8,
+   "editorial": 1,
+   "resegmented": 1
+  }
+ },
+ {
+  "reg": "1005",
+  "old": "2014-20681",
+  "new": "2016-24506",
+  "format": "txt",
+  "seconds": 0.7,
+  "lines_old": 1690,
+  "lines_new": 1690,
+  "clauses_old": 1690,
+  "clauses_new": 1690,
+  "truth_changed": 10,
+  "tp": 10,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 4,
+  "pairs_ok": 4,
+  "pair_acc": 1.0,
+  "notice_total": 5,
+  "notice_hit": 5,
+  "notice_identical": 1,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [],
+  "findings": 5,
+  "kinds": {
+   "definition_changed": 1,
+   "text_modified": 2,
+   "heading_changed": 1,
+   "editorial": 1
+  }
+ },
+ {
+  "reg": "1005",
+  "old": "2016-24506",
+  "new": "2017-08341",
+  "format": "txt",
+  "seconds": 7.91,
+  "lines_old": 1690,
+  "lines_new": 2048,
+  "clauses_old": 1690,
+  "clauses_new": 2048,
+  "truth_changed": 528,
+  "tp": 517,
+  "fp": 11,
+  "fn": 11,
+  "precision": 0.9791666666666666,
+  "recall": 0.9791666666666666,
+  "pairs_total": 31,
+  "pairs_ok": 30,
+  "pair_acc": 0.967741935483871,
+  "notice_total": 3,
+  "notice_hit": 3,
+  "notice_identical": 0,
+  "notice_recall": 1.0,
+  "notice_missed": [],
+  "fn_examples": [
+   {
+    "side": "old",
+    "label": "1005-A-7-b-p7",
+    "text": "For errors involving new accounts, point-of-sale, or foreign-initiated transactions, we may take up to 90 days to investigate your complaint or question. For ne",
+    "clauses": [
+     726
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      726,
+      962
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-4-a",
+    "text": "(a)",
+    "clauses": [
+     81
+    ],
+    "ops": [
+     [
+      "equal",
+      "fuzzy",
+      0.8,
+      63,
+      81
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-18-e-1-i",
+    "text": "(i) For purposes of \u00a7 1005.6(b)(3), the 60-day period for reporting any unauthorized transfer shall begin on the earlier of:",
+    "clauses": [
+     476
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      327,
+      476
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-7-b-p8",
+    "text": "We will tell you the results within three business days after completing our investigation. If we decide that there was no error, we will send you a written exp",
+    "clauses": [
+     963
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      727,
+      963
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-7-b-p10",
+    "text": "You may ask for copies of the documents that we used in our investigation.",
+    "clauses": [
+     964
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      728,
+      964
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-30c-p1",
+    "text": "[graphic: ]",
+    "clauses": [
+     1013
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      763,
+      1013
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-30d-p1",
+    "text": "[graphic: ]",
+    "clauses": [
+     1015
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      765,
+      1015
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-30(a)-p1",
+    "text": "[graphic: ]",
+    "clauses": [
+     1017
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      767,
+      1017
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-30(b)-p2",
+    "text": "[graphic: ]",
+    "clauses": [
+     1019
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      769,
+      1019
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-30(c)-p3",
+    "text": "[graphic: ]",
+    "clauses": [
+     1021
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      771,
+      1021
+     ]
+    ]
+   },
+   {
+    "side": "new",
+    "label": "1005-A-30(d)-p4",
+    "text": "[graphic: ]",
+    "clauses": [
+     1023
+    ],
+    "ops": [
+     [
+      "equal",
+      "exact",
+      1.0,
+      773,
+      1023
+     ]
+    ]
+   }
+  ],
+  "fp_examples": [
+   {
+    "side": "old",
+    "label": "1005-A-5-b-p7",
+    "text": "For errors involving new accounts, point-of-sale, or foreign-initiated transactions, we may take up to 90 days to investigate your complaint or question. For ne"
+   },
+   {
+    "side": "new",
+    "label": "1005-2-b-3-ii-D",
+    "text": "(D)"
+   },
+   {
+    "side": "new",
+    "label": "1005-15-e-3-i",
+    "text": "(i) For purposes of \u00a7 1005.6(b)(3), the 60-day period for reporting any unauthorized transfer shall begin on the earlier of:"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-5-b-p7",
+    "text": "We will tell you the results within three business days after completing our investigation. If we decide that there was no error, we will send you a written exp"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-5-b-p8",
+    "text": "You may ask for copies of the documents that we used in our investigation."
+   },
+   {
+    "side": "new",
+    "label": "1005-A-10-a-p1",
+    "text": "[graphic: ]"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-10-b-p1",
+    "text": "[graphic: ]"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-10-c-p1",
+    "text": "[graphic: ]"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-10-d-p1",
+    "text": "[graphic: ]"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-10-e-p1",
+    "text": "[graphic: ]"
+   },
+   {
+    "side": "new",
+    "label": "1005-A-10-f-p1",
+    "text": "[graphic: ]"
+   }
+  ],
+  "pair_fail": [
+   {
+    "label": "1005-A-5-b-p6",
+    "old": "We will determine whether an error occurred within 10 business days after we hear from you and will correct any error promptly. If we need m",
+    "new": "If you tell us orally, we may require that you send us your complaint or question in writing within 10 business days. We will determine whet",
+    "tool_paired_to": [
+     null
+    ]
+   }
+  ],
+  "findings": 454,
+  "kinds": {
+   "negation_change": 15,
+   "obligation_added": 117,
+   "threshold_changed": 4,
+   "date_changed": 1,
+   "number_changed": 8,
+   "scope_changed": 8,
+   "definition_changed": 2,
+   "definition_added": 16,
+   "clause_deleted": 4,
+   "clause_added": 213,
+   "text_modified": 34,
+   "cross_reference_changed": 2,
+   "heading_changed": 1,
+   "content_merged": 1,
+   "content_split": 18,
+   "renumbered": 8,
+   "editorial": 1,
+   "resegmented": 1
+  }
+ },
+ {
+  "reg": "1005",
+  "old": "2017-08341",
+  "new": "2018-01305",
+  "format": "txt",
+  "seconds": 8.69,
+  "lines_old": 2048,
+  "lines_new": 2180,
+  "clauses_old": 2048,
+  "clauses_new": 2180,
+  "truth_changed": 348,
+  "tp": 348,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "pairs_total": 61,
+  "pairs_ok": 58,
+  "pair_acc": 0.9508196721311475,
+  "notice_total": 47,
+  "notice_hit": 46,
+  "notice_identical": 22,
+  "notice_recall": 0.9787234042553191,
+  "notice_missed": [
+   "1005-19-a-1-Interp-1"
+  ],
+  "fn_examples": [],
+  "fp_examples": [],
+  "pair_fail": [
+   {
+    "label": "1005-19-b-1-ii",
+    "old": "(ii) Any prepaid account agreement offered by the issuer that has not been previously submitted to the Bureau;",
+    "new": "(ii) Any prepaid account agreement offered by the issuer that has not been previously submitted to the Bure au;",
+    "tool_paired_to": [
+     null
+    ]
+   },
+   {
+    "label": "1005-19-b-1-iii",
+    "old": "(iii) Any prepaid account agreement previously submitted to the Bureau that has been amended, as described in paragraph (b)(2) of this secti",
+    "new": "(iii) Any prepaid account agreement previously submitted to the Bureau that has been amended, as described i n paragraph (b)(2) of this sect",
+    "tool_paired_to": [
+     null
+    ]
+   },
+   {
+    "label": "1005-A-7-a",
+    "old": "(a) Disclosure by financial institutions of information about obtaining account information for prepaid accounts (\u00a71005.18(d)(1)(i)).",
+    "new": "(a) Disclosure by financial institutions of information about obtaining account information for prepaid accounts (\u00a7 1005.18(d)(1)(i)).",
+    "tool_paired_to": [
+     null
+    ]
+   }
+  ],
+  "findings": 276,
+  "kinds": {
+   "deontic_shift": 2,
+   "negation_change": 8,
+   "obligation_removed": 9,
+   "obligation_added": 81,
+   "date_changed": 10,
+   "number_changed": 2,
+   "scope_changed": 8,
+   "definition_changed": 4,
+   "definition_added": 2,
+   "clause_deleted": 18,
+   "clause_added": 81,
+   "cross_reference_changed": 4,
+   "text_modified": 27,
+   "content_merged": 7,
+   "content_split": 2,
+   "renumbered": 4,
+   "editorial": 6,
+   "resegmented": 1
+  }
+ }
+]

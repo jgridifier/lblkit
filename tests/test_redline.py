@@ -1,0 +1,161 @@
+"""Core redline behaviour on small hand-made texts (no files, no network)."""
+
+from __future__ import annotations
+
+import pytest
+
+pl = pytest.importorskip("polars")
+
+from lblkit.redline import compare, deontic_profile, find_numbers  # noqa: E402
+from lblkit.redline.classify import classify_modified, defined_terms  # noqa: E402
+from lblkit.redline.text import leading_markers, norm_key  # noqa: E402
+from lblkit.schema import validate  # noqa: E402
+
+OLD = """§ 1.1 Purpose.
+(a) A covered bank shall maintain capital of at least 8 percent of risk-weighted assets.
+(b) The bank shall report quarterly by January 30, 2020.
+(c) Definitions. For this part:
+(1) Bank means any insured depository institution.
+(2) Affiliate means any company that controls the bank.
+(d) The Board may grant an exemption.
+"""
+NEW = """§ 1.1 Purpose.
+(a) A covered bank shall maintain capital of at least 10.5 percent of risk-weighted assets.
+(b) The bank may report quarterly by March 31, 2021.
+(c) Definitions. For this part:
+(1) Affiliate means any company that controls the bank.
+(2) Bank means any insured depository institution, other than a savings association.
+(3) Holding company means a company that controls a bank.
+(d) The Board may grant an exemption.
+(e) A covered bank shall not pay dividends without prior approval.
+"""
+
+
+@pytest.fixture(scope="module")
+def res():
+    return compare(OLD, NEW, old_id="v1", new_id="v2")
+
+
+def kinds_at(res, path):
+    return {f.kind for f in res.findings if (f.evidence.get("new_path") or f.evidence.get("old_path")) == path}
+
+
+def test_result_matches_shared_schema(res):
+    doc = res.to_dict()
+    assert doc["tool"] == "redline"
+    assert validate(doc) == []
+    assert all(0.0 <= f["score"] <= 1.0 for f in doc["findings"])
+
+
+def test_shall_to_may_is_a_weakening(res):
+    f = next(f for f in res.findings if f.kind == "deontic_shift")
+    assert f.evidence["new_path"] == "§ 1.1(b)"
+    assert f.severity == "high"
+    assert "weakened" in f.evidence["summary"]
+    assert "date_changed" in f.evidence["categories"]
+
+
+def test_threshold_change(res):
+    f = next(f for f in res.findings if f.kind == "threshold_changed")
+    assert f.evidence["summary"] == "8 percent → 10.5 percent"
+    assert f.evidence["triggers"]["threshold_changed"][0]["direction"] == "up"
+
+
+def test_new_prohibition_is_an_obligation_added(res):
+    assert "obligation_added" in kinds_at(res, "§ 1.1(e)")
+
+
+def test_reordered_definitions_align_by_content(res):
+    # "Bank" moved from (1) to (2) and gained a carve-out: compared with its real counterpart
+    f = next(f for f in res.findings if f.evidence.get("new_path") == "§ 1.1(c)(2)")
+    assert f.evidence["old_path"] == "§ 1.1(c)(1)"
+    assert f.kind == "scope_changed"
+    assert "narrowed" in f.evidence["summary"]
+
+
+def test_new_definition(res):
+    f = next(f for f in res.findings if f.evidence.get("new_path") == "§ 1.1(c)(3)")
+    assert f.kind == "definition_added"
+    assert f.evidence["triggers"]["definition_added"][0]["term"] == "Holding company"
+
+
+def test_unchanged_clause_has_no_finding(res):
+    assert not kinds_at(res, "§ 1.1(d)")
+
+
+def test_change_table_is_polars(res):
+    df = res.changes()
+    assert isinstance(df, pl.DataFrame)
+    assert {"kind", "severity", "old_path", "new_path", "summary", "confidence"} <= set(df.columns)
+    assert df.height == len(res.findings)
+
+
+def test_identical_documents_have_no_material_findings():
+    r = compare(OLD, OLD)
+    assert [f for f in r.findings if f.severity in ("high", "medium")] == []
+    assert r.summary["clauses"]["modified"] == 0
+
+
+def test_pure_renumbering_is_info_only():
+    old = "§ 2.1 Scope.\n(a) Alpha applies to banks.\n(b) Beta applies to thrifts.\n(c) Gamma applies to credit unions.\n"
+    new = "§ 2.1 Scope.\n(a) Zero applies to insurers.\n(b) Alpha applies to banks.\n(c) Beta applies to thrifts.\n(d) Gamma applies to credit unions.\n"
+    r = compare(old, new)
+    assert r.summary["clauses"]["renumbered"] == 3
+    assert r.summary["clauses"]["modified"] == 0
+    material = {f.kind for f in r.findings if f.severity != "info"}
+    assert material <= {"clause_added"}
+
+
+def test_moved_paragraph_detected():
+    paras = [f"({chr(97 + k)}) Paragraph number {k} talks about topic {k} with enough distinct words {k * 7}." for k in range(8)]
+    moved = paras[:2] + paras[3:6] + [paras[2]] + paras[6:]
+    r = compare("\n".join(["§ 3.1 Test."] + paras), "\n".join(["§ 3.1 Test."] + moved))
+    assert any(f.kind == "clause_moved" for f in r.findings)
+
+
+def test_resegmented_text_is_not_a_change():
+    old = "§ 4.1 Test.\n(a) The first sentence of the rule. The second sentence continues here with more words.\n"
+    new = "§ 4.1 Test.\n(a) The first sentence of the rule.\nThe second sentence continues here with more words.\n"
+    r = compare(old, new)
+    assert [f for f in r.findings if f.severity in ("high", "medium")] == []
+
+
+@pytest.mark.parametrize(
+    "old,new,expected",
+    [
+        ("A bank shall file the report.", "A bank may file the report.", "deontic_shift"),
+        ("A bank may file the report.", "A bank shall file the report.", "deontic_shift"),
+        ("A bank shall file the report.", "A bank shall not file the report.", "deontic_shift"),
+        ("The bank should publish the data.", "The bank must publish the data.", "deontic_shift"),
+        ("within 30 days after the quarter", "within 45 days after the quarter", "threshold_changed"),
+        ("assets of $10 billion or more", "assets of $50 billion or more", "threshold_changed"),
+        ("due on April 30, 2025.", "due on July 31, 2026.", "date_changed"),
+        ("applies to any bank.", "applies to any bank, except a savings association.", "scope_changed"),
+        ("A bank shall file the report, quarterly.", "A bank shall file the report; quarterly.", "editorial"),
+    ],
+)
+def test_classify_modified(old, new, expected):
+    assert expected in classify_modified(old, new).categories
+
+
+def test_definitional_shall_is_not_an_obligation():
+    assert deontic_profile("Bank shall mean any insured institution.") == {}
+    assert deontic_profile("This section shall apply to covered banks.") == {}
+    assert deontic_profile("The creditor shall apply the payment first.") == {"obligation": 1}
+
+
+def test_find_numbers_scales_units():
+    (n,) = find_numbers("total assets of $50 billion or more")
+    assert n["value"] == 50e9 and n["unit"] == "billion" and n["comparative"]
+
+
+def test_defined_terms():
+    assert defined_terms('The term "bank" means x.') == ["bank"]
+    assert defined_terms("(3) Holding company means a company.") == ["Holding company"]
+    assert defined_terms("A covered bank shall maintain capital.") == []
+
+
+def test_text_helpers():
+    # case, curly quotes, spacing and in-word hyphens (line-break hyphenation) do not count
+    assert norm_key("Self-testing  “program”") == norm_key('selftesting "program"')
+    assert [t for _, t in leading_markers("(a)(1)(ii) Text here")[0]] == ["a", "1", "ii"]

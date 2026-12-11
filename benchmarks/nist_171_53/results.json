@@ -1,0 +1,217 @@
+{
+  "dataset": {
+    "source": 97,
+    "target": 1014,
+    "links": 157
+  },
+  "seeds": 20,
+  "e0": {
+    "links": 157,
+    "weak_link_flags": 1,
+    "weak_link_false_alarm_rate": 0.006369426751592357,
+    "partial_coverage_flags": 1,
+    "conflict_flags": 0,
+    "direction_labels": {
+      "equivalent": 94,
+      "overlap": 14,
+      "broader": 21,
+      "narrower": 28
+    },
+    "median_link_rank": 0.0,
+    "share_links_rank1": 0.6178343949044586,
+    "share_links_top10": 0.9235668789808917,
+    "examples": [
+      {
+        "kind": "weak_link",
+        "source": [
+          "171:03.08.05"
+        ],
+        "target": [
+          "53:sc-28"
+        ],
+        "score": 0.721,
+        "reason": "Weak link: similarity 0.01 is no higher than 38% of random pairs; the target ranks #291 of 1014 for this source; target never mentions transport, media, containing, outside, areas; 53:mp-5.3 looks closer (similarity 0.44)."
+      },
+      {
+        "kind": "partial_coverage",
+        "source": [
+          "171:03.15.02"
+        ],
+        "target": [
+          "53:pl-2"
+        ],
+        "score": 0.515,
+        "reason": "Linked target clause(s) never mention describes, safeguards."
+      }
+    ]
+  },
+  "e1": {
+    "uncovered": {
+      "mean": 30.0,
+      "sd": 0.0
+    },
+    "real_gaps": {
+      "mean": 15.0,
+      "sd": 0.0
+    },
+    "missing_links": {
+      "mean": 15.0,
+      "sd": 0.0
+    },
+    "auc_gap_vs_missing": {
+      "mean": 0.9726,
+      "sd": 0.03
+    },
+    "flagged_likely_gap": {
+      "mean": 13.15,
+      "sd": 2.7582
+    },
+    "fdp": {
+      "mean": 0.0422,
+      "sd": 0.0597
+    },
+    "recall_likely_gap": {
+      "mean": 0.8333,
+      "sd": 0.1537
+    },
+    "hidden_link_hit1": {
+      "mean": 1.0,
+      "sd": 0.0
+    },
+    "hidden_link_hit3": {
+      "mean": 1.0,
+      "sd": 0.0
+    }
+  },
+  "e2_easy": {
+    "links": {
+      "mean": 156.95,
+      "sd": 0.2236
+    },
+    "wrong": {
+      "mean": 15.95,
+      "sd": 0.2236
+    },
+    "auc_weak_score": {
+      "mean": 0.996,
+      "sd": 0.0028
+    },
+    "auc_similarity_only": {
+      "mean": 0.9964,
+      "sd": 0.0011
+    },
+    "precision_at_k": {
+      "mean": 0.9185,
+      "sd": 0.0293
+    },
+    "flag_precision": {
+      "mean": 0.9291,
+      "sd": 0.0071
+    },
+    "flag_recall": {
+      "mean": 0.8308,
+      "sd": 0.0907
+    },
+    "calibrated_ece": {
+      "mean": 0.0725,
+      "sd": 0.018
+    },
+    "raw_ece": {
+      "mean": 0.1028,
+      "sd": 0.0129
+    },
+    "calibrated_brier": {
+      "mean": 0.0236,
+      "sd": 0.0097
+    },
+    "raw_brier": {
+      "mean": 0.0316,
+      "sd": 0.0058
+    },
+    "mean_interval_width": {
+      "mean": 0.1044,
+      "sd": 0.039
+    }
+  },
+  "e2_hard": {
+    "links": {
+      "mean": 157.0,
+      "sd": 0.0
+    },
+    "wrong": {
+      "mean": 16.0,
+      "sd": 0.0
+    },
+    "auc_weak_score": {
+      "mean": 0.9855,
+      "sd": 0.0097
+    },
+    "auc_similarity_only": {
+      "mean": 0.989,
+      "sd": 0.0065
+    },
+    "precision_at_k": {
+      "mean": 0.8688,
+      "sd": 0.0493
+    },
+    "flag_precision": {
+      "mean": 0.8924,
+      "sd": 0.0237
+    },
+    "flag_recall": {
+      "mean": 0.5437,
+      "sd": 0.1235
+    },
+    "calibrated_ece": {
+      "mean": 0.0692,
+      "sd": 0.012
+    },
+    "raw_ece": {
+      "mean": 0.1043,
+      "sd": 0.0127
+    },
+    "calibrated_brier": {
+      "mean": 0.0331,
+      "sd": 0.014
+    },
+    "raw_brier": {
+      "mean": 0.0422,
+      "sd": 0.01
+    },
+    "mean_interval_width": {
+      "mean": 0.0988,
+      "sd": 0.0227
+    }
+  },
+  "e3": {
+    "direct_links": {
+      "mean": 111.0,
+      "sd": 0.0
+    },
+    "rewired": {
+      "mean": 12.0,
+      "sd": 0.0
+    },
+    "true_links_absent": {
+      "mean": 24.0,
+      "sd": 0.0
+    },
+    "unsupported_precision": {
+      "mean": 0.7461,
+      "sd": 0.0622
+    },
+    "unsupported_recall": {
+      "mean": 1.0,
+      "sd": 0.0
+    },
+    "missing_precision": {
+      "mean": 0.7426,
+      "sd": 0.0067
+    },
+    "missing_recall": {
+      "mean": 0.9625,
+      "sd": 0.0328
+    }
+  },
+  "seconds": 139.6
+}

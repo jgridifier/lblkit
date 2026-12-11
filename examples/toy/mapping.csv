@@ -1,0 +1,8 @@
+source_id,target_id,score
+eu:Article 11(1),us:§ 23.152(a),0.9
+eu:Article 11(2),us:§ 23.153(a),0.9
+eu:Article 11(3),us:§ 23.152(b),0.8
+eu:Article 11(4),us:§ 23.152(c),0.8
+eu:Article 11(5),us:§ 45.3(a),0.7
+eu:Article 11(7),us:§ 23.157(a),0.6
+eu:Article 11(8),us:§ 45.3(a),0.5

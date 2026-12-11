@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    #vis.vega-embed {
+      width: 100%;
+      display: flex;
+    }
+
+    #vis.vega-embed details,
+    #vis.vega-embed details summary {
+      position: relative;
+    }
+  </style>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega-lite@6.4.1"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+</head>
+<body>
+  <div id="vis"></div>
+  <script>
+    (function(vegaEmbed) {
+      var spec = {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "layer": [{"mark": {"type": "bar", "color": "#2f6f5e"}, "encoding": {"x": {"field": "value", "scale": {"domain": [0, 1]}, "title": "mean over seeds", "type": "quantitative"}, "y": {"field": "check", "sort": null, "title": null, "type": "nominal"}}}, {"mark": {"type": "rule"}, "encoding": {"x": {"field": "lo", "type": "quantitative"}, "x2": {"field": "hi"}, "y": {"field": "check", "sort": null, "title": null, "type": "nominal"}}}], "data": {"values": [{"check": "E1 gap vs missing link (AUC)", "value": 0.9726, "lo": 0.9426, "hi": 1}, {"check": "E2 weak link, random (AUC)", "value": 0.996, "lo": 0.9932, "hi": 0.9988}, {"check": "E2 weak link, same family (AUC)", "value": 0.9855, "lo": 0.9758, "hi": 0.9952000000000001}, {"check": "E2 similarity only, same family (AUC)", "value": 0.989, "lo": 0.9825, "hi": 0.9954999999999999}, {"check": "E3 triangle: rewired found (recall)", "value": 1.0, "lo": 1.0, "hi": 1}, {"check": "E3 triangle: absent true links found (recall)", "value": 0.9625, "lo": 0.9297, "hi": 0.9953000000000001}]}, "title": "lblkit.gaps on NIST 800-171r3 -> 800-53r5", "width": 420, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json"};
+      var embedOpt = {"mode": "vega-lite"};
+
+      function showError(el, error){
+          el.innerHTML = ('<div style="color:red;">'
+                          + '<p>JavaScript Error: ' + error.message + '</p>'
+                          + "<p>This usually means there's a typo in your chart specification. "
+                          + "See the javascript console for the full traceback.</p>"
+                          + '</div>');
+          throw error;
+      }
+      const el = document.getElementById('vis');
+      vegaEmbed("#vis", spec, embedOpt)
+        .catch(error => showError(el, error));
+    })(vegaEmbed);
+
+  </script>
+</body>
+</html>

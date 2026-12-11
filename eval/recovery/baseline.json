@@ -1,0 +1,125 @@
+{
+ "synthetic": {
+  "pair": "synthetic plan_v1 -> plan_v2 (in-sample)",
+  "seconds": 0.26,
+  "alignment": {
+   "pairs_correct": 7,
+   "pairs_expected": 7,
+   "pairs_wrong": 0,
+   "only_in_b_correct": 1,
+   "only_in_b_expected": 1,
+   "only_in_b_wrong": 0
+  },
+  "changes_found": 10,
+  "changes_labelled": 10,
+  "non_changes_flagged": 0,
+  "non_changes_labelled": 4,
+  "checklist": {
+   "strict": 10,
+   "lenient": 10,
+   "n": 14,
+   "misses": [
+    "Plan B BRRD-A(1): tool partial, label covered",
+    "Plan B BRRD-A(5): tool covered, label partial",
+    "Plan B BRRD-A(9): tool partial, label covered",
+    "Plan B BRRD-A(15): tool missing, label partial"
+   ]
+  },
+  "findings_total": 69
+ },
+ "real": {
+  "pair": "Capital One public section, Oct 2025 interim -> Jul 2026 full plan",
+  "seconds": 1.1,
+  "words": [
+   3386,
+   6892
+  ],
+  "alignment": {
+   "pairs_correct": 9,
+   "pairs_expected": 9,
+   "pairs_wrong": 0,
+   "only_in_b_correct": 8,
+   "only_in_b_expected": 8,
+   "only_in_b_wrong": 0
+  },
+  "changes_found": 22,
+  "changes_labelled": 22,
+  "changes_by_weight": {
+   "major": "3/3",
+   "medium": "10/10",
+   "minor": "9/9"
+  },
+  "changes_missed": [],
+  "non_change_violations": [
+   "N1: threshold_changed: Threshold figures for cet1 ratio differ: plan A has 13.6%, 14.0%, plan B has 13.4%, 14.3%.",
+   "N1: threshold_changed: Threshold figures for leverage ratio differ: plan A has 10.7%, 12.0%, 12.6%, 14.2%, plan B has 10.6%, 10.9%, 12.5%, 9.3%",
+   "N1: threshold_changed: Threshold figures for tier1 ratio differ: plan A has 13.6%, 14.0%, 15.1%, plan B has 13.4%, 14.3%, 15.3%.",
+   "N1: threshold_changed: Threshold figures for total capital ratio differ: plan A has 15.3%, 17.1%, plan B has 15.1%, 17.2%."
+  ],
+  "entity_findings": 20,
+  "entity_findings_correct": 5,
+  "entity_findings_wrong": [
+   "Bridge Bank",
+   "COFC. DFS Services",
+   "CONA Bank",
+   "CONA. Capital",
+   "Comprehensive Capital",
+   "Covered Company",
+   "Fedwire Securities",
+   "GPN. The Company",
+   "National Association",
+   "One Financial",
+   "One Material Entity Chart Post-Acquisition. Capital",
+   "One National Association",
+   "Resolution Plans. The Company",
+   "Sale Securities",
+   "Total Equity Capital"
+  ],
+  "item_findings": [
+   "strategy_added:fdia_receivership",
+   "threshold_changed:cet1_ratio",
+   "threshold_changed:leverage_ratio",
+   "threshold_changed:tier1_ratio",
+   "threshold_changed:total_capital_ratio",
+   "scenario_added:idiosyncratic",
+   "option_added:business_sale",
+   "option_removed:asset_sale",
+   "scenario_added:combined",
+   "scenario_added:severely_adverse",
+   "scenario_removed:cyber"
+  ],
+  "text_findings": 267,
+  "findings_total": 341,
+  "by_kind": {
+   "entity_added": 15,
+   "entity_removed": 5,
+   "figure_changed": 19,
+   "option_added": 1,
+   "option_removed": 1,
+   "requirement_coverage_changed": 3,
+   "requirement_covered": 18,
+   "requirement_missing": 2,
+   "requirement_partial": 2,
+   "scenario_added": 3,
+   "scenario_removed": 1,
+   "section_added": 9,
+   "section_matched": 9,
+   "strategy_added": 1,
+   "text_added": 97,
+   "text_modified": 36,
+   "text_removed": 115,
+   "threshold_changed": 4
+  },
+  "checklist": {
+   "strict": 17,
+   "lenient": 18,
+   "n": 22,
+   "misses": [
+    "Plan A 243.11(c)(2)(v): tool partial, label missing",
+    "Plan A 243.11(c)(2)(vi): tool covered, label missing",
+    "Plan A 243.11(c)(2)(vii): tool covered, label missing",
+    "Plan B 243.11(c)(2)(iv): tool partial, label covered"
+   ]
+  }
+ }
+}

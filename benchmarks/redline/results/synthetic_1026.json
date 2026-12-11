@@ -1,0 +1,130 @@
+{
+  "source": "2018-09243.xml",
+  "seconds": 21.94,
+  "per_type": [
+    {
+      "type": "shall_to_may",
+      "n": 25,
+      "located": 25,
+      "kind_hit": 24,
+      "any_hit": 24,
+      "overstated": 0
+    },
+    {
+      "type": "may_to_shall",
+      "n": 25,
+      "located": 25,
+      "kind_hit": 25,
+      "any_hit": 25,
+      "overstated": 0
+    },
+    {
+      "type": "insert_not",
+      "n": 25,
+      "located": 25,
+      "kind_hit": 25,
+      "any_hit": 25,
+      "overstated": 0
+    },
+    {
+      "type": "number_change",
+      "n": 25,
+      "located": 25,
+      "kind_hit": 25,
+      "any_hit": 25,
+      "overstated": 0
+    },
+    {
+      "type": "dollar_change",
+      "n": 25,
+      "located": 25,
+      "kind_hit": 25,
+      "any_hit": 25,
+      "overstated": 0
+    },
+    {
+      "type": "date_change",
+      "n": 25,
+      "located": 25,
+      "kind_hit": 25,
+      "any_hit": 25,
+      "overstated": 0
+    },
+    {
+      "type": "scope_narrow",
+      "n": 25,
+      "located": 25,
+      "kind_hit": 25,
+      "any_hit": 25,
+      "overstated": 0
+    },
+    {
+      "type": "scope_broad",
+      "n": 25,
+      "located": 25,
+      "kind_hit": 25,
+      "any_hit": 25,
+      "overstated": 0
+    },
+    {
+      "type": "editorial",
+      "n": 25,
+      "located": 25,
+      "kind_hit": 25,
+      "any_hit": 25,
+      "overstated": 0
+    },
+    {
+      "type": "neutral_wording",
+      "n": 25,
+      "located": 25,
+      "kind_hit": 25,
+      "any_hit": 25,
+      "overstated": 0
+    },
+    {
+      "type": "delete_obligation",
+      "n": 25,
+      "located": 25,
+      "kind_hit": 19,
+      "any_hit": 25,
+      "overstated": 0
+    },
+    {
+      "type": "insert_obligation",
+      "n": 25,
+      "located": 25,
+      "kind_hit": 25,
+      "any_hit": 25,
+      "overstated": 0
+    },
+    {
+      "type": "move_paragraph",
+      "n": 25,
+      "located": 25,
+      "kind_hit": 25,
+      "any_hit": 25,
+      "overstated": 0
+    }
+  ],
+  "total": {
+    "n": 325,
+    "located": 325,
+    "kind_hit": 318,
+    "any_hit": 324,
+    "overstated": 0
+  },
+  "spurious_material": 0,
+  "spurious_examples": [],
+  "misses": [
+    {
+      "type": "shall_to_may",
+      "label": "1026-42-c-2-ii",
+      "got": [
+        "text_modified"
+      ],
+      "old": "(ii) Falsification or alteration. In connection with a covered transaction, no covered person shall falsify and no covered person other than a person that prepa",
+      "new": "(ii) Falsification or alteration. In connection with a covered transaction, no covered person may falsify and no covered person other than a person that prepare"
+    }
+  ]
+}

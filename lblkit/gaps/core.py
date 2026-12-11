@@ -1,0 +1,568 @@
+"""audit(): check an existing mapping between two corpora and report gaps and issues.
+
+    from lblkit.gaps import audit
+    result = audit("eu.pdf", "us.html", "mapping.csv")
+    print(result.to_json())
+
+Checks (each can be switched off with `checks=`):
+    uncovered      source clauses with no link, or only weak links. Split-conformal p-value
+                   against the similarity of known matches, then Benjamini-Hochberg: a low
+                   q-value means nothing in the target resembles the clause (a likely real gap);
+                   a high one means a match probably exists and the link is just missing.
+    partial        linked targets never mention some of the source's key elements.
+    combination    FCA closure: every element appears somewhere in the target, never together.
+    rough          neighbourhood rough sets: look-alike source clauses mapped, this one not.
+    jsm            JSM method + dead-end tests: element combinations that are never covered.
+    weak           links no better than a random pairing, ranked low, or missing elements;
+                   Venn-Abers calibrated when labelled links are given.
+    direction      natural-logic label per link: equivalent / narrower / broader / overlap.
+    conflict       linked clauses with opposite modality or different quantities.
+    cycles         round-trip and triangle consistency with other mappings.
+    orphans        target clauses that nothing maps to (off by default).
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+from typing import Callable, Iterable, Sequence
+
+import numpy as np
+import polars as pl
+
+from ..io import load_corpus, load_mapping
+from ..schema import Finding, Result, severity_for
+from . import natlog
+from .calibrate import VennAbers, benjamini_hochberg, conformal_pvalues
+from .cycles import round_trip, triangle
+from .lattice import combination_gap, jsm_hypotheses, rough_neighbourhoods
+from .text import Vectorizer, _kernel_cosine, _kernel_rank_desc, apply_synonyms, key_terms, surface, terms, unigram_idf
+
+ALL_CHECKS = ("uncovered", "partial", "combination", "rough", "jsm", "weak", "direction", "conflict", "cycles")
+SimilarityFn = Callable[[list[str], list[str]], np.ndarray]
+
+_DIRECTION_TEXT = {
+    "equivalent": "Target says the same as the source",
+    "narrower": "Target covers only part of the source",
+    "broader": "Target covers the source and more",
+    "overlap": "Target and source each cover things the other does not",
+    "undetermined": "Source and target share too few key terms to compare word by word",
+}
+
+# default weights of the unsupervised weak-link score (documented in README)
+WEAK_WEIGHTS = {"chance": 0.45, "rank": 0.35, "missing": 0.20}
+
+
+def _as_corpus(x, doc_id: str) -> pl.DataFrame:
+    if isinstance(x, pl.DataFrame) and "clause_id" in x.columns and "text" in x.columns:
+        return x
+    return load_corpus(x, doc_id=doc_id if not isinstance(x, (str, Path)) else None)
+
+
+def _as_mapping(x) -> pl.DataFrame:
+    return load_mapping(x)
+
+
+def _describe(x, df: pl.DataFrame) -> dict:
+    name = str(x) if isinstance(x, (str, Path)) else type(x).__name__
+    return {"name": name, "rows": df.height}
+
+
+class _Context:
+    """Everything the checks share: texts, similarities, key terms, link features."""
+
+    def __init__(self, src: pl.DataFrame, tgt: pl.DataFrame, links: pl.DataFrame, similarity, k_terms: int, seed: int,
+                 synonyms: dict[str, str] | None = None):
+        self.src, self.tgt = src, tgt
+        self.sid = src["clause_id"].to_list()
+        self.tid = tgt["clause_id"].to_list()
+        self.s_index = {c: i for i, c in enumerate(self.sid)}
+        self.t_index = {c: i for i, c in enumerate(self.tid)}
+        stext = [apply_synonyms(t, synonyms) for t in src["text"].to_list()]
+        ttext = [apply_synonyms(t, synonyms) for t in tgt["text"].to_list()]
+        self.stext, self.ttext = stext, ttext
+        if similarity is None or (isinstance(similarity, str) and similarity == "tfidf"):
+            vec = Vectorizer().fit(stext + ttext)
+            A, B = vec.transform(stext), vec.transform(ttext)
+            self.S = _kernel_cosine(A, B)
+            self.SS = _kernel_cosine(A, A)
+            self.similarity_name = "tfidf"
+        elif isinstance(similarity, np.ndarray):
+            self.S = similarity.astype(np.float32)
+            vec = Vectorizer().fit(stext)
+            A = vec.transform(stext)
+            self.SS = _kernel_cosine(A, A)
+            self.similarity_name = "precomputed"
+        else:
+            self.S = np.asarray(similarity(stext, ttext), dtype=np.float32)
+            self.SS = np.asarray(similarity(stext, stext), dtype=np.float32)
+            self.similarity_name = getattr(similarity, "__name__", "custom")
+        if self.S.shape != (len(stext), len(ttext)):
+            raise ValueError(f"similarity matrix must be {len(stext)} x {len(ttext)}, got {self.S.shape}")
+        self.idf = unigram_idf(stext + ttext)
+        self.skey = [key_terms(t, self.idf, k_terms) for t in stext]
+        self.tkey = [key_terms(t, self.idf, k_terms) for t in ttext]
+        self.sterms = [frozenset(terms(t)) for t in stext]
+        self.tterms = [frozenset(terms(t)) for t in ttext]
+        # corpus vocabularies; None = count every key term (vocabulary="all")
+        self.svocab: frozenset[str] | None = frozenset().union(*self.sterms) if self.sterms else frozenset()
+        self.tvocab: frozenset[str] | None = frozenset().union(*self.tterms) if self.tterms else frozenset()
+        self.rank_t = _kernel_rank_desc(self.S)  # rank of each target within a source's row
+        self.rank_s = _kernel_rank_desc(self.S.T)  # rank of each source within a target's row
+        rng = np.random.default_rng(seed)
+        n = self.S.size
+        idx = rng.choice(n, size=min(n, 20000), replace=False)
+        self.null = np.sort(self.S.ravel()[idx].astype(np.float64))
+        self.links = links
+        self.views_s = [natlog.PairView.of(t, k) for t, k in zip(stext, self.skey)]
+        self.views_t = [natlog.PairView.of(t, k) for t, k in zip(ttext, self.tkey)]
+
+    def chance(self, sims: np.ndarray) -> np.ndarray:
+        """P(random pair at least as similar) = how indistinguishable from chance the link is."""
+        ge = len(self.null) - np.searchsorted(self.null, sims, side="left")
+        return (1.0 + ge) / (len(self.null) + 1.0)
+
+
+def annotate_links(ctx: _Context) -> pl.DataFrame:
+    """One row per link with the features every link check uses."""
+    rows = []
+    for r in ctx.links.iter_rows(named=True):
+        i, j = ctx.s_index[r["source_id"]], ctx.t_index[r["target_id"]]
+        sim = float(ctx.S[i, j])
+        cmp = natlog.compare(ctx.views_s[i], ctx.views_t[j], ctx.idf, ctx.svocab, ctx.tvocab)
+        rows.append(
+            {
+                "source_id": r["source_id"],
+                "target_id": r["target_id"],
+                "given_score": r["score"],
+                "given_label": r["label"],
+                "sim": sim,
+                "rank_target": int(ctx.rank_t[i, j]),
+                "rank_source": int(ctx.rank_s[j, i]),
+                "missing_weight": cmp["missing_weight"],
+                "extra_weight": cmp["extra_weight"],
+                "direction": cmp["label"],
+                "direction_score": cmp["score"],
+                "direction_reasons": "; ".join(cmp["reasons"]),
+                "conflicts": "; ".join(cmp["conflicts"]),
+                "missing_terms": ", ".join(surface(t) for t in cmp["missing"]),
+            }
+        )
+    schema = {
+        "source_id": pl.String, "target_id": pl.String, "given_score": pl.Float64, "given_label": pl.String,
+        "sim": pl.Float64, "rank_target": pl.Int64, "rank_source": pl.Int64, "missing_weight": pl.Float64,
+        "extra_weight": pl.Float64, "direction": pl.String, "direction_score": pl.Float64,
+        "direction_reasons": pl.String, "conflicts": pl.String, "missing_terms": pl.String,
+    }
+    df = pl.DataFrame(rows, schema=schema)
+    if df.height == 0:
+        return df.with_columns(pl.lit(None, dtype=pl.Float64).alias("chance"), pl.lit(None, dtype=pl.Float64).alias("weak_raw"))
+    chance = ctx.chance(df["sim"].to_numpy())
+    rank_term = np.minimum(1.0, np.log1p(df["rank_target"].to_numpy()) / math.log1p(50))
+    raw = (
+        WEAK_WEIGHTS["chance"] * chance
+        + WEAK_WEIGHTS["rank"] * rank_term
+        + WEAK_WEIGHTS["missing"] * df["missing_weight"].to_numpy()
+    )
+    given = df["given_score"].to_numpy()
+    has_given = ~np.isnan(given.astype(np.float64)) if given.dtype != object else np.zeros(len(raw), bool)
+    if has_given.any():
+        g = np.clip(np.nan_to_num(given.astype(np.float64), nan=0.5), 0, 1)
+        raw = np.where(has_given, 0.8 * raw + 0.2 * (1 - g), raw)
+    return df.with_columns(pl.Series("chance", chance), pl.Series("weak_raw", raw))
+
+
+def audit(
+    source,
+    target,
+    mapping,
+    *,
+    labelled=None,
+    reverse=None,
+    via: tuple | None = None,
+    similarity: str | np.ndarray | SimilarityFn | None = "tfidf",
+    checks: Iterable[str] = ALL_CHECKS,
+    orphans: bool = False,
+    alpha: float = 0.1,
+    weak_threshold: float = 0.6,
+    partial_threshold: float = 0.5,
+    rough_delta: float = 0.5,
+    k_terms: int = 6,
+    direction: str = "issues",
+    synonyms: dict[str, str] | None = None,
+    vocabulary: str = "shared",
+    seed: int = 0,
+) -> Result:
+    """Audit `mapping` (source -> target links) and return a Result of findings.
+
+    source, target   path (PDF/DOCX/HTML/text/clause table) or clause DataFrame
+    mapping          path or DataFrame with source/target columns (+ optional score, label)
+    labelled         optional links with a known verdict: columns source_id, target_id,
+                     correct (bool). Calibrates the weak-link score with Venn-Abers.
+    reverse          optional target -> source mapping for the round-trip check
+    via              optional (source -> middle, middle -> target) mappings for the triangle check
+    similarity       "tfidf" (default), a precomputed source x target matrix, or a function
+                     f(texts_a, texts_b) -> matrix (plug in embeddings here)
+    synonyms         optional {phrase: canonical} rewrites applied before matching, e.g.
+                     {"swap": "derivative", "covered swap entity": "counterparty"}
+    direction        "all" emits a direction label for every link, "issues" only for
+                     narrower/overlap links, "none" for none
+    vocabulary       "shared" (default): direction and partial-coverage checks only count
+                     key terms the other corpus uses somewhere, so drafting-style words
+                     ('competent authority' vs 'Commission') do not read as missing scope.
+                     Terms the target corpus never uses are still listed in partial-coverage
+                     evidence. "all": count every key term.
+    """
+    if vocabulary not in ("shared", "all"):
+        raise ValueError("vocabulary must be 'shared' or 'all'")
+    checks = set(checks)
+    unknown = checks - set(ALL_CHECKS)
+    if unknown:
+        raise ValueError(f"unknown checks {sorted(unknown)}; choose from {ALL_CHECKS}")
+    src = _as_corpus(source, "source")
+    tgt = _as_corpus(target, "target")
+    links = _as_mapping(mapping)
+    warnings: list[str] = []
+
+    sset, tset = set(src["clause_id"]), set(tgt["clause_id"])
+    bad = links.filter(~pl.col("source_id").is_in(list(sset)) | ~pl.col("target_id").is_in(list(tset)))
+    if bad.height:
+        warnings.append(f"{bad.height} link(s) name clause ids not found in the corpora and were ignored")
+        links = links.filter(pl.col("source_id").is_in(list(sset)) & pl.col("target_id").is_in(list(tset)))
+
+    ctx = _Context(src, tgt, links, similarity, k_terms, seed, synonyms)
+    if vocabulary == "all":
+        ctx.svocab = ctx.tvocab = None
+    lt = annotate_links(ctx)
+    findings: list[Finding] = []
+    metrics: dict = {}
+
+    # ---------------------------------------------------------------- weak links (+ calibration)
+    weak_prob = None
+    if labelled is not None and lt.height:
+        lab = _as_labelled(labelled)
+        joined = lt.join(lab, on=["source_id", "target_id"], how="inner")
+        if joined.height >= 10 and joined["correct"].n_unique() == 2:
+            va = VennAbers().fit(joined["weak_raw"].to_numpy(), (~joined["correct"]).cast(pl.Int8).to_numpy())
+            p, p0, p1 = va.predict(lt["weak_raw"].to_numpy())
+            weak_prob = (p, p0, p1)
+            metrics["weak_calibration"] = {"labelled_links": joined.height, "wrong": int((~joined["correct"]).sum())}
+        else:
+            warnings.append("labelled links need >= 10 rows with both verdicts; weak-link scores left uncalibrated")
+    # conformal outlier test among links: are this link's raw scores unusual for the corpus' links?
+    if lt.height:
+        raw = lt["weak_raw"].to_numpy()
+        pvals = conformal_pvalues(raw, raw, higher_is_stranger=True)
+        qvals = benjamini_hochberg(pvals)
+    weak_keys: set[tuple[str, str]] = set()
+    linked_targets: dict[str, set[str]] = {}
+    for r in lt.iter_rows(named=True):
+        linked_targets.setdefault(r["source_id"], set()).add(r["target_id"])
+    if "weak" in checks and lt.height:
+        for k, r in enumerate(lt.iter_rows(named=True)):
+            i = ctx.s_index[r["source_id"]]
+            if weak_prob is not None:
+                score, calibrated, interval = float(weak_prob[0][k]), True, [float(weak_prob[1][k]), float(weak_prob[2][k])]
+                flag = score >= 0.5
+            else:
+                score, calibrated, interval = float(r["weak_raw"]), False, None
+                flag = score >= weak_threshold or qvals[k] <= alpha
+            if not flag:
+                continue
+            weak_keys.add((r["source_id"], r["target_id"]))
+            better = None
+            for j in np.argsort(-ctx.S[i])[:5]:
+                if ctx.tid[j] in linked_targets.get(r["source_id"], set()):
+                    continue
+                if ctx.S[i, j] > r["sim"] + 0.1:
+                    better = {"target_id": ctx.tid[j], "sim": float(ctx.S[i, j])}
+                break
+            bits = []
+            if r["chance"] > 0.2:
+                bits.append(f"similarity {r['sim']:.2f} is no higher than {r['chance']:.0%} of random pairs")
+            if r["rank_target"] >= 10:
+                bits.append(f"the target ranks #{r['rank_target'] + 1} of {len(ctx.tid)} for this source")
+            if r["missing_terms"]:
+                bits.append(f"target never mentions {r['missing_terms']}")
+            if better:
+                bits.append(f"{better['target_id']} looks closer (similarity {better['sim']:.2f})")
+            reason = "Weak link: " + ("; ".join(bits) if bits else "low overall support") + "."
+            findings.append(
+                Finding(
+                    kind="weak_link", score=score, calibrated=calibrated, interval=interval,
+                    source=[r["source_id"]], target=[r["target_id"]], method="weak" + ("+venn_abers" if calibrated else ""),
+                    reason=reason,
+                    evidence={
+                        "sim": r["sim"], "chance": r["chance"], "rank_target": r["rank_target"],
+                        "missing_weight": r["missing_weight"], "raw": r["weak_raw"],
+                        "conformal_q": float(qvals[k]), "better_candidate": better,
+                    },
+                )
+            )
+
+    # ---------------------------------------------------------------- conflicts and direction
+    for r in lt.iter_rows(named=True):
+        if "conflict" in checks and r["conflicts"]:
+            findings.append(
+                Finding(
+                    kind="conflict", score=0.75, source=[r["source_id"]], target=[r["target_id"]], method="natlog",
+                    label="conflict", reason=f"Linked clauses disagree: {r['conflicts']}.",
+                    evidence={"sim": r["sim"]},
+                )
+            )
+        if "direction" in checks and direction != "none":
+            lab = r["direction"]
+            if direction == "all" or lab in ("narrower", "overlap"):
+                sev = "info" if lab in ("equivalent", "broader", "undetermined") else ("low" if lab == "overlap" else "medium")
+                if lab == "conflict":
+                    continue
+                findings.append(
+                    Finding(
+                        kind="direction", score=r["direction_score"], severity=sev, label=lab,
+                        source=[r["source_id"]], target=[r["target_id"]], method="natlog",
+                        reason=_DIRECTION_TEXT[lab] + (f": {r['direction_reasons']}." if r["direction_reasons"] else "."),
+                        evidence={"olir": natlog.OLIR.get(lab), "missing_weight": r["missing_weight"], "extra_weight": r["extra_weight"]},
+                    )
+                )
+
+    # ---------------------------------------------------------------- coverage status per source
+    strong = lt.filter(~pl.struct("source_id", "target_id").map_elements(
+        lambda s: (s["source_id"], s["target_id"]) in weak_keys, return_dtype=pl.Boolean)) if lt.height else lt
+    linked_any = set(lt["source_id"]) if lt.height else set()
+    linked_strong = set(strong["source_id"]) if strong.height else set()
+    covered = np.array([c in linked_strong for c in ctx.sid])
+    targets_of: dict[str, list[str]] = {}
+    for r in strong.iter_rows(named=True):
+        targets_of.setdefault(r["source_id"], []).append(r["target_id"])
+
+    # ---------------------------------------------------------------- uncovered (conformal + BH)
+    uncovered_idx = [i for i, c in enumerate(ctx.sid) if not covered[i]]
+    gap_q: dict[int, float] = {}
+    if "uncovered" in checks and uncovered_idx:
+        cal = np.array([max(ctx.S[ctx.s_index[s], ctx.t_index[t]] for t in ts) for s, ts in targets_of.items()])
+        best = np.array([float(ctx.S[i].max()) for i in uncovered_idx])
+        # H0: the clause has a real match (its best similarity looks like real matches').
+        p = conformal_pvalues(best, cal, higher_is_stranger=False) if len(cal) else np.ones(len(best))
+        q = benjamini_hochberg(p)
+        for k, i in enumerate(uncovered_idx):
+            gap_q[i] = float(q[k])
+            top = np.argsort(-ctx.S[i])[:3]
+            cands = [{"target_id": ctx.tid[j], "sim": float(ctx.S[i, j])} for j in top]
+            only_weak = ctx.sid[i] in linked_any
+            likely_gap = q[k] <= alpha
+            too_few = 1.0 / (len(cal) + 1.0) > alpha
+            if too_few:
+                reason = (
+                    f"No credible link. Best candidate {cands[0]['target_id']} (similarity {best[k]:.2f}); with only "
+                    f"{len(cal)} known matches the tool cannot yet tell a real gap from a missing link."
+                )
+            elif likely_gap:
+                reason = (
+                    f"No credible link, and nothing in the target resembles it as closely as real matches do "
+                    f"(best similarity {best[k]:.2f}; p={p[k]:.3f}, q={q[k]:.3f})."
+                )
+            else:
+                reason = (
+                    f"No credible link, but {cands[0]['target_id']} looks like a match "
+                    f"(similarity {best[k]:.2f}, typical of real matches; p={p[k]:.2f}). Probably a missing link."
+                )
+            if only_weak:
+                reason = "Only weak links. " + reason
+            findings.append(
+                Finding(
+                    kind="uncovered", score=1 - q[k] if likely_gap else max(0.2, 1 - p[k]) * 0.6,
+                    severity="high" if likely_gap else "medium",
+                    label="undetermined" if too_few else ("likely_gap" if likely_gap else "missing_link"),
+                    source=[ctx.sid[i]], target=[c["target_id"] for c in cands[:1]] if not likely_gap else [],
+                    method="conformal+bh", reason=reason,
+                    evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "candidates": cands,
+                              "only_weak_links": only_weak, "calibration_matches": int(len(cal))},
+                )
+            )
+
+    # ---------------------------------------------------------------- partial coverage
+    partial_idx: list[int] = []
+    if "partial" in checks:
+        for s, ts in targets_of.items():
+            i = ctx.s_index[s]
+            union = frozenset().union(*(ctx.tterms[ctx.t_index[t]] for t in ts))
+            absent = [t for t in ctx.skey[i] if ctx.tvocab is not None and t not in ctx.tvocab]
+            key = [t for t in ctx.skey[i] if t not in absent]
+            miss = [t for t in key if t not in union]
+            shown = [surface(t) for t in miss]
+            if not key:
+                continue
+            w = sum(ctx.idf.get(t, 1) for t in miss) / sum(ctx.idf.get(t, 1) for t in key)
+            if w >= partial_threshold:
+                partial_idx.append(i)
+                findings.append(
+                    Finding(
+                        kind="partial_coverage", score=float(w), source=[s], target=ts, method="element_check",
+                        reason=f"Linked target clause(s) never mention {', '.join(shown)}.",
+                        evidence={"missing": shown, "missing_weight": float(w),
+                                  "not_in_target_vocabulary": [surface(t) for t in absent]},
+                    )
+                )
+
+    # ---------------------------------------------------------------- FCA combination gaps
+    if "combination" in checks:
+        contexts = ctx.tterms
+        vocab_t = frozenset().union(*contexts) if contexts else frozenset()
+        for i in sorted(set(uncovered_idx) | set(partial_idx)):
+            X = [t for t in ctx.skey[i] if t in vocab_t]
+            cg = combination_gap(X, contexts, min_fraction=0.5, min_size=3)
+            if cg is None:
+                continue
+            wit = [ctx.tid[w] for w in cg["witnesses"]]
+            cg["attributes"] = [surface(a) for a in cg["attributes"]]
+            cg["largest_covered"] = [[surface(a) for a in m] for m in cg["largest_covered"]]
+            best_parts = cg["largest_covered"][0] if cg["largest_covered"] else []
+            findings.append(
+                Finding(
+                    kind="combination_gap", score=0.4 + 0.5 * cg["covered_fraction"], source=[ctx.sid[i]], target=wit[:1],
+                    method="fca_closure",
+                    reason=(
+                        f"The target puts {', '.join(best_parts)} together ({wit[0]}) but never with "
+                        f"{', '.join(a for a in cg['attributes'] if a not in best_parts)}, though each appears "
+                        f"somewhere on its own."
+                    ),
+                    evidence={**cg, "witnesses": wit},
+                )
+            )
+
+    # ---------------------------------------------------------------- rough sets
+    if "rough" in checks and len(ctx.sid) > 2:
+        SS = ctx.SS.copy()
+        np.fill_diagonal(SS, 0)
+        for item in rough_neighbourhoods(SS, covered, delta=rough_delta):
+            i = item["index"]
+            nb = item["neighbours"]
+            cand: dict[str, float] = {}
+            for j in nb:
+                for t in targets_of.get(ctx.sid[j], []):
+                    cand[t] = max(cand.get(t, 0.0), float(ctx.S[i, ctx.t_index[t]]))
+            cands = sorted(cand.items(), key=lambda kv: -kv[1])[:3]
+            names = ", ".join(ctx.sid[j] for j in nb[:3])
+            findings.append(
+                Finding(
+                    kind="inconsistent_coverage", score=0.5 + 0.4 * item["neighbour_covered_fraction"] * float(SS[i, nb].max()),
+                    source=[ctx.sid[i]], target=[c for c, _ in cands[:1]], method="rough_sets",
+                    reason=(
+                        f"Look-alike source clauses ({names}) are mapped, this one is not"
+                        + (f"; their target {cands[0][0]} is a candidate." if cands else ".")
+                    ),
+                    evidence={"neighbours": [ctx.sid[j] for j in nb], "neighbour_covered_fraction": item["neighbour_covered_fraction"],
+                              "candidates": [{"target_id": c, "sim": s} for c, s in cands]},
+                )
+            )
+
+    # ---------------------------------------------------------------- JSM gap patterns
+    if "jsm" in checks:
+        pos_idx = sorted(set(uncovered_idx))
+        positives = [frozenset(ctx.skey[i]) for i in pos_idx]
+        negatives = [ctx.sterms[i] for i in range(len(ctx.sid)) if covered[i]]
+        for h in jsm_hypotheses(positives, negatives):
+            h["attributes"] = [surface(a) for a in h["attributes"]]
+            h["tests"] = [[surface(a) for a in t] for t in h["tests"]]
+            members = [ctx.sid[pos_idx[k]] for k in h["support"]]
+            sup = len(members)
+            tests = h["tests"]
+            show = " + ".join(tests[0]) if tests else " + ".join(h["attributes"])
+            findings.append(
+                Finding(
+                    kind="gap_pattern", score=sup / (sup + 1.0), severity=severity_for(sup / (sup + 1.0) - 0.1),
+                    source=members, target=[], method="jsm",
+                    reason=(
+                        f"All {sup} unmapped clauses share {', '.join(h['attributes'])}, and no mapped clause mentions "
+                        f"{show}: this topic looks uncovered as a whole."
+                    ),
+                    evidence={"attributes": h["attributes"], "dead_end_tests": tests},
+                )
+            )
+
+    # ---------------------------------------------------------------- cycles
+    if "cycles" in checks:
+        ab = [(r["source_id"], r["target_id"]) for r in links.iter_rows(named=True)]
+        if reverse is not None:
+            ba_df = _as_mapping(reverse)
+            ba = [(r["source_id"], r["target_id"]) for r in ba_df.iter_rows(named=True)]
+            for item in round_trip(ab, ba):
+                findings.append(
+                    Finding(
+                        kind="cycle_inconsistency", score=0.6, source=[item["source"]], target=[item["target"]],
+                        method="round_trip", label="not_reciprocated",
+                        reason=f"The reverse mapping sends {item['target']} to {', '.join(item['reverse_targets'][:3])}, not back to {item['source']}.",
+                        evidence=item,
+                    )
+                )
+        if via is not None:
+            am, mb = (_as_mapping(v) for v in via)
+            a_m = [(r["source_id"], r["target_id"]) for r in am.iter_rows(named=True)]
+            m_b = [(r["source_id"], r["target_id"]) for r in mb.iter_rows(named=True)]
+            tri = triangle(a_m, m_b, ab)
+            for item in tri["unsupported"]:
+                findings.append(
+                    Finding(
+                        kind="cycle_inconsistency", score=0.65, source=[item["source"]], target=[item["target"]],
+                        method="triangle", label="unsupported_direct_link",
+                        reason=f"No path through the middle mapping supports this link; {item['source']} goes via {', '.join(item['via_candidates'][:3])}.",
+                        evidence=item,
+                    )
+                )
+            for item in tri["missing"]:
+                findings.append(
+                    Finding(
+                        kind="cycle_inconsistency", score=min(0.9, 0.45 + 0.1 * item["paths"]), source=[item["source"]], target=[item["target"]],
+                        method="triangle", label="missing_direct_link",
+                        reason=f"{item['paths']} path(s) through {', '.join(item['via'][:3])} connect these, but the direct mapping has no link"
+                        + ("." if item["source_has_direct_links"] else " (and no direct link at all for this source)."),
+                        evidence=item,
+                    )
+                )
+
+    # ---------------------------------------------------------------- orphans
+    if orphans:
+        mapped_t = set(lt["target_id"]) if lt.height else set()
+        for j, t in enumerate(ctx.tid):
+            if t not in mapped_t:
+                findings.append(
+                    Finding(kind="unmapped_target", score=0.2, severity="info", source=[], target=[t], method="orphan",
+                            reason="No source clause maps to this target clause (it may be an extra requirement).")
+                )
+
+    res = Result(
+        tool="gaps",
+        findings=findings,
+        inputs={"source": _describe(source, src), "target": _describe(target, tgt), "mapping": {"links": links.height}},
+        params={
+            "checks": sorted(checks), "similarity": ctx.similarity_name, "alpha": alpha, "weak_threshold": weak_threshold,
+            "partial_threshold": partial_threshold, "rough_delta": rough_delta, "k_terms": k_terms, "direction": direction,
+            "weak_weights": WEAK_WEIGHTS, "seed": seed,
+        },
+        summary={
+            "source_clauses": len(ctx.sid),
+            "target_clauses": len(ctx.tid),
+            "links": lt.height,
+            "sources_covered": int(covered.sum()),
+            "coverage": round(float(covered.mean()) if len(covered) else 0.0, 4),
+            "direction_labels": dict(lt.group_by("direction").len().iter_rows()) if lt.height else {},
+        },
+        metrics=metrics,
+        warnings=warnings,
+    )
+    res.link_table = lt  # type: ignore[attr-defined]
+    return res.finalize()
+
+
+def _as_labelled(x) -> pl.DataFrame:
+    df = x if isinstance(x, pl.DataFrame) else pl.read_csv(x, infer_schema_length=0)
+    cols = {c.lower(): c for c in df.columns}
+    s = cols.get("source_id") or cols.get("source")
+    t = cols.get("target_id") or cols.get("target")
+    c = cols.get("correct") or cols.get("is_correct") or cols.get("verdict")
+    if not (s and t and c):
+        raise ValueError("labelled links need source_id, target_id and correct columns")
+    corr = df[c]
+    if corr.dtype != pl.Boolean:
+        corr = corr.cast(pl.String).str.to_lowercase().is_in(["1", "true", "yes", "correct", "y"])
+    return pl.DataFrame({"source_id": df[s].cast(pl.String), "target_id": df[t].cast(pl.String), "correct": corr})

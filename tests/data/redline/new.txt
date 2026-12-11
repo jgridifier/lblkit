@@ -1,0 +1,37 @@
+Part 900 Capital and Reporting (sample text written for tests; not a real regulation)
+
+§ 900.1 Purpose and scope.
+
+(a) Purpose. This part sets minimum capital and reporting requirements for covered banks.
+
+(b) Scope. This part applies to any insured bank with total assets of $50 billion or more, other than a savings association.
+
+§ 900.2 Definitions.
+
+For purposes of this part:
+
+(a) Bank means any insured depository institution.
+
+(b) Board means the Board of Governors of the Federal Reserve System.
+
+(c) Affiliate means any company that controls, is controlled by, or is under common control with a bank.
+
+(d) Covered bank means a bank to which this part applies under § 900.1(b).
+
+§ 900.3 Capital requirements.
+
+(a) Minimum ratio. A covered bank shall maintain a common equity tier 1 capital ratio of at least 4.5 percent.
+
+(b) Buffer. A covered bank may maintain a capital conservation buffer of at least 2.5 percent of risk-weighted assets.
+
+(c) Reservation of authority. The Board may require a covered bank to hold additional capital if the Board determines that the bank's capital is not commensurate with its risks.
+
+(d) Capital distributions. A covered bank shall not make a capital distribution while its buffer is below the required level.
+
+§ 900.4 Reporting.
+
+(a) Quarterly report. A covered bank shall file a report of its capital ratios with the Board within 45 days after the end of each calendar quarter.
+
+(b) Effective date. The first report is due on or before July 31, 2026.
+
+(c) Public disclosure. A covered bank shall publish a summary of its capital ratios on its website.
