@@ -71,7 +71,8 @@ def _scored_links(d, seed: int, mode: str = "random"):
     mc = L._rewire(d.gold, d.tgt, d.family, rng, mode)
     res = audit(d.src, d.tgt, mc.select("source_id", "target_id"), checks=("weak",), seed=seed)
     lt = res.link_table.join(mc, on=["source_id", "target_id"])
-    return lt["weak_raw"].to_numpy(), (~lt["correct"]).cast(pl.Int8).to_numpy()
+    col = "weak_score" if "weak_score" in lt.columns else "weak_raw"  # the score audit reports (with mapping context)
+    return lt[col].to_numpy(), (~lt["correct"]).cast(pl.Int8).to_numpy()
 
 
 def _ece_ci(prob, y, rng):
@@ -86,6 +87,17 @@ def _calibrator(b: B.Board, m: Method, lds, seeds: int) -> None:
     rng = np.random.default_rng(0)
     cache = {}
 
+    def decoys(d, offset):
+        """Decoy links (known wrong) for the pair being scored, one batch per seed's mapping."""
+        from lblkit.calib import scores_and_decoys
+
+        out = []
+        for s in range(seeds):
+            mc = L._rewire(d.gold, d.tgt, d.family, random.Random((s + offset) * 17 + 1), "random")
+            out.append(scores_and_decoys(d.src, d.tgt, mc.select("source_id", "target_id"), rounds=10, frac=0.2,
+                                         seed=s + offset, column="weak_score")[2])
+        return np.concatenate(out)
+
     def draws(d, offset):
         key = (d.name, offset)
         if key not in cache:
@@ -96,11 +108,15 @@ def _calibrator(b: B.Board, m: Method, lds, seeds: int) -> None:
     cals = [m] if m.name == "venn_abers" else [m, get("venn_abers")]
     for test in lds:
         xt, yt = draws(test, 1000)
+        dt = decoys(test, 1000) if any(hasattr(c.fn(), "adapt") for c in cals) else None
         rows = [("raw weak score", xt, "no calibration")]
         for cal in cals:
             for train in lds:
                 xf, yf = draws(train, 0 if train is not test else 2000)
-                p = np.clip(np.asarray(cal.fn().fit(xf, yf).predict(xt)[0], float), 0, 1)
+                obj = cal.fn().fit(xf, yf)
+                if hasattr(obj, "adapt"):
+                    obj.adapt(xt, dt)
+                p = np.clip(np.asarray(obj.predict(xt)[0], float), 0, 1)
                 how = "in-domain contrast" if train is test else "cross-corpus"
                 rows.append((cal.name, p, f"fit on {train.name}, scored on {test.name} ({how})"))
         for name, prob, variant in rows:

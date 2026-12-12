@@ -29,3 +29,11 @@ How surprising is this clause's best match, if it really had a partner? A small 
 ## isotonic: Refresher: isotonic fit
 
 A curve that can only go up (or stay flat). It turns raw scores into probabilities without assuming a shape like a straight line or an S-curve: only that a higher raw score never means a lower chance of being wrong.
+
+## dawid-skene: Refresher: Dawid–Skene
+
+Several judges label the same items and you never see the truth. Dawid–Skene guesses each item's answer, then asks how often each judge agrees with those guesses on right items and on wrong items, then re-guesses the answers weighting judges by how reliable they look, and repeats until nothing moves. It is the standard way to combine labellers, and it assumes that, once you know an item's true answer, one judge's vote tells you nothing about another's.
+
+## fisher: Refresher: Fisher's exact test
+
+Two judges each accepted some decoys. If they slipped independently, how often would they overlap on this many decoys or more? Fisher's test answers that exactly, by counting every way the same number of acceptances could fall across the decoys. A tiny answer means the overlap is not luck.

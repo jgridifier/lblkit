@@ -44,7 +44,7 @@ scorer. It is one module plus its eval score card. The tool code does not change
    | kind | `fn` | scored on |
    |---|---|---|
    | `similarity` | `fn(a: list[str], b: list[str]) -> ndarray (len(a), len(b))`, higher = more alike | retrieve hit@1/hit@3/recall@10, verify AUC; tiers T0–T4 |
-   | `calibrator` | `fn() -> obj` with `fit(scores, labels) -> self`, `predict(scores) -> (p, lo, hi)`; label 1 = wrong link | verify T5: fit on each corpus pair, ECE on every other pair (cross-corpus), plus in-domain |
+   | `calibrator` | `fn() -> obj` with `fit(scores, labels) -> self`, `predict(scores) -> (p, lo, hi)`; label 1 = wrong link. Optional `adapt(link_scores, decoy_scores) -> self`, called on the pair being scored with its decoy links (`lblkit.calib.scores_and_decoys`) | verify T5: fit on each corpus pair, ECE on every other pair (cross-corpus), plus in-domain |
    | `link_scorer` | `fn(src, tgt, mapping) -> pl.DataFrame[source_id, target_id, score]`, higher = more likely wrong | verify AUC on every tier, next to `lblkit_weak` |
    | `other` | any callable | listed and documented; no generic eval hook yet |
 

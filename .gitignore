@@ -8,3 +8,6 @@ quickstart_result.json
 eval/recovery/real/
 eval/suite/results/results_local.csv
 site/
+eval/suite/results/calib_transfer/
+eval/suite/results/judges_raw*.parquet
+eval/suite/results/judges_dev.csv
