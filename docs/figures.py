@@ -388,3 +388,8 @@ FIGURES = {
     "split": split_pic, "cycles": cycles_pic, "eval-steps": eval_flow_steps,
 }
 CHARTS = {"conformal": conformal_chart, "bh": bh_chart, "auc": auc_chart, "toy-weak": toy_weak_bars}
+
+# kernel two-sample page (docs/twosample_figs.py)
+from twosample_figs import CHARTS as _TS_CHARTS  # noqa: E402
+
+CHARTS.update(_TS_CHARTS)
