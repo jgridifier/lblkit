@@ -111,6 +111,8 @@ def _calibrator(b: B.Board, m: Method, lds, seeds: int) -> None:
 def _link_scorer(b: B.Board, m: Method, lds, seeds: int) -> None:
     for d in lds:
         for tier_key, (surf, mode) in L.VERIFY_TIERS.items():
+            if tier_key.endswith("s"):  # thinned-mapping variants need links.verify's thinning; not replayed here
+                continue
             sc, yy, base = [], [], []
             for seed in range(seeds):
                 rng = random.Random(seed * 17 + 1)
@@ -127,11 +129,11 @@ def _link_scorer(b: B.Board, m: Method, lds, seeds: int) -> None:
                 base.append((lt["weak_raw"].to_list(), (~lt["correct"]).to_list()))
             tier = tier_key[:2]
             b.add(L.COMPONENT_V, "flag wrong links", d.name, tier, m.name, "auc", stats.auc_ci(sc, yy),
-                  chance=0.5, n=len(yy), variant=mode)
+                  chance=0.5, n=len(yy), variant=f"{tier_key}: {mode}")
             bs = [x for s, _ in base for x in s]
             by = [x for _, y in base for x in y]
             b.add(L.COMPONENT_V, "flag wrong links", d.name, tier, "lblkit_weak", "auc", stats.auc_ci(bs, by),
-                  chance=0.5, n=len(by), variant=mode)
+                  chance=0.5, n=len(by), variant=f"{tier_key}: {mode}")
 
 
 RUNNERS = {"similarity": _similarity, "calibrator": _calibrator, "link_scorer": _link_scorer}
