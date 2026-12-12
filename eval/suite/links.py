@@ -340,6 +340,26 @@ def _heldout_calibration(board, train: LinkData, test: LinkData, seeds: int, col
 
 
 def _uncovered_case(d: LinkData, tier: str, seed: int, n_hidden: int, n_gap: int, alpha=0.1):
+    src, tgt_e, m_e, truth = uncovered_setup(d, tier, seed, n_hidden, n_gap)
+    res = audit(src, tgt_e, m_e, checks=("uncovered",), alpha=alpha, seed=seed)
+    unc = [f for f in res.findings if f.kind == "uncovered"]
+    S = similarity("tfidf_word", src["text"].to_list(), tgt_e["text"].to_list())
+    sidx = {c: i for i, c in enumerate(src["clause_id"].to_list())}
+    y, s_conf, flag, s_max = [], [], [], []
+    for f in unc:
+        sid = f.source[0]
+        y.append(len(truth.get(sid, set())) == 0)
+        s_conf.append(1 - f.evidence["p"])
+        flag.append(f.label == "likely_gap")
+        s_max.append(-float(S[sidx[sid]].max()))
+    return np.array(y, bool), np.array(s_conf), np.array(flag, bool), np.array(s_max)
+
+
+def uncovered_setup(d: LinkData, tier: str, seed: int, n_hidden: int, n_gap: int):
+    """One uncovered-source case: n_hidden sources lose their links (missing links: their targets
+    are still there) and n_gap sources lose their targets too (real gaps). Returns the source corpus,
+    the edited target corpus, the edited mapping and each source's surviving right targets.
+    Shared with the optimal-transport eval (eval/suite/ot.py)."""
     rng = random.Random(seed)
     src, tgt = surface(d, "T2" if tier == "T2" else ("T1" if tier == "T1" else "T0"), seed)
     m = d.gold.select("source_id", "target_id")
@@ -362,18 +382,7 @@ def _uncovered_case(d: LinkData, tier: str, seed: int, n_hidden: int, n_gap: int
             tgt_e = pl.concat([tgt_e, pl.DataFrame(dec, schema=tgt_e.schema)])
     m_e = m.filter(~pl.col("source_id").is_in(list(hidden | gaps)) & ~pl.col("target_id").is_in(list(removed)))
     truth = {s: set(g["target_id"]) - removed for (s,), g in m.group_by("source_id")}
-    res = audit(src, tgt_e, m_e, checks=("uncovered",), alpha=alpha, seed=seed)
-    unc = [f for f in res.findings if f.kind == "uncovered"]
-    S = similarity("tfidf_word", src["text"].to_list(), tgt_e["text"].to_list())
-    sidx = {c: i for i, c in enumerate(src["clause_id"].to_list())}
-    y, s_conf, flag, s_max = [], [], [], []
-    for f in unc:
-        sid = f.source[0]
-        y.append(len(truth.get(sid, set())) == 0)
-        s_conf.append(1 - f.evidence["p"])
-        flag.append(f.label == "likely_gap")
-        s_max.append(-float(S[sidx[sid]].max()))
-    return np.array(y, bool), np.array(s_conf), np.array(flag, bool), np.array(s_max)
+    return src, tgt_e, m_e, truth
 
 
 def uncovered(board, datasets: list[LinkData], seeds: int):

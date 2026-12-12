@@ -1,37 +1,31 @@
-"""Partial and unbalanced optimal transport as a gap finder: does the mass a source cannot
-place tell you it has no counterpart?
+"""Optimal transport (lblkit.ot) scored on the suite's own mapping checks.
 
-    python -m eval.suite.ot                # test seeds (1000+), every setting
-    python -m eval.suite.ot --quick        # 2 seeds
-    python -m eval.suite.ot --dev          # tuning seeds (0-9), kept apart from the test seeds
-    python -m eval.suite.ot --cards        # also write eval/scores/<method>.json
+    python -m eval.suite.ot              # seeds 0-2, every check, writes results/ot.csv
+    python -m eval.suite.ot --quick      # one seed
+    python -m eval.suite.ot --cards      # also write eval/scores/unbalanced_ot.json
 
-Every source clause gets a gap score; a real gap is a source whose counterparts are not in the
-target corpus. Two populations:
+Seeds 0-2 only. The transport defaults (OTConfig) were tuned on seeds 100-104, so nothing here
+is tuned on what it is scored on; the settings are read from OTConfig, never restated.
 
-    gap vs covered        all sources (no mapping needed: the corpus-to-corpus question)
-    gap vs missing link   only sources with no link yet (the `uncovered` component's question;
-                          lblkit's conformal check is scored next to OT here)
+What runs: the default configuration ("ot:unbalanced") and each switch alone on top of it:
+balanced, partial, breadth marginals, co-cluster mask, fused Gromov-Wasserstein (structure 0.3)
+and top-10 sparsity. "ot:unbalanced+breadth" is the registered plug-in `unbalanced_ot`.
 
-Data
-    nist        NIST 800-171r3 -> 800-53r5 official links; the linked targets of some sources
-                are deleted (real gaps), some other sources lose their links but keep their
-                targets (missing links). Tiers T0 (as is), T2 (target reworded), T4 (each deleted
-                target comes back as a meaning-flipped look-alike).
-    cftc_units  the same on the CFTC -> EU margin units (texts are paraphrases).
-    sim         simulated corpora with known structure, settings:
-                  clean     one target per topic, 20% of topics have no target
-                  breadth   some targets cover 3-5 topics and topics have 1-8 sources
-                            (popular sources compete for a broad target's mass)
-                  lookalike every gap topic has a covered sibling topic close by
-                  surplus   the target corpus is 3x larger, mostly unrelated clauses
-
-Metrics: AUC and average precision of the gap score (chance: 0.5 and the gap rate), the false
-discovery proportion and recall of gaps flagged at BH q = 0.1 by methods that give p-values,
-and hit@1 of where each covered source sends most of its mass (nearest neighbour as baseline).
-
-Solvers come from lblkit.ot when it is importable and from eval/suite/ot_ref.py (a small NumPy
-stand-in, checked against POT) otherwise; the results file records which.
+    verify      10% of the gold links rewired to a wrong target (tiers T0-T4, T4p, T4b as in
+                links.py). Score: 1 - plan mass on the link / the source's fair share. Baselines:
+                lblkit_weak, mapping_context, 1 - sim, a popularity prior (target in-degree in the
+                mapping) and judge x prior (similarity times in-degree).
+    uncovered   links.uncovered_setup: some sources lose their links (missing link), others lose
+                their targets (real gap). Score: the unclipped source gap; likely-gap calls from
+                align() at alpha 0.1. Baselines: lblkit_conformal, 1 - max sim.
+    natural     sources and targets the real mapping never cites (CFTC: 10 EU articles, 43 US
+                units; NIST: 859 of 1014 800-53 controls), against those it cites, with the full
+                mapping and with none. No planted gap: every CFTC element was found comparable,
+                so this stands in for the card's kill test on real gaps.
+    retrieve    plan rows as a ranking (no mapping), against tfidf_word.
+    kill tests  (1) similarity rows shuffled across sources: the plan should fall to the
+                popularity prior (gain <= 0.01); (2) plan against judge x prior, paired.
+    runtime     seconds per solve and the backend used.
 """
 
 from __future__ import annotations
@@ -41,433 +35,383 @@ import json
 import random
 import sys
 import time
-from dataclasses import dataclass, field
+from dataclasses import asdict, replace
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable
 
 import numpy as np
 import polars as pl
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
+from eval.suite import board as B  # noqa: E402
+from eval.suite import data as D  # noqa: E402
+from eval.suite import links as L  # noqa: E402
 from eval.suite import stats  # noqa: E402
-from eval.suite.data import LinkData, link_datasets  # noqa: E402
-from eval.suite.links import _FLIPS, surface  # noqa: E402
 from eval.suite.methods import similarity  # noqa: E402
+from lblkit.gaps import audit  # noqa: E402
+from lblkit.ot import OTConfig, align, transport  # noqa: E402
 
 OUT = ROOT / "eval" / "suite" / "results"
 SCORES = ROOT / "eval" / "scores"
-Q = 0.1  # BH level for flagged gaps
+ALPHA = 0.1
+FGW, TOPK = 0.3, 10
+PLUGIN = "ot:unbalanced+breadth"  # = lblkit/methods/unbalanced_ot.py
+COMPONENT_N, COMPONENT_K, COMPONENT_T = "natural gaps", "kill tests", "runtime"
+VERIFY_KEYS = ("T0", "T1", "T2", "T3", "T4", "T4p", "T4b")
 
 
-# ----------------------------------------------------------------------------- solvers
+def configs() -> dict[str, OTConfig]:
+    base = OTConfig()
+    cs = [base, replace(base, mode="balanced"), replace(base, mode="partial"), replace(base, marginals="breadth"),
+          replace(base, mask="cocluster"), replace(base, structure=FGW), replace(base, topk=TOPK)]
+    return {"ot:" + c.tag(): c for c in cs}
 
 
-def api():
-    """(name, module) of the solvers: lblkit.ot if it is on this branch, else the stand-in."""
-    try:
-        import lblkit.ot as m  # noqa: F401
-        if all(hasattr(m, f) for f in ("unbalanced", "partial", "balanced")):
-            return "lblkit.ot", m
-    except ImportError:
-        pass
-    from eval.suite import ot_ref
-    return "eval.suite.ot_ref (stand-in)", ot_ref
+# ----------------------------------------------------------------------------- helpers
 
 
-SOLVER_NAME, OT = api()
+class Clock:
+    """Seconds per solve, backend and convergence, by (dataset, method)."""
+
+    def __init__(self):
+        self.runs: dict[tuple[str, str], list[tuple[float, str, bool]]] = {}
+
+    def solve(self, key, cfg, S, **kw):
+        t0 = time.perf_counter()
+        al = transport(S, cfg, **kw)
+        self.add(key, time.perf_counter() - t0, al.backend, al.converged)
+        return al
+
+    def add(self, key, secs, backend, converged):
+        self.runs.setdefault(key, []).append((secs, backend, bool(converged)))
 
 
-# ----------------------------------------------------------------------------- cases
+class Sims:
+    """tfidf_word similarities, cached per corpus pair (FGW needs the within-corpus ones too)."""
+
+    def __init__(self):
+        self.cache: dict[tuple, np.ndarray] = {}
+
+    def __call__(self, a: pl.DataFrame, b: pl.DataFrame) -> np.ndarray:
+        ta, tb = tuple(a["text"].to_list()), tuple(b["text"].to_list())
+        k = (hash(ta), hash(tb))
+        if k not in self.cache:
+            self.cache[k] = similarity("tfidf_word", list(ta), list(tb))
+        return self.cache[k]
 
 
-@dataclass
-class Case:
-    dataset: str
-    tier: str
-    seed: int
-    S: np.ndarray                       # similarity, sources x targets
-    gap: np.ndarray                     # bool per source: no counterpart in the target corpus
-    linked: np.ndarray                  # bool per source: has a link in the mapping we are given
-    truth: list[set[int]]               # per source: indices of its right targets (empty for gaps)
-    src_fam: list[str] | None = None    # ontology labels (None: not available)
-    tgt_fam: list[str] | None = None
-    extra: dict = field(default_factory=dict)  # e.g. lblkit's own conformal scores
+def _auc(s, y) -> float:
+    """Mann-Whitney AUC with mid-ranks for ties."""
+    s, y = np.asarray(s, float), np.asarray(y, bool)
+    o = np.argsort(s, kind="mergesort")
+    ss = s[o]
+    r = np.empty(len(s))
+    i = 0
+    while i < len(s):
+        j = i
+        while j + 1 < len(s) and ss[j + 1] == ss[i]:
+            j += 1
+        r[o[i:j + 1]] = (i + j) / 2 + 1
+        i = j + 1
+    n1, n0 = y.sum(), (~y).sum()
+    return float((r[y].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
 
 
-def _families(d: LinkData) -> tuple[dict, dict] | None:
-    if d.name != "nist":
-        return None
-    base = ROOT / "benchmarks" / "nist_171_53" / "data"
-    s = pl.read_csv(base / "source.csv")
-    t = pl.read_csv(base / "target.csv")
-    if "heading" not in s.columns or "heading" not in t.columns:
-        return None
-    return dict(zip(s["clause_id"], s["heading"])), dict(zip(t["clause_id"], t["heading"]))
-
-
-def real_case(d: LinkData, tier: str, seed: int, n_hidden: int, n_gap: int, with_conformal: bool = True) -> Case:
-    rng = random.Random(seed)
-    src, tgt = surface(d, "T2" if tier == "T2" else "T0", seed)
-    m = d.gold.select("source_id", "target_id")
-    reqs = sorted(set(m["source_id"]))
-    pick = rng.sample(reqs, n_hidden + n_gap)
-    hidden, gaps = set(pick[:n_hidden]), set(pick[n_hidden:])
-    removed = set(m.filter(pl.col("source_id").is_in(list(gaps)))["target_id"])
-    tgt_e = tgt.filter(~pl.col("clause_id").is_in(list(removed)))
-    if tier == "T4":
-        dec = []
-        for r in tgt.filter(pl.col("clause_id").is_in(list(removed))).iter_rows(named=True):
-            for f in _FLIPS:
-                nt = f(r["text"])
-                if nt and nt != r["text"]:
-                    dec.append({"clause_id": r["clause_id"] + "#decoy", "text": nt})
-                    break
-        if dec:
-            tgt_e = pl.concat([tgt_e, pl.DataFrame(dec, schema=tgt_e.schema)])
-    m_e = m.filter(~pl.col("source_id").is_in(list(hidden | gaps)) & ~pl.col("target_id").is_in(list(removed)))
-    sids = src["clause_id"].to_list()
-    tids = tgt_e["clause_id"].to_list()
-    tix = {c: j for j, c in enumerate(tids)}
-    gold = {s: set(g["target_id"]) - removed for (s,), g in m.group_by("source_id")}
-    truth = [{tix[t] for t in gold.get(s, set()) if t in tix} for s in sids]
-    gap = np.array([len(t) == 0 for t in truth])
-    linked = np.array([s in set(m_e["source_id"]) for s in sids])
-    S = similarity("tfidf_word", src["text"].to_list(), tgt_e["text"].to_list())
-    fam = _families(d)
-    sf = tf = None
-    if fam:
-        sf = [fam[0].get(s, "") for s in sids]
-        tf = [fam[1].get(t.removesuffix("#decoy"), "") for t in tids]
-    extra = {}
-    if with_conformal:
-        from lblkit.gaps import audit
-        res = audit(src, tgt_e, m_e, checks=("uncovered",), alpha=Q, seed=seed)
-        sidx = {c: i for i, c in enumerate(sids)}
-        p = np.full(len(sids), np.nan)
-        for f in res.findings:
-            if f.kind == "uncovered":
-                p[sidx[f.source[0]]] = f.evidence["p"]
-        extra["lblkit_conformal_p"] = p
-    return Case(d.name, tier, seed, S, gap, linked, truth, sf, tf, extra)
-
-
-SIM_SETTINGS = ("clean", "breadth", "lookalike", "surplus")
-
-
-def sim_case(setting: str, seed: int, n_fam: int = 8, per_fam: int = 6, dim: int = 48,
-             noise: float = 1.1, gap_rate: float = 0.2) -> Case:
-    """Topics in families; sources sit near their topic; targets near the topics they cover."""
-    rng = np.random.default_rng(seed * 7919 + SIM_SETTINGS.index(setting))
-    unit = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True)  # noqa: E731
-    fam_c = unit(rng.normal(size=(n_fam, dim)))
-    jitter = lambda k, r: r * unit(rng.normal(size=(k, dim)))  # noqa: E731  random offsets of length r
-    sib = 0.8 if setting == "lookalike" else 2.0  # how far a topic sits from its family centre
-    topics = unit(fam_c[np.repeat(np.arange(n_fam), per_fam)] + jitter(n_fam * per_fam, sib))
-    n_top = len(topics)
-    tfam = np.repeat(np.arange(n_fam), per_fam)
-    # lookalike: topics in a family sit closer together, so a gap topic's covered siblings
-    # look like a counterpart
-    gaps = rng.choice(n_top, size=int(gap_rate * n_top), replace=False)
-    covered = np.setdiff1d(np.arange(n_top), gaps)
-    # sources
-    n_src_t = rng.integers(1, 9, n_top) if setting == "breadth" else rng.integers(1, 3, n_top)
-    s_topic = np.repeat(np.arange(n_top), n_src_t)
-    X = unit(topics[s_topic] + jitter(len(s_topic), noise))
-    # targets: each covers 1 topic, or 3-5 neighbouring topics in its family when broad
-    t_cover: list[list[int]] = []
-    pool = list(rng.permutation(covered))
-    while pool:
-        t = pool.pop()
-        if setting == "breadth" and rng.random() < 0.3:
-            same = [u for u in pool if tfam[u] == tfam[t]][: int(rng.integers(2, 5))]
-            for u in same:
-                pool.remove(u)
-            t_cover.append([t, *same])
-        else:
-            t_cover.append([t])
-    Y = unit(np.stack([topics[c].mean(0) for c in t_cover]) + jitter(len(t_cover), noise))
-    y_fam = [str(tfam[c[0]]) for c in t_cover]
-    if setting == "surplus":
-        k = 2 * len(t_cover)
-        far = unit(rng.normal(size=(k, dim)))
-        Y = np.vstack([Y, far])
-        y_fam += [f"x{int(i)}" for i in rng.integers(0, n_fam, k)]
-    S = X @ Y.T
-    cover_of = {}
-    for j, c in enumerate(t_cover):
-        for t in c:
-            cover_of.setdefault(t, set()).add(j)
-    truth = [cover_of.get(int(t), set()) for t in s_topic]
-    gap = np.array([len(t) == 0 for t in truth])
-    linked = (~gap) & (rng.random(len(gap)) < 0.5)  # half the covered sources already mapped
-    return Case("sim", setting, seed, S, gap, linked, truth, [str(tfam[t]) for t in s_topic], y_fam)
-
-
-# ----------------------------------------------------------------------------- methods
-
-EPS, RHO, MASS_SLACK, TOPK = 0.05, 0.1, 0.9, 10
-
-
-def _cost(c: Case) -> np.ndarray:
-    return 1.0 - c.S
-
-
-def _ab(c: Case):
-    n, m = c.S.shape
-    return np.full(n, 1 / n), np.full(m, 1 / m)
-
-
-def _unplaced(T: np.ndarray, a: np.ndarray) -> np.ndarray:
-    return 1.0 - T.sum(1) / a
-
-
-def m_maxsim(c: Case):
-    return {"gap": -c.S.max(1), "plan": c.S}
-
-
-def m_balanced(c: Case):
-    a, b = _ab(c)
-    T = OT.balanced(_cost(c), a, b, eps=EPS)
-    # every source is fully placed; what is left is how dissimilar its forced partners are
-    return {"gap": -(T * c.S).sum(1) / a, "plan": T}
-
-
-def m_unbalanced(c: Case, C=None, b=None):
-    a, b0 = _ab(c)
-    T = OT.unbalanced(_cost(c) if C is None else C, a, b0 if b is None else b, eps=EPS, rho=RHO)
-    return {"gap": _unplaced(T, a), "plan": T}
-
-
-def m_partial(c: Case):
-    a, b = _ab(c)
-    T = OT.partial(_cost(c), a, b, mass=MASS_SLACK * min(a.sum(), b.sum()), eps=EPS)
-    return {"gap": _unplaced(T, a), "plan": T}
-
-
-def m_breadth(c: Case, tau: float = 0.05):
-    """Target marginals from a label-free breadth estimate: how many sources would pick it."""
-    P = np.exp((c.S - c.S.max(1, keepdims=True)) / tau)
-    P /= P.sum(1, keepdims=True)
-    br = P.sum(0)
-    b = 0.5 * br / br.sum() + 0.5 / len(br)
-    return m_unbalanced(c, b=b)
-
-
-def m_mask(c: Case, penalty: float = 1.0):
-    if c.src_fam is None:
-        return None
-    sf = np.array(c.src_fam)[:, None]
-    tf = np.array(c.tgt_fam)[None, :]
-    return m_unbalanced(c, C=_cost(c) + penalty * (sf != tf))
-
-
-def m_topk(c: Case, k: int = TOPK):
-    C = _cost(c).copy()
-    keep = np.argsort(-c.S, axis=1)[:, :k]
-    mask = np.ones_like(C, bool)
-    np.put_along_axis(mask, keep, False, axis=1)
-    C[mask] = 50.0  # outside the top k: effectively no edge
-    return m_unbalanced(c, C=C)
-
-
-def m_shuffled(c: Case):
-    """Kill test for the competition story: each source keeps its own similarities but they are
-    dealt to random targets, so sources no longer compete for the same targets. If this scores
-    as well as unbalanced OT, OT's gap score comes from each source's own similarity spread
-    (what nearest neighbour already sees), not from transport."""
-    rng = np.random.default_rng(c.seed)
-    S = np.array([rng.permutation(r) for r in c.S])
-    return m_unbalanced(Case(c.dataset, c.tier, c.seed, S, c.gap, c.linked, c.truth))
-
-
-@dataclass
-class Method:
-    name: str
-    fn: Callable[[Case], dict | None]
-    status: str          # baseline | base | enhancement | control
-    summary: str
-    card: str | None = None  # eval/scores/<card>.json; set once the plug-in names are agreed
-
-
-METHODS = [
-    Method("nearest neighbour (1 - max sim)", m_maxsim, "baseline", "A source's gap score is minus its best similarity."),
-    Method("balanced OT", m_balanced, "baseline", "Sinkhorn with every source and target used exactly; gap = low similarity where the mass is forced."),
-    Method("unbalanced OT", m_unbalanced, "base", "KL-relaxed marginals; gap = share of a source's mass left unplaced.", card="unbalanced_ot"),
-    Method("partial OT", m_partial, "base", f"Move {MASS_SLACK:.0%} of the mass; gap = share left unplaced.", card="partial_ot"),
-    Method("unbalanced + breadth marginals", m_breadth, "enhancement", "Target mass from a label-free estimate of how many sources each target serves."),
-    Method("unbalanced + ontology mask", m_mask, "enhancement", "Moving mass across families (an ontology both corpora share) costs extra."),
-    Method(f"unbalanced, top-{TOPK} sparse", m_topk, "enhancement", f"Only each source's {TOPK} best targets are edges (the scaling path); should match dense."),
-    Method("control: targets scrambled per source", m_shuffled, "control", "Kill test: sources keep their own similarities but stop competing for the same targets."),
-]
-
-
-# ----------------------------------------------------------------------------- scoring
-
-
-def avg_precision(score: np.ndarray, y: np.ndarray) -> float:
-    o = np.argsort(-score, kind="stable")
-    yy = y[o]
-    if not yy.any():
-        return float("nan")
-    prec = np.cumsum(yy) / np.arange(1, len(yy) + 1)
-    return float(prec[yy].mean())
-
-
-def ap_ci(score, y, seed=0, n_boot=stats.N_BOOT):
-    score, y = np.asarray(score, float), np.asarray(y, bool)
-    rng = np.random.default_rng(seed)
+def auc_diff_ci(s1, s0, y, seed: int = 0, n_boot: int = stats.N_BOOT):
+    """AUC(s1) - AUC(s0) on the same cases, stratified paired bootstrap."""
+    s1, s0, y = np.asarray(s1, float), np.asarray(s0, float), np.asarray(y, bool)
+    if y.all() or not y.any():
+        return float("nan"), float("nan"), float("nan")
     pos, neg = np.flatnonzero(y), np.flatnonzero(~y)
-    if not len(pos) or not len(neg):
-        return (float("nan"),) * 3
-    b = [avg_precision(score[i], y[i]) for i in
-         (np.concatenate([rng.choice(pos, len(pos)), rng.choice(neg, len(neg))]) for _ in range(n_boot))]
-    return avg_precision(score, y), float(np.quantile(b, 0.025)), float(np.quantile(b, 0.975))
+    rng = np.random.default_rng(seed)
+    d = []
+    for _ in range(n_boot):
+        i = np.concatenate([rng.choice(pos, pos.size), rng.choice(neg, neg.size)])
+        d.append(_auc(s1[i], y[i]) - _auc(s0[i], y[i]))
+    return _auc(s1, y) - _auc(s0, y), float(np.quantile(d, 0.025)), float(np.quantile(d, 0.975))
 
 
-def conformal_p(score: np.ndarray, calib: np.ndarray) -> np.ndarray:
-    """p-value of 'this source is covered': share of known-covered sources scoring at least as high."""
-    cs = np.sort(score[calib])
-    n = len(cs)
-    return (n - np.searchsorted(cs, score, side="left") + 1) / (n + 1)
+def priors(S: np.ndarray, si: np.ndarray, ti: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Wrong-link scores that use nothing a transport plan adds: the popularity prior (a link to a
+    target the mapping rarely uses is suspect) and judge x prior (similarity times that in-degree)."""
+    indeg = np.bincount(ti, minlength=S.shape[1])[ti].astype(float)
+    return -indeg, -(S[si, ti] * indeg)
 
 
-def bh(p: np.ndarray, q: float = Q) -> np.ndarray:
-    p = np.asarray(p, float)
-    ok = ~np.isnan(p)
-    flag = np.zeros(len(p), bool)
-    pv = p[ok]
-    if not len(pv):
-        return flag
-    o = np.argsort(pv)
-    th = q * np.arange(1, len(pv) + 1) / len(pv)
-    below = np.flatnonzero(pv[o] <= th)
-    if len(below):
-        idx = np.flatnonzero(ok)[o[: below.max() + 1]]
-        flag[idx] = True
-    return flag
+def _idx(df: pl.DataFrame) -> dict[str, int]:
+    return {c: i for i, c in enumerate(df["clause_id"].to_list())}
 
 
-def evaluate(cases: list[Case], log=print) -> pl.DataFrame:
-    rows = []
-    groups: dict[tuple, list[Case]] = {}
-    for c in cases:
-        groups.setdefault((c.dataset, c.tier), []).append(c)
-    for (ds, tier), cs in groups.items():
-        per = {}
-        t0 = time.time()
-        for m in METHODS:
-            outs = [m.fn(c) for c in cs]
-            if any(o is None for o in outs):
-                continue
-            per[m.name] = outs
-        if "lblkit_conformal_p" in cs[0].extra:
-            per["lblkit conformal (existing check)"] = [{"gap": 1 - np.nan_to_num(c.extra["lblkit_conformal_p"], nan=1.0),
-                                                         "p": c.extra["lblkit_conformal_p"], "plan": None} for c in cs]
-        for name, outs in per.items():
-            for check, pop in (("gap vs covered", lambda c: np.ones(len(c.gap), bool)),
-                               ("gap vs missing link", lambda c: ~c.linked)):
-                if name.startswith("lblkit conformal") and check == "gap vs covered":
-                    continue
-                y = np.concatenate([c.gap[pop(c)] for c in cs])
-                s = np.concatenate([o["gap"][pop(c)] for o, c in zip(outs, cs)])
-                if not len(y) or y.all() or not y.any():
-                    continue
-                n = len(y)
-                for metric, (v, lo, hi), ch in (("auc", stats.auc_ci(s, y), 0.5), ("avg precision", ap_ci(s, y), float(y.mean()))):
-                    rows.append(dict(dataset=ds, tier=tier, check=check, method=name, metric=metric,
-                                     value=v, lo=lo, hi=hi, chance=ch, n=n))
-                # flagged gaps: conformal p against the known-covered sources, then BH
-                F, Y = [], []
-                for o, c in zip(outs, cs):
-                    p = o.get("p")
-                    if p is None:
-                        if c.linked.sum() < 5:
-                            continue
-                        p = conformal_p(o["gap"], c.linked)
-                    p = np.where(pop(c) & ~c.linked, p, np.nan)
-                    F.append(bh(p)[pop(c)])
-                    Y.append(c.gap[pop(c)])
-                if F and check == "gap vs missing link":
-                    f, yy = np.concatenate(F), np.concatenate(Y)
-                    rows.append(dict(dataset=ds, tier=tier, check="flagged at BH q=0.1", method=name, metric="fdp",
-                                     **dict(zip(("value", "lo", "hi"), stats.ratio_ci((f & ~yy).astype(float), f.astype(float)))),
-                                     chance=None, n=int(f.sum())))
-                    rows.append(dict(dataset=ds, tier=tier, check="flagged at BH q=0.1", method=name, metric="recall",
-                                     **dict(zip(("value", "lo", "hi"), stats.ratio_ci((f & yy).astype(float), yy.astype(float)))),
-                                     chance=float(f.mean()), n=int(yy.sum())))
-            # where covered sources send their mass
-            if outs[0].get("plan") is not None:
-                hits = []
-                for o, c in zip(outs, cs):
-                    best = np.asarray(o["plan"]).argmax(1)
-                    hits += [best[i] in c.truth[i] for i in range(len(c.truth)) if c.truth[i]]
-                v = stats.mean_ci(np.array(hits, float))
-                rows.append(dict(dataset=ds, tier=tier, check="covered sources: top target", method=name, metric="hit@1",
-                                 value=v[0], lo=v[1], hi=v[2], chance=None, n=len(hits)))
-        log(f"  {ds} {tier}: {len(cs)} cases, {time.time() - t0:.1f}s")
-    df = pl.DataFrame(rows, infer_schema_length=None)
-    status = {m.name: m.status for m in METHODS} | {"lblkit conformal (existing check)": "baseline"}
-    return df.with_columns(pl.col("method").replace_strict(status, default="baseline").alias("status"),
-                           pl.lit(SOLVER_NAME).alias("solver"))
+def _kw(cfg: OTConfig, sids, tids, mapping, src, tgt, sims: Sims) -> dict:
+    kw = dict(sids=sids, tids=tids, mapping=mapping)
+    if cfg.structure:
+        kw.update(src_sim=sims(src, src), tgt_sim=sims(tgt, tgt))
+    return kw
 
 
-def build_cases(seeds: list[int], log=print) -> list[Case]:
-    cases = []
-    for setting in SIM_SETTINGS:
-        cases += [sim_case(setting, s) for s in seeds]
-    for d in link_datasets(("nist", "cftc_units")):
+# ----------------------------------------------------------------------------- verify + kill tests
+
+
+def verify(board: B.Board, datasets, seeds: int, clock: Clock, sims: Sims, log=print):
+    cfgs = configs()
+    for d in datasets:
+        for key in VERIFY_KEYS:
+            surf, mode = L.VERIFY_TIERS[key]
+            cases: dict[str, list] = {}
+            y_all: list[bool] = []
+            for seed in range(seeds):
+                rng = random.Random(seed * 17 + 1)  # the same rewiring as links.verify and score._link_scorer
+                src, tgt = L.surface(d, surf, seed)
+                S = sims(src, tgt)
+                sidx, tidx = _idx(src), _idx(tgt)
+                mc = L._rewire(d.gold, tgt, d.family, rng, mode, S, sidx)
+                m = mc.select("source_id", "target_id")
+                si = np.array([sidx[s] for s in mc["source_id"]])
+                ti = np.array([tidx[t] for t in mc["target_id"]])
+                y_all.extend((~mc["correct"]).to_list())
+                res = audit(src, tgt, m, checks=("weak",), seed=seed)
+                lt = m.join(res.link_table, on=["source_id", "target_id"], how="left")
+                pop, jxp = priors(S, si, ti)
+                got = {"lblkit_weak": lt["weak_raw"].to_numpy(), "mapping_context": lt["weak_ctx"].to_numpy(),
+                       "1-sim:tfidf_word": -S[si, ti], "popularity prior": pop, "judge x prior": jxp}
+                sids, tids = src["clause_id"].to_list(), tgt["clause_id"].to_list()
+                perm = np.random.default_rng(seed + 7).permutation(S.shape[0])
+                for name, cfg in cfgs.items():
+                    al = clock.solve((d.name, name), cfg, S, **_kw(cfg, sids, tids, m, src, tgt, sims))
+                    got[name] = al.link_score(si, ti)
+                    if name in ("ot:unbalanced", PLUGIN):  # kill test 1: each source gets another's similarity row
+                        sh = transport(S[perm], cfg, sids=sids, tids=tids, mapping=m)
+                        got[name + " [rows shuffled]"] = sh.link_score(si, ti)
+                for k, v in got.items():
+                    cases.setdefault(k, []).extend(np.asarray(v, float).tolist())
+            y = np.array(y_all, bool)
+            var = f"{key}: {L.VARIANT[mode]}" + (" + paraphrased target" if key == "T4p" else "")
+            for k, sc in cases.items():
+                board.add(L.COMPONENT_V, "flag wrong links", d.name, key, k, "auc", stats.auc_ci(sc, y),
+                          chance=0.5, n=len(y), variant=var)
+            for name in cfgs:
+                board.add(COMPONENT_K, "plan minus judge x prior", d.name, key, name, "auc_gain",
+                          auc_diff_ci(cases[name], cases["judge x prior"], y), n=len(y), variant=var,
+                          note="drop rule: the plan never beats judge x prior")
+                if name + " [rows shuffled]" in cases:
+                    g = auc_diff_ci(cases[name + " [rows shuffled]"], cases["popularity prior"], y)
+                    board.add(COMPONENT_K, "rows shuffled minus popularity", d.name, key, name, "auc_gain", g,
+                              n=len(y), variant=var, note="pass: gain <= 0.01" + ("" if g[0] <= 0.01 else "; failed"))
+            log(f"verify {d.name} {key}: " + ", ".join(
+                f"{k}={_auc(cases[k], y):.3f}" for k in ("lblkit_weak", "judge x prior", "ot:unbalanced", PLUGIN,
+                                                         PLUGIN + " [rows shuffled]", "popularity prior")))
+
+
+# ----------------------------------------------------------------------------- uncovered
+
+
+def uncovered(board: B.Board, datasets, seeds: int, clock: Clock, sims: Sims, log=print):
+    cfgs = configs()
+    for d in datasets:
         nsrc = d.gold["source_id"].n_unique()
-        n_h = max(3, min(15, nsrc // 6))
-        for tier in ("T0", "T2", "T4"):
-            for s in seeds:
-                cases.append(real_case(d, tier, s, n_h, n_h))
-        log(f"  built {d.name}")
-    return cases
+        n_h = max(3, min(15, nsrc // 6))  # as links.uncovered
+        cited = set(d.gold["source_id"].to_list())
+        for tier in ("T0", "T1", "T2", "T4"):
+            Y, sc, fl = [], {}, {}
+            for seed in range(seeds):
+                src, tgt_e, m_e, truth = L.uncovered_setup(d, tier, seed, n_h, n_h)
+                S = sims(src, tgt_e)
+                base = audit(src, tgt_e, m_e, checks=("uncovered",), alpha=ALPHA, seed=seed)  # as links._uncovered_case
+                bf = {f.source[0]: f for f in base.findings if f.kind == "uncovered"}
+                # sources the real mapping never cites are not planted gaps or planted missing links:
+                # they are scored in natural() instead (links._uncovered_case counts them as gaps)
+                order = sorted(x for x in bf if x in cited)
+                sidx = _idx(src)
+                y = np.array([len(truth.get(s, set())) == 0 for s in order], bool)
+                Y.append(y)
+                sc.setdefault("lblkit_conformal", []).append(np.array([1 - bf[s].evidence["p"] for s in order]))
+                fl.setdefault("lblkit_conformal", []).append(np.array([bf[s].label == "likely_gap" for s in order], bool))
+                sc.setdefault("1-max_sim:tfidf_word", []).append(np.array([-S[sidx[s]].max() for s in order]))
+                for name, cfg in cfgs.items():
+                    ss = (sims(src, src), sims(tgt_e, tgt_e)) if cfg.structure else None
+                    t0 = time.perf_counter()
+                    res = align(src, tgt_e, m_e, cfg, similarity=S, alpha=ALPHA, structure_sims=ss)
+                    al = res.alignment
+                    clock.add((d.name, name), time.perf_counter() - t0, al.backend, al.converged)
+                    by = {f.source[0]: f for f in res.findings if f.kind == "uncovered"}
+                    sc.setdefault(name, []).append(np.array([by[s].evidence["unmatched_share"] for s in order]))
+                    fl.setdefault(name, []).append(np.array([by[s].label == "likely_gap" for s in order], bool))
+            y = np.concatenate(Y)
+            var = "deleted targets replaced by meaning-flipped decoys" if tier == "T4" else ""
+            if (~y).sum() < 10:
+                var = (var + "; " if var else "") + f"only {(~y).sum()} missing-link cases: deleting a gap's targets orphans " \
+                    "the other sources that share them, so this tier cannot be read on this corpus pair"
+            for k, v in sc.items():
+                board.add(L.COMPONENT_U, "gap vs missing link", d.name, tier, k, "auc",
+                          stats.auc_ci(np.concatenate(v), y), chance=0.5, n=len(y), variant=var)
+            for k, v in fl.items():
+                f = np.concatenate(v)
+                board.add(L.COMPONENT_U, "likely-gap calls", d.name, tier, k, "fdp",
+                          stats.ratio_ci((f & ~y).astype(float), f.astype(float)), n=int(f.sum()), variant=var,
+                          note="no likely-gap calls" if not f.any() else "")
+                board.add(L.COMPONENT_U, "likely-gap calls", d.name, tier, k, "recall",
+                          stats.ratio_ci((f & y).astype(float), y.astype(float)), chance=float(f.mean()),
+                          n=int(y.sum()), variant=var)
+            log(f"uncovered {d.name} {tier}: " + ", ".join(
+                f"{k}={_auc(np.concatenate(sc[k]), y):.3f}"
+                for k in ("lblkit_conformal", "1-max_sim:tfidf_word", "ot:unbalanced", PLUGIN)))
 
 
-def write_cards(df: pl.DataFrame, seeds: int) -> list[str]:
-    """eval/scores/<plug-in>.json for each method whose plug-in is registered (others are skipped,
-    so a stand-in run never writes a card for a method that does not exist yet)."""
-    from datetime import datetime, timezone
-    from lblkit.methods import methods
-    known = {m.name for m in methods()}
+# ----------------------------------------------------------------------------- natural gaps
+
+
+def natural(board: B.Board, datasets, clock: Clock, sims: Sims, log=print):
+    for d in datasets:
+        src, tgt = d.src, d.tgt
+        S = sims(src, tgt)
+        sids, tids = src["clause_id"].to_list(), tgt["clause_id"].to_list()
+        gold = d.gold.select("source_id", "target_id")
+        ys = ~np.isin(sids, gold["source_id"].unique().to_list())
+        yt = ~np.isin(tids, gold["target_id"].unique().to_list())
+        scores = {"1-max_sim:tfidf_word | ": (-S.max(1), -S.max(0))}
+        for name, cfg in configs().items():
+            for tag, mp in (("full mapping", gold), ("no mapping", None)):
+                al = clock.solve((d.name, name), cfg, S, **_kw(cfg, sids, tids, mp, src, tgt, sims))
+                scores[f"{name} | {tag}"] = (al.source_gap, al.target_gap)
+        for side, y, j in (("source", ys, 0), ("target", yt, 1)):
+            if y.all() or not y.any():
+                continue
+            for k, v in scores.items():
+                name, _, tag = k.partition(" | ")
+                note = "capacities come from the same citations: partly circular" \
+                    if tag == "full mapping" and "breadth" in name else ""
+                board.add(COMPONENT_N, f"uncited vs cited ({side})", d.name, "T0", name, "auc",
+                          stats.auc_ci(v[j], y), chance=0.5, n=len(y),
+                          variant=f"{side} side, {tag or 'no mapping needed'}; {int(y.sum())} of {len(y)} never cited",
+                          note=note)
+        log(f"natural {d.name}: uncited sources {int(ys.sum())}/{len(ys)}, targets {int(yt.sum())}/{len(yt)}")
+
+
+# ----------------------------------------------------------------------------- retrieve
+
+
+def retrieve(board: B.Board, datasets, seeds: int, clock: Clock, sims: Sims, log=print):
+    cfgs = {k: c for k, c in configs().items() if c.marginals == "uniform"}  # breadth needs a mapping
+    for d in datasets:
+        good = L._gold_sets(d.gold)
+        for tier in ("T0", "T1", "T2"):
+            rows: dict[str, dict[str, list]] = {}
+            chance: dict[str, list] = {"hit@1": [], "hit@3": [], "recall@10": []}
+            for seed in range(seeds):
+                src, tgt = L.surface(d, tier, seed)
+                S = sims(src, tgt)
+                sids, tids = src["clause_id"].to_list(), tgt["clause_id"].to_list()
+                tidx = _idx(tgt)
+                rank = {"tfidf_word": S}
+                for name, cfg in cfgs.items():
+                    al = clock.solve((d.name, name), cfg, S, **_kw(cfg, sids, tids, None, src, tgt, sims))
+                    rank[name] = al.plan
+                for i, s in enumerate(sids):
+                    g = {tidx[t] for t in good.get(s, ()) if t in tidx}
+                    if not g:
+                        continue
+                    for k in ("hit@1", "hit@3"):
+                        chance[k].append(stats.chance_hit_at_k(len(tids), len(g), int(k[-1])))
+                    chance["recall@10"].append(stats.chance_recall_at_k(len(tids), len(g), 10))
+                    for name, R in rank.items():
+                        o = np.lexsort((-S[i], -R[i]))  # plan first, similarity breaks ties (zeros under top-k)
+                        r = rows.setdefault(name, {"hit@1": [], "hit@3": [], "recall@10": []})
+                        r["hit@1"].append(float(o[0] in g))
+                        r["hit@3"].append(float(bool(g & set(o[:3].tolist()))))
+                        r["recall@10"].append(len(g & set(o[:10].tolist())) / len(g))
+            for name, r in rows.items():
+                for k, v in r.items():
+                    board.add(L.COMPONENT_R, "rank targets", d.name, tier, name, k, stats.mean_ci(v),
+                              chance=float(np.mean(chance[k])), n=len(v), variant="no mapping")
+            log(f"retrieve {d.name} {tier}: hit@3 " + ", ".join(
+                f"{k}={np.mean(v['hit@3']):.3f}" for k, v in rows.items() if k in ("tfidf_word", "ot:unbalanced")))
+
+
+# ----------------------------------------------------------------------------- runtime, card, main
+
+
+def runtime(board: B.Board, clock: Clock):
+    for (ds, name), runs in sorted(clock.runs.items()):
+        secs = np.array([r[0] for r in runs])
+        backends = sorted({r[1] for r in runs})
+        conv = sum(r[2] for r in runs)
+        board.add(COMPONENT_T, "seconds per solve", ds, "-", name, "seconds",
+                  (float(secs.mean()), float(secs.min()), float(secs.max())), n=len(runs),
+                  note=f"backend {'/'.join(backends)}; converged {conv}/{len(runs)}")
+
+
+def write_card(df: pl.DataFrame, seeds: int) -> Path:
+    """eval/scores/unbalanced_ot.json in the suite's card format: the plug-in's rows and lblkit's own
+    default for each check (the full comparison stays in results/ot.csv)."""
+    from lblkit import __version__
+    from lblkit.methods import get
+
+    m = get("unbalanced_ot")
+    mine = [PLUGIN, "ot:unbalanced"]
+    ref = ["lblkit_weak", "lblkit_conformal", "tfidf_word"]
+    # retrieve has no mapping, so the plug-in's breadth marginals fall back to uniform: there it is ot:unbalanced
+    keep = (pl.col("method").is_in(ref)
+            | ((pl.col("method") == PLUGIN) & (pl.col("component") != L.COMPONENT_R))
+            | ((pl.col("method") == "ot:unbalanced") & (pl.col("component") == L.COMPONENT_R)))
+    sub = df.filter(keep & (pl.col("component") != COMPONENT_N) | (keep & (pl.col("variant").str.contains("no mapping"))))
+    sub = sub.with_columns(
+        pl.col("method").is_in(mine).alias("is_method"),
+        pl.when(pl.col("method").is_in(mine)).then(pl.lit(m.name)).otherwise(pl.col("method")).alias("method"),
+        pl.when(pl.col("component") == L.COMPONENT_V).then(pl.col("tier").str.slice(0, 2))
+        .otherwise(pl.col("tier")).alias("tier"))
+    card = {
+        "schema": "lblkit.method-score/v1", "method": m.name, "kind": m.kind, "status": m.status,
+        "summary": m.summary, "reference": m.reference, "lblkit_version": __version__, "seeds": seeds,
+        "datasets": sorted(set(sub["dataset"])), "when": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "config": asdict(OTConfig(marginals="breadth")),
+        "rows": [{k: (None if isinstance(v, float) and v != v else v) for k, v in r.items()} for r in sub.to_dicts()],
+    }
     SCORES.mkdir(parents=True, exist_ok=True)
-    nn = METHODS[0].name
-    wrote = []
-    for m in METHODS:
-        if not m.card or m.card not in known:
-            continue
-        sub = df.filter(pl.col("method").is_in([m.name, nn])).with_columns((pl.col("method") == m.name).alias("is_method"))
-        card = {"schema": "lblkit.method-score/v1", "method": m.card, "kind": "other", "status": m.status,
-                "summary": m.summary, "reference": "Chizat et al. 2018 (unbalanced); Chapel et al. 2020 (partial)",
-                "lblkit_version": "0.1.0", "seeds": seeds, "datasets": sorted(set(sub["dataset"])),
-                "when": datetime.now(timezone.utc).isoformat(timespec="seconds"), "solver": SOLVER_NAME,
-                "rows": [dict(component="ot_gaps", variant="", gate=None, passed=None, note="", **r)
-                         for r in sub.drop("status", "solver").to_dicts()]}
-        (SCORES / f"{m.card}.json").write_text(json.dumps(card, indent=1, default=float))
-        wrote.append(m.card)
-    return wrote
+    p = SCORES / f"{m.name}.json"
+    p.write_text(json.dumps(card, indent=1))
+    return p
+
+
+PARTS = ("verify", "uncovered", "natural", "retrieve")
+
+
+def run(seeds: int = 3, names=("nist", "cftc_units"), parts=PARTS, log=print) -> pl.DataFrame:
+    datasets = D.link_datasets(names)
+    if not datasets:
+        raise SystemExit("no link datasets found: run python benchmarks/nist_171_53/prepare.py first")
+    b, clock, sims = B.Board(), Clock(), Sims()
+    if "verify" in parts:
+        verify(b, datasets, seeds, clock, sims, log)
+    if "uncovered" in parts:
+        uncovered(b, datasets, seeds, clock, sims, log)
+    if "natural" in parts:
+        natural(b, datasets, clock, sims, log)
+    if "retrieve" in parts:
+        retrieve(b, datasets, seeds, clock, sims, log)
+    runtime(b, clock)
+    return b.frame()
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--quick", action="store_true")
-    ap.add_argument("--dev", action="store_true")
-    ap.add_argument("--cards", action="store_true")
+    ap = argparse.ArgumentParser(description="score lblkit.ot on the suite's mapping checks (seeds 0-2)")
+    ap.add_argument("--quick", action="store_true", help="one seed")
+    ap.add_argument("--cards", action="store_true", help="also write eval/scores/unbalanced_ot.json")
+    ap.add_argument("--only", nargs="*", choices=PARTS, default=None)
+    ap.add_argument("--datasets", nargs="*", default=["nist", "cftc_units"])
     a = ap.parse_args(argv)
-    seeds = list(range(10)) if a.dev else list(range(1000, 1002 if a.quick else 1010))
-    print(f"solver: {SOLVER_NAME}; seeds {seeds[0]}..{seeds[-1]}")
-    cases = build_cases(seeds)
-    df = evaluate(cases)
+    seeds = 1 if a.quick else 3
+    df = run(seeds, tuple(a.datasets), tuple(a.only) if a.only else PARTS)
     OUT.mkdir(parents=True, exist_ok=True)
-    out = OUT / ("ot_dev.csv" if a.dev else "ot.csv")
+    full = not a.quick and not a.only and a.datasets == ["nist", "cftc_units"]
+    out = OUT / ("ot.csv" if full else "ot_dev.csv")
     df.write_csv(out)
     print(f"wrote {out} ({df.height} rows)")
-    if a.cards and not a.dev:
-        print("score cards:", write_cards(df, len(seeds)) or "none (no OT plug-ins registered yet)")
+    if a.cards and full:
+        print("card:", write_card(df, seeds))
     return df
 
 

@@ -16,23 +16,25 @@ from visuals import box, fig, ln, svg, tx
 INK, AMBER, TEAL, GREEN, RED, BLUE, MUTED = "#1c150d", "#e8902e", "#1f9e8e", "#54b441", "#df5236", "#3a6ea5", "#9b8a6f"
 RESULTS = Path(os.environ.get("LBLKIT_OT_CSV") or Path(__file__).resolve().parent.parent / "eval" / "suite" / "results" / "ot.csv")
 
-SETTING = {
-    ("nist", "T0"): "NIST 800-171 → 800-53, as is",
-    ("nist", "T2"): "NIST, targets reworded",
-    ("nist", "T4"): "NIST, look-alike decoys for deleted targets",
-    ("cftc_units", "T0"): "CFTC → EU margin units, as is",
-    ("cftc_units", "T2"): "CFTC → EU, targets reworded",
-    ("cftc_units", "T4"): "CFTC → EU, look-alike decoys",
-    ("sim", "clean"): "simulated: one target per topic",
-    ("sim", "breadth"): "simulated: broad targets, popular topics",
-    ("sim", "lookalike"): "simulated: gaps with close siblings",
-    ("sim", "surplus"): "simulated: 3x more targets, mostly unrelated",
+NAMES = {
+    "lblkit_weak": "lblkit weak-link score", "mapping_context": "lblkit + mapping context",
+    "1-sim:tfidf_word": "1 − similarity", "popularity prior": "popularity prior",
+    "judge x prior": "similarity × popularity", "lblkit_conformal": "lblkit uncovered check",
+    "1-max_sim:tfidf_word": "1 − best similarity", "tfidf_word": "similarity ranking",
+    "ot:balanced": "balanced OT", "ot:partial": "partial OT", "ot:unbalanced": "unbalanced OT (default)",
+    "ot:unbalanced+breadth": "+ breadth marginals (plug-in)", "ot:unbalanced+cocluster": "+ co-cluster mask",
+    "ot:unbalanced+fgw0.3": "+ structure (FGW 0.3)", "ot:unbalanced+top10": "+ top-10 sparse",
 }
-SETTING_ORDER = list(SETTING.values())
-ROWS = ["nearest neighbour (1 - max sim)", "balanced OT", "unbalanced OT", "partial OT",
-        "unbalanced + breadth marginals", "unbalanced + ontology mask", "unbalanced, top-10 sparse",
-        "control: targets scrambled per source", "lblkit conformal (existing check)"]
-COLOR = [MUTED, INK, AMBER, RED, BLUE, GREEN, "#c8a06a", "#c9bfae", TEAL]
+BASELINES = ["lblkit weak-link score", "lblkit + mapping context", "lblkit uncovered check", "1 − similarity",
+             "1 − best similarity", "similarity ranking", "popularity prior", "similarity × popularity"]
+OT_ROWS = ["balanced OT", "partial OT", "unbalanced OT (default)", "+ breadth marginals (plug-in)",
+           "+ co-cluster mask", "+ structure (FGW 0.3)", "+ top-10 sparse"]
+ROWS = BASELINES + OT_ROWS
+TIER_NAME = {"T0": "as is", "T1": "scanned (OCR noise)", "T2": "targets reworded", "T3": "wrong target from the same family",
+             "T4": "most similar wrong target", "T4p": "most similar wrong target, reworded",
+             "T4b": "most similar wrong target among the mapping's neighbours"}
+UNC_TIER = {"T0": "as is", "T1": "scanned (OCR noise)", "T2": "targets reworded", "T4": "deleted targets come back as look-alikes"}
+DATASET = {"nist": "NIST 800-171 → 800-53", "cftc_units": "CFTC → EU margin units"}
 
 _DATA: list = []
 
@@ -43,19 +45,30 @@ def results() -> pl.DataFrame | None:
     return _DATA[0]
 
 
-def onum(check, metric, method, dataset, tier, ci="yes") -> str:
-    """One number from the OT eval, e.g. [[onum "gap vs covered" auc "unbalanced OT" sim clean]]."""
+def _fmt(v, metric):
+    if metric == "seconds":
+        return f"{v:.2f} s" if v >= 0.01 else f"{v * 1000:.1f} ms"
+    if metric == "auc_gain":
+        return f"{v:+.2f}"
+    return f"{v:.2f}"
+
+
+def onum(check, metric, method, dataset, tier, ci="yes", variant=None) -> str:
+    """One number from the OT eval, e.g. [[onum "flag wrong links" auc ot:unbalanced nist T4]].
+    variant= keeps rows whose variant contains that text (natural gaps: "full mapping" / "no mapping")."""
     d = results()
     if d is None:
         return '<span class="num">n/a</span>'
     d = d.filter((pl.col("check") == check) & (pl.col("metric") == metric) & (pl.col("method") == method)
                  & (pl.col("dataset") == dataset) & (pl.col("tier") == tier))
+    if variant:
+        d = d.filter(pl.col("variant").str.contains(variant, literal=True))
     if d.height == 0 or d["value"][0] is None:
         return '<span class="num">n/a</span>'
     v, lo, hi = (float(d[c][0]) if d[c][0] is not None else float("nan") for c in ("value", "lo", "hi"))
-    if ci == "no" or np.isnan(lo):
-        return f'<span class="num">{v:.2f}</span>'
-    return f'<span class="num">{v:.2f} [{lo:.2f}, {hi:.2f}]</span>'
+    if ci == "no" or np.isnan(lo) or metric == "seconds":
+        return f'<span class="num">{_fmt(v, metric)}</span>'
+    return f'<span class="num">{_fmt(v, metric)} [{_fmt(lo, metric)}, {_fmt(hi, metric)}]</span>'
 
 
 # ----------------------------------------------------------------------------- pictures
@@ -102,7 +115,7 @@ def mass_pic():
 def knobs_pic():
     b = ""
     panels = [("Balanced", "every clause ships all of it", "art. 7 is forced onto a target", 0),
-              ("Unbalanced", "mass left behind costs ρ a unit", "art. 7 keeps most of its mass", 1),
+              ("Unbalanced", "mass left behind costs τ a unit", "art. 7 keeps most of its mass", 1),
               ("Partial", "exactly s of the total moves", "the 1 − s left over is art. 7's", 2)]
     for k, (title, rule, out, mode) in enumerate(panels):
         x0 = 10 + k * 270
@@ -122,7 +135,7 @@ def knobs_pic():
         b += tx(x0 + 10, 196, out, "sm")
     return fig(svg(830, 206, b, "balanced, unbalanced and partial transport"),
                "Three versions of the same problem. Balanced OT has no way to say \"no match\", so a gap clause is pushed onto "
-               "whatever is cheapest. Unbalanced OT (Chizat et al. 2018) charges a price ρ for each unit left behind: small ρ "
+               "whatever is cheapest. Unbalanced OT (Chizat et al. 2018) charges a price τ for each unit left behind: small τ "
                "lets clauses opt out easily. Partial OT (Chapel et al. 2020) fixes how much moves in total: if you expect "
                "about 10% of clauses to be gaps, move 90%.")
 
@@ -146,15 +159,15 @@ def mask_pic():
     for k, f in enumerate(fams):
         b += tx(84, 36 + k * 3 * cell + 32, f, "sm", "end")
         b += f'<rect x="{90 + k * 3 * cell}" y="{36 + k * 3 * cell}" width="{3 * cell}" height="{3 * cell}" style="fill:none;stroke:var(--green);stroke-width:2"/>'
-    b += tx(290, 60, "If both corpora share an ontology (control families,", "sm")
-    b += tx(290, 76, "topic headings), moving mass across families costs", "sm")
-    b += tx(290, 92, "extra (hatched). Mass then stays inside the green", "sm")
-    b += tx(290, 108, "blocks unless the text match is strong.", "sm")
-    b += tx(290, 138, "It helps when the ontology is right and hurts when", "sm")
-    b += tx(290, 154, "real links cross families, as some NIST links do.", "sm")
+    b += tx(290, 60, "Co-clustering the similarity matrix finds concept", "sm")
+    b += tx(290, 76, "groups shared by both corpora. Moving mass across", "sm")
+    b += tx(290, 92, "groups costs extra (hatched), so mass stays inside", "sm")
+    b += tx(290, 108, "the green blocks unless the text match is strong.", "sm")
+    b += tx(290, 138, "It helps when the groups are right and hurts when", "sm")
+    b += tx(290, 154, "real links cross them, as some NIST links do.", "sm")
     return fig(svg(640, 210, b, "ontology-masked cost"),
-               "The ontology mask adds a fixed penalty to every source and target pair in different families. It is one of "
-               "the scout card's enhancements and the one with the clearest effect in the eval, in both directions.")
+               "The co-cluster mask adds a fixed penalty to every source and target pair in different concept groups. The "
+               "groups come from the similarity matrix itself (Dhillon 2001), or from an ontology you supply.")
 
 
 FIGURES = {"ot-mass": mass_pic, "ot-knobs": knobs_pic, "ot-mask": mask_pic}
@@ -168,64 +181,100 @@ def _empty():
 
 
 def _named(d: pl.DataFrame) -> pl.DataFrame:
-    key = pl.struct("dataset", "tier")
-    return d.with_columns(key.map_elements(lambda r: SETTING.get((r["dataset"], r["tier"]), f'{r["dataset"]} {r["tier"]}'),
-                                           return_dtype=pl.String).alias("setting"))
+    return d.with_columns(pl.col("method").replace(NAMES).alias("name"),
+                          pl.col("dataset").replace(DATASET).alias("corpus pair"),
+                          pl.col("method").str.starts_with("ot:").alias("is_ot"))
+
+
+def _dots(d, pick_field, pick, x_title, domain=(0, 1), rule_at=0.5, height=270):
+    """Methods down the side, one panel per corpus pair, a dropdown for the tier."""
+    shown = [r for r in ROWS if r in set(d["name"])]
+    enc = dict(y=alt.Y("name:N", sort=shown, title=None, axis=alt.Axis(labelLimit=260)),
+               color=alt.Color("is_ot:N", scale=alt.Scale(domain=[False, True], range=[MUTED, AMBER]), legend=None))
+    base = alt.Chart(d).transform_filter(alt.datum[pick_field] == pick)
+    rule = base.mark_rule(strokeWidth=2.2).encode(x=alt.X("lo:Q", title=x_title, scale=alt.Scale(domain=list(domain))), x2="hi:Q", **enc)
+    dot = base.mark_point(filled=True, size=80, opacity=1).encode(
+        x="value:Q", tooltip=["name", "corpus pair", "variant", alt.Tooltip("value:Q", format=".3f"),
+                              alt.Tooltip("lo:Q", format=".3f"), alt.Tooltip("hi:Q", format=".3f"), "n"], **enc)
+    ref = base.mark_rule(strokeDash=[5, 4], color=MUTED).encode(x=alt.datum(rule_at))
+    return (ref + rule + dot).properties(width=290, height=height)
+
+
+def verify_chart():
+    d = results()
+    if d is None:
+        return _empty()
+    d = _named(d.filter((pl.col("check") == "flag wrong links") & (pl.col("metric") == "auc")
+                        & ~pl.col("method").str.contains("shuffled") & (pl.col("method") != "1-sim:tfidf_word")))
+    d = d.with_columns(pl.col("tier").replace(TIER_NAME).alias("case"))
+    opts = [TIER_NAME[k] for k in TIER_NAME if k in set(d["tier"])]
+    pick = alt.param(name="otv", value=TIER_NAME["T4"], bind=alt.binding_select(options=opts, name="Wrong links  "))
+    return _dots(d, "case", pick, "AUC for putting wrong links first (0.5 = chance)").facet(
+        column=alt.Column("corpus pair:N", title=None), spacing=14).add_params(pick).properties(
+        title="Which links are wrong? Transport (amber) against scores that use no transport (grey)")
+
+
+def kill_chart():
+    d = results()
+    if d is None:
+        return _empty()
+    d = _named(d.filter((pl.col("component") == "kill tests") & pl.col("method").is_in(["ot:unbalanced", "ot:unbalanced+breadth"])))
+    d = d.with_columns(pl.col("check").replace({"plan minus judge x prior": "plan − similarity × popularity",
+                                               "rows shuffled minus popularity": "shuffled plan − popularity"}).alias("test"))
+    base = alt.Chart(d).encode(x=alt.X("tier:N", sort=list(TIER_NAME), title=None,
+                                       axis=alt.Axis(labelExpr="{'T0':'as is','T1':'OCR','T2':'reworded','T3':'family',"
+                                                               "'T4':'look-alike','T4p':'look-alike, reworded',"
+                                                               "'T4b':'look-alike, neighbours'}[datum.value]", labelAngle=-35)),
+                               color=alt.Color("name:N", scale=alt.Scale(domain=OT_ROWS[2:4], range=[AMBER, TEAL]),
+                                               title=None, legend=alt.Legend(orient="bottom")), xOffset="name:N")
+    c = (alt.Chart(d).mark_rule(color=INK).encode(y=alt.datum(0))
+         + base.mark_rule(strokeWidth=2.2).encode(y=alt.Y("lo:Q", title="AUC difference"), y2="hi:Q")
+         + base.mark_point(filled=True, size=60, opacity=1).encode(
+             y="value:Q", tooltip=["name", "test", "corpus pair", "variant", alt.Tooltip("value:Q", format="+.3f"),
+                                   alt.Tooltip("lo:Q", format="+.3f"), alt.Tooltip("hi:Q", format="+.3f")]))
+    return c.properties(width=300, height=170).facet(
+        row=alt.Row("test:N", title=None, sort=["plan − similarity × popularity", "shuffled plan − popularity"],
+                    header=alt.Header(labelAngle=0, labelAlign="left", labelAnchor="start", labelOrient="top")),
+        column=alt.Column("corpus pair:N", title=None), spacing=10).resolve_scale(y="independent").properties(
+        title="Kill tests: above zero means the plan adds something (top) or leaks something it should not (bottom)")
 
 
 def gap_chart():
     d = results()
     if d is None:
         return _empty()
-    d = _named(d.filter(pl.col("metric").is_in(["auc"]) & pl.col("check").is_in(["gap vs covered", "gap vs missing link"])))
-    pick = alt.param(name="otset", value=SETTING_ORDER[0], bind=alt.binding_select(options=SETTING_ORDER, name="Setting  "))
-    enc = dict(y=alt.Y("method:N", sort=ROWS, title=None, axis=alt.Axis(labelLimit=260)),
-               color=alt.Color("method:N", scale=alt.Scale(domain=ROWS, range=COLOR), legend=None))
-    base = alt.Chart(d).transform_filter(alt.datum.setting == pick)
-    rule = base.mark_rule(strokeWidth=2.2).encode(x=alt.X("lo:Q", title="AUC of the gap score (0.5 = chance)",
-                                                          scale=alt.Scale(domain=[0.4, 1])), x2="hi:Q", **enc)
-    dot = base.mark_point(filled=True, size=80, opacity=1).encode(
-        x="value:Q", tooltip=["method", "setting", "check", alt.Tooltip("value:Q", format=".3f"),
-                              alt.Tooltip("lo:Q", format=".3f"), alt.Tooltip("hi:Q", format=".3f"), "n"], **enc)
-    return (rule + dot).properties(width=300, height=210).facet(
-        column=alt.Column("check:N", title=None, sort=["gap vs covered", "gap vs missing link"]), spacing=12).add_params(pick).properties(
-        title="How well each score ranks real gaps above covered clauses")
+    d = _named(d.filter((pl.col("check") == "gap vs missing link") & (pl.col("metric") == "auc")))
+    d = d.with_columns(pl.col("tier").replace(UNC_TIER).alias("case"))
+    opts = [UNC_TIER[k] for k in UNC_TIER if k in set(d["tier"])]
+    pick = alt.param(name="otu", value=UNC_TIER["T0"], bind=alt.binding_select(options=opts, name="Setting  "))
+    return _dots(d, "case", pick, "AUC for real gap over missing link (0.5 = chance)", height=210).facet(
+        column=alt.Column("corpus pair:N", title=None), spacing=14).add_params(pick).properties(
+        title="A clause with no link: is it a real gap or a link nobody made?")
 
 
-def link_chart():
+def natural_chart():
     d = results()
     if d is None:
         return _empty()
-    d = _named(d.filter(pl.col("metric") == "hit@1"))
-    rows = [r for r in ROWS if r != "lblkit conformal (existing check)"]
-    base = alt.Chart(d).encode(
-        y=alt.Y("method:N", sort=rows, title=None, axis=alt.Axis(labelLimit=260)),
-        color=alt.Color("method:N", scale=alt.Scale(domain=rows, range=COLOR[: len(rows)]), legend=None))
-    rule = base.mark_rule(strokeWidth=2.2).encode(x=alt.X("lo:Q", title="share of covered clauses whose biggest flow goes to a right target",
+    d = _named(d.filter(pl.col("component") == "natural gaps"))
+    d = d.with_columns(
+        pl.when(pl.col("variant").str.contains("full mapping")).then(pl.lit("full mapping"))
+        .when(pl.col("variant").str.contains("no mapping needed")).then(pl.lit("no mapping needed"))
+        .otherwise(pl.lit("no mapping")).alias("mapping"),
+        (pl.col("corpus pair") + ", " + pl.col("check").str.extract(r"\((\w+)\)") + " side").alias("panel"))
+    d = d.filter(pl.col("mapping") != "full mapping")
+    shown = [r for r in ROWS if r in set(d["name"])]
+    base = alt.Chart(d).encode(y=alt.Y("name:N", sort=shown, title=None, axis=alt.Axis(labelLimit=260)),
+                               color=alt.Color("is_ot:N", scale=alt.Scale(domain=[False, True], range=[MUTED, AMBER]), legend=None))
+    c = (alt.Chart(d).mark_rule(strokeDash=[5, 4], color=MUTED).encode(x=alt.datum(0.5))
+         + base.mark_rule(strokeWidth=2.2).encode(x=alt.X("lo:Q", title="AUC for never cited over cited (0.5 = chance)",
                                                           scale=alt.Scale(domain=[0, 1])), x2="hi:Q")
-    dot = base.mark_point(filled=True, size=70, opacity=1).encode(
-        x="value:Q", tooltip=["method", "setting", alt.Tooltip("value:Q", format=".3f"), "n"])
-    return (rule + dot).properties(width=240, height=170).facet(
-        facet=alt.Facet("setting:N", sort=SETTING_ORDER, title=None, header=alt.Header(labelAngle=0, labelAlign="left", labelAnchor="start")),
-        columns=2, spacing=10).properties(title="Does the plan point covered clauses at the right target?")
+         + base.mark_point(filled=True, size=70, opacity=1).encode(
+             x="value:Q", tooltip=["name", "panel", "variant", alt.Tooltip("value:Q", format=".3f"), "n"]))
+    return c.properties(width=290, height=170).facet(facet=alt.Facet("panel:N", title=None,
+                                                                     header=alt.Header(labelAngle=0, labelAlign="left", labelAnchor="start")),
+                                                     columns=2, spacing=10).properties(
+        title="Clauses the real mapping never cites, with no mapping given to the methods")
 
 
-def flag_chart():
-    d = results()
-    if d is None:
-        return _empty()
-    d = _named(d.filter(pl.col("check") == "flagged at BH q=0.1"))
-    d = d.with_columns(pl.col("metric").replace({"fdp": "false discoveries among flags (lower is better)", "recall": "share of real gaps flagged"}))
-    pick = alt.param(name="otflag", value=SETTING_ORDER[0], bind=alt.binding_select(options=SETTING_ORDER, name="Setting  "))
-    enc = dict(y=alt.Y("method:N", sort=ROWS, title=None, axis=alt.Axis(labelLimit=260)),
-               color=alt.Color("method:N", scale=alt.Scale(domain=ROWS, range=COLOR), legend=None))
-    base = alt.Chart(d).transform_filter(alt.datum.setting == pick)
-    rule = base.mark_rule(strokeWidth=2.2).encode(x=alt.X("lo:Q", title=None, scale=alt.Scale(domain=[0, 1])), x2="hi:Q", **enc)
-    dot = base.mark_point(filled=True, size=80, opacity=1).encode(
-        x="value:Q", tooltip=["method", "setting", "metric", alt.Tooltip("value:Q", format=".3f"), "n"], **enc)
-    return (rule + dot).properties(width=300, height=210).facet(
-        column=alt.Column("metric:N", title=None), spacing=12).add_params(pick).properties(
-        title="Flagging gaps at a 10% false discovery target (conformal p-values, then Benjamini–Hochberg)")
-
-
-CHARTS = {"ot-gaps": gap_chart, "ot-links": link_chart, "ot-flags": flag_chart}
+CHARTS = {"ot-verify": verify_chart, "ot-kill": kill_chart, "ot-gaps": gap_chart, "ot-natural": natural_chart}
