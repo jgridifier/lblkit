@@ -193,7 +193,12 @@ def picture_calibrator(m: Method) -> str:
     x = rng.beta(2, 2, 400)
     y = (rng.random(400) < 1 / (1 + np.exp(-(x - 0.62) * 9))).astype(int)  # raw score is optimistic
     grid = np.linspace(0.02, 0.98, 49)
-    p, lo, hi = (np.asarray(v, float) for v in m.fn().fit(x[:200], y[:200]).predict(grid))
+    obj = m.fn().fit(x[:200], y[:200])
+    if hasattr(obj, "adapt"):  # label-free calibrators learn from decoys: draws from the wrong links' score law
+        cand = rng.beta(2, 2, 6000)
+        decoys = cand[rng.random(6000) < 1 / (1 + np.exp(-(cand - 0.62) * 9))]
+        obj.adapt(x, decoys)
+    p, lo, hi = (np.asarray(v, float) for v in obj.predict(grid))
     d = pl.DataFrame({"raw score": grid, "probability wrong": p, "lo": lo, "hi": hi})
     bins = (pl.DataFrame({"x": x[200:], "y": y[200:]})
             .with_columns((pl.col("x") * 10).floor().alias("b"))
@@ -209,7 +214,8 @@ def picture_calibrator(m: Method) -> str:
     c = (band + diag + line + obs).properties(width="container", height=300,
                                               title=f"{m.name}: raw score in, probability out")
     return (chart(c) + '<p class="meta">Synthetic links whose raw score overstates the risk. Dashed line: taking the raw '
-            'score at face value. Green: what the calibrator says after seeing 200 labelled links, with its interval. '
+            'score at face value. Green: what the calibrator says after seeing 200 labelled links '
+            '(or, for a calibrator that learns from decoys, the 400 links and decoy links instead of labels), with its interval. '
             'Black dots: what actually happened on 200 fresh links. Good calibration puts the green line through the dots.</p>')
 
 
