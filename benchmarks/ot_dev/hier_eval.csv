@@ -1,0 +1,701 @@
+dataset,tier,check,method,metric,value,lo,hi,chance,n,status,solver
+sim,clean,gap vs covered,nearest neighbour (1 - max sim),auc,0.9131701631701632,0.8849450452648128,0.9374983059576083,0.5,701,baseline,lblkit.ot
+sim,clean,gap vs covered,nearest neighbour (1 - max sim),avg precision,0.7222358480566807,0.654212918400281,0.7916408147666896,0.1840228245363766,701,baseline,lblkit.ot
+sim,clean,gap vs missing link,nearest neighbour (1 - max sim),auc,0.9192343212156829,0.88960134889318,0.9435864606945961,0.5,406,baseline,lblkit.ot
+sim,clean,gap vs missing link,nearest neighbour (1 - max sim),avg precision,0.8475080200429077,0.7956763307642056,0.8953294987504509,0.31773399014778325,406,baseline,lblkit.ot
+sim,clean,flagged at BH q=0.1,nearest neighbour (1 - max sim),fdp,NaN,NaN,NaN,,0,baseline,lblkit.ot
+sim,clean,flagged at BH q=0.1,nearest neighbour (1 - max sim),recall,0.0,0.0,0.0,0.0,129,baseline,lblkit.ot
+sim,clean,covered sources: top target,nearest neighbour (1 - max sim),hit@1,0.8636363636363636,0.8356643356643356,0.8898601398601399,,572,baseline,lblkit.ot
+sim,clean,gap vs covered,unbalanced OT,auc,0.9183607090583835,0.8901508375345585,0.9426752995066948,0.5,701,base,lblkit.ot
+sim,clean,gap vs covered,unbalanced OT,avg precision,0.7569322636478535,0.6878637129092744,0.825594289370354,0.1840228245363766,701,base,lblkit.ot
+sim,clean,gap vs missing link,unbalanced OT,auc,0.9247754176811351,0.8958469761844794,0.9486588027873395,0.5,406,base,lblkit.ot
+sim,clean,gap vs missing link,unbalanced OT,avg precision,0.8606676482533634,0.8024706392934905,0.9076389435515387,0.31773399014778325,406,base,lblkit.ot
+sim,clean,flagged at BH q=0.1,unbalanced OT,fdp,0.15384615384615385,0.0,0.375,,13,base,lblkit.ot
+sim,clean,flagged at BH q=0.1,unbalanced OT,recall,0.08527131782945736,0.042548683736025966,0.13385826771653545,0.03201970443349754,129,base,lblkit.ot
+sim,clean,covered sources: top target,unbalanced OT,hit@1,0.8828671328671329,0.8565996503496504,0.9090909090909091,,572,base,lblkit.ot
+sim,clean,gap vs covered,control: targets scrambled per source,auc,0.884493413563181,0.8543079498021359,0.914946197213639,0.5,701,control,lblkit.ot
+sim,clean,gap vs covered,control: targets scrambled per source,avg precision,0.6710280537041695,0.590229823535954,0.7505431570319036,0.1840228245363766,701,control,lblkit.ot
+sim,clean,gap vs missing link,control: targets scrambled per source,auc,0.8934598270506254,0.856625528223211,0.9251490219125178,0.5,406,control,lblkit.ot
+sim,clean,gap vs missing link,control: targets scrambled per source,avg precision,0.8162918794969622,0.7570525439492727,0.8709141801501121,0.31773399014778325,406,control,lblkit.ot
+sim,clean,flagged at BH q=0.1,control: targets scrambled per source,fdp,0.15384615384615385,0.0,0.375,,13,control,lblkit.ot
+sim,clean,flagged at BH q=0.1,control: targets scrambled per source,recall,0.08527131782945736,0.042548683736025966,0.13385826771653545,0.03201970443349754,129,control,lblkit.ot
+sim,clean,covered sources: top target,control: targets scrambled per source,hit@1,0.03496503496503497,0.02097902097902098,0.04895104895104895,,572,control,lblkit.ot
+sim,clean,gap vs covered,flat OT (hier k=1),auc,0.9175475687103594,0.8878903073670515,0.9415097983411936,0.5,701,baseline,lblkit.ot
+sim,clean,gap vs covered,flat OT (hier k=1),avg precision,0.7683015506152314,0.6982720908608344,0.8323194348219498,0.1840228245363766,701,baseline,lblkit.ot
+sim,clean,gap vs missing link,flat OT (hier k=1),auc,0.9241317549604008,0.8946499034505919,0.9487595499958023,0.5,406,baseline,lblkit.ot
+sim,clean,gap vs missing link,flat OT (hier k=1),avg precision,0.8647827248821403,0.8123675856474644,0.9080508230449322,0.31773399014778325,406,baseline,lblkit.ot
+sim,clean,flagged at BH q=0.1,flat OT (hier k=1),fdp,0.13333333333333333,0.0,0.3333333333333333,,15,baseline,lblkit.ot
+sim,clean,flagged at BH q=0.1,flat OT (hier k=1),recall,0.10077519379844961,0.05356802071973828,0.15575730577334282,0.03694581280788178,129,baseline,lblkit.ot
+sim,clean,covered sources: top target,flat OT (hier k=1),hit@1,0.8793706293706294,0.8531468531468531,0.9038461538461539,,572,baseline,lblkit.ot
+sim,clean,gap vs covered,concept clusters [dev best: soft prior],auc,0.9182251856670461,0.888571651217,0.9418550441806256,0.5,701,experimental,lblkit.ot
+sim,clean,gap vs covered,concept clusters [dev best: soft prior],avg precision,0.7716011007602643,0.7035242519652114,0.8346334395462216,0.1840228245363766,701,experimental,lblkit.ot
+sim,clean,gap vs missing link,concept clusters [dev best: soft prior],auc,0.9248034030168192,0.8953551339098312,0.9490708868552878,0.5,406,experimental,lblkit.ot
+sim,clean,gap vs missing link,concept clusters [dev best: soft prior],avg precision,0.8666858675900617,0.8151226925723938,0.9091533835263761,0.31773399014778325,406,experimental,lblkit.ot
+sim,clean,flagged at BH q=0.1,concept clusters [dev best: soft prior],fdp,0.13333333333333333,0.0,0.3333333333333333,,15,experimental,lblkit.ot
+sim,clean,flagged at BH q=0.1,concept clusters [dev best: soft prior],recall,0.10077519379844961,0.05356802071973828,0.15575730577334282,0.03694581280788178,129,experimental,lblkit.ot
+sim,clean,covered sources: top target,concept clusters [dev best: soft prior],hit@1,0.8793706293706294,0.8531468531468531,0.9038461538461539,,572,experimental,lblkit.ot
+sim,clean,gap vs covered,kill: random clusters [dev best: soft prior],auc,0.9176424350842955,0.8880275248007806,0.9415375806364178,0.5,701,control,lblkit.ot
+sim,clean,gap vs covered,kill: random clusters [dev best: soft prior],avg precision,0.7685259489437248,0.6988741904672588,0.832606984715539,0.1840228245363766,701,control,lblkit.ot
+sim,clean,gap vs missing link,kill: random clusters [dev best: soft prior],auc,0.9242436963031372,0.8946002294797527,0.9486469090196737,0.5,406,control,lblkit.ot
+sim,clean,gap vs missing link,kill: random clusters [dev best: soft prior],avg precision,0.8650213937306003,0.8128652999865597,0.9086935202466067,0.31773399014778325,406,control,lblkit.ot
+sim,clean,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],fdp,0.13333333333333333,0.0,0.3333333333333333,,15,control,lblkit.ot
+sim,clean,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],recall,0.10077519379844961,0.05356802071973828,0.15575730577334282,0.03694581280788178,129,control,lblkit.ot
+sim,clean,covered sources: top target,kill: random clusters [dev best: soft prior],hit@1,0.8793706293706294,0.8531468531468531,0.9038461538461539,,572,control,lblkit.ot
+sim,clean,gap vs covered,concept clusters [dev best two-level],auc,0.9175475687103594,0.8878903073670515,0.9415097983411936,0.5,701,experimental,lblkit.ot
+sim,clean,gap vs covered,concept clusters [dev best two-level],avg precision,0.7683015506152314,0.6982720908608344,0.8323194348219498,0.1840228245363766,701,experimental,lblkit.ot
+sim,clean,gap vs missing link,concept clusters [dev best two-level],auc,0.9241317549604008,0.8946499034505919,0.9487595499958023,0.5,406,experimental,lblkit.ot
+sim,clean,gap vs missing link,concept clusters [dev best two-level],avg precision,0.8647827248821403,0.8123675856474644,0.9080508230449322,0.31773399014778325,406,experimental,lblkit.ot
+sim,clean,flagged at BH q=0.1,concept clusters [dev best two-level],fdp,0.13333333333333333,0.0,0.3333333333333333,,15,experimental,lblkit.ot
+sim,clean,flagged at BH q=0.1,concept clusters [dev best two-level],recall,0.10077519379844961,0.05356802071973828,0.15575730577334282,0.03694581280788178,129,experimental,lblkit.ot
+sim,clean,covered sources: top target,concept clusters [dev best two-level],hit@1,0.8793706293706294,0.8531468531468531,0.9038461538461539,,572,experimental,lblkit.ot
+sim,clean,gap vs covered,kill: random clusters [dev best two-level],auc,0.9175475687103594,0.8878903073670515,0.9415097983411936,0.5,701,control,lblkit.ot
+sim,clean,gap vs covered,kill: random clusters [dev best two-level],avg precision,0.7683015506152314,0.6982720908608344,0.8323194348219498,0.1840228245363766,701,control,lblkit.ot
+sim,clean,gap vs missing link,kill: random clusters [dev best two-level],auc,0.9241317549604008,0.8946499034505919,0.9487595499958023,0.5,406,control,lblkit.ot
+sim,clean,gap vs missing link,kill: random clusters [dev best two-level],avg precision,0.8647827248821403,0.8123675856474644,0.9080508230449322,0.31773399014778325,406,control,lblkit.ot
+sim,clean,flagged at BH q=0.1,kill: random clusters [dev best two-level],fdp,0.13333333333333333,0.0,0.3333333333333333,,15,control,lblkit.ot
+sim,clean,flagged at BH q=0.1,kill: random clusters [dev best two-level],recall,0.10077519379844961,0.05356802071973828,0.15575730577334282,0.03694581280788178,129,control,lblkit.ot
+sim,clean,covered sources: top target,kill: random clusters [dev best two-level],hit@1,0.8793706293706294,0.8531468531468531,0.9038461538461539,,572,control,lblkit.ot
+sim,clean,gap vs covered,concept clusters [dev best on CFTC],auc,0.8486610288935871,0.8190515395457256,0.8794519434054318,0.5,701,experimental,lblkit.ot
+sim,clean,gap vs covered,concept clusters [dev best on CFTC],avg precision,0.5178225169480761,0.4552521330612565,0.6002277260972286,0.1840228245363766,701,experimental,lblkit.ot
+sim,clean,gap vs missing link,concept clusters [dev best on CFTC],auc,0.8631237231690594,0.8274809000083957,0.8965731956454818,0.5,406,experimental,lblkit.ot
+sim,clean,gap vs missing link,concept clusters [dev best on CFTC],avg precision,0.7125695945414516,0.644158822077219,0.7824244555039466,0.31773399014778325,406,experimental,lblkit.ot
+sim,clean,flagged at BH q=0.1,concept clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+sim,clean,flagged at BH q=0.1,concept clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,129,experimental,lblkit.ot
+sim,clean,covered sources: top target,concept clusters [dev best on CFTC],hit@1,0.6923076923076923,0.6520979020979021,0.7307692307692307,,572,experimental,lblkit.ot
+sim,clean,gap vs covered,kill: random clusters [dev best on CFTC],auc,0.8357320973600043,0.8002209031278799,0.8697105220361034,0.5,701,control,lblkit.ot
+sim,clean,gap vs covered,kill: random clusters [dev best on CFTC],avg precision,0.5675229861430372,0.49145166394241707,0.6467624764094646,0.1840228245363766,701,control,lblkit.ot
+sim,clean,gap vs missing link,kill: random clusters [dev best on CFTC],auc,0.8421347214059832,0.8009361094786331,0.8783330534799765,0.5,406,control,lblkit.ot
+sim,clean,gap vs missing link,kill: random clusters [dev best on CFTC],avg precision,0.7255598881974366,0.6590479039251469,0.7890369512210461,0.31773399014778325,406,control,lblkit.ot
+sim,clean,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+sim,clean,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,129,control,lblkit.ot
+sim,clean,covered sources: top target,kill: random clusters [dev best on CFTC],hit@1,0.777972027972028,0.7447552447552448,0.8111888111888111,,572,control,lblkit.ot
+sim,breadth,gap vs covered,nearest neighbour (1 - max sim),auc,0.7548163001137161,0.7298396633277685,0.7785980105731776,0.5,2165,baseline,lblkit.ot
+sim,breadth,gap vs covered,nearest neighbour (1 - max sim),avg precision,0.3486784325476852,0.3146506371717976,0.38731535145511875,0.16997690531177828,2165,baseline,lblkit.ot
+sim,breadth,gap vs missing link,nearest neighbour (1 - max sim),auc,0.7559937888198758,0.7281445652173912,0.7825101708074533,0.5,1243,baseline,lblkit.ot
+sim,breadth,gap vs missing link,nearest neighbour (1 - max sim),avg precision,0.5235071911612778,0.48074613364042623,0.5718686749759282,0.29605792437650846,1243,baseline,lblkit.ot
+sim,breadth,flagged at BH q=0.1,nearest neighbour (1 - max sim),fdp,NaN,NaN,NaN,,0,baseline,lblkit.ot
+sim,breadth,flagged at BH q=0.1,nearest neighbour (1 - max sim),recall,0.0,0.0,0.0,0.0,368,baseline,lblkit.ot
+sim,breadth,covered sources: top target,nearest neighbour (1 - max sim),hit@1,0.6466332776850306,0.6243739565943238,0.6683361157484696,,1797,baseline,lblkit.ot
+sim,breadth,gap vs covered,unbalanced OT,auc,0.75800549224553,0.7338063439065109,0.7795932910527208,0.5,2165,base,lblkit.ot
+sim,breadth,gap vs covered,unbalanced OT,avg precision,0.3545207884340864,0.31818549645630767,0.39402804993902757,0.16997690531177828,2165,base,lblkit.ot
+sim,breadth,gap vs missing link,unbalanced OT,auc,0.7589037267080745,0.7312400621118013,0.784642546583851,0.5,1243,base,lblkit.ot
+sim,breadth,gap vs missing link,unbalanced OT,avg precision,0.5226043181953762,0.4819304957889856,0.5697855299787654,0.29605792437650846,1243,base,lblkit.ot
+sim,breadth,flagged at BH q=0.1,unbalanced OT,fdp,NaN,NaN,NaN,,0,base,lblkit.ot
+sim,breadth,flagged at BH q=0.1,unbalanced OT,recall,0.0,0.0,0.0,0.0,368,base,lblkit.ot
+sim,breadth,covered sources: top target,unbalanced OT,hit@1,0.6494156928213689,0.6282554257095159,0.6705620478575404,,1797,base,lblkit.ot
+sim,breadth,gap vs covered,control: targets scrambled per source,auc,0.7506835063269701,0.7263676175267959,0.775063814086279,0.5,2165,control,lblkit.ot
+sim,breadth,gap vs covered,control: targets scrambled per source,avg precision,0.3507846809333218,0.31584391776603343,0.3892252834401064,0.16997690531177828,2165,control,lblkit.ot
+sim,breadth,gap vs missing link,control: targets scrambled per source,auc,0.7519254658385093,0.7233237577639752,0.7786074534161491,0.5,1243,control,lblkit.ot
+sim,breadth,gap vs missing link,control: targets scrambled per source,avg precision,0.5225720810057395,0.48065073089719107,0.5707770523345097,0.29605792437650846,1243,control,lblkit.ot
+sim,breadth,flagged at BH q=0.1,control: targets scrambled per source,fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+sim,breadth,flagged at BH q=0.1,control: targets scrambled per source,recall,0.0,0.0,0.0,0.0,368,control,lblkit.ot
+sim,breadth,covered sources: top target,control: targets scrambled per source,hit@1,0.045631608235948806,0.036171396772398445,0.05510573177518085,,1797,control,lblkit.ot
+sim,breadth,gap vs covered,flat OT (hier k=1),auc,0.7564524811884542,0.7310409408192398,0.778727075318768,0.5,2165,baseline,lblkit.ot
+sim,breadth,gap vs covered,flat OT (hier k=1),avg precision,0.3532923596888402,0.31683034251098646,0.39207001242141876,0.16997690531177828,2165,baseline,lblkit.ot
+sim,breadth,gap vs missing link,flat OT (hier k=1),auc,0.7581459627329192,0.7296373447204969,0.7834056677018634,0.5,1243,baseline,lblkit.ot
+sim,breadth,gap vs missing link,flat OT (hier k=1),avg precision,0.5236443123355642,0.48152357041494437,0.5693950317148073,0.29605792437650846,1243,baseline,lblkit.ot
+sim,breadth,flagged at BH q=0.1,flat OT (hier k=1),fdp,NaN,NaN,NaN,,0,baseline,lblkit.ot
+sim,breadth,flagged at BH q=0.1,flat OT (hier k=1),recall,0.0,0.0,0.0,0.0,368,baseline,lblkit.ot
+sim,breadth,covered sources: top target,flat OT (hier k=1),hit@1,0.6477462437395659,0.6271424596549805,0.669449081803005,,1797,baseline,lblkit.ot
+sim,breadth,gap vs covered,concept clusters [dev best: soft prior],auc,0.7575140330502529,0.732207211294186,0.7804923589436501,0.5,2165,experimental,lblkit.ot
+sim,breadth,gap vs covered,concept clusters [dev best: soft prior],avg precision,0.3546304435933306,0.3189103408832635,0.3940956250816773,0.16997690531177828,2165,experimental,lblkit.ot
+sim,breadth,gap vs missing link,concept clusters [dev best: soft prior],auc,0.7587018633540372,0.7295769409937888,0.784194099378882,0.5,1243,experimental,lblkit.ot
+sim,breadth,gap vs missing link,concept clusters [dev best: soft prior],avg precision,0.5255634681301864,0.48327960209428517,0.5719310831427025,0.29605792437650846,1243,experimental,lblkit.ot
+sim,breadth,flagged at BH q=0.1,concept clusters [dev best: soft prior],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+sim,breadth,flagged at BH q=0.1,concept clusters [dev best: soft prior],recall,0.0,0.0,0.0,0.0,368,experimental,lblkit.ot
+sim,breadth,covered sources: top target,concept clusters [dev best: soft prior],hit@1,0.6471897607122983,0.6260434056761269,0.6683361157484696,,1797,experimental,lblkit.ot
+sim,breadth,gap vs covered,kill: random clusters [dev best: soft prior],auc,0.7566475526844257,0.7314010669957175,0.7786934670707217,0.5,2165,control,lblkit.ot
+sim,breadth,gap vs covered,kill: random clusters [dev best: soft prior],avg precision,0.3532527247169387,0.31713508434639043,0.3913045130899788,0.16997690531177828,2165,control,lblkit.ot
+sim,breadth,gap vs missing link,kill: random clusters [dev best: soft prior],auc,0.7583819875776397,0.7298270186335404,0.7833586180124223,0.5,1243,control,lblkit.ot
+sim,breadth,gap vs missing link,kill: random clusters [dev best: soft prior],avg precision,0.5242047485335207,0.48208343927882613,0.5695460163232093,0.29605792437650846,1243,control,lblkit.ot
+sim,breadth,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+sim,breadth,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],recall,0.0,0.0,0.0,0.0,368,control,lblkit.ot
+sim,breadth,covered sources: top target,kill: random clusters [dev best: soft prior],hit@1,0.6460767946577629,0.6254730105731775,0.6672231496939344,,1797,control,lblkit.ot
+sim,breadth,gap vs covered,concept clusters [dev best two-level],auc,0.7552533207519779,0.7299962497882946,0.7776956536860952,0.5,2165,experimental,lblkit.ot
+sim,breadth,gap vs covered,concept clusters [dev best two-level],avg precision,0.35157027102943694,0.3156253349247428,0.3911089825355897,0.16997690531177828,2165,experimental,lblkit.ot
+sim,breadth,gap vs missing link,concept clusters [dev best two-level],auc,0.7570217391304348,0.728901397515528,0.7821114130434782,0.5,1243,experimental,lblkit.ot
+sim,breadth,gap vs missing link,concept clusters [dev best two-level],avg precision,0.5217188544087171,0.48129939261937443,0.5695320065827832,0.29605792437650846,1243,experimental,lblkit.ot
+sim,breadth,flagged at BH q=0.1,concept clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+sim,breadth,flagged at BH q=0.1,concept clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,368,experimental,lblkit.ot
+sim,breadth,covered sources: top target,concept clusters [dev best two-level],hit@1,0.6399554813578185,0.6182526432943796,0.66110183639399,,1797,experimental,lblkit.ot
+sim,breadth,gap vs covered,kill: random clusters [dev best two-level],auc,0.7564282862742252,0.7315119477510827,0.7783444176284146,0.5,2165,control,lblkit.ot
+sim,breadth,gap vs covered,kill: random clusters [dev best two-level],avg precision,0.35126520023409397,0.315660283581766,0.3908242131759347,0.16997690531177828,2165,control,lblkit.ot
+sim,breadth,gap vs missing link,kill: random clusters [dev best two-level],auc,0.7582701863354038,0.7306024844720497,0.7837364130434783,0.5,1243,control,lblkit.ot
+sim,breadth,gap vs missing link,kill: random clusters [dev best two-level],avg precision,0.5219998833015194,0.4807409917561212,0.5694882126676938,0.29605792437650846,1243,control,lblkit.ot
+sim,breadth,flagged at BH q=0.1,kill: random clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+sim,breadth,flagged at BH q=0.1,kill: random clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,368,control,lblkit.ot
+sim,breadth,covered sources: top target,kill: random clusters [dev best two-level],hit@1,0.6505286588759043,0.6288258208124652,0.6716750139120757,,1797,control,lblkit.ot
+sim,breadth,gap vs covered,concept clusters [dev best on CFTC],auc,0.6776511577266459,0.6496535968764365,0.7051724190075246,0.5,2165,experimental,lblkit.ot
+sim,breadth,gap vs covered,concept clusters [dev best on CFTC],avg precision,0.2704355841792044,0.24608211434259664,0.30160983352055026,0.16997690531177828,2165,experimental,lblkit.ot
+sim,breadth,gap vs missing link,concept clusters [dev best on CFTC],auc,0.6821149068322981,0.6509020962732919,0.712395652173913,0.5,1243,experimental,lblkit.ot
+sim,breadth,gap vs missing link,concept clusters [dev best on CFTC],avg precision,0.43285660803413606,0.3990722329452294,0.4758535842357538,0.29605792437650846,1243,experimental,lblkit.ot
+sim,breadth,flagged at BH q=0.1,concept clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+sim,breadth,flagged at BH q=0.1,concept clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,368,experimental,lblkit.ot
+sim,breadth,covered sources: top target,concept clusters [dev best on CFTC],hit@1,0.4969393433500278,0.4730105731775181,0.5203116304952699,,1797,experimental,lblkit.ot
+sim,breadth,gap vs covered,kill: random clusters [dev best on CFTC],auc,0.7259154750671409,0.6990802530183156,0.7505839669376497,0.5,2165,control,lblkit.ot
+sim,breadth,gap vs covered,kill: random clusters [dev best on CFTC],avg precision,0.30954689742315,0.2817292086128034,0.34330743458782825,0.16997690531177828,2165,control,lblkit.ot
+sim,breadth,gap vs missing link,kill: random clusters [dev best on CFTC],auc,0.7292391304347826,0.7000652950310559,0.7579047360248446,0.5,1243,control,lblkit.ot
+sim,breadth,gap vs missing link,kill: random clusters [dev best on CFTC],avg precision,0.4842672641078217,0.44604862468697865,0.5286021416200564,0.29605792437650846,1243,control,lblkit.ot
+sim,breadth,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+sim,breadth,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,368,control,lblkit.ot
+sim,breadth,covered sources: top target,kill: random clusters [dev best on CFTC],hit@1,0.5904284919309961,0.5681691708402894,0.6127017250973845,,1797,control,lblkit.ot
+sim,lookalike,gap vs covered,nearest neighbour (1 - max sim),auc,0.74873321103742,0.7010974561594807,0.7928258052929329,0.5,706,baseline,lblkit.ot
+sim,lookalike,gap vs covered,nearest neighbour (1 - max sim),avg precision,0.4440305771260484,0.37484426382532626,0.5219565064762958,0.19405099150141644,706,baseline,lblkit.ot
+sim,lookalike,gap vs missing link,nearest neighbour (1 - max sim),auc,0.7471502849715028,0.6959010348965103,0.7924182581741827,0.5,429,baseline,lblkit.ot
+sim,lookalike,gap vs missing link,nearest neighbour (1 - max sim),avg precision,0.5757545904175586,0.5021861811757641,0.6557484659078479,0.31934731934731936,429,baseline,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,nearest neighbour (1 - max sim),fdp,NaN,NaN,NaN,,0,baseline,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,nearest neighbour (1 - max sim),recall,0.0,0.0,0.0,0.0,137,baseline,lblkit.ot
+sim,lookalike,covered sources: top target,nearest neighbour (1 - max sim),hit@1,0.6942003514938488,0.655536028119508,0.7328646748681898,,569,baseline,lblkit.ot
+sim,lookalike,gap vs covered,unbalanced OT,auc,0.7875258168383513,0.7451031390709787,0.8281576719305221,0.5,706,base,lblkit.ot
+sim,lookalike,gap vs covered,unbalanced OT,avg precision,0.5169314999251354,0.44189030251283373,0.5994430535301897,0.19405099150141644,706,base,lblkit.ot
+sim,lookalike,gap vs missing link,unbalanced OT,auc,0.7818968103189681,0.7345759174082591,0.8240944655534447,0.5,429,base,lblkit.ot
+sim,lookalike,gap vs missing link,unbalanced OT,avg precision,0.6496663790788972,0.578086626425573,0.7223280512394981,0.31934731934731936,429,base,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,unbalanced OT,fdp,NaN,NaN,NaN,,0,base,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,unbalanced OT,recall,0.0,0.0,0.0,0.0,137,base,lblkit.ot
+sim,lookalike,covered sources: top target,unbalanced OT,hit@1,0.7434094903339191,0.7082161687170474,0.7785588752196837,,569,base,lblkit.ot
+sim,lookalike,gap vs covered,control: targets scrambled per source,auc,0.7665901248188011,0.7207653970982515,0.8085779251600324,0.5,706,control,lblkit.ot
+sim,lookalike,gap vs covered,control: targets scrambled per source,avg precision,0.48997800246088097,0.4173270732832431,0.5630944936134434,0.19405099150141644,706,control,lblkit.ot
+sim,lookalike,gap vs missing link,control: targets scrambled per source,auc,0.767023297670233,0.7193693130686931,0.8104533296670333,0.5,429,control,lblkit.ot
+sim,lookalike,gap vs missing link,control: targets scrambled per source,avg precision,0.6246063970865597,0.5605311290867596,0.6978944438855692,0.31934731934731936,429,control,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,control: targets scrambled per source,fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,control: targets scrambled per source,recall,0.0,0.0,0.0,0.0,137,control,lblkit.ot
+sim,lookalike,covered sources: top target,control: targets scrambled per source,hit@1,0.026362038664323375,0.014059753954305799,0.040421792618629174,,569,control,lblkit.ot
+sim,lookalike,gap vs covered,flat OT (hier k=1),auc,0.7946968044847537,0.7521387887573281,0.8332549741510911,0.5,706,baseline,lblkit.ot
+sim,lookalike,gap vs covered,flat OT (hier k=1),avg precision,0.5378131148868863,0.46080857571639244,0.6157964660258031,0.19405099150141644,706,baseline,lblkit.ot
+sim,lookalike,gap vs missing link,flat OT (hier k=1),auc,0.7900709929007099,0.7438174932506749,0.8317755724427558,0.5,429,baseline,lblkit.ot
+sim,lookalike,gap vs missing link,flat OT (hier k=1),avg precision,0.6608453655962774,0.5910511140262994,0.7282491053548227,0.31934731934731936,429,baseline,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,flat OT (hier k=1),fdp,NaN,NaN,NaN,,0,baseline,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,flat OT (hier k=1),recall,0.0,0.0,0.0,0.0,137,baseline,lblkit.ot
+sim,lookalike,covered sources: top target,flat OT (hier k=1),hit@1,0.7416520210896309,0.7064586994727592,0.7750439367311072,,569,baseline,lblkit.ot
+sim,lookalike,gap vs covered,concept clusters [dev best: soft prior],auc,0.794799430426026,0.7526663502366812,0.8330144446012341,0.5,706,experimental,lblkit.ot
+sim,lookalike,gap vs covered,concept clusters [dev best: soft prior],avg precision,0.5390344291600475,0.46358552507270195,0.6143433407951543,0.19405099150141644,706,experimental,lblkit.ot
+sim,lookalike,gap vs missing link,concept clusters [dev best: soft prior],auc,0.7903459654034597,0.7434494050594941,0.8327448505149485,0.5,429,experimental,lblkit.ot
+sim,lookalike,gap vs missing link,concept clusters [dev best: soft prior],avg precision,0.66046078547484,0.5908627967574727,0.7296507010287391,0.31934731934731936,429,experimental,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,concept clusters [dev best: soft prior],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,concept clusters [dev best: soft prior],recall,0.0,0.0,0.0,0.0,137,experimental,lblkit.ot
+sim,lookalike,covered sources: top target,concept clusters [dev best: soft prior],hit@1,0.7416520210896309,0.7047451669595782,0.7750878734622143,,569,experimental,lblkit.ot
+sim,lookalike,gap vs covered,kill: random clusters [dev best: soft prior],auc,0.7947352892127307,0.7522863135479071,0.8333508652649674,0.5,706,control,lblkit.ot
+sim,lookalike,gap vs covered,kill: random clusters [dev best: soft prior],avg precision,0.537072840273624,0.46102414262718633,0.6147748880450491,0.19405099150141644,706,control,lblkit.ot
+sim,lookalike,gap vs missing link,kill: random clusters [dev best: soft prior],auc,0.78994600539946,0.7439249825017498,0.8317099540045996,0.5,429,control,lblkit.ot
+sim,lookalike,gap vs missing link,kill: random clusters [dev best: soft prior],avg precision,0.6597659230180907,0.5910430724856972,0.7285085204696193,0.31934731934731936,429,control,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],recall,0.0,0.0,0.0,0.0,137,control,lblkit.ot
+sim,lookalike,covered sources: top target,kill: random clusters [dev best: soft prior],hit@1,0.7416520210896309,0.7064586994727592,0.7750439367311072,,569,control,lblkit.ot
+sim,lookalike,gap vs covered,concept clusters [dev best two-level],auc,0.7946968044847537,0.7521387887573281,0.8332549741510911,0.5,706,experimental,lblkit.ot
+sim,lookalike,gap vs covered,concept clusters [dev best two-level],avg precision,0.5378131148868863,0.46080857571639244,0.6157964660258031,0.19405099150141644,706,experimental,lblkit.ot
+sim,lookalike,gap vs missing link,concept clusters [dev best two-level],auc,0.7900709929007099,0.7438174932506749,0.8317755724427558,0.5,429,experimental,lblkit.ot
+sim,lookalike,gap vs missing link,concept clusters [dev best two-level],avg precision,0.6608453655962774,0.5910511140262994,0.7282491053548227,0.31934731934731936,429,experimental,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,concept clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,concept clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,137,experimental,lblkit.ot
+sim,lookalike,covered sources: top target,concept clusters [dev best two-level],hit@1,0.7416520210896309,0.7064586994727592,0.7750439367311072,,569,experimental,lblkit.ot
+sim,lookalike,gap vs covered,kill: random clusters [dev best two-level],auc,0.7946968044847537,0.7521387887573281,0.8332549741510911,0.5,706,control,lblkit.ot
+sim,lookalike,gap vs covered,kill: random clusters [dev best two-level],avg precision,0.5378131148868863,0.46080857571639244,0.6157964660258031,0.19405099150141644,706,control,lblkit.ot
+sim,lookalike,gap vs missing link,kill: random clusters [dev best two-level],auc,0.7900709929007099,0.7438174932506749,0.8317755724427558,0.5,429,control,lblkit.ot
+sim,lookalike,gap vs missing link,kill: random clusters [dev best two-level],avg precision,0.6608453655962774,0.5910511140262994,0.7282491053548227,0.31934731934731936,429,control,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,kill: random clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,kill: random clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,137,control,lblkit.ot
+sim,lookalike,covered sources: top target,kill: random clusters [dev best two-level],hit@1,0.7416520210896309,0.7064586994727592,0.7750439367311072,,569,control,lblkit.ot
+sim,lookalike,gap vs covered,concept clusters [dev best on CFTC],auc,0.7370723384603544,0.6918723461573,0.778468115402871,0.5,706,experimental,lblkit.ot
+sim,lookalike,gap vs covered,concept clusters [dev best on CFTC],avg precision,0.3969542864318892,0.3380229598954035,0.470387062696446,0.19405099150141644,706,experimental,lblkit.ot
+sim,lookalike,gap vs missing link,concept clusters [dev best on CFTC],auc,0.7262273772622738,0.6739019848015199,0.7738719878012198,0.5,429,experimental,lblkit.ot
+sim,lookalike,gap vs missing link,concept clusters [dev best on CFTC],avg precision,0.542128340114817,0.47110273674283776,0.6208117432817426,0.31934731934731936,429,experimental,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,concept clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,concept clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,137,experimental,lblkit.ot
+sim,lookalike,covered sources: top target,concept clusters [dev best on CFTC],hit@1,0.6221441124780316,0.5834797891036907,0.6572934973637962,,569,experimental,lblkit.ot
+sim,lookalike,gap vs covered,kill: random clusters [dev best on CFTC],auc,0.7332238656626429,0.6856019011455621,0.7760362013007838,0.5,706,control,lblkit.ot
+sim,lookalike,gap vs covered,kill: random clusters [dev best on CFTC],avg precision,0.4245506595204408,0.35647043484660035,0.4964408474972185,0.19405099150141644,706,control,lblkit.ot
+sim,lookalike,gap vs missing link,kill: random clusters [dev best on CFTC],auc,0.7266773322667733,0.6709291570842916,0.7742482001799821,0.5,429,control,lblkit.ot
+sim,lookalike,gap vs missing link,kill: random clusters [dev best on CFTC],avg precision,0.5761282622985615,0.5056582096872548,0.646172418850333,0.31934731934731936,429,control,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+sim,lookalike,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,137,control,lblkit.ot
+sim,lookalike,covered sources: top target,kill: random clusters [dev best on CFTC],hit@1,0.6010544815465729,0.562390158172232,0.6379613356766256,,569,control,lblkit.ot
+sim,surplus,gap vs covered,nearest neighbour (1 - max sim),auc,0.8244674719165888,0.7849259007826209,0.8614469521333146,0.5,720,baseline,lblkit.ot
+sim,surplus,gap vs covered,nearest neighbour (1 - max sim),avg precision,0.4981225925078768,0.41715922032185343,0.5870654304077917,0.18472222222222223,720,baseline,lblkit.ot
+sim,surplus,gap vs missing link,nearest neighbour (1 - max sim),auc,0.8324856258292791,0.7868545444493587,0.8711051525873507,0.5,405,baseline,lblkit.ot
+sim,surplus,gap vs missing link,nearest neighbour (1 - max sim),avg precision,0.6681205118034039,0.5956342402873039,0.7513341045485901,0.32839506172839505,405,baseline,lblkit.ot
+sim,surplus,flagged at BH q=0.1,nearest neighbour (1 - max sim),fdp,NaN,NaN,NaN,,0,baseline,lblkit.ot
+sim,surplus,flagged at BH q=0.1,nearest neighbour (1 - max sim),recall,0.0,0.0,0.0,0.0,133,baseline,lblkit.ot
+sim,surplus,covered sources: top target,nearest neighbour (1 - max sim),hit@1,0.7563884156729132,0.7189097103918228,0.7921635434412265,,587,baseline,lblkit.ot
+sim,surplus,gap vs covered,unbalanced OT,auc,0.7783043639763805,0.7360319452805779,0.8212655787680445,0.5,720,base,lblkit.ot
+sim,surplus,gap vs covered,unbalanced OT,avg precision,0.4417357834137811,0.36882582655364443,0.5290206812753634,0.18472222222222223,720,base,lblkit.ot
+sim,surplus,gap vs missing link,unbalanced OT,auc,0.7768686421937195,0.7285506965944273,0.8210505583812472,0.5,405,base,lblkit.ot
+sim,surplus,gap vs missing link,unbalanced OT,avg precision,0.6038662799987654,0.5296470926432711,0.6892607128487104,0.32839506172839505,405,base,lblkit.ot
+sim,surplus,flagged at BH q=0.1,unbalanced OT,fdp,NaN,NaN,NaN,,0,base,lblkit.ot
+sim,surplus,flagged at BH q=0.1,unbalanced OT,recall,0.0,0.0,0.0,0.0,133,base,lblkit.ot
+sim,surplus,covered sources: top target,unbalanced OT,hit@1,0.6933560477001703,0.6575383304940374,0.7325383304940375,,587,base,lblkit.ot
+sim,surplus,gap vs covered,control: targets scrambled per source,auc,0.7986448233018663,0.7568959664920393,0.8372942577909851,0.5,720,control,lblkit.ot
+sim,surplus,gap vs covered,control: targets scrambled per source,avg precision,0.4434073541929003,0.373102770626464,0.5294184798254217,0.18472222222222223,720,control,lblkit.ot
+sim,surplus,gap vs missing link,control: targets scrambled per source,auc,0.8023275099513489,0.7540392801857585,0.8432206435205661,0.5,405,control,lblkit.ot
+sim,surplus,gap vs missing link,control: targets scrambled per source,avg precision,0.6288681159997244,0.5593172464093291,0.7086289113758641,0.32839506172839505,405,control,lblkit.ot
+sim,surplus,flagged at BH q=0.1,control: targets scrambled per source,fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+sim,surplus,flagged at BH q=0.1,control: targets scrambled per source,recall,0.0,0.0,0.0,0.0,133,control,lblkit.ot
+sim,surplus,covered sources: top target,control: targets scrambled per source,hit@1,0.0068143100511073255,0.0017035775127768314,0.013671209540034033,,587,control,lblkit.ot
+sim,surplus,gap vs covered,flat OT (hier k=1),auc,0.7612429711416531,0.7179253500019213,0.8050284356547246,0.5,720,baseline,lblkit.ot
+sim,surplus,gap vs covered,flat OT (hier k=1),avg precision,0.4245803082039949,0.3528866496582226,0.5135655283932326,0.18472222222222223,720,baseline,lblkit.ot
+sim,surplus,gap vs missing link,flat OT (hier k=1),auc,0.7559431667403803,0.7068132187085361,0.8024664141972578,0.5,405,baseline,lblkit.ot
+sim,surplus,gap vs missing link,flat OT (hier k=1),avg precision,0.5839170829636845,0.512129561790456,0.6680873118836584,0.32839506172839505,405,baseline,lblkit.ot
+sim,surplus,flagged at BH q=0.1,flat OT (hier k=1),fdp,NaN,NaN,NaN,,0,baseline,lblkit.ot
+sim,surplus,flagged at BH q=0.1,flat OT (hier k=1),recall,0.0,0.0,0.0,0.0,133,baseline,lblkit.ot
+sim,surplus,covered sources: top target,flat OT (hier k=1),hit@1,0.6678023850085179,0.6286201022146508,0.706984667802385,,587,baseline,lblkit.ot
+sim,surplus,gap vs covered,concept clusters [dev best: soft prior],auc,0.7588092889805433,0.71566618846947,0.8035512546271983,0.5,720,experimental,lblkit.ot
+sim,surplus,gap vs covered,concept clusters [dev best: soft prior],avg precision,0.41619483631096826,0.3466542191391519,0.5030185934801799,0.18472222222222223,720,experimental,lblkit.ot
+sim,surplus,gap vs missing link,concept clusters [dev best: soft prior],auc,0.7542293233082706,0.7050178295002212,0.8005749668288368,0.5,405,experimental,lblkit.ot
+sim,surplus,gap vs missing link,concept clusters [dev best: soft prior],avg precision,0.5777064720402567,0.5070594740363477,0.6616796185447982,0.32839506172839505,405,experimental,lblkit.ot
+sim,surplus,flagged at BH q=0.1,concept clusters [dev best: soft prior],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+sim,surplus,flagged at BH q=0.1,concept clusters [dev best: soft prior],recall,0.0,0.0,0.0,0.0,133,experimental,lblkit.ot
+sim,surplus,covered sources: top target,concept clusters [dev best: soft prior],hit@1,0.6678023850085179,0.6286201022146508,0.706984667802385,,587,experimental,lblkit.ot
+sim,surplus,gap vs covered,kill: random clusters [dev best: soft prior],auc,0.7608971320977059,0.7170626737200753,0.8049605487312831,0.5,720,control,lblkit.ot
+sim,surplus,gap vs covered,kill: random clusters [dev best: soft prior],avg precision,0.4245152349695483,0.3535277537177245,0.5134094335553444,0.18472222222222223,720,control,lblkit.ot
+sim,surplus,gap vs missing link,kill: random clusters [dev best: soft prior],auc,0.7553350287483415,0.7065022390535161,0.8018873009730209,0.5,405,control,lblkit.ot
+sim,surplus,gap vs missing link,kill: random clusters [dev best: soft prior],avg precision,0.5834076801679597,0.5117845946841746,0.6665920741724504,0.32839506172839505,405,control,lblkit.ot
+sim,surplus,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+sim,surplus,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],recall,0.0,0.0,0.0,0.0,133,control,lblkit.ot
+sim,surplus,covered sources: top target,kill: random clusters [dev best: soft prior],hit@1,0.6678023850085179,0.6286201022146508,0.706984667802385,,587,control,lblkit.ot
+sim,surplus,gap vs covered,concept clusters [dev best two-level],auc,0.7612429711416531,0.7179253500019213,0.8050284356547246,0.5,720,experimental,lblkit.ot
+sim,surplus,gap vs covered,concept clusters [dev best two-level],avg precision,0.4245803082039949,0.3528866496582226,0.5135655283932326,0.18472222222222223,720,experimental,lblkit.ot
+sim,surplus,gap vs missing link,concept clusters [dev best two-level],auc,0.7559431667403803,0.7068132187085361,0.8024664141972578,0.5,405,experimental,lblkit.ot
+sim,surplus,gap vs missing link,concept clusters [dev best two-level],avg precision,0.5839170829636845,0.512129561790456,0.6680873118836584,0.32839506172839505,405,experimental,lblkit.ot
+sim,surplus,flagged at BH q=0.1,concept clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+sim,surplus,flagged at BH q=0.1,concept clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,133,experimental,lblkit.ot
+sim,surplus,covered sources: top target,concept clusters [dev best two-level],hit@1,0.6678023850085179,0.6286201022146508,0.706984667802385,,587,experimental,lblkit.ot
+sim,surplus,gap vs covered,kill: random clusters [dev best two-level],auc,0.7612429711416531,0.7179253500019213,0.8050284356547246,0.5,720,control,lblkit.ot
+sim,surplus,gap vs covered,kill: random clusters [dev best two-level],avg precision,0.4245803082039949,0.3528866496582226,0.5135655283932326,0.18472222222222223,720,control,lblkit.ot
+sim,surplus,gap vs missing link,kill: random clusters [dev best two-level],auc,0.7559431667403803,0.7068132187085361,0.8024664141972578,0.5,405,control,lblkit.ot
+sim,surplus,gap vs missing link,kill: random clusters [dev best two-level],avg precision,0.5839170829636845,0.512129561790456,0.6680873118836584,0.32839506172839505,405,control,lblkit.ot
+sim,surplus,flagged at BH q=0.1,kill: random clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+sim,surplus,flagged at BH q=0.1,kill: random clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,133,control,lblkit.ot
+sim,surplus,covered sources: top target,kill: random clusters [dev best two-level],hit@1,0.6678023850085179,0.6286201022146508,0.706984667802385,,587,control,lblkit.ot
+sim,surplus,gap vs covered,concept clusters [dev best on CFTC],auc,0.7073817422602503,0.6650913911695764,0.7530555519975407,0.5,720,experimental,lblkit.ot
+sim,surplus,gap vs covered,concept clusters [dev best on CFTC],avg precision,0.3346381341002619,0.2814278803740038,0.41105308061374995,0.18472222222222223,720,experimental,lblkit.ot
+sim,surplus,gap vs missing link,concept clusters [dev best on CFTC],auc,0.7169394073418841,0.6649643409995577,0.7680292182662539,0.5,405,experimental,lblkit.ot
+sim,surplus,gap vs missing link,concept clusters [dev best on CFTC],avg precision,0.5312214118926801,0.46548190710801435,0.6141099962071884,0.32839506172839505,405,experimental,lblkit.ot
+sim,surplus,flagged at BH q=0.1,concept clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+sim,surplus,flagged at BH q=0.1,concept clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,133,experimental,lblkit.ot
+sim,surplus,covered sources: top target,concept clusters [dev best on CFTC],hit@1,0.45826235093696766,0.42078364565587734,0.4974872231686541,,587,experimental,lblkit.ot
+sim,surplus,gap vs covered,kill: random clusters [dev best on CFTC],auc,0.6805600030741248,0.628854504233326,0.729262786437986,0.5,720,control,lblkit.ot
+sim,surplus,gap vs covered,kill: random clusters [dev best on CFTC],avg precision,0.32935286214452036,0.2701664398955119,0.4045697441831467,0.18472222222222223,720,control,lblkit.ot
+sim,surplus,gap vs missing link,kill: random clusters [dev best on CFTC],auc,0.6802852720035383,0.6218957319770013,0.730017138434321,0.5,405,control,lblkit.ot
+sim,surplus,gap vs missing link,kill: random clusters [dev best on CFTC],avg precision,0.4956033801463886,0.42864864313447315,0.5731856498580895,0.32839506172839505,405,control,lblkit.ot
+sim,surplus,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+sim,surplus,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,133,control,lblkit.ot
+sim,surplus,covered sources: top target,kill: random clusters [dev best on CFTC],hit@1,0.6882453151618398,0.6507240204429301,0.7257240204429302,,587,control,lblkit.ot
+nist,T0,gap vs covered,nearest neighbour (1 - max sim),auc,0.9807642276422764,0.9719837398373984,0.9887164634146342,0.5,970,baseline,lblkit.ot
+nist,T0,gap vs covered,nearest neighbour (1 - max sim),avg precision,0.9164694956841297,0.8845258689567792,0.9465500783519578,0.15463917525773196,970,baseline,lblkit.ot
+nist,T0,gap vs missing link,nearest neighbour (1 - max sim),auc,0.9783111111111111,0.9626644444444444,0.9907144444444445,0.5,300,baseline,lblkit.ot
+nist,T0,gap vs missing link,nearest neighbour (1 - max sim),avg precision,0.976492560818317,0.957341645662662,0.99137214822876,0.5,300,baseline,lblkit.ot
+nist,T0,flagged at BH q=0.1,nearest neighbour (1 - max sim),fdp,0.05223880597014925,0.020686112423240435,0.09162066940692894,,134,baseline,lblkit.ot
+nist,T0,flagged at BH q=0.1,nearest neighbour (1 - max sim),recall,0.8466666666666667,0.7852336564752672,0.904125896934116,0.44666666666666666,150,baseline,lblkit.ot
+nist,T0,covered sources: top target,nearest neighbour (1 - max sim),hit@1,1.0,1.0,1.0,,820,baseline,lblkit.ot
+nist,T0,gap vs covered,unbalanced OT,auc,0.9748943089430895,0.9645441056910569,0.9837164634146341,0.5,970,base,lblkit.ot
+nist,T0,gap vs covered,unbalanced OT,avg precision,0.8871000504137984,0.849407160094893,0.9214673488754116,0.15463917525773196,970,base,lblkit.ot
+nist,T0,gap vs missing link,unbalanced OT,auc,0.97,0.9527088888888888,0.9845833333333334,0.5,300,base,lblkit.ot
+nist,T0,gap vs missing link,unbalanced OT,avg precision,0.9670765802228781,0.9470014650400237,0.9839413898981897,0.5,300,base,lblkit.ot
+nist,T0,flagged at BH q=0.1,unbalanced OT,fdp,0.0603448275862069,0.02458516593362655,0.11019303201506589,,116,base,lblkit.ot
+nist,T0,flagged at BH q=0.1,unbalanced OT,recall,0.7266666666666667,0.6558331870831872,0.8038112272977435,0.38666666666666666,150,base,lblkit.ot
+nist,T0,covered sources: top target,unbalanced OT,hit@1,1.0,1.0,1.0,,820,base,lblkit.ot
+nist,T0,gap vs covered,control: targets scrambled per source,auc,0.9671544715447155,0.95512581300813,0.9773924796747967,0.5,970,control,lblkit.ot
+nist,T0,gap vs covered,control: targets scrambled per source,avg precision,0.8467269560875096,0.7982036997209166,0.8903840677231971,0.15463917525773196,970,control,lblkit.ot
+nist,T0,gap vs missing link,control: targets scrambled per source,auc,0.9616888888888889,0.9418133333333334,0.9785433333333333,0.5,300,control,lblkit.ot
+nist,T0,gap vs missing link,control: targets scrambled per source,avg precision,0.9556003855992052,0.9293428733590597,0.9764795568786285,0.5,300,control,lblkit.ot
+nist,T0,flagged at BH q=0.1,control: targets scrambled per source,fdp,0.08737864077669903,0.03845238095238095,0.14288931788931786,,103,control,lblkit.ot
+nist,T0,flagged at BH q=0.1,control: targets scrambled per source,recall,0.6266666666666667,0.5432010582010581,0.7075264148212476,0.3433333333333333,150,control,lblkit.ot
+nist,T0,covered sources: top target,control: targets scrambled per source,hit@1,0.0012195121951219512,0.0,0.003658536585365854,,820,control,lblkit.ot
+nist,T0,gap vs covered,flat OT (hier k=1),auc,0.9655853658536585,0.9521052845528455,0.9762455284552846,0.5,970,baseline,lblkit.ot
+nist,T0,gap vs covered,flat OT (hier k=1),avg precision,0.8583822811621845,0.8161924739788744,0.8976456949702358,0.15463917525773196,970,baseline,lblkit.ot
+nist,T0,gap vs missing link,flat OT (hier k=1),auc,0.9597777777777777,0.939371111111111,0.9776,0.5,300,baseline,lblkit.ot
+nist,T0,gap vs missing link,flat OT (hier k=1),avg precision,0.9574732885130918,0.9353817826784677,0.9769818658239845,0.5,300,baseline,lblkit.ot
+nist,T0,flagged at BH q=0.1,flat OT (hier k=1),fdp,0.09090909090909091,0.04345968041620216,0.14530303030303032,,110,baseline,lblkit.ot
+nist,T0,flagged at BH q=0.1,flat OT (hier k=1),recall,0.6666666666666666,0.5912249546857395,0.7375407608695652,0.36666666666666664,150,baseline,lblkit.ot
+nist,T0,covered sources: top target,flat OT (hier k=1),hit@1,1.0,1.0,1.0,,820,baseline,lblkit.ot
+nist,T0,gap vs covered,concept clusters [dev best: soft prior],auc,0.9563414634146341,0.942300406504065,0.9682369918699187,0.5,970,experimental,lblkit.ot
+nist,T0,gap vs covered,concept clusters [dev best: soft prior],avg precision,0.7916611089565513,0.7320996090161715,0.8506309288829061,0.15463917525773196,970,experimental,lblkit.ot
+nist,T0,gap vs missing link,concept clusters [dev best: soft prior],auc,0.9554666666666667,0.9343544444444445,0.9758688888888889,0.5,300,experimental,lblkit.ot
+nist,T0,gap vs missing link,concept clusters [dev best: soft prior],avg precision,0.9470058723443315,0.9119723388880832,0.9751989904205185,0.5,300,experimental,lblkit.ot
+nist,T0,flagged at BH q=0.1,concept clusters [dev best: soft prior],fdp,0.0410958904109589,0.0,0.09213596491228067,,73,experimental,lblkit.ot
+nist,T0,flagged at BH q=0.1,concept clusters [dev best: soft prior],recall,0.4666666666666667,0.3933101265822785,0.5417052469135801,0.24333333333333335,150,experimental,lblkit.ot
+nist,T0,covered sources: top target,concept clusters [dev best: soft prior],hit@1,1.0,1.0,1.0,,820,experimental,lblkit.ot
+nist,T0,gap vs covered,kill: random clusters [dev best: soft prior],auc,0.9651788617886179,0.9515331300813008,0.9760731707317073,0.5,970,control,lblkit.ot
+nist,T0,gap vs covered,kill: random clusters [dev best: soft prior],avg precision,0.8573184036503593,0.8143328311639852,0.8964311754946693,0.15463917525773196,970,control,lblkit.ot
+nist,T0,gap vs missing link,kill: random clusters [dev best: soft prior],auc,0.9594222222222222,0.9390211111111111,0.9772555555555555,0.5,300,control,lblkit.ot
+nist,T0,gap vs missing link,kill: random clusters [dev best: soft prior],avg precision,0.9570517821098429,0.9350179271780633,0.9764596523039025,0.5,300,control,lblkit.ot
+nist,T0,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],fdp,0.09090909090909091,0.04345968041620216,0.14530303030303032,,110,control,lblkit.ot
+nist,T0,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],recall,0.6666666666666666,0.5912249546857395,0.7375407608695652,0.36666666666666664,150,control,lblkit.ot
+nist,T0,covered sources: top target,kill: random clusters [dev best: soft prior],hit@1,1.0,1.0,1.0,,820,control,lblkit.ot
+nist,T0,gap vs covered,concept clusters [dev best two-level],auc,0.9250325203252032,0.9060302845528455,0.9422280487804878,0.5,970,experimental,lblkit.ot
+nist,T0,gap vs covered,concept clusters [dev best two-level],avg precision,0.6781780785905812,0.6167270397298825,0.7462253044282054,0.15463917525773196,970,experimental,lblkit.ot
+nist,T0,gap vs missing link,concept clusters [dev best two-level],auc,0.9261333333333334,0.8946655555555556,0.9536488888888889,0.5,300,experimental,lblkit.ot
+nist,T0,gap vs missing link,concept clusters [dev best two-level],avg precision,0.9163961234214374,0.8785990682284429,0.9494421446243608,0.5,300,experimental,lblkit.ot
+nist,T0,flagged at BH q=0.1,concept clusters [dev best two-level],fdp,0.10294117647058823,0.034482758620689655,0.18988848704038577,,68,experimental,lblkit.ot
+nist,T0,flagged at BH q=0.1,concept clusters [dev best two-level],recall,0.4066666666666667,0.32373018878130577,0.48344370860927155,0.22666666666666666,150,experimental,lblkit.ot
+nist,T0,covered sources: top target,concept clusters [dev best two-level],hit@1,0.998780487804878,0.9963414634146341,1.0,,820,experimental,lblkit.ot
+nist,T0,gap vs covered,kill: random clusters [dev best two-level],auc,0.8290650406504065,0.7975485772357723,0.8588959349593496,0.5,970,control,lblkit.ot
+nist,T0,gap vs covered,kill: random clusters [dev best two-level],avg precision,0.4428004988883696,0.3746853987363879,0.5209132888146008,0.15463917525773196,970,control,lblkit.ot
+nist,T0,gap vs missing link,kill: random clusters [dev best two-level],auc,0.7964444444444444,0.74071,0.8404477777777778,0.5,300,control,lblkit.ot
+nist,T0,gap vs missing link,kill: random clusters [dev best two-level],avg precision,0.7721626201340971,0.713379265827812,0.824885421887826,0.5,300,control,lblkit.ot
+nist,T0,flagged at BH q=0.1,kill: random clusters [dev best two-level],fdp,0.14285714285714285,0.0,0.36363636363636365,,14,control,lblkit.ot
+nist,T0,flagged at BH q=0.1,kill: random clusters [dev best two-level],recall,0.08,0.041082006664198444,0.12666666666666668,0.04666666666666667,150,control,lblkit.ot
+nist,T0,covered sources: top target,kill: random clusters [dev best two-level],hit@1,0.998780487804878,0.9963414634146341,1.0,,820,control,lblkit.ot
+nist,T0,gap vs covered,concept clusters [dev best on CFTC],auc,0.6476341463414634,0.6051067073170732,0.6906422764227642,0.5,970,experimental,lblkit.ot
+nist,T0,gap vs covered,concept clusters [dev best on CFTC],avg precision,0.21884475272261342,0.19173948232774843,0.26407498710979455,0.15463917525773196,970,experimental,lblkit.ot
+nist,T0,gap vs missing link,concept clusters [dev best on CFTC],auc,0.6849777777777778,0.6264411111111111,0.7398322222222222,0.5,300,experimental,lblkit.ot
+nist,T0,gap vs missing link,concept clusters [dev best on CFTC],avg precision,0.6464780462500512,0.5857591444342807,0.7073797152377727,0.5,300,experimental,lblkit.ot
+nist,T0,flagged at BH q=0.1,concept clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+nist,T0,flagged at BH q=0.1,concept clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,150,experimental,lblkit.ot
+nist,T0,covered sources: top target,concept clusters [dev best on CFTC],hit@1,0.9963414634146341,0.9914634146341463,1.0,,820,experimental,lblkit.ot
+nist,T0,gap vs covered,kill: random clusters [dev best on CFTC],auc,0.5885772357723578,0.5408912601626016,0.6356859756097561,0.5,970,control,lblkit.ot
+nist,T0,gap vs covered,kill: random clusters [dev best on CFTC],avg precision,0.19382124462752512,0.1669640800432193,0.23354756855907535,0.15463917525773196,970,control,lblkit.ot
+nist,T0,gap vs missing link,kill: random clusters [dev best on CFTC],auc,0.6014222222222222,0.5371955555555555,0.6616466666666667,0.5,300,control,lblkit.ot
+nist,T0,gap vs missing link,kill: random clusters [dev best on CFTC],avg precision,0.5796894779513799,0.5206148833465005,0.6457440138019799,0.5,300,control,lblkit.ot
+nist,T0,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+nist,T0,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,150,control,lblkit.ot
+nist,T0,covered sources: top target,kill: random clusters [dev best on CFTC],hit@1,1.0,1.0,1.0,,820,control,lblkit.ot
+nist,T2,gap vs covered,nearest neighbour (1 - max sim),auc,0.9439024390243902,0.9282843495934959,0.9583182926829268,0.5,970,baseline,lblkit.ot
+nist,T2,gap vs covered,nearest neighbour (1 - max sim),avg precision,0.7263021067681759,0.6540376750934728,0.7933911427059083,0.15463917525773196,970,baseline,lblkit.ot
+nist,T2,gap vs missing link,nearest neighbour (1 - max sim),auc,0.9385777777777777,0.9087477777777777,0.9642666666666667,0.5,300,baseline,lblkit.ot
+nist,T2,gap vs missing link,nearest neighbour (1 - max sim),avg precision,0.9192473320508727,0.8704662486255653,0.961240878700145,0.5,300,baseline,lblkit.ot
+nist,T2,flagged at BH q=0.1,nearest neighbour (1 - max sim),fdp,0.10714285714285714,0.03569862155388471,0.19608718487394958,,56,baseline,lblkit.ot
+nist,T2,flagged at BH q=0.1,nearest neighbour (1 - max sim),recall,0.3333333333333333,0.2621919680403701,0.41060509843055426,0.18666666666666668,150,baseline,lblkit.ot
+nist,T2,covered sources: top target,nearest neighbour (1 - max sim),hit@1,0.974390243902439,0.9621951219512195,0.9841463414634146,,820,baseline,lblkit.ot
+nist,T2,gap vs covered,unbalanced OT,auc,0.9171138211382114,0.8967008130081301,0.9353219512195122,0.5,970,base,lblkit.ot
+nist,T2,gap vs covered,unbalanced OT,avg precision,0.6378318652494088,0.567657207479226,0.7074666651436226,0.15463917525773196,970,base,lblkit.ot
+nist,T2,gap vs missing link,unbalanced OT,auc,0.9030222222222222,0.8648777777777779,0.93689,0.5,300,base,lblkit.ot
+nist,T2,gap vs missing link,unbalanced OT,avg precision,0.8770297262140976,0.8254862752630918,0.9252351830890614,0.5,300,base,lblkit.ot
+nist,T2,flagged at BH q=0.1,unbalanced OT,fdp,0.2,0.0,0.42857142857142855,,15,base,lblkit.ot
+nist,T2,flagged at BH q=0.1,unbalanced OT,recall,0.08,0.04024858707170611,0.12738853503184713,0.05,150,base,lblkit.ot
+nist,T2,covered sources: top target,unbalanced OT,hit@1,0.974390243902439,0.9621951219512195,0.9841463414634146,,820,base,lblkit.ot
+nist,T2,gap vs covered,control: targets scrambled per source,auc,0.9067804878048781,0.8838371951219512,0.9263876016260162,0.5,970,control,lblkit.ot
+nist,T2,gap vs covered,control: targets scrambled per source,avg precision,0.6081605926427618,0.5373821803424877,0.6792462057852893,0.15463917525773196,970,control,lblkit.ot
+nist,T2,gap vs missing link,control: targets scrambled per source,auc,0.8924,0.8530644444444444,0.9265866666666666,0.5,300,control,lblkit.ot
+nist,T2,gap vs missing link,control: targets scrambled per source,avg precision,0.8651613216759909,0.8114197277342885,0.9119628889823024,0.5,300,control,lblkit.ot
+nist,T2,flagged at BH q=0.1,control: targets scrambled per source,fdp,0.16666666666666666,0.0,0.5,,6,control,lblkit.ot
+nist,T2,flagged at BH q=0.1,control: targets scrambled per source,recall,0.03333333333333333,0.007042253521126761,0.06477423324498294,0.02,150,control,lblkit.ot
+nist,T2,covered sources: top target,control: targets scrambled per source,hit@1,0.0012195121951219512,0.0,0.003658536585365854,,820,control,lblkit.ot
+nist,T2,gap vs covered,flat OT (hier k=1),auc,0.9079674796747967,0.8846908536585366,0.9282298780487804,0.5,970,baseline,lblkit.ot
+nist,T2,gap vs covered,flat OT (hier k=1),avg precision,0.6240572327406602,0.5509561345479473,0.6952430150203244,0.15463917525773196,970,baseline,lblkit.ot
+nist,T2,gap vs missing link,flat OT (hier k=1),auc,0.8935555555555555,0.8541322222222222,0.9287711111111111,0.5,300,baseline,lblkit.ot
+nist,T2,gap vs missing link,flat OT (hier k=1),avg precision,0.8700197526358522,0.8173121866280274,0.9183275268855006,0.5,300,baseline,lblkit.ot
+nist,T2,flagged at BH q=0.1,flat OT (hier k=1),fdp,0.1875,0.0,0.4,,16,baseline,lblkit.ot
+nist,T2,flagged at BH q=0.1,flat OT (hier k=1),recall,0.08666666666666667,0.0440251572327044,0.13925599716738954,0.05333333333333334,150,baseline,lblkit.ot
+nist,T2,covered sources: top target,flat OT (hier k=1),hit@1,0.974390243902439,0.9621951219512195,0.9841463414634146,,820,baseline,lblkit.ot
+nist,T2,gap vs covered,concept clusters [dev best: soft prior],auc,0.9037560975609756,0.8819150406504065,0.924985975609756,0.5,970,experimental,lblkit.ot
+nist,T2,gap vs covered,concept clusters [dev best: soft prior],avg precision,0.5616960117798221,0.4936822985597061,0.6378929971456666,0.15463917525773196,970,experimental,lblkit.ot
+nist,T2,gap vs missing link,concept clusters [dev best: soft prior],auc,0.8944,0.8549211111111111,0.9293966666666666,0.5,300,experimental,lblkit.ot
+nist,T2,gap vs missing link,concept clusters [dev best: soft prior],avg precision,0.8619191662139252,0.7989568034889665,0.9171439443468322,0.5,300,experimental,lblkit.ot
+nist,T2,flagged at BH q=0.1,concept clusters [dev best: soft prior],fdp,0.1875,0.0,0.4,,16,experimental,lblkit.ot
+nist,T2,flagged at BH q=0.1,concept clusters [dev best: soft prior],recall,0.08666666666666667,0.045106757277809904,0.13838248156941146,0.05333333333333334,150,experimental,lblkit.ot
+nist,T2,covered sources: top target,concept clusters [dev best: soft prior],hit@1,0.974390243902439,0.9621951219512195,0.9841463414634146,,820,experimental,lblkit.ot
+nist,T2,gap vs covered,kill: random clusters [dev best: soft prior],auc,0.9083089430894309,0.8854457317073171,0.9284892276422765,0.5,970,control,lblkit.ot
+nist,T2,gap vs covered,kill: random clusters [dev best: soft prior],avg precision,0.6275794325842345,0.5570003395015631,0.6975403337744399,0.15463917525773196,970,control,lblkit.ot
+nist,T2,gap vs missing link,kill: random clusters [dev best: soft prior],auc,0.8939111111111111,0.8545777777777778,0.9287655555555555,0.5,300,control,lblkit.ot
+nist,T2,gap vs missing link,kill: random clusters [dev best: soft prior],avg precision,0.8711325957706435,0.8189060066899074,0.9190642193481063,0.5,300,control,lblkit.ot
+nist,T2,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],fdp,0.1875,0.0,0.4,,16,control,lblkit.ot
+nist,T2,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],recall,0.08666666666666667,0.0440251572327044,0.13925599716738954,0.05333333333333334,150,control,lblkit.ot
+nist,T2,covered sources: top target,kill: random clusters [dev best: soft prior],hit@1,0.974390243902439,0.9621951219512195,0.9841463414634146,,820,control,lblkit.ot
+nist,T2,gap vs covered,concept clusters [dev best two-level],auc,0.8681382113821138,0.8402997967479675,0.8922221544715447,0.5,970,experimental,lblkit.ot
+nist,T2,gap vs covered,concept clusters [dev best two-level],avg precision,0.5465479180752607,0.4778731274758806,0.6193136135025566,0.15463917525773196,970,experimental,lblkit.ot
+nist,T2,gap vs missing link,concept clusters [dev best two-level],auc,0.8377333333333333,0.7923944444444444,0.8785344444444445,0.5,300,experimental,lblkit.ot
+nist,T2,gap vs missing link,concept clusters [dev best two-level],avg precision,0.8214507539050769,0.7666564739206201,0.8718112253889677,0.5,300,experimental,lblkit.ot
+nist,T2,flagged at BH q=0.1,concept clusters [dev best two-level],fdp,0.14285714285714285,0.0,0.5,,7,experimental,lblkit.ot
+nist,T2,flagged at BH q=0.1,concept clusters [dev best two-level],recall,0.04,0.01282051282051282,0.07433696451553594,0.023333333333333334,150,experimental,lblkit.ot
+nist,T2,covered sources: top target,concept clusters [dev best two-level],hit@1,0.9682926829268292,0.9548780487804878,0.9804878048780488,,820,experimental,lblkit.ot
+nist,T2,gap vs covered,kill: random clusters [dev best two-level],auc,0.7706260162601626,0.735525406504065,0.8033443089430895,0.5,970,control,lblkit.ot
+nist,T2,gap vs covered,kill: random clusters [dev best two-level],avg precision,0.3305343342782181,0.2791397862264673,0.389465534371358,0.15463917525773196,970,control,lblkit.ot
+nist,T2,gap vs missing link,kill: random clusters [dev best two-level],auc,0.7396888888888888,0.680571111111111,0.7950255555555555,0.5,300,control,lblkit.ot
+nist,T2,gap vs missing link,kill: random clusters [dev best two-level],avg precision,0.6916185198461252,0.6269098052934976,0.7630317830782115,0.5,300,control,lblkit.ot
+nist,T2,flagged at BH q=0.1,kill: random clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+nist,T2,flagged at BH q=0.1,kill: random clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,150,control,lblkit.ot
+nist,T2,covered sources: top target,kill: random clusters [dev best two-level],hit@1,0.9817073170731707,0.9707317073170731,0.9902439024390244,,820,control,lblkit.ot
+nist,T2,gap vs covered,concept clusters [dev best on CFTC],auc,0.5794308943089431,0.5346577235772358,0.6241319105691058,0.5,970,experimental,lblkit.ot
+nist,T2,gap vs covered,concept clusters [dev best on CFTC],avg precision,0.17855627976354796,0.1580819906358247,0.2077624165916655,0.15463917525773196,970,experimental,lblkit.ot
+nist,T2,gap vs missing link,concept clusters [dev best on CFTC],auc,0.5852444444444445,0.5206988888888889,0.6489366666666667,0.5,300,experimental,lblkit.ot
+nist,T2,gap vs missing link,concept clusters [dev best on CFTC],avg precision,0.5537228539941911,0.5030357387966273,0.6226022529302567,0.5,300,experimental,lblkit.ot
+nist,T2,flagged at BH q=0.1,concept clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+nist,T2,flagged at BH q=0.1,concept clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,150,experimental,lblkit.ot
+nist,T2,covered sources: top target,concept clusters [dev best on CFTC],hit@1,0.974390243902439,0.9634146341463414,0.9841463414634146,,820,experimental,lblkit.ot
+nist,T2,gap vs covered,kill: random clusters [dev best on CFTC],auc,0.6420325203252033,0.5960396341463414,0.6871052845528455,0.5,970,control,lblkit.ot
+nist,T2,gap vs covered,kill: random clusters [dev best on CFTC],avg precision,0.26180655245855694,0.21286896363859062,0.32310622743374257,0.15463917525773196,970,control,lblkit.ot
+nist,T2,gap vs missing link,kill: random clusters [dev best on CFTC],auc,0.6236444444444444,0.560421111111111,0.6852455555555556,0.5,300,control,lblkit.ot
+nist,T2,gap vs missing link,kill: random clusters [dev best on CFTC],avg precision,0.6363753103228068,0.5745406633838748,0.6976919174132391,0.5,300,control,lblkit.ot
+nist,T2,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+nist,T2,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,150,control,lblkit.ot
+nist,T2,covered sources: top target,kill: random clusters [dev best on CFTC],hit@1,0.974390243902439,0.9621951219512195,0.9841768292682926,,820,control,lblkit.ot
+nist,T4,gap vs covered,nearest neighbour (1 - max sim),auc,0.7020081300813008,0.653105081300813,0.7543073170731708,0.5,970,baseline,lblkit.ot
+nist,T4,gap vs covered,nearest neighbour (1 - max sim),avg precision,0.4227671257111953,0.35201427588642514,0.499161349436234,0.15463917525773196,970,baseline,lblkit.ot
+nist,T4,gap vs missing link,nearest neighbour (1 - max sim),auc,0.7102666666666667,0.652021111111111,0.7678822222222222,0.5,300,baseline,lblkit.ot
+nist,T4,gap vs missing link,nearest neighbour (1 - max sim),avg precision,0.7339166406130434,0.6766350197825965,0.7854632092153108,0.5,300,baseline,lblkit.ot
+nist,T4,flagged at BH q=0.1,nearest neighbour (1 - max sim),fdp,0.0,0.0,0.0,,7,baseline,lblkit.ot
+nist,T4,flagged at BH q=0.1,nearest neighbour (1 - max sim),recall,0.04666666666666667,0.013976499690785406,0.08572374645222326,0.023333333333333334,150,baseline,lblkit.ot
+nist,T4,covered sources: top target,nearest neighbour (1 - max sim),hit@1,1.0,1.0,1.0,,820,baseline,lblkit.ot
+nist,T4,gap vs covered,unbalanced OT,auc,0.701520325203252,0.6557365853658537,0.752829674796748,0.5,970,base,lblkit.ot
+nist,T4,gap vs covered,unbalanced OT,avg precision,0.39805088200390853,0.33242021832412966,0.47024749754454304,0.15463917525773196,970,base,lblkit.ot
+nist,T4,gap vs missing link,unbalanced OT,auc,0.7069777777777778,0.6456677777777777,0.7638888888888888,0.5,300,base,lblkit.ot
+nist,T4,gap vs missing link,unbalanced OT,avg precision,0.7202944719407657,0.6627560295006906,0.7753034214085578,0.5,300,base,lblkit.ot
+nist,T4,flagged at BH q=0.1,unbalanced OT,fdp,0.0,0.0,0.0,,5,base,lblkit.ot
+nist,T4,flagged at BH q=0.1,unbalanced OT,recall,0.03333333333333333,0.006942066210045662,0.06538111933515127,0.016666666666666666,150,base,lblkit.ot
+nist,T4,covered sources: top target,unbalanced OT,hit@1,1.0,1.0,1.0,,820,base,lblkit.ot
+nist,T4,gap vs covered,control: targets scrambled per source,auc,0.6906504065040651,0.6455882113821139,0.7425144308943089,0.5,970,control,lblkit.ot
+nist,T4,gap vs covered,control: targets scrambled per source,avg precision,0.37810145906798426,0.3120344594745122,0.450973457531443,0.15463917525773196,970,control,lblkit.ot
+nist,T4,gap vs missing link,control: targets scrambled per source,auc,0.6930666666666667,0.6307966666666667,0.7508644444444444,0.5,300,control,lblkit.ot
+nist,T4,gap vs missing link,control: targets scrambled per source,avg precision,0.7087173327646558,0.648015647677113,0.762062017447964,0.5,300,control,lblkit.ot
+nist,T4,flagged at BH q=0.1,control: targets scrambled per source,fdp,0.0,0.0,0.0,,6,control,lblkit.ot
+nist,T4,flagged at BH q=0.1,control: targets scrambled per source,recall,0.04,0.012656237560703765,0.07534569656241923,0.02,150,control,lblkit.ot
+nist,T4,covered sources: top target,control: targets scrambled per source,hit@1,0.003658536585365854,0.0,0.00853658536585366,,820,control,lblkit.ot
+nist,T4,gap vs covered,flat OT (hier k=1),auc,0.7006829268292682,0.6538189024390244,0.748285569105691,0.5,970,baseline,lblkit.ot
+nist,T4,gap vs covered,flat OT (hier k=1),avg precision,0.3917063511330809,0.3261632644843323,0.4578540763410171,0.15463917525773196,970,baseline,lblkit.ot
+nist,T4,gap vs missing link,flat OT (hier k=1),auc,0.7004444444444444,0.6379877777777778,0.7581811111111111,0.5,300,baseline,lblkit.ot
+nist,T4,gap vs missing link,flat OT (hier k=1),avg precision,0.7090851724592443,0.6473229533589175,0.7624473032164739,0.5,300,baseline,lblkit.ot
+nist,T4,flagged at BH q=0.1,flat OT (hier k=1),fdp,0.0,0.0,0.0,,5,baseline,lblkit.ot
+nist,T4,flagged at BH q=0.1,flat OT (hier k=1),recall,0.03333333333333333,0.006942066210045662,0.06538111933515127,0.016666666666666666,150,baseline,lblkit.ot
+nist,T4,covered sources: top target,flat OT (hier k=1),hit@1,1.0,1.0,1.0,,820,baseline,lblkit.ot
+nist,T4,gap vs covered,concept clusters [dev best: soft prior],auc,0.701869918699187,0.655259349593496,0.7487743902439024,0.5,970,experimental,lblkit.ot
+nist,T4,gap vs covered,concept clusters [dev best: soft prior],avg precision,0.37735064963801546,0.31381759105416274,0.4494783025223544,0.15463917525773196,970,experimental,lblkit.ot
+nist,T4,gap vs missing link,concept clusters [dev best: soft prior],auc,0.6995111111111111,0.6371777777777777,0.7589066666666666,0.5,300,experimental,lblkit.ot
+nist,T4,gap vs missing link,concept clusters [dev best: soft prior],avg precision,0.7102521539089639,0.6504787130302878,0.763960743245526,0.5,300,experimental,lblkit.ot
+nist,T4,flagged at BH q=0.1,concept clusters [dev best: soft prior],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+nist,T4,flagged at BH q=0.1,concept clusters [dev best: soft prior],recall,0.0,0.0,0.0,0.0,150,experimental,lblkit.ot
+nist,T4,covered sources: top target,concept clusters [dev best: soft prior],hit@1,1.0,1.0,1.0,,820,experimental,lblkit.ot
+nist,T4,gap vs covered,kill: random clusters [dev best: soft prior],auc,0.7009186991869919,0.654135162601626,0.7477109756097561,0.5,970,control,lblkit.ot
+nist,T4,gap vs covered,kill: random clusters [dev best: soft prior],avg precision,0.3905296262557574,0.32503246462660706,0.45830612612375926,0.15463917525773196,970,control,lblkit.ot
+nist,T4,gap vs missing link,kill: random clusters [dev best: soft prior],auc,0.7002666666666667,0.6377488888888889,0.7576033333333334,0.5,300,control,lblkit.ot
+nist,T4,gap vs missing link,kill: random clusters [dev best: soft prior],avg precision,0.7087683929846574,0.6472931701721518,0.7619587980288006,0.5,300,control,lblkit.ot
+nist,T4,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],fdp,0.0,0.0,0.0,,5,control,lblkit.ot
+nist,T4,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],recall,0.03333333333333333,0.006942066210045662,0.06538111933515127,0.016666666666666666,150,control,lblkit.ot
+nist,T4,covered sources: top target,kill: random clusters [dev best: soft prior],hit@1,1.0,1.0,1.0,,820,control,lblkit.ot
+nist,T4,gap vs covered,concept clusters [dev best two-level],auc,0.6714634146341464,0.6259857723577236,0.7223424796747968,0.5,970,experimental,lblkit.ot
+nist,T4,gap vs covered,concept clusters [dev best two-level],avg precision,0.32560601794256716,0.26630069160773207,0.3973396533286061,0.15463917525773196,970,experimental,lblkit.ot
+nist,T4,gap vs missing link,concept clusters [dev best two-level],auc,0.6741333333333334,0.6060866666666667,0.7369788888888889,0.5,300,experimental,lblkit.ot
+nist,T4,gap vs missing link,concept clusters [dev best two-level],avg precision,0.6648492555424287,0.6016039867869082,0.733186148882889,0.5,300,experimental,lblkit.ot
+nist,T4,flagged at BH q=0.1,concept clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+nist,T4,flagged at BH q=0.1,concept clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,150,experimental,lblkit.ot
+nist,T4,covered sources: top target,concept clusters [dev best two-level],hit@1,0.998780487804878,0.9963414634146341,1.0,,820,experimental,lblkit.ot
+nist,T4,gap vs covered,kill: random clusters [dev best two-level],auc,0.6252113821138211,0.5777422764227642,0.6757180894308944,0.5,970,control,lblkit.ot
+nist,T4,gap vs covered,kill: random clusters [dev best two-level],avg precision,0.23667345898289502,0.19643073145562964,0.2911440593527691,0.15463917525773196,970,control,lblkit.ot
+nist,T4,gap vs missing link,kill: random clusters [dev best two-level],auc,0.6205333333333334,0.5514077777777778,0.6795522222222221,0.5,300,control,lblkit.ot
+nist,T4,gap vs missing link,kill: random clusters [dev best two-level],avg precision,0.5853487138041165,0.5251388893903478,0.650737063501839,0.5,300,control,lblkit.ot
+nist,T4,flagged at BH q=0.1,kill: random clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+nist,T4,flagged at BH q=0.1,kill: random clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,150,control,lblkit.ot
+nist,T4,covered sources: top target,kill: random clusters [dev best two-level],hit@1,0.9975609756097561,0.9939024390243902,1.0,,820,control,lblkit.ot
+nist,T4,gap vs covered,concept clusters [dev best on CFTC],auc,0.5399512195121952,0.49234369918699183,0.5909910569105691,0.5,970,experimental,lblkit.ot
+nist,T4,gap vs covered,concept clusters [dev best on CFTC],avg precision,0.19431927845204267,0.16182709507949228,0.2421902780290677,0.15463917525773196,970,experimental,lblkit.ot
+nist,T4,gap vs missing link,concept clusters [dev best on CFTC],auc,0.5650222222222222,0.5025277777777778,0.6303177777777779,0.5,300,experimental,lblkit.ot
+nist,T4,gap vs missing link,concept clusters [dev best on CFTC],avg precision,0.5646089036088475,0.5083779729236368,0.6337081889312737,0.5,300,experimental,lblkit.ot
+nist,T4,flagged at BH q=0.1,concept clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+nist,T4,flagged at BH q=0.1,concept clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,150,experimental,lblkit.ot
+nist,T4,covered sources: top target,concept clusters [dev best on CFTC],hit@1,0.998780487804878,0.9963414634146341,1.0,,820,experimental,lblkit.ot
+nist,T4,gap vs covered,kill: random clusters [dev best on CFTC],auc,0.5214634146341464,0.4764611788617886,0.5701097560975609,0.5,970,control,lblkit.ot
+nist,T4,gap vs covered,kill: random clusters [dev best on CFTC],avg precision,0.1646670937668741,0.14298706128125535,0.19605373873644708,0.15463917525773196,970,control,lblkit.ot
+nist,T4,gap vs missing link,kill: random clusters [dev best on CFTC],auc,0.5197777777777778,0.45068444444444444,0.5840011111111111,0.5,300,control,lblkit.ot
+nist,T4,gap vs missing link,kill: random clusters [dev best on CFTC],avg precision,0.5087432309165568,0.4581136566805049,0.5663441155959775,0.5,300,control,lblkit.ot
+nist,T4,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+nist,T4,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,150,control,lblkit.ot
+nist,T4,covered sources: top target,kill: random clusters [dev best on CFTC],hit@1,1.0,1.0,1.0,,820,control,lblkit.ot
+cftc_units,T0,gap vs covered,nearest neighbour (1 - max sim),auc,0.699830220713073,0.6511963780418789,0.7522422184493491,0.5,440,baseline,lblkit.ot
+cftc_units,T0,gap vs covered,nearest neighbour (1 - max sim),avg precision,0.810002004686291,0.7707913777781933,0.8488208431436995,0.6477272727272727,440,baseline,lblkit.ot
+cftc_units,T0,gap vs missing link,nearest neighbour (1 - max sim),auc,0.686361063950198,0.588276740237691,0.7729654782116582,0.5,316,baseline,lblkit.ot
+cftc_units,T0,gap vs missing link,nearest neighbour (1 - max sim),avg precision,0.9528562185418642,0.9326032293161822,0.9684483799640363,0.9018987341772152,316,baseline,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,nearest neighbour (1 - max sim),fdp,NaN,NaN,NaN,,0,baseline,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,nearest neighbour (1 - max sim),recall,0.0,0.0,0.0,0.0,249,baseline,lblkit.ot
+cftc_units,T0,covered sources: top target,nearest neighbour (1 - max sim),hit@1,0.49032258064516127,0.4064516129032258,0.567741935483871,,155,baseline,lblkit.ot
+cftc_units,T0,gap vs covered,unbalanced OT,auc,0.7438822863610639,0.6977419354838709,0.7933514431239389,0.5,440,base,lblkit.ot
+cftc_units,T0,gap vs covered,unbalanced OT,avg precision,0.8237629339448619,0.7838133761898171,0.8651174995406529,0.6477272727272727,440,base,lblkit.ot
+cftc_units,T0,gap vs missing link,unbalanced OT,auc,0.7671760045274476,0.6709479343520091,0.8471024335031127,0.5,316,base,lblkit.ot
+cftc_units,T0,gap vs missing link,unbalanced OT,avg precision,0.9656631109255424,0.9505353263482834,0.9783123747998231,0.9018987341772152,316,base,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,unbalanced OT,fdp,NaN,NaN,NaN,,0,base,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,unbalanced OT,recall,0.0,0.0,0.0,0.0,249,base,lblkit.ot
+cftc_units,T0,covered sources: top target,unbalanced OT,hit@1,0.43870967741935485,0.36129032258064514,0.5161290322580645,,155,base,lblkit.ot
+cftc_units,T0,gap vs covered,control: targets scrambled per source,auc,0.7497679683078664,0.7036281833616299,0.7993554046406338,0.5,440,control,lblkit.ot
+cftc_units,T0,gap vs covered,control: targets scrambled per source,avg precision,0.8259402942051075,0.7852154041932885,0.8684947185734971,0.6477272727272727,440,control,lblkit.ot
+cftc_units,T0,gap vs missing link,control: targets scrambled per source,auc,0.7671760045274476,0.6720854555744199,0.8466355404640634,0.5,316,control,lblkit.ot
+cftc_units,T0,gap vs missing link,control: targets scrambled per source,avg precision,0.9658172586588027,0.9509540901271911,0.9783100486685496,0.9018987341772152,316,control,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,control: targets scrambled per source,fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,control: targets scrambled per source,recall,0.0,0.0,0.0,0.0,249,control,lblkit.ot
+cftc_units,T0,covered sources: top target,control: targets scrambled per source,hit@1,0.05806451612903226,0.025806451612903226,0.0967741935483871,,155,control,lblkit.ot
+cftc_units,T0,gap vs covered,flat OT (hier k=1),auc,0.706893039049236,0.6571143180531975,0.7578873797396718,0.5,440,baseline,lblkit.ot
+cftc_units,T0,gap vs covered,flat OT (hier k=1),avg precision,0.7978612255575865,0.7579076716594481,0.8420864202767228,0.6477272727272727,440,baseline,lblkit.ot
+cftc_units,T0,gap vs missing link,flat OT (hier k=1),auc,0.7182795698924731,0.6215025466893038,0.8065846066779853,0.5,316,baseline,lblkit.ot
+cftc_units,T0,gap vs missing link,flat OT (hier k=1),avg precision,0.9562268787384492,0.9339416675923088,0.9737136369566667,0.9018987341772152,316,baseline,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,flat OT (hier k=1),fdp,NaN,NaN,NaN,,0,baseline,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,flat OT (hier k=1),recall,0.0,0.0,0.0,0.0,249,baseline,lblkit.ot
+cftc_units,T0,covered sources: top target,flat OT (hier k=1),hit@1,0.4064516129032258,0.33548387096774196,0.49032258064516127,,155,baseline,lblkit.ot
+cftc_units,T0,gap vs covered,concept clusters [dev best: soft prior],auc,0.7074363327674024,0.6574102999434069,0.7590243350311261,0.5,440,experimental,lblkit.ot
+cftc_units,T0,gap vs covered,concept clusters [dev best: soft prior],avg precision,0.7977137835474768,0.7578624461476324,0.8416491671190439,0.6477272727272727,440,experimental,lblkit.ot
+cftc_units,T0,gap vs missing link,concept clusters [dev best: soft prior],auc,0.7191850594227505,0.6220599886813808,0.8075919637804188,0.5,316,experimental,lblkit.ot
+cftc_units,T0,gap vs missing link,concept clusters [dev best: soft prior],avg precision,0.9562140918013992,0.9337815260476257,0.9737100568305389,0.9018987341772152,316,experimental,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,concept clusters [dev best: soft prior],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,concept clusters [dev best: soft prior],recall,0.0,0.0,0.0,0.0,249,experimental,lblkit.ot
+cftc_units,T0,covered sources: top target,concept clusters [dev best: soft prior],hit@1,0.4064516129032258,0.33548387096774196,0.49032258064516127,,155,experimental,lblkit.ot
+cftc_units,T0,gap vs covered,kill: random clusters [dev best: soft prior],auc,0.7071873231465761,0.6572076966610073,0.7582869269949066,0.5,440,control,lblkit.ot
+cftc_units,T0,gap vs covered,kill: random clusters [dev best: soft prior],avg precision,0.7976309828118874,0.7579618419214159,0.8418867918066287,0.6477272727272727,440,control,lblkit.ot
+cftc_units,T0,gap vs missing link,kill: random clusters [dev best: soft prior],auc,0.7188455008488964,0.6227447651386531,0.8073684210526316,0.5,316,control,lblkit.ot
+cftc_units,T0,gap vs missing link,kill: random clusters [dev best: soft prior],avg precision,0.9563136131760109,0.9340529879662235,0.9738007119914954,0.9018987341772152,316,control,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],recall,0.0,0.0,0.0,0.0,249,control,lblkit.ot
+cftc_units,T0,covered sources: top target,kill: random clusters [dev best: soft prior],hit@1,0.4064516129032258,0.33548387096774196,0.49032258064516127,,155,control,lblkit.ot
+cftc_units,T0,gap vs covered,concept clusters [dev best two-level],auc,0.7030220713073005,0.6528534238822863,0.7545913978494624,0.5,440,experimental,lblkit.ot
+cftc_units,T0,gap vs covered,concept clusters [dev best two-level],avg precision,0.7944129290250225,0.7542400633721444,0.8398508784510377,0.6477272727272727,440,experimental,lblkit.ot
+cftc_units,T0,gap vs missing link,concept clusters [dev best two-level],auc,0.7162422184493492,0.6202574985851725,0.8045331069609507,0.5,316,experimental,lblkit.ot
+cftc_units,T0,gap vs missing link,concept clusters [dev best two-level],avg precision,0.9555707180836762,0.9327282931384753,0.9732165648427881,0.9018987341772152,316,experimental,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,concept clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,concept clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,249,experimental,lblkit.ot
+cftc_units,T0,covered sources: top target,concept clusters [dev best two-level],hit@1,0.4064516129032258,0.33548387096774196,0.49032258064516127,,155,experimental,lblkit.ot
+cftc_units,T0,gap vs covered,kill: random clusters [dev best two-level],auc,0.7030220713073005,0.6528534238822863,0.7545913978494624,0.5,440,control,lblkit.ot
+cftc_units,T0,gap vs covered,kill: random clusters [dev best two-level],avg precision,0.7944129290250225,0.7542400633721444,0.8398508784510377,0.6477272727272727,440,control,lblkit.ot
+cftc_units,T0,gap vs missing link,kill: random clusters [dev best two-level],auc,0.7162422184493492,0.6202574985851725,0.8045331069609507,0.5,316,control,lblkit.ot
+cftc_units,T0,gap vs missing link,kill: random clusters [dev best two-level],avg precision,0.9555707180836762,0.9327282931384753,0.9732165648427881,0.9018987341772152,316,control,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,kill: random clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,kill: random clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,249,control,lblkit.ot
+cftc_units,T0,covered sources: top target,kill: random clusters [dev best two-level],hit@1,0.4064516129032258,0.33548387096774196,0.49032258064516127,,155,control,lblkit.ot
+cftc_units,T0,gap vs covered,concept clusters [dev best on CFTC],auc,0.7323146576117714,0.6816259196378042,0.784421052631579,0.5,440,experimental,lblkit.ot
+cftc_units,T0,gap vs covered,concept clusters [dev best on CFTC],avg precision,0.8171603899277895,0.7765145207669963,0.8595072587601453,0.6477272727272727,440,experimental,lblkit.ot
+cftc_units,T0,gap vs missing link,concept clusters [dev best on CFTC],auc,0.7429541595925298,0.6481013016411997,0.8257017543859649,0.5,316,experimental,lblkit.ot
+cftc_units,T0,gap vs missing link,concept clusters [dev best on CFTC],avg precision,0.9577741397401623,0.9316677187115466,0.9761958932239359,0.9018987341772152,316,experimental,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,concept clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,concept clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,249,experimental,lblkit.ot
+cftc_units,T0,covered sources: top target,concept clusters [dev best on CFTC],hit@1,0.432258064516129,0.3548387096774194,0.5033870967741934,,155,experimental,lblkit.ot
+cftc_units,T0,gap vs covered,kill: random clusters [dev best on CFTC],auc,0.7147255234861347,0.6644204867006226,0.7652099603848331,0.5,440,control,lblkit.ot
+cftc_units,T0,gap vs covered,kill: random clusters [dev best on CFTC],avg precision,0.821862210586172,0.787819659592721,0.856641704505625,0.6477272727272727,440,control,lblkit.ot
+cftc_units,T0,gap vs missing link,kill: random clusters [dev best on CFTC],auc,0.7131861912846633,0.6231833616298811,0.7964968873797397,0.5,316,control,lblkit.ot
+cftc_units,T0,gap vs missing link,kill: random clusters [dev best on CFTC],avg precision,0.9570898520020085,0.9402942765649002,0.9716337643242792,0.9018987341772152,316,control,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+cftc_units,T0,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,249,control,lblkit.ot
+cftc_units,T0,covered sources: top target,kill: random clusters [dev best on CFTC],hit@1,0.4064516129032258,0.32903225806451614,0.4838709677419355,,155,control,lblkit.ot
+cftc_units,T2,gap vs covered,nearest neighbour (1 - max sim),auc,0.6653763440860215,0.612104131295982,0.7236989247311828,0.5,440,baseline,lblkit.ot
+cftc_units,T2,gap vs covered,nearest neighbour (1 - max sim),avg precision,0.7867013027410281,0.7457970262909914,0.8313766388616793,0.6477272727272727,440,baseline,lblkit.ot
+cftc_units,T2,gap vs missing link,nearest neighbour (1 - max sim),auc,0.6735710243350311,0.5787153367289191,0.758712507074137,0.5,316,baseline,lblkit.ot
+cftc_units,T2,gap vs missing link,nearest neighbour (1 - max sim),avg precision,0.9494373123169048,0.9259591568697397,0.9680184116620286,0.9018987341772152,316,baseline,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,nearest neighbour (1 - max sim),fdp,NaN,NaN,NaN,,0,baseline,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,nearest neighbour (1 - max sim),recall,0.0,0.0,0.0,0.0,249,baseline,lblkit.ot
+cftc_units,T2,covered sources: top target,nearest neighbour (1 - max sim),hit@1,0.3935483870967742,0.3224193548387097,0.47096774193548385,,155,baseline,lblkit.ot
+cftc_units,T2,gap vs covered,unbalanced OT,auc,0.6985625353706848,0.6496411997736276,0.7509739671760045,0.5,440,base,lblkit.ot
+cftc_units,T2,gap vs covered,unbalanced OT,avg precision,0.8000961125882046,0.760870869382505,0.8431936073149953,0.6477272727272727,440,base,lblkit.ot
+cftc_units,T2,gap vs missing link,unbalanced OT,auc,0.7365025466893039,0.6374589700056593,0.8216327108092812,0.5,316,base,lblkit.ot
+cftc_units,T2,gap vs missing link,unbalanced OT,avg precision,0.9597786939707192,0.9432349775701675,0.9741790433855084,0.9018987341772152,316,base,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,unbalanced OT,fdp,NaN,NaN,NaN,,0,base,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,unbalanced OT,recall,0.0,0.0,0.0,0.0,249,base,lblkit.ot
+cftc_units,T2,covered sources: top target,unbalanced OT,hit@1,0.33548387096774196,0.25806451612903225,0.4129032258064516,,155,base,lblkit.ot
+cftc_units,T2,gap vs covered,control: targets scrambled per source,auc,0.7019807583474816,0.6549552914544426,0.7545246179966044,0.5,440,control,lblkit.ot
+cftc_units,T2,gap vs covered,control: targets scrambled per source,avg precision,0.7994665803369813,0.759862342049089,0.844113010022331,0.6477272727272727,440,control,lblkit.ot
+cftc_units,T2,gap vs missing link,control: targets scrambled per source,auc,0.7402376910016978,0.6397170345217883,0.8258319185059423,0.5,316,control,lblkit.ot
+cftc_units,T2,gap vs missing link,control: targets scrambled per source,avg precision,0.9602269597593149,0.943924647409863,0.9743070182368251,0.9018987341772152,316,control,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,control: targets scrambled per source,fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,control: targets scrambled per source,recall,0.0,0.0,0.0,0.0,249,control,lblkit.ot
+cftc_units,T2,covered sources: top target,control: targets scrambled per source,hit@1,0.05161290322580645,0.01935483870967742,0.09032258064516129,,155,control,lblkit.ot
+cftc_units,T2,gap vs covered,flat OT (hier k=1),auc,0.6625919637804187,0.6082954159592531,0.716631013016412,0.5,440,baseline,lblkit.ot
+cftc_units,T2,gap vs covered,flat OT (hier k=1),avg precision,0.7853059556749012,0.7457929979555665,0.8271152895243514,0.6477272727272727,440,baseline,lblkit.ot
+cftc_units,T2,gap vs missing link,flat OT (hier k=1),auc,0.6851160158460667,0.5945585738539898,0.7721901528013583,0.5,316,baseline,lblkit.ot
+cftc_units,T2,gap vs missing link,flat OT (hier k=1),avg precision,0.9519961695991113,0.9319934238784815,0.9694216893685799,0.9018987341772152,316,baseline,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,flat OT (hier k=1),fdp,NaN,NaN,NaN,,0,baseline,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,flat OT (hier k=1),recall,0.0,0.0,0.0,0.0,249,baseline,lblkit.ot
+cftc_units,T2,covered sources: top target,flat OT (hier k=1),hit@1,0.2903225806451613,0.21935483870967742,0.36774193548387096,,155,baseline,lblkit.ot
+cftc_units,T2,gap vs covered,concept clusters [dev best: soft prior],auc,0.6626372382569327,0.6086004527447652,0.7167034521788341,0.5,440,experimental,lblkit.ot
+cftc_units,T2,gap vs covered,concept clusters [dev best: soft prior],avg precision,0.7853141395023965,0.7458144055229966,0.8275447067951907,0.6477272727272727,440,experimental,lblkit.ot
+cftc_units,T2,gap vs missing link,concept clusters [dev best: soft prior],auc,0.6853423882286361,0.5949717034521789,0.7723882286361063,0.5,316,experimental,lblkit.ot
+cftc_units,T2,gap vs missing link,concept clusters [dev best: soft prior],avg precision,0.9520100446377558,0.9320526239963467,0.9695270082370423,0.9018987341772152,316,experimental,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,concept clusters [dev best: soft prior],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,concept clusters [dev best: soft prior],recall,0.0,0.0,0.0,0.0,249,experimental,lblkit.ot
+cftc_units,T2,covered sources: top target,concept clusters [dev best: soft prior],hit@1,0.2903225806451613,0.21935483870967742,0.36774193548387096,,155,experimental,lblkit.ot
+cftc_units,T2,gap vs covered,kill: random clusters [dev best: soft prior],auc,0.6627051499717035,0.608320882852292,0.7168053197509903,0.5,440,control,lblkit.ot
+cftc_units,T2,gap vs covered,kill: random clusters [dev best: soft prior],avg precision,0.7844355757746085,0.7446634462001858,0.826979713189859,0.6477272727272727,440,control,lblkit.ot
+cftc_units,T2,gap vs missing link,kill: random clusters [dev best: soft prior],auc,0.6844368986983588,0.5927277872099603,0.7718477645727221,0.5,316,control,lblkit.ot
+cftc_units,T2,gap vs missing link,kill: random clusters [dev best: soft prior],avg precision,0.951821786862657,0.9318781101806509,0.9693746371049514,0.9018987341772152,316,control,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],recall,0.0,0.0,0.0,0.0,249,control,lblkit.ot
+cftc_units,T2,covered sources: top target,kill: random clusters [dev best: soft prior],hit@1,0.2903225806451613,0.21935483870967742,0.36774193548387096,,155,control,lblkit.ot
+cftc_units,T2,gap vs covered,concept clusters [dev best two-level],auc,0.6602150537634408,0.6061318619128466,0.7146847764572721,0.5,440,experimental,lblkit.ot
+cftc_units,T2,gap vs covered,concept clusters [dev best two-level],avg precision,0.7831452533579277,0.7437022407050564,0.8259572235408512,0.6477272727272727,440,experimental,lblkit.ot
+cftc_units,T2,gap vs missing link,concept clusters [dev best two-level],auc,0.6842105263157895,0.5938709677419355,0.7730673457838143,0.5,316,experimental,lblkit.ot
+cftc_units,T2,gap vs missing link,concept clusters [dev best two-level],avg precision,0.9515667747367272,0.9305948613635593,0.9693340454834699,0.9018987341772152,316,experimental,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,concept clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,concept clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,249,experimental,lblkit.ot
+cftc_units,T2,covered sources: top target,concept clusters [dev best two-level],hit@1,0.2903225806451613,0.21935483870967742,0.36774193548387096,,155,experimental,lblkit.ot
+cftc_units,T2,gap vs covered,kill: random clusters [dev best two-level],auc,0.6602150537634408,0.6061318619128466,0.7146847764572721,0.5,440,control,lblkit.ot
+cftc_units,T2,gap vs covered,kill: random clusters [dev best two-level],avg precision,0.7831452533579277,0.7437022407050564,0.8259572235408512,0.6477272727272727,440,control,lblkit.ot
+cftc_units,T2,gap vs missing link,kill: random clusters [dev best two-level],auc,0.6842105263157895,0.5938709677419355,0.7730673457838143,0.5,316,control,lblkit.ot
+cftc_units,T2,gap vs missing link,kill: random clusters [dev best two-level],avg precision,0.9515667747367272,0.9305948613635593,0.9693340454834699,0.9018987341772152,316,control,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,kill: random clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,kill: random clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,249,control,lblkit.ot
+cftc_units,T2,covered sources: top target,kill: random clusters [dev best two-level],hit@1,0.2903225806451613,0.21935483870967742,0.36774193548387096,,155,control,lblkit.ot
+cftc_units,T2,gap vs covered,concept clusters [dev best on CFTC],auc,0.6794340690435767,0.6285195246179965,0.7297594793435201,0.5,440,experimental,lblkit.ot
+cftc_units,T2,gap vs covered,concept clusters [dev best on CFTC],avg precision,0.803150642385697,0.764408097104177,0.8400912891182418,0.6477272727272727,440,experimental,lblkit.ot
+cftc_units,T2,gap vs missing link,concept clusters [dev best on CFTC],auc,0.6974533106960951,0.6037323146576117,0.783590831918506,0.5,316,experimental,lblkit.ot
+cftc_units,T2,gap vs missing link,concept clusters [dev best on CFTC],avg precision,0.9524000011673774,0.9329244101678144,0.9703270790102356,0.9018987341772152,316,experimental,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,concept clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,concept clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,249,experimental,lblkit.ot
+cftc_units,T2,covered sources: top target,concept clusters [dev best on CFTC],hit@1,0.3419354838709677,0.2709677419354839,0.41935483870967744,,155,experimental,lblkit.ot
+cftc_units,T2,gap vs covered,kill: random clusters [dev best on CFTC],auc,0.6399773627617431,0.5866361063950198,0.6947142048670062,0.5,440,control,lblkit.ot
+cftc_units,T2,gap vs covered,kill: random clusters [dev best on CFTC],avg precision,0.7456005961534438,0.7024702116436801,0.7927822138399853,0.6477272727272727,440,control,lblkit.ot
+cftc_units,T2,gap vs missing link,kill: random clusters [dev best on CFTC],auc,0.6615732880588568,0.5547877758913412,0.7561120543293718,0.5,316,control,lblkit.ot
+cftc_units,T2,gap vs missing link,kill: random clusters [dev best on CFTC],avg precision,0.9453978452352829,0.9249835650536478,0.9634323368105429,0.9018987341772152,316,control,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+cftc_units,T2,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,249,control,lblkit.ot
+cftc_units,T2,covered sources: top target,kill: random clusters [dev best on CFTC],hit@1,0.3548387096774194,0.2709677419354839,0.43870967741935485,,155,control,lblkit.ot
+cftc_units,T4,gap vs covered,nearest neighbour (1 - max sim),auc,0.5928013582342954,0.5380311262026033,0.6533152235427278,0.5,440,baseline,lblkit.ot
+cftc_units,T4,gap vs covered,nearest neighbour (1 - max sim),avg precision,0.7400808327323489,0.6961338045619594,0.7858564765101952,0.6477272727272727,440,baseline,lblkit.ot
+cftc_units,T4,gap vs missing link,nearest neighbour (1 - max sim),auc,0.5564233163554047,0.44365308432371253,0.662037351443124,0.5,316,baseline,lblkit.ot
+cftc_units,T4,gap vs missing link,nearest neighbour (1 - max sim),avg precision,0.9263384694457902,0.9013369838941436,0.9469464850026437,0.9018987341772152,316,baseline,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,nearest neighbour (1 - max sim),fdp,NaN,NaN,NaN,,0,baseline,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,nearest neighbour (1 - max sim),recall,0.0,0.0,0.0,0.0,249,baseline,lblkit.ot
+cftc_units,T4,covered sources: top target,nearest neighbour (1 - max sim),hit@1,0.3870967741935484,0.3096774193548387,0.4645161290322581,,155,baseline,lblkit.ot
+cftc_units,T4,gap vs covered,unbalanced OT,auc,0.6923599320882853,0.6426411997736277,0.7449547255234862,0.5,440,base,lblkit.ot
+cftc_units,T4,gap vs covered,unbalanced OT,avg precision,0.7909065182846702,0.7497247682961384,0.8354415911996999,0.6477272727272727,440,base,lblkit.ot
+cftc_units,T4,gap vs missing link,unbalanced OT,auc,0.7142048670062252,0.6129937747594794,0.7951358234295416,0.5,316,base,lblkit.ot
+cftc_units,T4,gap vs missing link,unbalanced OT,avg precision,0.9568398596412294,0.9391283787728227,0.9708766101357064,0.9018987341772152,316,base,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,unbalanced OT,fdp,NaN,NaN,NaN,,0,base,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,unbalanced OT,recall,0.0,0.0,0.0,0.0,249,base,lblkit.ot
+cftc_units,T4,covered sources: top target,unbalanced OT,hit@1,0.38064516129032255,0.3095161290322581,0.45806451612903226,,155,base,lblkit.ot
+cftc_units,T4,gap vs covered,control: targets scrambled per source,auc,0.6887832484436899,0.636941143180532,0.7426638370118845,0.5,440,control,lblkit.ot
+cftc_units,T4,gap vs covered,control: targets scrambled per source,avg precision,0.7905648605903488,0.7503183590345421,0.8343264894665442,0.6477272727272727,440,control,lblkit.ot
+cftc_units,T4,gap vs missing link,control: targets scrambled per source,auc,0.7016411997736276,0.6022608941709111,0.784272778720996,0.5,316,control,lblkit.ot
+cftc_units,T4,gap vs missing link,control: targets scrambled per source,avg precision,0.9543033820256301,0.9361158839129298,0.968620354002506,0.9018987341772152,316,control,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,control: targets scrambled per source,fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,control: targets scrambled per source,recall,0.0,0.0,0.0,0.0,249,control,lblkit.ot
+cftc_units,T4,covered sources: top target,control: targets scrambled per source,hit@1,0.05806451612903226,0.025806451612903226,0.0967741935483871,,155,control,lblkit.ot
+cftc_units,T4,gap vs covered,flat OT (hier k=1),auc,0.6602603282399547,0.607479909451047,0.7189043576683645,0.5,440,baseline,lblkit.ot
+cftc_units,T4,gap vs covered,flat OT (hier k=1),avg precision,0.7792930046129031,0.7366912091922468,0.8224625172522633,0.6477272727272727,440,baseline,lblkit.ot
+cftc_units,T4,gap vs missing link,flat OT (hier k=1),auc,0.6598754951895869,0.5630503678551216,0.7479400113186191,0.5,316,baseline,lblkit.ot
+cftc_units,T4,gap vs missing link,flat OT (hier k=1),avg precision,0.9471828360939707,0.9266470325214137,0.9641648765633198,0.9018987341772152,316,baseline,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,flat OT (hier k=1),fdp,NaN,NaN,NaN,,0,baseline,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,flat OT (hier k=1),recall,0.0,0.0,0.0,0.0,249,baseline,lblkit.ot
+cftc_units,T4,covered sources: top target,flat OT (hier k=1),hit@1,0.38064516129032255,0.3032258064516129,0.4645161290322581,,155,baseline,lblkit.ot
+cftc_units,T4,gap vs covered,concept clusters [dev best: soft prior],auc,0.6596717600452745,0.6065121675155631,0.7186649688737974,0.5,440,experimental,lblkit.ot
+cftc_units,T4,gap vs covered,concept clusters [dev best: soft prior],avg precision,0.7795375309911029,0.737583564897207,0.8217990433851036,0.6477272727272727,440,experimental,lblkit.ot
+cftc_units,T4,gap vs missing link,concept clusters [dev best: soft prior],auc,0.6588568194680249,0.561482739105829,0.7471533672891908,0.5,316,experimental,lblkit.ot
+cftc_units,T4,gap vs missing link,concept clusters [dev best: soft prior],avg precision,0.9468501950050145,0.9256087415671393,0.9640258740297998,0.9018987341772152,316,experimental,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,concept clusters [dev best: soft prior],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,concept clusters [dev best: soft prior],recall,0.0,0.0,0.0,0.0,249,experimental,lblkit.ot
+cftc_units,T4,covered sources: top target,concept clusters [dev best: soft prior],hit@1,0.38064516129032255,0.3032258064516129,0.4645161290322581,,155,experimental,lblkit.ot
+cftc_units,T4,gap vs covered,kill: random clusters [dev best: soft prior],auc,0.6604640633842671,0.6074668930390492,0.7188222976796831,0.5,440,control,lblkit.ot
+cftc_units,T4,gap vs covered,kill: random clusters [dev best: soft prior],avg precision,0.780230254100114,0.7393722966902783,0.8226538797657384,0.6477272727272727,440,control,lblkit.ot
+cftc_units,T4,gap vs missing link,kill: random clusters [dev best: soft prior],auc,0.6606677985285795,0.5636191284663271,0.7486134691567629,0.5,316,control,lblkit.ot
+cftc_units,T4,gap vs missing link,kill: random clusters [dev best: soft prior],avg precision,0.9474023815178458,0.9270533460148571,0.9642658709580625,0.9018987341772152,316,control,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,kill: random clusters [dev best: soft prior],recall,0.0,0.0,0.0,0.0,249,control,lblkit.ot
+cftc_units,T4,covered sources: top target,kill: random clusters [dev best: soft prior],hit@1,0.38064516129032255,0.3032258064516129,0.4645161290322581,,155,control,lblkit.ot
+cftc_units,T4,gap vs covered,concept clusters [dev best two-level],auc,0.6602603282399547,0.607479909451047,0.7189043576683645,0.5,440,experimental,lblkit.ot
+cftc_units,T4,gap vs covered,concept clusters [dev best two-level],avg precision,0.7792930046129031,0.7366912091922468,0.8224625172522633,0.6477272727272727,440,experimental,lblkit.ot
+cftc_units,T4,gap vs missing link,concept clusters [dev best two-level],auc,0.6598754951895869,0.5630503678551216,0.7479400113186191,0.5,316,experimental,lblkit.ot
+cftc_units,T4,gap vs missing link,concept clusters [dev best two-level],avg precision,0.9471828360939707,0.9266470325214137,0.9641648765633198,0.9018987341772152,316,experimental,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,concept clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,concept clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,249,experimental,lblkit.ot
+cftc_units,T4,covered sources: top target,concept clusters [dev best two-level],hit@1,0.38064516129032255,0.3032258064516129,0.4645161290322581,,155,experimental,lblkit.ot
+cftc_units,T4,gap vs covered,kill: random clusters [dev best two-level],auc,0.6602603282399547,0.607479909451047,0.7189043576683645,0.5,440,control,lblkit.ot
+cftc_units,T4,gap vs covered,kill: random clusters [dev best two-level],avg precision,0.7792930046129031,0.7366912091922468,0.8224625172522633,0.6477272727272727,440,control,lblkit.ot
+cftc_units,T4,gap vs missing link,kill: random clusters [dev best two-level],auc,0.6598754951895869,0.5630503678551216,0.7479400113186191,0.5,316,control,lblkit.ot
+cftc_units,T4,gap vs missing link,kill: random clusters [dev best two-level],avg precision,0.9471828360939707,0.9266470325214137,0.9641648765633198,0.9018987341772152,316,control,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,kill: random clusters [dev best two-level],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,kill: random clusters [dev best two-level],recall,0.0,0.0,0.0,0.0,249,control,lblkit.ot
+cftc_units,T4,covered sources: top target,kill: random clusters [dev best two-level],hit@1,0.38064516129032255,0.3032258064516129,0.4645161290322581,,155,control,lblkit.ot
+cftc_units,T4,gap vs covered,concept clusters [dev best on CFTC],auc,0.6629541595925297,0.6103463497453311,0.7211126202603283,0.5,440,experimental,lblkit.ot
+cftc_units,T4,gap vs covered,concept clusters [dev best on CFTC],avg precision,0.7465569039492969,0.7037467213298316,0.7987266790206611,0.6477272727272727,440,experimental,lblkit.ot
+cftc_units,T4,gap vs missing link,concept clusters [dev best on CFTC],auc,0.6341822297679683,0.5247028862478778,0.7370656479909451,0.5,316,experimental,lblkit.ot
+cftc_units,T4,gap vs missing link,concept clusters [dev best on CFTC],avg precision,0.9256306730783476,0.8936116745694727,0.9558332580214496,0.9018987341772152,316,experimental,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,concept clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,experimental,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,concept clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,249,experimental,lblkit.ot
+cftc_units,T4,covered sources: top target,concept clusters [dev best on CFTC],hit@1,0.3935483870967742,0.3161290322580645,0.47096774193548385,,155,experimental,lblkit.ot
+cftc_units,T4,gap vs covered,kill: random clusters [dev best on CFTC],auc,0.6675947934352009,0.6154589700056593,0.7227249575551783,0.5,440,control,lblkit.ot
+cftc_units,T4,gap vs covered,kill: random clusters [dev best on CFTC],avg precision,0.7813017848590906,0.7439811277294355,0.8217431656940092,0.6477272727272727,440,control,lblkit.ot
+cftc_units,T4,gap vs missing link,kill: random clusters [dev best on CFTC],auc,0.645048104131296,0.5283361629881155,0.7440945104697227,0.5,316,control,lblkit.ot
+cftc_units,T4,gap vs missing link,kill: random clusters [dev best on CFTC],avg precision,0.9372961092649739,0.9106848810411119,0.9600937732969592,0.9018987341772152,316,control,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],fdp,NaN,NaN,NaN,,0,control,lblkit.ot
+cftc_units,T4,flagged at BH q=0.1,kill: random clusters [dev best on CFTC],recall,0.0,0.0,0.0,0.0,249,control,lblkit.ot
+cftc_units,T4,covered sources: top target,kill: random clusters [dev best on CFTC],hit@1,0.33548387096774196,0.25806451612903225,0.4129032258064516,,155,control,lblkit.ot
