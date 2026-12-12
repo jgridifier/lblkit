@@ -11,6 +11,7 @@ format, one JSON result format, one CLI.
 | `lblkit redline` | Redlines and change extraction between document versions (meaning changes, not just text) | working, tested on CFPB rule versions and synthetic edits (`lblkit/redline/README.md`) |
 | `lblkit recovery` | Compares two versions of a bank recovery or resolution plan and checks it against a requirements list | working, tested on a synthetic pair and a public plan pair (`lblkit/recovery/README.md`) |
 | `lblkit split` | Splits PDF, DOCX, HTML or text into clauses with stable ids | working |
+| `lblkit.judges` (Python) | Finds AI agents and reviewers whose votes on links are not independent (echo families, rubber stamps) and fuses verdicts counting each group once | experimental, tested on simulated judge panels (`python -m eval.suite.judges`) |
 
 **Status: early (0.1.0, alpha).** The API may change before 1.0. Docs:
 https://jgridifier.github.io/lblkit/ (method pages and the eval scoreboard).
@@ -241,6 +242,7 @@ lblkit/io.py           clause loading and splitting (shared)
 lblkit/schema.py       Result / Finding (shared)
 lblkit/cli.py          `lblkit` entry point; tools plug in via lblkit/<tool>/cli.py
 lblkit/methods/        method registry + built-in methods (one module each)
+lblkit/judges/         data, ds (Dawid–Skene), detect (4 dependence tests), fuse, simulate, baselines
 lblkit/gaps/           text.py (TF-IDF, terms, modality), calibrate.py (Venn-Abers, conformal, BH),
                        lattice.py (FCA, rough sets, JSM), cycles.py, natlog.py, core.py (audit)
 benchmarks/            reproducible benchmarks
