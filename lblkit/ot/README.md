@@ -54,6 +54,14 @@ Gap inference (conformal p-values + BH) is always on in `align`.
 eps = 0.1, tau = 0.3 (cost units), chosen on dev seeds 100-104 (benchmarks/ot_dev); the eval
 scores seeds 0-2.
 
+## Structure from the mapping (`lblkit.ot.mapstruct`, experimental)
+
+Fused GW where the intra-corpus geometry is co-link / co-citation in the mapping under audit
+(diffused two steps on the link graph), linearised around the mapping as the coupling, leave-one-out
+per link, GW weight = the mapping's redundancy. Link scorer `ot_mapping_structure`; eval and kill
+tests in `benchmarks/ot_dev/mapstruct_eval.py`. On CFTC it matches co-link support alone (the
+transport adds nothing measurable over it); on one-to-one NIST it falls back to text OT.
+
 ## Limits
 
 - Transductive: the plan depends on the whole batch; adding clauses changes other clauses' scores.

@@ -1,0 +1,169 @@
+method,dataset,tier,auc,lo,hi,n,seconds
+ot_mapping_structure (tuned),nist,T0,0.9868,0.9778,0.9951,471,7.742
+ot_mapping_structure (tuned),nist,T1,0.9892,0.9802,0.9958,471,7.742
+ot_mapping_structure (tuned),nist,T2,0.987,0.9766,0.9952,471,7.742
+ot_mapping_structure (tuned),nist,T3,0.9851,0.975,0.9935,471,7.742
+ot_mapping_structure (tuned),nist,T4,0.918,0.8867,0.948,469,7.742
+ot_mapping_structure (tuned),nist,T4p,0.8464,0.7986,0.8925,469,7.742
+ot_mapping_structure (tuned),nist,T4b,0.925,0.8938,0.9542,469,7.742
+ot_mapping_structure (tuned),cftc_units,T0,0.9563,0.9228,0.9786,456,7.742
+ot_mapping_structure (tuned),cftc_units,T1,0.9562,0.923,0.9787,456,7.742
+ot_mapping_structure (tuned),cftc_units,T2,0.9562,0.9228,0.9786,456,7.742
+ot_mapping_structure (tuned),cftc_units,T3,0.9578,0.9271,0.981,455,7.742
+ot_mapping_structure (tuned),cftc_units,T4,0.9717,0.9561,0.9851,449,7.742
+ot_mapping_structure (tuned),cftc_units,T4p,0.9551,0.9176,0.9805,449,7.742
+ot_mapping_structure (tuned),cftc_units,T4b,0.9723,0.9575,0.9855,449,7.742
+structure only (alpha=1),nist,T0,0.5244,0.4393,0.6062,471,4.6138
+structure only (alpha=1),nist,T1,0.5244,0.4393,0.6062,471,4.6138
+structure only (alpha=1),nist,T2,0.5244,0.4393,0.6062,471,4.6138
+structure only (alpha=1),nist,T3,0.6108,0.5198,0.7018,471,4.6138
+structure only (alpha=1),nist,T4,0.5398,0.4629,0.619,469,4.6138
+structure only (alpha=1),nist,T4p,0.5327,0.459,0.6141,469,4.6138
+structure only (alpha=1),nist,T4b,0.5212,0.4482,0.6038,469,4.6138
+structure only (alpha=1),cftc_units,T0,0.9603,0.9369,0.9783,456,4.6138
+structure only (alpha=1),cftc_units,T1,0.9603,0.9369,0.9783,456,4.6138
+structure only (alpha=1),cftc_units,T2,0.9603,0.9369,0.9783,456,4.6138
+structure only (alpha=1),cftc_units,T3,0.9657,0.9466,0.9821,455,4.6138
+structure only (alpha=1),cftc_units,T4,0.9707,0.9552,0.9836,449,4.6138
+structure only (alpha=1),cftc_units,T4p,0.9606,0.9391,0.9784,449,4.6138
+structure only (alpha=1),cftc_units,T4b,0.9698,0.9515,0.9845,449,4.6138
+KILL rewired mapping graph,nist,T0,0.9918,0.9857,0.9972,471,9.0221
+KILL rewired mapping graph,nist,T1,0.9935,0.9879,0.9978,471,9.0221
+KILL rewired mapping graph,nist,T2,0.9906,0.9835,0.9962,471,9.0221
+KILL rewired mapping graph,nist,T3,0.9869,0.9782,0.9945,471,9.0221
+KILL rewired mapping graph,nist,T4,0.9016,0.8653,0.9359,469,9.0221
+KILL rewired mapping graph,nist,T4p,0.8292,0.7823,0.8776,469,9.0221
+KILL rewired mapping graph,nist,T4b,0.9095,0.8731,0.9436,469,9.0221
+KILL rewired mapping graph,cftc_units,T0,0.6031,0.5211,0.6847,456,9.0221
+KILL rewired mapping graph,cftc_units,T1,0.6023,0.52,0.6842,456,9.0221
+KILL rewired mapping graph,cftc_units,T2,0.6025,0.5208,0.6837,456,9.0221
+KILL rewired mapping graph,cftc_units,T3,0.6372,0.565,0.7219,455,9.0221
+KILL rewired mapping graph,cftc_units,T4,0.6661,0.5926,0.7299,449,9.0221
+KILL rewired mapping graph,cftc_units,T4p,0.5827,0.4949,0.6669,449,9.0221
+KILL rewired mapping graph,cftc_units,T4b,0.5403,0.451,0.6329,449,9.0221
+"KILL rewired, structure only",nist,T0,0.5429,0.4689,0.6204,471,5.3507
+"KILL rewired, structure only",nist,T1,0.5429,0.4689,0.6204,471,5.3507
+"KILL rewired, structure only",nist,T2,0.5429,0.4689,0.6204,471,5.3507
+"KILL rewired, structure only",nist,T3,0.5966,0.5145,0.676,471,5.3507
+"KILL rewired, structure only",nist,T4,0.5884,0.5045,0.67,469,5.3507
+"KILL rewired, structure only",nist,T4p,0.567,0.4842,0.6506,469,5.3507
+"KILL rewired, structure only",nist,T4b,0.6032,0.5191,0.6825,469,5.3507
+"KILL rewired, structure only",cftc_units,T0,0.6131,0.529,0.6993,456,5.3507
+"KILL rewired, structure only",cftc_units,T1,0.6131,0.529,0.6993,456,5.3507
+"KILL rewired, structure only",cftc_units,T2,0.6131,0.529,0.6993,456,5.3507
+"KILL rewired, structure only",cftc_units,T3,0.659,0.5772,0.744,455,5.3507
+"KILL rewired, structure only",cftc_units,T4,0.7061,0.6294,0.7725,449,5.3507
+"KILL rewired, structure only",cftc_units,T4p,0.5976,0.5078,0.6803,449,5.3507
+"KILL rewired, structure only",cftc_units,T4b,0.5667,0.4727,0.6628,449,5.3507
+KILL text geometry (beta=1),nist,T0,0.9938,0.9885,0.9981,471,26.4952
+KILL text geometry (beta=1),nist,T1,0.995,0.9907,0.9984,471,26.4952
+KILL text geometry (beta=1),nist,T2,0.9922,0.9855,0.9973,471,26.4952
+KILL text geometry (beta=1),nist,T3,0.9923,0.987,0.9975,471,26.4952
+KILL text geometry (beta=1),nist,T4,0.9146,0.8836,0.9449,469,26.4952
+KILL text geometry (beta=1),nist,T4p,0.8478,0.8022,0.8926,469,26.4952
+KILL text geometry (beta=1),nist,T4b,0.9193,0.8883,0.9485,469,26.4952
+KILL text geometry (beta=1),cftc_units,T0,0.2804,0.2082,0.3494,456,26.4952
+KILL text geometry (beta=1),cftc_units,T1,0.2725,0.2015,0.3452,456,26.4952
+KILL text geometry (beta=1),cftc_units,T2,0.2852,0.2153,0.3563,456,26.4952
+KILL text geometry (beta=1),cftc_units,T3,0.3073,0.2254,0.3922,455,26.4952
+KILL text geometry (beta=1),cftc_units,T4,0.3087,0.2241,0.3967,449,26.4952
+KILL text geometry (beta=1),cftc_units,T4p,0.3056,0.2249,0.3918,449,26.4952
+KILL text geometry (beta=1),cftc_units,T4b,0.4637,0.3611,0.5637,449,26.4952
+"KILL text geometry, structure only",nist,T0,0.8385,0.7976,0.8774,471,6.2322
+"KILL text geometry, structure only",nist,T1,0.8526,0.816,0.8899,471,6.2322
+"KILL text geometry, structure only",nist,T2,0.82,0.774,0.8641,471,6.2322
+"KILL text geometry, structure only",nist,T3,0.7998,0.7472,0.8504,471,6.2322
+"KILL text geometry, structure only",nist,T4,0.7679,0.7103,0.8229,469,6.2322
+"KILL text geometry, structure only",nist,T4p,0.7471,0.6911,0.7987,469,6.2322
+"KILL text geometry, structure only",nist,T4b,0.77,0.7117,0.8251,469,6.2322
+"KILL text geometry, structure only",cftc_units,T0,0.201,0.1356,0.2718,456,6.2322
+"KILL text geometry, structure only",cftc_units,T1,0.1992,0.135,0.2708,456,6.2322
+"KILL text geometry, structure only",cftc_units,T2,0.2085,0.145,0.2815,456,6.2322
+"KILL text geometry, structure only",cftc_units,T3,0.2356,0.1607,0.3135,455,6.2322
+"KILL text geometry, structure only",cftc_units,T4,0.2594,0.1508,0.3604,449,6.2322
+"KILL text geometry, structure only",cftc_units,T4p,0.2313,0.1339,0.3333,449,6.2322
+"KILL text geometry, structure only",cftc_units,T4b,0.4538,0.3397,0.5642,449,6.2322
+ablation: no leave-one-out,nist,T0,0.9828,0.968,0.9949,471,3.2575
+ablation: no leave-one-out,nist,T1,0.9842,0.9706,0.9958,471,3.2575
+ablation: no leave-one-out,nist,T2,0.9806,0.964,0.9942,471,3.2575
+ablation: no leave-one-out,nist,T3,0.9748,0.9534,0.9914,471,3.2575
+ablation: no leave-one-out,nist,T4,0.9055,0.8577,0.9447,469,3.2575
+ablation: no leave-one-out,nist,T4p,0.8537,0.7964,0.9017,469,3.2575
+ablation: no leave-one-out,nist,T4b,0.9106,0.863,0.9504,469,3.2575
+ablation: no leave-one-out,cftc_units,T0,0.632,0.5633,0.7034,456,3.2575
+ablation: no leave-one-out,cftc_units,T1,0.632,0.5633,0.7034,456,3.2575
+ablation: no leave-one-out,cftc_units,T2,0.631,0.5626,0.7027,456,3.2575
+ablation: no leave-one-out,cftc_units,T3,0.6479,0.5782,0.7168,455,3.2575
+ablation: no leave-one-out,cftc_units,T4,0.656,0.5814,0.7346,449,3.2575
+ablation: no leave-one-out,cftc_units,T4p,0.6436,0.5738,0.7168,449,3.2575
+ablation: no leave-one-out,cftc_units,T4b,0.6886,0.6103,0.7659,449,3.2575
+ablation: alpha=0 (text-only plan),nist,T0,0.9941,0.9889,0.9982,471,0.2842
+ablation: alpha=0 (text-only plan),nist,T1,0.9957,0.9916,0.9986,471,0.2842
+ablation: alpha=0 (text-only plan),nist,T2,0.9921,0.9851,0.9974,471,0.2842
+ablation: alpha=0 (text-only plan),nist,T3,0.9927,0.9873,0.9976,471,0.2842
+ablation: alpha=0 (text-only plan),nist,T4,0.9093,0.8778,0.9418,469,0.2842
+ablation: alpha=0 (text-only plan),nist,T4p,0.8377,0.7895,0.8848,469,0.2842
+ablation: alpha=0 (text-only plan),nist,T4b,0.9148,0.8837,0.9466,469,0.2842
+ablation: alpha=0 (text-only plan),cftc_units,T0,0.7072,0.6388,0.7733,456,0.2842
+ablation: alpha=0 (text-only plan),cftc_units,T1,0.7162,0.6484,0.7781,456,0.2842
+ablation: alpha=0 (text-only plan),cftc_units,T2,0.687,0.6192,0.7516,456,0.2842
+ablation: alpha=0 (text-only plan),cftc_units,T3,0.705,0.6381,0.7716,455,0.2842
+ablation: alpha=0 (text-only plan),cftc_units,T4,0.2742,0.1953,0.3669,449,0.2842
+ablation: alpha=0 (text-only plan),cftc_units,T4p,0.2504,0.1724,0.3424,449,0.2842
+ablation: alpha=0 (text-only plan),cftc_units,T4b,0.3592,0.2723,0.4485,449,0.2842
+nearest neighbour,nist,T0,0.9965,0.9925,0.9994,471,0.0434
+nearest neighbour,nist,T1,0.996,0.9918,0.9991,471,0.0434
+nearest neighbour,nist,T2,0.9951,0.9899,0.999,471,0.0434
+nearest neighbour,nist,T3,0.9917,0.9842,0.9977,471,0.0434
+nearest neighbour,nist,T4,0.9162,0.8875,0.9436,469,0.0434
+nearest neighbour,nist,T4p,0.8327,0.7698,0.8866,469,0.0434
+nearest neighbour,nist,T4b,0.923,0.8963,0.9489,469,0.0434
+nearest neighbour,cftc_units,T0,0.7887,0.7225,0.8431,456,0.0434
+nearest neighbour,cftc_units,T1,0.7867,0.7255,0.8383,456,0.0434
+nearest neighbour,cftc_units,T2,0.7208,0.6497,0.785,456,0.0434
+nearest neighbour,cftc_units,T3,0.7459,0.6647,0.813,455,0.0434
+nearest neighbour,cftc_units,T4,0.1456,0.0978,0.2077,449,0.0434
+nearest neighbour,cftc_units,T4p,0.1177,0.072,0.1729,449,0.0434
+nearest neighbour,cftc_units,T4b,0.2601,0.1774,0.3419,449,0.0434
+unbalanced OT,nist,T0,0.9941,0.9889,0.9982,471,8.9714
+unbalanced OT,nist,T1,0.9957,0.9916,0.9986,471,8.9714
+unbalanced OT,nist,T2,0.9921,0.9851,0.9974,471,8.9714
+unbalanced OT,nist,T3,0.9927,0.9873,0.9976,471,8.9714
+unbalanced OT,nist,T4,0.9093,0.8778,0.9418,469,8.9714
+unbalanced OT,nist,T4p,0.8377,0.7895,0.8848,469,8.9714
+unbalanced OT,nist,T4b,0.9148,0.8837,0.9466,469,8.9714
+unbalanced OT,cftc_units,T0,0.7072,0.6388,0.7733,456,8.9714
+unbalanced OT,cftc_units,T1,0.7162,0.6484,0.7781,456,8.9714
+unbalanced OT,cftc_units,T2,0.687,0.6192,0.7516,456,8.9714
+unbalanced OT,cftc_units,T3,0.705,0.6381,0.7716,455,8.9714
+unbalanced OT,cftc_units,T4,0.2742,0.1953,0.3669,449,8.9714
+unbalanced OT,cftc_units,T4p,0.2504,0.1724,0.3424,449,8.9714
+unbalanced OT,cftc_units,T4b,0.3592,0.2723,0.4485,449,8.9714
+mapping_context (default),nist,T0,0.9966,0.9927,0.9994,471,20.9059
+mapping_context (default),nist,T1,0.9961,0.9916,0.9992,471,20.9059
+mapping_context (default),nist,T2,0.9954,0.99,0.9993,471,20.9059
+mapping_context (default),nist,T3,0.9874,0.9774,0.9961,471,20.9059
+mapping_context (default),nist,T4,0.7798,0.741,0.822,469,20.9059
+mapping_context (default),nist,T4p,0.7372,0.697,0.7838,469,20.9059
+mapping_context (default),nist,T4b,0.7922,0.752,0.8356,469,20.9059
+mapping_context (default),cftc_units,T0,0.9961,0.9912,0.9994,456,20.9059
+mapping_context (default),cftc_units,T1,0.9972,0.9936,0.9996,456,20.9059
+mapping_context (default),cftc_units,T2,0.9937,0.9862,0.9982,456,20.9059
+mapping_context (default),cftc_units,T3,0.9836,0.9604,0.9972,455,20.9059
+mapping_context (default),cftc_units,T4,0.933,0.9095,0.954,449,20.9059
+mapping_context (default),cftc_units,T4p,0.904,0.8758,0.9307,449,20.9059
+mapping_context (default),cftc_units,T4b,0.9127,0.8782,0.9452,449,20.9059
+co-link only (gaps.context),nist,T0,0.5,0.5,0.5,471,0.1258
+co-link only (gaps.context),nist,T1,0.5,0.5,0.5,471,0.1258
+co-link only (gaps.context),nist,T2,0.5,0.5,0.5,471,0.1258
+co-link only (gaps.context),nist,T3,0.5,0.5,0.5,471,0.1258
+co-link only (gaps.context),nist,T4,0.5,0.5,0.5,469,0.1258
+co-link only (gaps.context),nist,T4p,0.5,0.5,0.5,469,0.1258
+co-link only (gaps.context),nist,T4b,0.4782,0.4344,0.5095,469,0.1258
+co-link only (gaps.context),cftc_units,T0,0.9723,0.9605,0.9838,456,0.1258
+co-link only (gaps.context),cftc_units,T1,0.9723,0.9605,0.9838,456,0.1258
+co-link only (gaps.context),cftc_units,T2,0.9723,0.9605,0.9838,456,0.1258
+co-link only (gaps.context),cftc_units,T3,0.9627,0.9411,0.981,455,0.1258
+co-link only (gaps.context),cftc_units,T4,0.9731,0.9602,0.9842,449,0.1258
+co-link only (gaps.context),cftc_units,T4p,0.9725,0.9596,0.9843,449,0.1258
+co-link only (gaps.context),cftc_units,T4b,0.9452,0.919,0.969,449,0.1258
