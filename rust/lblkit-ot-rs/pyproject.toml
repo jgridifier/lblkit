@@ -1,0 +1,19 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "lblkit-ot-rs"
+version = "0.1.0"
+description = "Rust kernels for lblkit.ot (log-domain entropic OT: balanced, unbalanced, partial; dense and sparse; top-k cosine candidates)"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["numpy>=1.24"]
+classifiers = [
+  "Programming Language :: Rust",
+  "Programming Language :: Python :: Implementation :: CPython",
+]
+
+[tool.maturin]
+features = ["pyo3/extension-module"]
+module-name = "lblkit_ot_rs"

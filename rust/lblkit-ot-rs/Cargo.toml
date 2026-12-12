@@ -1,0 +1,23 @@
+[package]
+name = "lblkit-ot-rs"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Rust kernels for lblkit.ot: log-domain balanced, unbalanced and partial entropic optimal transport (dense and sparse), and blockwise top-k cosine candidates"
+publish = false
+
+[lib]
+name = "lblkit_ot_rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py310"] }
+numpy = "0.30"
+rayon = "1.10"
+multiversion = "0.9"
+matrixmultiply = "0.3"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
