@@ -166,3 +166,30 @@ python -m eval.suite.judges --cards    # rewrite eval/scores/ from an existing j
   drafter would vary wording more. Model-written paraphrases would be a stronger T2.
 - The planted meaning flips in T4 come from a fixed set of templates; a method tuned to those
   templates could pass T4 without being robust. Keep T4 out of any tuning loop.
+
+## Optimal transport (`ot.py`)
+
+```bash
+python -m eval.suite.ot --cards    # seeds 0-2 -> results/ot.csv and eval/scores/unbalanced_ot.json
+python -m eval.suite.ot --quick    # one seed -> results/ot_dev.csv (gitignored)
+```
+
+Scores `lblkit.ot` on the suite's own mapping checks: the default `OTConfig()` and each switch
+alone on top of it (balanced, partial, breadth marginals, co-cluster mask, structure 0.3, top-10).
+Settings are read from `OTConfig`; its defaults were tuned on seeds 100-104, so only seeds 0-2
+are scored here.
+
+- **verify:** the same rewired links as `links.verify` (T0-T4, T4p, T4b), against lblkit_weak,
+  mapping_context, 1 - sim, a popularity prior (target in-degree) and similarity x popularity.
+- **uncovered:** `links.uncovered_setup` cases (sources the real mapping never cites are left out
+  and scored under natural gaps), AUC of the unclipped gap, FDP and recall of `align`'s
+  likely-gap calls at alpha 0.1, against lblkit_conformal and 1 - max sim.
+- **natural gaps:** clauses the real mapping never cites against those it cites, with and
+  without the mapping (CFTC: 10 EU articles, 43 US units; NIST: 859 800-53 controls).
+- **retrieve:** plan rows as a ranking with no mapping, against tfidf_word.
+- **kill tests:** similarity rows shuffled across sources (gain over popularity should be
+  <= 0.01) and plan minus similarity x popularity, both with paired bootstrap intervals.
+- **runtime:** seconds per solve, backend and convergence.
+
+On CFTC -> EU units the planted-gap tier cannot be read: sources share their targets, so deleting
+one source's targets orphans most others and only a handful of missing-link cases remain.

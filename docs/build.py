@@ -23,6 +23,8 @@ Directives (each on its own line, or inline for [[num]]):
                           one eval number with its interval, e.g. 0.75 [0.71, 0.79]
   [[jnum component metric method scenario acc=hard decoys=40]]
                           one number from the judges eval (eval/suite/results/judges.csv)
+  [[onum check metric method dataset tier]]
+                          one number from the OT eval (eval/suite/results/ot.csv)
   [[card METHOD]]         the score-card chart of a registered method
   [[picture METHOD]]      the live picture of a registered method on the toy example
   [[passmap]] [[methods-grid]] [[techniques-grid]] [[ticker]]
@@ -56,6 +58,7 @@ from lblkit.methods import KINDS, Method, methods  # noqa: E402
 
 import figures  # noqa: E402
 import judges_figs  # noqa: E402
+import ot_figs  # noqa: E402
 import visuals  # noqa: E402
 
 CONTENT = DOCS / "content"
@@ -408,9 +411,6 @@ def judges_score_chart(card: dict, d: pl.DataFrame) -> str:
             'Details and the other tests on the <a href="../techniques/judges.html">judges page</a>.</p>')
 
 
-# ----------------------------------------------------------------------------- eval evidence
-
-
 def _gate(g) -> tuple[str, float] | None:
     if not g:
         return None
@@ -534,10 +534,10 @@ class Renderer:
     def __call__(self, name: str, args: list[str], kw: dict) -> str:
         up = "../" * self.depth
         if name == "fig":
-            f = figures.FIGURES.get(args[0]) or VISUAL_FIGS.get(args[0]) or judges_figs.FIGURES.get(args[0])
+            f = figures.FIGURES.get(args[0]) or VISUAL_FIGS.get(args[0]) or judges_figs.FIGURES.get(args[0]) or ot_figs.FIGURES.get(args[0])
             return f() if f else f"<p>[missing figure {esc(args[0])}]</p>"
         if name == "chart":
-            return chart({**figures.CHARTS, **judges_figs.CHARTS}[args[0]]())
+            return chart({**figures.CHARTS, **judges_figs.CHARTS, **ot_figs.CHARTS}[args[0]]())
         if name == "ref":
             return self.refs.get(args[0], f"<p>[missing refresher {esc(args[0])}]</p>")
         if name == "evidence":
@@ -546,6 +546,8 @@ class Renderer:
             return num(*args, **kw)
         if name == "jnum":
             return judges_figs.jnum(*args, **kw)
+        if name == "onum":
+            return ot_figs.onum(*args, **kw)
         if name == "card":
             card = self.cards.get(args[0])
             return score_chart(card).replace('href="../scoreboard.html', f'href="{up}scoreboard.html') if card else "<p class='meta'>No score card yet.</p>"

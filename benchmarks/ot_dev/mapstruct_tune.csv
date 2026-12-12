@@ -1,0 +1,351 @@
+method,dataset,tier,auc,lo,hi,n,seconds
+geometry steps=0 walk=1.0,nist,T0,0.6065425531914893,NaN,NaN,785,7.084048224999606
+geometry steps=0 walk=1.0,nist,T1,0.6065425531914893,NaN,NaN,785,7.084048224999606
+geometry steps=0 walk=1.0,nist,T2,0.6065425531914893,NaN,NaN,785,7.084048224999606
+geometry steps=0 walk=1.0,nist,T3,0.5688297872340425,NaN,NaN,785,7.084048224999606
+geometry steps=0 walk=1.0,nist,T4,0.5644719187272379,NaN,NaN,779,7.084048224999606
+geometry steps=0 walk=1.0,nist,T4p,0.5575043128234618,NaN,NaN,779,7.084048224999606
+geometry steps=0 walk=1.0,nist,T4b,0.6004444444444444,NaN,NaN,780,7.084048224999606
+geometry steps=0 walk=1.0,cftc_units,T0,0.897654501216545,NaN,NaN,760,7.084048224999606
+geometry steps=0 walk=1.0,cftc_units,T1,0.897654501216545,NaN,NaN,760,7.084048224999606
+geometry steps=0 walk=1.0,cftc_units,T2,0.897654501216545,NaN,NaN,760,7.084048224999606
+geometry steps=0 walk=1.0,cftc_units,T3,0.8810997566909976,NaN,NaN,760,7.084048224999606
+geometry steps=0 walk=1.0,cftc_units,T4,0.9122034671532847,NaN,NaN,749,7.084048224999606
+geometry steps=0 walk=1.0,cftc_units,T4p,0.8976733576642336,NaN,NaN,749,7.084048224999606
+geometry steps=0 walk=1.0,cftc_units,T4b,0.9387297091186404,NaN,NaN,752,7.084048224999606
+geometry steps=1 walk=1.0,nist,T0,0.5981648936170213,NaN,NaN,785,8.949318428999959
+geometry steps=1 walk=1.0,nist,T1,0.5981648936170213,NaN,NaN,785,8.949318428999959
+geometry steps=1 walk=1.0,nist,T2,0.5981648936170213,NaN,NaN,785,8.949318428999959
+geometry steps=1 walk=1.0,nist,T3,0.5617375886524822,NaN,NaN,785,8.949318428999959
+geometry steps=1 walk=1.0,nist,T4,0.5546770174429749,NaN,NaN,779,8.949318428999959
+geometry steps=1 walk=1.0,nist,T4p,0.545476327391221,NaN,NaN,779,8.949318428999959
+geometry steps=1 walk=1.0,nist,T4b,0.5681418439716313,NaN,NaN,780,8.949318428999959
+geometry steps=1 walk=1.0,cftc_units,T0,0.9340048661800486,NaN,NaN,760,8.949318428999959
+geometry steps=1 walk=1.0,cftc_units,T1,0.9340048661800486,NaN,NaN,760,8.949318428999959
+geometry steps=1 walk=1.0,cftc_units,T2,0.9340048661800486,NaN,NaN,760,8.949318428999959
+geometry steps=1 walk=1.0,cftc_units,T3,0.9374890510948906,NaN,NaN,760,8.949318428999959
+geometry steps=1 walk=1.0,cftc_units,T4,0.9513686131386861,NaN,NaN,749,8.949318428999959
+geometry steps=1 walk=1.0,cftc_units,T4p,0.9403740875912409,NaN,NaN,749,8.949318428999959
+geometry steps=1 walk=1.0,cftc_units,T4b,0.9539274430765878,NaN,NaN,752,8.949318428999959
+geometry steps=2 walk=0.5,nist,T0,0.5984574468085107,NaN,NaN,785,8.440850640000008
+geometry steps=2 walk=0.5,nist,T1,0.5984574468085107,NaN,NaN,785,8.440850640000008
+geometry steps=2 walk=0.5,nist,T2,0.5984574468085107,NaN,NaN,785,8.440850640000008
+geometry steps=2 walk=0.5,nist,T3,0.5627304964539007,NaN,NaN,785,8.440850640000008
+geometry steps=2 walk=0.5,nist,T4,0.5559996166379145,NaN,NaN,779,8.440850640000008
+geometry steps=2 walk=0.5,nist,T4p,0.5452271420356527,NaN,NaN,779,8.440850640000008
+geometry steps=2 walk=0.5,nist,T4b,0.569096926713948,NaN,NaN,780,8.440850640000008
+geometry steps=2 walk=0.5,cftc_units,T0,0.9306180048661801,NaN,NaN,760,8.440850640000008
+geometry steps=2 walk=0.5,cftc_units,T1,0.9306180048661801,NaN,NaN,760,8.440850640000008
+geometry steps=2 walk=0.5,cftc_units,T2,0.9306180048661801,NaN,NaN,760,8.440850640000008
+geometry steps=2 walk=0.5,cftc_units,T3,0.9340048661800486,NaN,NaN,760,8.440850640000008
+geometry steps=2 walk=0.5,cftc_units,T4,0.9500570255474453,NaN,NaN,749,8.440850640000008
+geometry steps=2 walk=0.5,cftc_units,T4p,0.9383439781021898,NaN,NaN,749,8.440850640000008
+geometry steps=2 walk=0.5,cftc_units,T4b,0.9529905218433381,NaN,NaN,752,8.440850640000008
+geometry steps=2 walk=1.0,nist,T0,0.6005939716312056,NaN,NaN,785,8.472911171000305
+geometry steps=2 walk=1.0,nist,T1,0.6005939716312056,NaN,NaN,785,8.472911171000305
+geometry steps=2 walk=1.0,nist,T2,0.6005939716312056,NaN,NaN,785,8.472911171000305
+geometry steps=2 walk=1.0,nist,T3,0.5617375886524822,NaN,NaN,785,8.472911171000305
+geometry steps=2 walk=1.0,nist,T4,0.552204331991566,NaN,NaN,779,8.472911171000305
+geometry steps=2 walk=1.0,nist,T4p,0.5434540923902627,NaN,NaN,779,8.472911171000305
+geometry steps=2 walk=1.0,nist,T4b,0.5673853427895981,NaN,NaN,780,8.472911171000305
+geometry steps=2 walk=1.0,cftc_units,T0,0.9404476885644769,NaN,NaN,760,8.472911171000305
+geometry steps=2 walk=1.0,cftc_units,T1,0.9404476885644769,NaN,NaN,760,8.472911171000305
+geometry steps=2 walk=1.0,cftc_units,T2,0.9404476885644769,NaN,NaN,760,8.472911171000305
+geometry steps=2 walk=1.0,cftc_units,T3,0.9456739659367397,NaN,NaN,760,8.472911171000305
+geometry steps=2 walk=1.0,cftc_units,T4,0.9541628649635037,NaN,NaN,749,8.472911171000305
+geometry steps=2 walk=1.0,cftc_units,T4p,0.9447422445255474,NaN,NaN,749,8.472911171000305
+geometry steps=2 walk=1.0,cftc_units,T4b,0.9542978537967098,NaN,NaN,752,8.472911171000305
+geometry steps=3 walk=1.0,nist,T0,0.5965248226950355,NaN,NaN,785,9.994940535000296
+geometry steps=3 walk=1.0,nist,T1,0.5965248226950355,NaN,NaN,785,9.994940535000296
+geometry steps=3 walk=1.0,nist,T2,0.5965248226950355,NaN,NaN,785,9.994940535000296
+geometry steps=3 walk=1.0,nist,T3,0.5577748226950354,NaN,NaN,785,9.994940535000296
+geometry steps=3 walk=1.0,nist,T4,0.5526931186505655,NaN,NaN,779,9.994940535000296
+geometry steps=3 walk=1.0,nist,T4p,0.543511596703086,NaN,NaN,779,9.994940535000296
+geometry steps=3 walk=1.0,nist,T4b,0.5651347517730496,NaN,NaN,780,9.994940535000296
+geometry steps=3 walk=1.0,cftc_units,T0,0.941683698296837,NaN,NaN,760,9.994940535000296
+geometry steps=3 walk=1.0,cftc_units,T1,0.941683698296837,NaN,NaN,760,9.994940535000296
+geometry steps=3 walk=1.0,cftc_units,T2,0.941683698296837,NaN,NaN,760,9.994940535000296
+geometry steps=3 walk=1.0,cftc_units,T3,0.9510462287104623,NaN,NaN,760,9.994940535000296
+geometry steps=3 walk=1.0,cftc_units,T4,0.9558394160583942,NaN,NaN,749,9.994940535000296
+geometry steps=3 walk=1.0,cftc_units,T4p,0.9458599452554745,NaN,NaN,749,9.994940535000296
+geometry steps=3 walk=1.0,cftc_units,T4b,0.9530449940080619,NaN,NaN,752,9.994940535000296
+fused cost alpha=0.3 adapt=True,nist,T0,0.9757801418439717,NaN,NaN,785,7.940087847999621
+fused cost alpha=0.3 adapt=True,nist,T1,0.971063829787234,NaN,NaN,785,7.940087847999621
+fused cost alpha=0.3 adapt=True,nist,T2,0.967322695035461,NaN,NaN,785,7.940087847999621
+fused cost alpha=0.3 adapt=True,nist,T3,0.974822695035461,NaN,NaN,785,7.940087847999621
+fused cost alpha=0.3 adapt=True,nist,T4,0.9196856430898984,NaN,NaN,779,7.940087847999621
+fused cost alpha=0.3 adapt=True,nist,T4p,0.8878474218899751,NaN,NaN,779,7.940087847999621
+fused cost alpha=0.3 adapt=True,nist,T4b,0.9254657210401891,NaN,NaN,780,7.940087847999621
+fused cost alpha=0.3 adapt=True,cftc_units,T0,0.8793576642335766,NaN,NaN,760,7.940087847999621
+fused cost alpha=0.3 adapt=True,cftc_units,T1,0.8795912408759125,NaN,NaN,760,7.940087847999621
+fused cost alpha=0.3 adapt=True,cftc_units,T2,0.8627347931873479,NaN,NaN,760,7.940087847999621
+fused cost alpha=0.3 adapt=True,cftc_units,T3,0.8475717761557178,NaN,NaN,760,7.940087847999621
+fused cost alpha=0.3 adapt=True,cftc_units,T4,0.6130702554744526,NaN,NaN,749,7.940087847999621
+fused cost alpha=0.3 adapt=True,cftc_units,T4p,0.5169936131386861,NaN,NaN,749,7.940087847999621
+fused cost alpha=0.3 adapt=True,cftc_units,T4b,0.7064168210044667,NaN,NaN,752,7.940087847999621
+fused cost alpha=0.5 adapt=True,nist,T0,0.9757801418439717,NaN,NaN,785,8.424301733999982
+fused cost alpha=0.5 adapt=True,nist,T1,0.9711347517730496,NaN,NaN,785,8.424301733999982
+fused cost alpha=0.5 adapt=True,nist,T2,0.9676063829787234,NaN,NaN,785,8.424301733999982
+fused cost alpha=0.5 adapt=True,nist,T3,0.975,NaN,NaN,785,8.424301733999982
+fused cost alpha=0.5 adapt=True,nist,T4,0.9198389879240944,NaN,NaN,779,8.424301733999982
+fused cost alpha=0.5 adapt=True,nist,T4p,0.8883074563925628,NaN,NaN,779,8.424301733999982
+fused cost alpha=0.5 adapt=True,nist,T4b,0.9256737588652483,NaN,NaN,780,8.424301733999982
+fused cost alpha=0.5 adapt=True,cftc_units,T0,0.930374695863747,NaN,NaN,760,8.424301733999982
+fused cost alpha=0.5 adapt=True,cftc_units,T1,0.9327980535279805,NaN,NaN,760,8.424301733999982
+fused cost alpha=0.5 adapt=True,cftc_units,T2,0.9207007299270072,NaN,NaN,760,8.424301733999982
+fused cost alpha=0.5 adapt=True,cftc_units,T3,0.9054209245742092,NaN,NaN,760,8.424301733999982
+fused cost alpha=0.5 adapt=True,cftc_units,T4,0.8118613138686132,NaN,NaN,749,8.424301733999982
+fused cost alpha=0.5 adapt=True,cftc_units,T4p,0.7340214416058394,NaN,NaN,749,8.424301733999982
+fused cost alpha=0.5 adapt=True,cftc_units,T4b,0.8268003050441225,NaN,NaN,752,8.424301733999982
+fused cost alpha=0.7 adapt=True,nist,T0,0.9754964539007093,NaN,NaN,785,9.50909607299991
+fused cost alpha=0.7 adapt=True,nist,T1,0.9713120567375887,NaN,NaN,785,9.50909607299991
+fused cost alpha=0.7 adapt=True,nist,T2,0.9677304964539007,NaN,NaN,785,9.50909607299991
+fused cost alpha=0.7 adapt=True,nist,T3,0.9751241134751774,NaN,NaN,785,9.50909607299991
+fused cost alpha=0.7 adapt=True,nist,T4,0.9202223500095841,NaN,NaN,779,9.50909607299991
+fused cost alpha=0.7 adapt=True,nist,T4p,0.888786658999425,NaN,NaN,779,9.50909607299991
+fused cost alpha=0.7 adapt=True,nist,T4b,0.926033096926714,NaN,NaN,780,9.50909607299991
+fused cost alpha=0.7 adapt=True,cftc_units,T0,0.9625304136253041,NaN,NaN,760,9.50909607299991
+fused cost alpha=0.7 adapt=True,cftc_units,T1,0.9628418491484185,NaN,NaN,760,9.50909607299991
+fused cost alpha=0.7 adapt=True,cftc_units,T2,0.9583260340632603,NaN,NaN,760,9.50909607299991
+fused cost alpha=0.7 adapt=True,cftc_units,T3,0.937712895377129,NaN,NaN,760,9.50909607299991
+fused cost alpha=0.7 adapt=True,cftc_units,T4,0.9178375912408759,NaN,NaN,749,9.50909607299991
+fused cost alpha=0.7 adapt=True,cftc_units,T4p,0.8664005474452555,NaN,NaN,749,9.50909607299991
+fused cost alpha=0.7 adapt=True,cftc_units,T4b,0.9135199912844536,NaN,NaN,752,9.50909607299991
+fused cost alpha=0.85 adapt=True,nist,T0,0.9753723404255319,NaN,NaN,785,9.618060776999755
+fused cost alpha=0.85 adapt=True,nist,T1,0.971436170212766,NaN,NaN,785,9.618060776999755
+fused cost alpha=0.85 adapt=True,nist,T2,0.9679255319148936,NaN,NaN,785,9.618060776999755
+fused cost alpha=0.85 adapt=True,nist,T3,0.974822695035461,NaN,NaN,785,9.618060776999755
+fused cost alpha=0.85 adapt=True,nist,T4,0.9205098715737013,NaN,NaN,779,9.618060776999755
+fused cost alpha=0.85 adapt=True,nist,T4p,0.8893233659191107,NaN,NaN,779,9.618060776999755
+fused cost alpha=0.85 adapt=True,nist,T4b,0.9262033096926714,NaN,NaN,780,9.618060776999755
+fused cost alpha=0.85 adapt=True,cftc_units,T0,0.9670462287104623,NaN,NaN,760,9.618060776999755
+fused cost alpha=0.85 adapt=True,cftc_units,T1,0.9669099756690998,NaN,NaN,760,9.618060776999755
+fused cost alpha=0.85 adapt=True,cftc_units,T2,0.9651581508515815,NaN,NaN,760,9.618060776999755
+fused cost alpha=0.85 adapt=True,cftc_units,T3,0.9450900243309003,NaN,NaN,760,9.618060776999755
+fused cost alpha=0.85 adapt=True,cftc_units,T4,0.9498859489051095,NaN,NaN,749,9.618060776999755
+fused cost alpha=0.85 adapt=True,cftc_units,T4p,0.9202896897810219,NaN,NaN,749,9.618060776999755
+fused cost alpha=0.85 adapt=True,cftc_units,T4b,0.9486218542324872,NaN,NaN,752,9.618060776999755
+fused cost alpha=1.0 adapt=True,nist,T0,0.9752482269503546,NaN,NaN,785,11.341251706000094
+fused cost alpha=1.0 adapt=True,nist,T1,0.9715425531914894,NaN,NaN,785,11.341251706000094
+fused cost alpha=1.0 adapt=True,nist,T2,0.9678191489361702,NaN,NaN,785,11.341251706000094
+fused cost alpha=1.0 adapt=True,nist,T3,0.9748936170212766,NaN,NaN,785,11.341251706000094
+fused cost alpha=1.0 adapt=True,nist,T4,0.9206057120950738,NaN,NaN,779,11.341251706000094
+fused cost alpha=1.0 adapt=True,nist,T4p,0.889342534023385,NaN,NaN,779,11.341251706000094
+fused cost alpha=1.0 adapt=True,nist,T4b,0.9261654846335697,NaN,NaN,780,11.341251706000094
+fused cost alpha=1.0 adapt=True,cftc_units,T0,0.9618491484184915,NaN,NaN,760,11.341251706000094
+fused cost alpha=1.0 adapt=True,cftc_units,T1,0.9615182481751825,NaN,NaN,760,11.341251706000094
+fused cost alpha=1.0 adapt=True,cftc_units,T2,0.9611678832116788,NaN,NaN,760,11.341251706000094
+fused cost alpha=1.0 adapt=True,cftc_units,T3,0.9482043795620438,NaN,NaN,760,11.341251706000094
+fused cost alpha=1.0 adapt=True,cftc_units,T4,0.9558622262773723,NaN,NaN,749,11.341251706000094
+fused cost alpha=1.0 adapt=True,cftc_units,T4p,0.9408188868613139,NaN,NaN,749,11.341251706000094
+fused cost alpha=1.0 adapt=True,cftc_units,T4b,0.9564876348186077,NaN,NaN,752,11.341251706000094
+fused cost alpha=0.3 adapt=False,nist,T0,0.9693617021276596,NaN,NaN,785,9.683225013999618
+fused cost alpha=0.3 adapt=False,nist,T1,0.9648758865248227,NaN,NaN,785,9.683225013999618
+fused cost alpha=0.3 adapt=False,nist,T2,0.9615425531914894,NaN,NaN,785,9.683225013999618
+fused cost alpha=0.3 adapt=False,nist,T3,0.963404255319149,NaN,NaN,785,9.683225013999618
+fused cost alpha=0.3 adapt=False,nist,T4,0.9156411730879817,NaN,NaN,779,9.683225013999618
+fused cost alpha=0.3 adapt=False,nist,T4p,0.8844546674333909,NaN,NaN,779,9.683225013999618
+fused cost alpha=0.3 adapt=False,nist,T4b,0.9182978723404255,NaN,NaN,780,9.683225013999618
+fused cost alpha=0.3 adapt=False,cftc_units,T0,0.8856058394160584,NaN,NaN,760,9.683225013999618
+fused cost alpha=0.3 adapt=False,cftc_units,T1,0.8865401459854014,NaN,NaN,760,9.683225013999618
+fused cost alpha=0.3 adapt=False,cftc_units,T2,0.8719805352798053,NaN,NaN,760,9.683225013999618
+fused cost alpha=0.3 adapt=False,cftc_units,T3,0.856029197080292,NaN,NaN,760,9.683225013999618
+fused cost alpha=0.3 adapt=False,cftc_units,T4,0.6381843065693431,NaN,NaN,749,9.683225013999618
+fused cost alpha=0.3 adapt=False,cftc_units,T4p,0.5430086678832117,NaN,NaN,749,9.683225013999618
+fused cost alpha=0.3 adapt=False,cftc_units,T4b,0.7183462250789846,NaN,NaN,752,9.683225013999618
+fused cost alpha=0.5 adapt=False,nist,T0,0.956613475177305,NaN,NaN,785,9.572148644000208
+fused cost alpha=0.5 adapt=False,nist,T1,0.9537056737588653,NaN,NaN,785,9.572148644000208
+fused cost alpha=0.5 adapt=False,nist,T2,0.9506382978723404,NaN,NaN,785,9.572148644000208
+fused cost alpha=0.5 adapt=False,nist,T3,0.9464361702127659,NaN,NaN,785,9.572148644000208
+fused cost alpha=0.5 adapt=False,nist,T4,0.9027410389112517,NaN,NaN,779,9.572148644000208
+fused cost alpha=0.5 adapt=False,nist,T4p,0.8699252443933295,NaN,NaN,779,9.572148644000208
+fused cost alpha=0.5 adapt=False,nist,T4b,0.9010874704491726,NaN,NaN,780,9.572148644000208
+fused cost alpha=0.5 adapt=False,cftc_units,T0,0.9390170316301704,NaN,NaN,760,9.572148644000208
+fused cost alpha=0.5 adapt=False,cftc_units,T1,0.9409051094890512,NaN,NaN,760,9.572148644000208
+fused cost alpha=0.5 adapt=False,cftc_units,T2,0.9312895377128954,NaN,NaN,760,9.572148644000208
+fused cost alpha=0.5 adapt=False,cftc_units,T3,0.9128175182481751,NaN,NaN,760,9.572148644000208
+fused cost alpha=0.5 adapt=False,cftc_units,T4,0.8383895985401459,NaN,NaN,749,9.572148644000208
+fused cost alpha=0.5 adapt=False,cftc_units,T4p,0.768521897810219,NaN,NaN,749,9.572148644000208
+fused cost alpha=0.5 adapt=False,cftc_units,T4b,0.8401786687002941,NaN,NaN,752,9.572148644000208
+fused cost alpha=0.7 adapt=False,nist,T0,0.9285106382978724,NaN,NaN,785,8.775848503999896
+fused cost alpha=0.7 adapt=False,nist,T1,0.9258333333333333,NaN,NaN,785,8.775848503999896
+fused cost alpha=0.7 adapt=False,nist,T2,0.9235460992907801,NaN,NaN,785,8.775848503999896
+fused cost alpha=0.7 adapt=False,nist,T3,0.9150354609929078,NaN,NaN,785,8.775848503999896
+fused cost alpha=0.7 adapt=False,nist,T4,0.8790875982365344,NaN,NaN,779,8.775848503999896
+fused cost alpha=0.7 adapt=False,nist,T4p,0.851849722062488,NaN,NaN,779,8.775848503999896
+fused cost alpha=0.7 adapt=False,nist,T4b,0.8768605200945626,NaN,NaN,780,8.775848503999896
+fused cost alpha=0.7 adapt=False,cftc_units,T0,0.9646131386861314,NaN,NaN,760,8.775848503999896
+fused cost alpha=0.7 adapt=False,cftc_units,T1,0.9653722627737227,NaN,NaN,760,8.775848503999896
+fused cost alpha=0.7 adapt=False,cftc_units,T2,0.9614403892944039,NaN,NaN,760,8.775848503999896
+fused cost alpha=0.7 adapt=False,cftc_units,T3,0.9404184914841849,NaN,NaN,760,8.775848503999896
+fused cost alpha=0.7 adapt=False,cftc_units,T4,0.9321167883211678,NaN,NaN,749,8.775848503999896
+fused cost alpha=0.7 adapt=False,cftc_units,T4p,0.8913321167883211,NaN,NaN,749,8.775848503999896
+fused cost alpha=0.7 adapt=False,cftc_units,T4b,0.9228456258851727,NaN,NaN,752,8.775848503999896
+fused cost alpha=0.85 adapt=False,nist,T0,0.8678368794326241,NaN,NaN,785,9.116387648
+fused cost alpha=0.85 adapt=False,nist,T1,0.86677304964539,NaN,NaN,785,9.116387648
+fused cost alpha=0.85 adapt=False,nist,T2,0.869290780141844,NaN,NaN,785,9.116387648
+fused cost alpha=0.85 adapt=False,nist,T3,0.894450354609929,NaN,NaN,785,9.116387648
+fused cost alpha=0.85 adapt=False,nist,T4,0.872110408280621,NaN,NaN,779,9.116387648
+fused cost alpha=0.85 adapt=False,nist,T4p,0.8443933294997125,NaN,NaN,779,9.116387648
+fused cost alpha=0.85 adapt=False,nist,T4b,0.8702789598108747,NaN,NaN,780,9.116387648
+fused cost alpha=0.85 adapt=False,cftc_units,T0,0.9652944038929441,NaN,NaN,760,9.116387648
+fused cost alpha=0.85 adapt=False,cftc_units,T1,0.9651970802919708,NaN,NaN,760,9.116387648
+fused cost alpha=0.85 adapt=False,cftc_units,T2,0.964301703163017,NaN,NaN,760,9.116387648
+fused cost alpha=0.85 adapt=False,cftc_units,T3,0.9465498783454988,NaN,NaN,760,9.116387648
+fused cost alpha=0.85 adapt=False,cftc_units,T4,0.954242700729927,NaN,NaN,749,9.116387648
+fused cost alpha=0.85 adapt=False,cftc_units,T4p,0.9315123175182481,NaN,NaN,749,9.116387648
+fused cost alpha=0.85 adapt=False,cftc_units,T4b,0.9523695391654864,NaN,NaN,752,9.116387648
+fused cost alpha=1.0 adapt=False,nist,T0,0.6005939716312056,NaN,NaN,785,8.851042501999927
+fused cost alpha=1.0 adapt=False,nist,T1,0.6005939716312056,NaN,NaN,785,8.851042501999927
+fused cost alpha=1.0 adapt=False,nist,T2,0.6005939716312056,NaN,NaN,785,8.851042501999927
+fused cost alpha=1.0 adapt=False,nist,T3,0.5617375886524822,NaN,NaN,785,8.851042501999927
+fused cost alpha=1.0 adapt=False,nist,T4,0.552204331991566,NaN,NaN,779,8.851042501999927
+fused cost alpha=1.0 adapt=False,nist,T4p,0.5434540923902627,NaN,NaN,779,8.851042501999927
+fused cost alpha=1.0 adapt=False,nist,T4b,0.5673853427895981,NaN,NaN,780,8.851042501999927
+fused cost alpha=1.0 adapt=False,cftc_units,T0,0.9404476885644769,NaN,NaN,760,8.851042501999927
+fused cost alpha=1.0 adapt=False,cftc_units,T1,0.9404476885644769,NaN,NaN,760,8.851042501999927
+fused cost alpha=1.0 adapt=False,cftc_units,T2,0.9404476885644769,NaN,NaN,760,8.851042501999927
+fused cost alpha=1.0 adapt=False,cftc_units,T3,0.9456739659367397,NaN,NaN,760,8.851042501999927
+fused cost alpha=1.0 adapt=False,cftc_units,T4,0.9541628649635037,NaN,NaN,749,8.851042501999927
+fused cost alpha=1.0 adapt=False,cftc_units,T4p,0.9447422445255474,NaN,NaN,749,8.851042501999927
+fused cost alpha=1.0 adapt=False,cftc_units,T4b,0.9542978537967098,NaN,NaN,752,8.851042501999927
+fused plan alpha=0.3 adapt=True,nist,T0,0.9917553191489362,NaN,NaN,785,14.693938609999805
+fused plan alpha=0.3 adapt=True,nist,T1,0.9932624113475177,NaN,NaN,785,14.693938609999805
+fused plan alpha=0.3 adapt=True,nist,T2,0.9918971631205674,NaN,NaN,785,14.693938609999805
+fused plan alpha=0.3 adapt=True,nist,T3,0.9914716312056737,NaN,NaN,785,14.693938609999805
+fused plan alpha=0.3 adapt=True,nist,T4,0.9332183247076864,NaN,NaN,779,14.693938609999805
+fused plan alpha=0.3 adapt=True,nist,T4p,0.8755990032585778,NaN,NaN,779,14.693938609999805
+fused plan alpha=0.3 adapt=True,nist,T4b,0.9364160756501182,NaN,NaN,780,14.693938609999805
+fused plan alpha=0.3 adapt=True,cftc_units,T0,0.9151922141119221,NaN,NaN,760,14.693938609999805
+fused plan alpha=0.3 adapt=True,cftc_units,T1,0.9184817518248175,NaN,NaN,760,14.693938609999805
+fused plan alpha=0.3 adapt=True,cftc_units,T2,0.9087493917274939,NaN,NaN,760,14.693938609999805
+fused plan alpha=0.3 adapt=True,cftc_units,T3,0.892,NaN,NaN,760,14.693938609999805
+fused plan alpha=0.3 adapt=True,cftc_units,T4,0.671646897810219,NaN,NaN,749,14.693938609999805
+fused plan alpha=0.3 adapt=True,cftc_units,T4p,0.639073905109489,NaN,NaN,749,14.693938609999805
+fused plan alpha=0.3 adapt=True,cftc_units,T4b,0.7457675128009588,NaN,NaN,752,14.693938609999805
+fused plan alpha=0.5 adapt=True,nist,T0,0.9905851063829787,NaN,NaN,785,14.664015226000174
+fused plan alpha=0.5 adapt=True,nist,T1,0.9916312056737588,NaN,NaN,785,14.664015226000174
+fused plan alpha=0.5 adapt=True,nist,T2,0.9910638297872341,NaN,NaN,785,14.664015226000174
+fused plan alpha=0.5 adapt=True,nist,T3,0.9899468085106383,NaN,NaN,785,14.664015226000174
+fused plan alpha=0.5 adapt=True,nist,T4,0.933946712670117,NaN,NaN,779,14.664015226000174
+fused plan alpha=0.5 adapt=True,nist,T4p,0.8788767490895151,NaN,NaN,779,14.664015226000174
+fused plan alpha=0.5 adapt=True,nist,T4b,0.9372860520094562,NaN,NaN,780,14.664015226000174
+fused plan alpha=0.5 adapt=True,cftc_units,T0,0.956603406326034,NaN,NaN,760,14.664015226000174
+fused plan alpha=0.5 adapt=True,cftc_units,T1,0.9591240875912409,NaN,NaN,760,14.664015226000174
+fused plan alpha=0.5 adapt=True,cftc_units,T2,0.9495085158150851,NaN,NaN,760,14.664015226000174
+fused plan alpha=0.5 adapt=True,cftc_units,T3,0.9289829683698296,NaN,NaN,760,14.664015226000174
+fused plan alpha=0.5 adapt=True,cftc_units,T4,0.8633781934306569,NaN,NaN,749,14.664015226000174
+fused plan alpha=0.5 adapt=True,cftc_units,T4p,0.823209397810219,NaN,NaN,749,14.664015226000174
+fused plan alpha=0.5 adapt=True,cftc_units,T4b,0.8705959254820786,NaN,NaN,752,14.664015226000174
+fused plan alpha=0.7 adapt=True,nist,T0,0.9898936170212767,NaN,NaN,785,16.092367297000237
+fused plan alpha=0.7 adapt=True,nist,T1,0.9906028368794326,NaN,NaN,785,16.092367297000237
+fused plan alpha=0.7 adapt=True,nist,T2,0.9899645390070922,NaN,NaN,785,16.092367297000237
+fused plan alpha=0.7 adapt=True,nist,T3,0.9893971631205674,NaN,NaN,785,16.092367297000237
+fused plan alpha=0.7 adapt=True,nist,T4,0.9345984282154495,NaN,NaN,779,16.092367297000237
+fused plan alpha=0.7 adapt=True,nist,T4p,0.8812535940195515,NaN,NaN,779,16.092367297000237
+fused plan alpha=0.7 adapt=True,nist,T4b,0.9382316784869976,NaN,NaN,780,16.092367297000237
+fused plan alpha=0.7 adapt=True,cftc_units,T0,0.9744428223844283,NaN,NaN,760,16.092367297000237
+fused plan alpha=0.7 adapt=True,cftc_units,T1,0.9744817518248176,NaN,NaN,760,16.092367297000237
+fused plan alpha=0.7 adapt=True,cftc_units,T2,0.9735085158150851,NaN,NaN,760,16.092367297000237
+fused plan alpha=0.7 adapt=True,cftc_units,T3,0.9367201946472019,NaN,NaN,760,16.092367297000237
+fused plan alpha=0.7 adapt=True,cftc_units,T4,0.936382299270073,NaN,NaN,749,16.092367297000237
+fused plan alpha=0.7 adapt=True,cftc_units,T4p,0.9180656934306569,NaN,NaN,749,16.092367297000237
+fused plan alpha=0.7 adapt=True,cftc_units,T4b,0.9378254711842249,NaN,NaN,752,16.092367297000237
+fused plan alpha=0.85 adapt=True,nist,T0,0.9893971631205674,NaN,NaN,785,15.761534747000042
+fused plan alpha=0.85 adapt=True,nist,T1,0.9898581560283688,NaN,NaN,785,15.761534747000042
+fused plan alpha=0.85 adapt=True,nist,T2,0.9887234042553191,NaN,NaN,785,15.761534747000042
+fused plan alpha=0.85 adapt=True,nist,T3,0.9890780141843971,NaN,NaN,785,15.761534747000042
+fused plan alpha=0.85 adapt=True,nist,T4,0.9353076480736056,NaN,NaN,779,15.761534747000042
+fused plan alpha=0.85 adapt=True,nist,T4p,0.8827870423615104,NaN,NaN,779,15.761534747000042
+fused plan alpha=0.85 adapt=True,nist,T4b,0.9388936170212766,NaN,NaN,780,15.761534747000042
+fused plan alpha=0.85 adapt=True,cftc_units,T0,0.9749683698296837,NaN,NaN,760,15.761534747000042
+fused plan alpha=0.85 adapt=True,cftc_units,T1,0.9752603406326034,NaN,NaN,760,15.761534747000042
+fused plan alpha=0.85 adapt=True,cftc_units,T2,0.9746374695863746,NaN,NaN,760,15.761534747000042
+fused plan alpha=0.85 adapt=True,cftc_units,T3,0.9388418491484185,NaN,NaN,760,15.761534747000042
+fused plan alpha=0.85 adapt=True,cftc_units,T4,0.9601733576642336,NaN,NaN,749,15.761534747000042
+fused plan alpha=0.85 adapt=True,cftc_units,T4p,0.9465328467153284,NaN,NaN,749,15.761534747000042
+fused plan alpha=0.85 adapt=True,cftc_units,T4b,0.9436539928096742,NaN,NaN,752,15.761534747000042
+fused plan alpha=1.0 adapt=True,nist,T0,0.9889539007092198,NaN,NaN,785,16.034801123000307
+fused plan alpha=1.0 adapt=True,nist,T1,0.9893262411347518,NaN,NaN,785,16.034801123000307
+fused plan alpha=1.0 adapt=True,nist,T2,0.9878191489361702,NaN,NaN,785,16.034801123000307
+fused plan alpha=1.0 adapt=True,nist,T3,0.9889184397163121,NaN,NaN,785,16.034801123000307
+fused plan alpha=1.0 adapt=True,nist,T4,0.9357868506804677,NaN,NaN,779,16.034801123000307
+fused plan alpha=1.0 adapt=True,nist,T4p,0.8843204907034694,NaN,NaN,779,16.034801123000307
+fused plan alpha=1.0 adapt=True,nist,T4b,0.9395366430260047,NaN,NaN,780,16.034801123000307
+fused plan alpha=1.0 adapt=True,cftc_units,T0,0.9734890510948905,NaN,NaN,760,16.034801123000307
+fused plan alpha=1.0 adapt=True,cftc_units,T1,0.9733722627737226,NaN,NaN,760,16.034801123000307
+fused plan alpha=1.0 adapt=True,cftc_units,T2,0.9731776155717762,NaN,NaN,760,16.034801123000307
+fused plan alpha=1.0 adapt=True,cftc_units,T3,0.9435328467153284,NaN,NaN,760,16.034801123000307
+fused plan alpha=1.0 adapt=True,cftc_units,T4,0.9638914233576642,NaN,NaN,749,16.034801123000307
+fused plan alpha=1.0 adapt=True,cftc_units,T4p,0.9588503649635036,NaN,NaN,749,16.034801123000307
+fused plan alpha=1.0 adapt=True,cftc_units,T4b,0.9394596361259396,NaN,NaN,752,16.034801123000307
+fused plan alpha=0.3 adapt=False,nist,T0,0.9719858156028369,NaN,NaN,785,13.669567344999905
+fused plan alpha=0.3 adapt=False,nist,T1,0.9713475177304964,NaN,NaN,785,13.669567344999905
+fused plan alpha=0.3 adapt=False,nist,T2,0.9636879432624114,NaN,NaN,785,13.669567344999905
+fused plan alpha=0.3 adapt=False,nist,T3,0.9728900709219858,NaN,NaN,785,13.669567344999905
+fused plan alpha=0.3 adapt=False,nist,T4,0.9212765957446809,NaN,NaN,779,13.669567344999905
+fused plan alpha=0.3 adapt=False,nist,T4p,0.877458309373203,NaN,NaN,779,13.669567344999905
+fused plan alpha=0.3 adapt=False,nist,T4b,0.9303073286052009,NaN,NaN,780,13.669567344999905
+fused plan alpha=0.3 adapt=False,cftc_units,T0,0.9224914841849149,NaN,NaN,760,13.669567344999905
+fused plan alpha=0.3 adapt=False,cftc_units,T1,0.9257031630170316,NaN,NaN,760,13.669567344999905
+fused plan alpha=0.3 adapt=False,cftc_units,T2,0.9165158150851581,NaN,NaN,760,13.669567344999905
+fused plan alpha=0.3 adapt=False,cftc_units,T3,0.8959026763990268,NaN,NaN,760,13.669567344999905
+fused plan alpha=0.3 adapt=False,cftc_units,T4,0.6952212591240876,NaN,NaN,749,13.669567344999905
+fused plan alpha=0.3 adapt=False,cftc_units,T4p,0.6599908759124088,NaN,NaN,749,13.669567344999905
+fused plan alpha=0.3 adapt=False,cftc_units,T4b,0.7574899226495261,NaN,NaN,752,13.669567344999905
+fused plan alpha=0.5 adapt=False,nist,T0,0.9497429078014185,NaN,NaN,785,13.468867159000183
+fused plan alpha=0.5 adapt=False,nist,T1,0.9490868794326242,NaN,NaN,785,13.468867159000183
+fused plan alpha=0.5 adapt=False,nist,T2,0.9421010638297872,NaN,NaN,785,13.468867159000183
+fused plan alpha=0.5 adapt=False,nist,T3,0.9482801418439716,NaN,NaN,785,13.468867159000183
+fused plan alpha=0.5 adapt=False,nist,T4,0.8949587885758099,NaN,NaN,779,13.468867159000183
+fused plan alpha=0.5 adapt=False,nist,T4p,0.862507188039103,NaN,NaN,779,13.468867159000183
+fused plan alpha=0.5 adapt=False,nist,T4b,0.8990070921985815,NaN,NaN,780,13.468867159000183
+fused plan alpha=0.5 adapt=False,cftc_units,T0,0.9609537712895377,NaN,NaN,760,13.468867159000183
+fused plan alpha=0.5 adapt=False,cftc_units,T1,0.9631046228710463,NaN,NaN,760,13.468867159000183
+fused plan alpha=0.5 adapt=False,cftc_units,T2,0.9533625304136253,NaN,NaN,760,13.468867159000183
+fused plan alpha=0.5 adapt=False,cftc_units,T3,0.9340340632603407,NaN,NaN,760,13.468867159000183
+fused plan alpha=0.5 adapt=False,cftc_units,T4,0.887271897810219,NaN,NaN,749,13.468867159000183
+fused plan alpha=0.5 adapt=False,cftc_units,T4p,0.8475821167883212,NaN,NaN,749,13.468867159000183
+fused plan alpha=0.5 adapt=False,cftc_units,T4b,0.8776882013291208,NaN,NaN,752,13.468867159000183
+fused plan alpha=0.7 adapt=False,nist,T0,0.8854964539007092,NaN,NaN,785,13.952350868999929
+fused plan alpha=0.7 adapt=False,nist,T1,0.8843262411347518,NaN,NaN,785,13.952350868999929
+fused plan alpha=0.7 adapt=False,nist,T2,0.8868085106382979,NaN,NaN,785,13.952350868999929
+fused plan alpha=0.7 adapt=False,nist,T3,0.8827659574468085,NaN,NaN,785,13.952350868999929
+fused plan alpha=0.7 adapt=False,nist,T4,0.8359401955146636,NaN,NaN,779,13.952350868999929
+fused plan alpha=0.7 adapt=False,nist,T4p,0.809833237492812,NaN,NaN,779,13.952350868999929
+fused plan alpha=0.7 adapt=False,nist,T4b,0.8396406619385343,NaN,NaN,780,13.952350868999929
+fused plan alpha=0.7 adapt=False,cftc_units,T0,0.9747347931873479,NaN,NaN,760,13.952350868999929
+fused plan alpha=0.7 adapt=False,cftc_units,T1,0.9747931873479319,NaN,NaN,760,13.952350868999929
+fused plan alpha=0.7 adapt=False,cftc_units,T2,0.9744233576642336,NaN,NaN,760,13.952350868999929
+fused plan alpha=0.7 adapt=False,cftc_units,T3,0.9378880778588807,NaN,NaN,760,13.952350868999929
+fused plan alpha=0.7 adapt=False,cftc_units,T4,0.9418339416058394,NaN,NaN,749,13.952350868999929
+fused plan alpha=0.7 adapt=False,cftc_units,T4p,0.9257983576642336,NaN,NaN,749,13.952350868999929
+fused plan alpha=0.7 adapt=False,cftc_units,T4b,0.9350909685150888,NaN,NaN,752,13.952350868999929
+fused plan alpha=0.85 adapt=False,nist,T0,0.7475177304964539,NaN,NaN,785,14.170633089000148
+fused plan alpha=0.85 adapt=False,nist,T1,0.7530141843971632,NaN,NaN,785,14.170633089000148
+fused plan alpha=0.85 adapt=False,nist,T2,0.7588652482269503,NaN,NaN,785,14.170633089000148
+fused plan alpha=0.85 adapt=False,nist,T3,0.7492730496453901,NaN,NaN,785,14.170633089000148
+fused plan alpha=0.85 adapt=False,nist,T4,0.7358443549932911,NaN,NaN,779,14.170633089000148
+fused plan alpha=0.85 adapt=False,nist,T4p,0.7284071305347901,NaN,NaN,779,14.170633089000148
+fused plan alpha=0.85 adapt=False,nist,T4b,0.7372860520094563,NaN,NaN,780,14.170633089000148
+fused plan alpha=0.85 adapt=False,cftc_units,T0,0.9745985401459853,NaN,NaN,760,14.170633089000148
+fused plan alpha=0.85 adapt=False,cftc_units,T1,0.9745790754257908,NaN,NaN,760,14.170633089000148
+fused plan alpha=0.85 adapt=False,cftc_units,T2,0.9740340632603406,NaN,NaN,760,14.170633089000148
+fused plan alpha=0.85 adapt=False,cftc_units,T3,0.9442919708029197,NaN,NaN,760,14.170633089000148
+fused plan alpha=0.85 adapt=False,cftc_units,T4,0.9625456204379562,NaN,NaN,749,14.170633089000148
+fused plan alpha=0.85 adapt=False,cftc_units,T4p,0.9563184306569343,NaN,NaN,749,14.170633089000148
+fused plan alpha=0.85 adapt=False,cftc_units,T4b,0.9378908377818934,NaN,NaN,752,14.170633089000148
+fused plan alpha=1.0 adapt=False,nist,T0,0.556959219858156,NaN,NaN,785,13.465013960000306
+fused plan alpha=1.0 adapt=False,nist,T1,0.556959219858156,NaN,NaN,785,13.465013960000306
+fused plan alpha=1.0 adapt=False,nist,T2,0.556959219858156,NaN,NaN,785,13.465013960000306
+fused plan alpha=1.0 adapt=False,nist,T3,0.5548847517730496,NaN,NaN,785,13.465013960000306
+fused plan alpha=1.0 adapt=False,nist,T4,0.5914414414414414,NaN,NaN,779,13.465013960000306
+fused plan alpha=1.0 adapt=False,nist,T4p,0.603066896683918,NaN,NaN,779,13.465013960000306
+fused plan alpha=1.0 adapt=False,nist,T4b,0.5893427895981087,NaN,NaN,780,13.465013960000306
+fused plan alpha=1.0 adapt=False,cftc_units,T0,0.9545693430656934,NaN,NaN,760,13.465013960000306
+fused plan alpha=1.0 adapt=False,cftc_units,T1,0.9545693430656934,NaN,NaN,760,13.465013960000306
+fused plan alpha=1.0 adapt=False,cftc_units,T2,0.9545693430656934,NaN,NaN,760,13.465013960000306
+fused plan alpha=1.0 adapt=False,cftc_units,T3,0.9424817518248175,NaN,NaN,760,13.465013960000306
+fused plan alpha=1.0 adapt=False,cftc_units,T4,0.9650205291970803,NaN,NaN,749,13.465013960000306
+fused plan alpha=1.0 adapt=False,cftc_units,T4p,0.9596487226277373,NaN,NaN,749,13.465013960000306
+fused plan alpha=1.0 adapt=False,cftc_units,T4b,0.9396884192177797,NaN,NaN,752,13.465013960000306
