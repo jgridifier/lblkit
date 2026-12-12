@@ -1,0 +1,382 @@
+component,check,metric,method,dataset_root,tier,variant,value,lo,hi,passed,base,delta
+conflict,flag planted contradictions,balanced_acc,keyword_regex,cfpb_1005_pairs,T1,"explicit flips, OCR-noised copy",0.8585983328187712,0.7908189255943193,0.9259146341463415,false,0.9081632653061225,-0.049564932487351276
+conflict,flag planted contradictions,balanced_acc,keyword_regex,cfpb_1005_pairs,T2,"explicit flips, paraphrased copy",0.8927062799211489,0.8361025063362433,0.9473387778090678,false,0.9081632653061225,-0.015456985384973532
+conflict,flag planted contradictions,balanced_acc,keyword_regex,cfpb_1005_pairs,T4,flips in other words + traps that keep meaning,0.825,0.74375,0.89375,false,0.9081632653061225,-0.0831632653061225
+conflict,flag planted contradictions,balanced_acc,keyword_regex,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.6255016980549553,0.545075640629824,0.7045500154368632,false,,
+conflict,flag planted contradictions,balanced_acc,lblkit_natlog,cfpb_1005_pairs,T1,"explicit flips, OCR-noised copy",0.9634146341463414,0.9146341463414633,1.0,true,0.9081632653061225,0.05525136884021897
+conflict,flag planted contradictions,balanced_acc,lblkit_natlog,cfpb_1005_pairs,T2,"explicit flips, paraphrased copy",0.9150943396226415,0.8679245283018868,0.9622641509433962,false,0.9081632653061225,0.00693107431651907
+conflict,flag planted contradictions,balanced_acc,lblkit_natlog,cfpb_1005_pairs,T4,flips in other words + traps that keep meaning,0.8125,0.7375,0.8875,false,0.9081632653061225,-0.09566326530612246
+conflict,flag planted contradictions,balanced_acc,lblkit_natlog,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.8292682926829269,0.7560975609756098,0.9024390243902439,false,,
+conflict,flag planted contradictions,balanced_acc,lblkit_redline,cfpb_1005_pairs,T1,"explicit flips, OCR-noised copy",0.9746835443037974,0.9493670886075949,0.9936708860759493,true,1.0,-0.025316455696202556
+conflict,flag planted contradictions,balanced_acc,lblkit_redline,cfpb_1005_pairs,T2,"explicit flips, paraphrased copy",0.9626865671641791,0.9328358208955224,0.9925373134328358,true,1.0,-0.03731343283582089
+conflict,flag planted contradictions,balanced_acc,lblkit_redline,cfpb_1005_pairs,T4,flips in other words + traps that keep meaning,0.94375,0.9,0.98125,true,1.0,-0.05625000000000002
+conflict,flag planted contradictions,balanced_acc,lblkit_redline,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.9683544303797469,0.9430379746835443,0.9936708860759493,true,,
+conflict,flag planted contradictions,false_alarm,keyword_regex,cfpb_1005_pairs,T1,"explicit flips, OCR-noised copy",0.06329113924050633,0.012658227848101266,0.12658227848101267,false,0.0,0.06329113924050633
+conflict,flag planted contradictions,false_alarm,keyword_regex,cfpb_1005_pairs,T2,"explicit flips, paraphrased copy",0.04477611940298507,0.0,0.08955223880597014,false,0.0,0.04477611940298507
+conflict,flag planted contradictions,false_alarm,keyword_regex,cfpb_1005_pairs,T4,flips in other words + traps that keep meaning,0.05,0.0125,0.1,false,0.0,0.05
+conflict,flag planted contradictions,false_alarm,keyword_regex,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.13924050632911392,0.0759493670886076,0.21518987341772153,false,,
+conflict,flag planted contradictions,false_alarm,lblkit_natlog,cfpb_1005_pairs,T1,"explicit flips, OCR-noised copy",0.0,0.0,0.0,true,0.0,0.0
+conflict,flag planted contradictions,false_alarm,lblkit_natlog,cfpb_1005_pairs,T2,"explicit flips, paraphrased copy",0.0,0.0,0.0,true,0.0,0.0
+conflict,flag planted contradictions,false_alarm,lblkit_natlog,cfpb_1005_pairs,T4,flips in other words + traps that keep meaning,0.0,0.0,0.0,true,0.0,0.0
+conflict,flag planted contradictions,false_alarm,lblkit_natlog,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.0,0.0,0.0,true,,
+conflict,flag planted contradictions,false_alarm,lblkit_redline,cfpb_1005_pairs,T1,"explicit flips, OCR-noised copy",0.05063291139240506,0.012658227848101266,0.10126582278481013,false,0.0,0.05063291139240506
+conflict,flag planted contradictions,false_alarm,lblkit_redline,cfpb_1005_pairs,T2,"explicit flips, paraphrased copy",0.07462686567164178,0.014925373134328358,0.13432835820895522,false,0.0,0.07462686567164178
+conflict,flag planted contradictions,false_alarm,lblkit_redline,cfpb_1005_pairs,T4,flips in other words + traps that keep meaning,0.0625,0.0125,0.125,false,0.0,0.0625
+conflict,flag planted contradictions,false_alarm,lblkit_redline,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.06329113924050633,0.012658227848101266,0.12658227848101267,false,,
+conflict,flag planted contradictions,recall,keyword_regex,cfpb_1005_pairs,T1,"explicit flips, OCR-noised copy",0.7804878048780488,0.6585365853658537,0.8780487804878049,,0.8163265306122449,-0.03583872573419611
+conflict,flag planted contradictions,recall,keyword_regex,cfpb_1005_pairs,T2,"explicit flips, paraphrased copy",0.8301886792452831,0.7169811320754716,0.9245283018867925,,0.8163265306122449,0.01386214863303814
+conflict,flag planted contradictions,recall,keyword_regex,cfpb_1005_pairs,T4,flips in other words + traps that keep meaning,0.7,0.525,0.85,,0.8163265306122449,-0.11632653061224496
+conflict,flag planted contradictions,recall,keyword_regex,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.3902439024390244,0.24390243902439024,0.5365853658536586,,,
+conflict,flag planted contradictions,recall,lblkit_natlog,cfpb_1005_pairs,T1,"explicit flips, OCR-noised copy",0.926829268292683,0.8292682926829268,1.0,,0.8163265306122449,0.11050273768043806
+conflict,flag planted contradictions,recall,lblkit_natlog,cfpb_1005_pairs,T2,"explicit flips, paraphrased copy",0.8301886792452831,0.7358490566037735,0.9245283018867925,,0.8163265306122449,0.01386214863303814
+conflict,flag planted contradictions,recall,lblkit_natlog,cfpb_1005_pairs,T4,flips in other words + traps that keep meaning,0.625,0.45,0.775,,0.8163265306122449,-0.19132653061224492
+conflict,flag planted contradictions,recall,lblkit_natlog,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.6585365853658537,0.5121951219512195,0.8048780487804879,,,
+conflict,flag planted contradictions,recall,lblkit_redline,cfpb_1005_pairs,T1,"explicit flips, OCR-noised copy",1.0,1.0,1.0,,1.0,0.0
+conflict,flag planted contradictions,recall,lblkit_redline,cfpb_1005_pairs,T2,"explicit flips, paraphrased copy",1.0,1.0,1.0,,1.0,0.0
+conflict,flag planted contradictions,recall,lblkit_redline,cfpb_1005_pairs,T4,flips in other words + traps that keep meaning,0.95,0.875,1.0,,1.0,-0.050000000000000044
+conflict,flag planted contradictions,recall,lblkit_redline,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),1.0,1.0,1.0,,,
+direction,label narrower / broader / equivalent,accuracy,lblkit_natlog,cfpb_1005_pairs,T2,"explicit edits, paraphrased copy",0.7010309278350515,0.6082474226804123,0.7938144329896907,false,0.7010309278350515,0.0
+direction,label narrower / broader / equivalent,accuracy,lblkit_natlog,cfpb_1005_pairs,T4,"edits in other words (item dropped, condition dropped, 'permitted but not required')",0.46511627906976744,0.36046511627906974,0.5813953488372093,false,0.7010309278350515,-0.23591464876528406
+direction,label narrower / broader / equivalent,accuracy,lblkit_natlog,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.5476190476190477,0.4523809523809524,0.6431547619047617,false,,
+direction,label narrower / broader / equivalent,accuracy,length_ratio,cfpb_1005_pairs,T2,"explicit edits, paraphrased copy",0.4329896907216495,0.32989690721649484,0.5360824742268041,false,0.41237113402061853,0.020618556701030966
+direction,label narrower / broader / equivalent,accuracy,length_ratio,cfpb_1005_pairs,T4,"edits in other words (item dropped, condition dropped, 'permitted but not required')",0.4883720930232558,0.38372093023255816,0.6046511627906976,false,0.41237113402061853,0.07600095900263726
+direction,label narrower / broader / equivalent,accuracy,length_ratio,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.4880952380952381,0.39285714285714285,0.5952380952380952,false,,
+direction,label narrower / broader / equivalent,recall:broader,lblkit_natlog,cfpb_1005_pairs,T2,"explicit edits, paraphrased copy",0.0,0.0,0.0,,0.0,0.0
+direction,label narrower / broader / equivalent,recall:broader,lblkit_natlog,cfpb_1005_pairs,T4,"edits in other words (item dropped, condition dropped, 'permitted but not required')",0.0,0.0,0.0,,0.0,0.0
+direction,label narrower / broader / equivalent,recall:broader,lblkit_natlog,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.0,0.0,0.0,,,
+direction,label narrower / broader / equivalent,recall:broader,length_ratio,cfpb_1005_pairs,T2,"explicit edits, paraphrased copy",0.11764705882352941,0.0,0.29411764705882354,,0.0,0.11764705882352941
+direction,label narrower / broader / equivalent,recall:broader,length_ratio,cfpb_1005_pairs,T4,"edits in other words (item dropped, condition dropped, 'permitted but not required')",0.11764705882352941,0.0,0.29411764705882354,,0.0,0.11764705882352941
+direction,label narrower / broader / equivalent,recall:broader,length_ratio,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.09090909090909091,0.0,0.2727272727272727,,,
+direction,label narrower / broader / equivalent,recall:equivalent,lblkit_natlog,cfpb_1005_pairs,T2,"explicit edits, paraphrased copy",1.0,1.0,1.0,,1.0,0.0
+direction,label narrower / broader / equivalent,recall:equivalent,lblkit_natlog,cfpb_1005_pairs,T4,"edits in other words (item dropped, condition dropped, 'permitted but not required')",1.0,1.0,1.0,,1.0,0.0
+direction,label narrower / broader / equivalent,recall:equivalent,lblkit_natlog,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),1.0,1.0,1.0,,,
+direction,label narrower / broader / equivalent,recall:equivalent,length_ratio,cfpb_1005_pairs,T2,"explicit edits, paraphrased copy",1.0,1.0,1.0,,1.0,0.0
+direction,label narrower / broader / equivalent,recall:equivalent,length_ratio,cfpb_1005_pairs,T4,"edits in other words (item dropped, condition dropped, 'permitted but not required')",1.0,1.0,1.0,,1.0,0.0
+direction,label narrower / broader / equivalent,recall:equivalent,length_ratio,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),1.0,1.0,1.0,,,
+direction,label narrower / broader / equivalent,recall:narrower,lblkit_natlog,cfpb_1005_pairs,T2,"explicit edits, paraphrased copy",0.7,0.575,0.825,,0.7,0.0
+direction,label narrower / broader / equivalent,recall:narrower,lblkit_natlog,cfpb_1005_pairs,T4,"edits in other words (item dropped, condition dropped, 'permitted but not required')",0.0,0.0,0.0,,0.7,-0.7
+direction,label narrower / broader / equivalent,recall:narrower,lblkit_natlog,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.18181818181818182,0.06060606060606061,0.3333333333333333,,,
+direction,label narrower / broader / equivalent,recall:narrower,length_ratio,cfpb_1005_pairs,T2,"explicit edits, paraphrased copy",0.0,0.0,0.0,,0.0,0.0
+direction,label narrower / broader / equivalent,recall:narrower,length_ratio,cfpb_1005_pairs,T4,"edits in other words (item dropped, condition dropped, 'permitted but not required')",0.0,0.0,0.0,,0.0,0.0
+direction,label narrower / broader / equivalent,recall:narrower,length_ratio,cfpb_1002_pairs,T5,T4 cases on a regulation never used in development (cfpb_1002_pairs),0.0,0.0,0.0,,,
+recovery,"no change, disturbed copy",false_alarms_per_10k_words,difflib_sentences,invented,T1,"OCR noise, wraps, page headers",1408.5739282589675,1312.3359580052493,1548.556430446194,false,0.0,1408.5739282589675
+recovery,"no change, disturbed copy",false_alarms_per_10k_words,difflib_sentences,invented,T2,sentences reworded,314.9606299212598,314.9606299212598,314.9606299212598,false,0.0,314.9606299212598
+recovery,"no change, disturbed copy",false_alarms_per_10k_words,difflib_sentences,invented,T3,"sections shuffled, numbered, one split",1076.1154855643044,971.1286089238844,1181.1023622047244,false,0.0,1076.1154855643044
+recovery,"no change, disturbed copy",false_alarms_per_10k_words,difflib_sentences,invented,T4,figures restated with the same value,157.4803149606299,157.4803149606299,157.4803149606299,false,0.0,157.4803149606299
+recovery,"no change, disturbed copy",false_alarms_per_10k_words,lblkit_recovery,invented,T1,"OCR noise, wraps, page headers",61.24234470691163,0.0,131.2335958005249,false,0.0,61.24234470691163
+recovery,"no change, disturbed copy",false_alarms_per_10k_words,lblkit_recovery,invented,T2,sentences reworded,314.9606299212598,314.9606299212598,314.9606299212598,false,0.0,314.9606299212598
+recovery,"no change, disturbed copy",false_alarms_per_10k_words,lblkit_recovery,invented,T3,"sections shuffled, numbered, one split",0.0,0.0,0.0,true,0.0,0.0
+recovery,"no change, disturbed copy",false_alarms_per_10k_words,lblkit_recovery,invented,T4,figures restated with the same value,157.4803149606299,157.4803149606299,157.4803149606299,false,0.0,157.4803149606299
+recovery,find labelled changes,recall,lblkit_recovery,invented,T1,"OCR noise, wraps, page headers",1.0,1.0,1.0,true,1.0,0.0
+recovery,find labelled changes,recall,lblkit_recovery,invented,T2,sentences reworded,1.0,1.0,1.0,true,1.0,0.0
+recovery,find labelled changes,recall,lblkit_recovery,invented,T3,"sections shuffled, numbered, one split",1.0,1.0,1.0,true,1.0,0.0
+recovery,find labelled changes,recall,lblkit_recovery,invented,T4,figures restated with the same value,1.0,1.0,1.0,true,1.0,0.0
+redline,find planted edits,kind_acc,difflib_paragraphs,cfpb_1005,T1,"planted edits, new version OCR-noised",0.0,0.0,0.0,false,0.0,0.0
+redline,find planted edits,kind_acc,difflib_paragraphs,cfpb_1005,T2,planted edits + 30% of other paragraphs reworded,0.0,0.0,0.0,false,0.0,0.0
+redline,find planted edits,kind_acc,difflib_paragraphs,cfpb_1005,T3,planted edits + split/merged/moved paragraphs,0.0,0.0,0.0,false,0.0,0.0
+redline,find planted edits,kind_acc,difflib_paragraphs,cfpb_1005,T4,edits in other words + meaning-keeping traps,0.0,0.0,0.0,false,0.0,0.0
+redline,find planted edits,kind_acc,difflib_paragraphs,cfpb_1002,T5,planted edits on Reg B (held out),0.0,0.0,0.0,false,,
+redline,find planted edits,kind_acc,lblkit_redline,cfpb_1005,T1,"planted edits, new version OCR-noised",0.9647435897435898,0.9454326923076923,0.9839743589743589,true,1.0,-0.03525641025641024
+redline,find planted edits,kind_acc,lblkit_redline,cfpb_1005,T2,planted edits + 30% of other paragraphs reworded,1.0,1.0,1.0,true,1.0,0.0
+redline,find planted edits,kind_acc,lblkit_redline,cfpb_1005,T3,planted edits + split/merged/moved paragraphs,0.9967948717948718,0.9903846153846154,1.0,true,1.0,-0.0032051282051281937
+redline,find planted edits,kind_acc,lblkit_redline,cfpb_1005,T4,edits in other words + meaning-keeping traps,0.7777777777777778,0.7267361111111111,0.8287037037037037,false,1.0,-0.2222222222222222
+redline,find planted edits,kind_acc,lblkit_redline,cfpb_1002,T5,planted edits on Reg B (held out),0.99609375,0.98828125,1.0,true,,
+redline,find planted edits,overstated,difflib_paragraphs,cfpb_1005,T1,"planted edits, new version OCR-noised",1.0,1.0,1.0,,1.0,0.0
+redline,find planted edits,overstated,difflib_paragraphs,cfpb_1005,T2,planted edits + 30% of other paragraphs reworded,1.0,1.0,1.0,,1.0,0.0
+redline,find planted edits,overstated,difflib_paragraphs,cfpb_1005,T3,planted edits + split/merged/moved paragraphs,1.0,1.0,1.0,,1.0,0.0
+redline,find planted edits,overstated,difflib_paragraphs,cfpb_1005,T4,edits in other words + meaning-keeping traps,1.0,1.0,1.0,,1.0,0.0
+redline,find planted edits,overstated,difflib_paragraphs,cfpb_1002,T5,planted edits on Reg B (held out),1.0,1.0,1.0,,,
+redline,find planted edits,overstated,lblkit_redline,cfpb_1005,T1,"planted edits, new version OCR-noised",0.06944444444444445,0.013888888888888888,0.125,,0.0,0.06944444444444445
+redline,find planted edits,overstated,lblkit_redline,cfpb_1005,T2,planted edits + 30% of other paragraphs reworded,0.0,0.0,0.0,,0.0,0.0
+redline,find planted edits,overstated,lblkit_redline,cfpb_1005,T3,planted edits + split/merged/moved paragraphs,0.0,0.0,0.0,,0.0,0.0
+redline,find planted edits,overstated,lblkit_redline,cfpb_1005,T4,edits in other words + meaning-keeping traps,0.0,0.0,0.0,,0.0,0.0
+redline,find planted edits,overstated,lblkit_redline,cfpb_1002,T5,planted edits on Reg B (held out),0.0,0.0,0.0,,,
+redline,find planted edits,recall,difflib_paragraphs,cfpb_1005,T1,"planted edits, new version OCR-noised",1.0,1.0,1.0,true,1.0,0.0
+redline,find planted edits,recall,difflib_paragraphs,cfpb_1005,T2,planted edits + 30% of other paragraphs reworded,1.0,1.0,1.0,true,1.0,0.0
+redline,find planted edits,recall,difflib_paragraphs,cfpb_1005,T3,planted edits + split/merged/moved paragraphs,1.0,1.0,1.0,true,1.0,0.0
+redline,find planted edits,recall,difflib_paragraphs,cfpb_1005,T4,edits in other words + meaning-keeping traps,1.0,1.0,1.0,true,1.0,0.0
+redline,find planted edits,recall,difflib_paragraphs,cfpb_1002,T5,planted edits on Reg B (held out),1.0,1.0,1.0,true,,
+redline,find planted edits,recall,lblkit_redline,cfpb_1005,T1,"planted edits, new version OCR-noised",0.9708333333333333,0.95,0.9916666666666667,true,0.975,-0.004166666666666652
+redline,find planted edits,recall,lblkit_redline,cfpb_1005,T2,planted edits + 30% of other paragraphs reworded,0.975,0.9541666666666667,0.9916666666666667,true,0.975,0.0
+redline,find planted edits,recall,lblkit_redline,cfpb_1005,T3,planted edits + split/merged/moved paragraphs,0.975,0.9541666666666667,0.9916666666666667,true,0.975,0.0
+redline,find planted edits,recall,lblkit_redline,cfpb_1005,T4,edits in other words + meaning-keeping traps,0.8472222222222222,0.7847222222222222,0.9097222222222222,false,0.975,-0.12777777777777777
+redline,find planted edits,recall,lblkit_redline,cfpb_1002,T5,planted edits on Reg B (held out),1.0,1.0,1.0,true,,
+redline,find planted edits,spurious_per_100,difflib_paragraphs,cfpb_1005,T1,"planted edits, new version OCR-noised",72.15596330275228,71.92660550458714,72.29357798165137,false,0.0,72.15596330275228
+redline,find planted edits,spurious_per_100,difflib_paragraphs,cfpb_1005,T2,planted edits + 30% of other paragraphs reworded,10.351681957186543,9.954128440366972,10.825688073394495,false,0.0,10.351681957186543
+redline,find planted edits,spurious_per_100,difflib_paragraphs,cfpb_1005,T3,planted edits + split/merged/moved paragraphs,24.50404697667037,24.354066985645936,24.692526017029326,false,0.0,24.50404697667037
+redline,find planted edits,spurious_per_100,difflib_paragraphs,cfpb_1005,T4,edits in other words + meaning-keeping traps,0.0,0.0,0.0,true,0.0,0.0
+redline,find planted edits,spurious_per_100,difflib_paragraphs,cfpb_1002,T5,planted edits on Reg B (held out),0.0,0.0,0.0,true,,
+redline,find planted edits,spurious_per_100,lblkit_redline,cfpb_1005,T1,"planted edits, new version OCR-noised",7.38532110091743,6.697247706422018,7.752293577981651,false,0.0,7.38532110091743
+redline,find planted edits,spurious_per_100,lblkit_redline,cfpb_1005,T2,planted edits + 30% of other paragraphs reworded,1.712538226299694,1.513761467889908,2.0642201834862384,false,0.0,1.712538226299694
+redline,find planted edits,spurious_per_100,lblkit_redline,cfpb_1005,T3,planted edits + split/merged/moved paragraphs,2.4123155054753216,2.0028612303290414,2.8382213812677386,false,0.0,2.4123155054753216
+redline,find planted edits,spurious_per_100,lblkit_redline,cfpb_1005,T4,edits in other words + meaning-keeping traps,0.0,0.0,0.0,true,0.0,0.0
+redline,find planted edits,spurious_per_100,lblkit_redline,cfpb_1002,T5,planted edits on Reg B (held out),0.0,0.0,0.0,true,,
+retrieve,rank targets,hit@1,bm25,cftc_units,T1,"",0.4090909090909091,0.22727272727272727,0.5909090909090909,,0.45454545454545453,-0.045454545454545414
+retrieve,rank targets,hit@1,bm25,nist,T1,"",1.0,1.0,1.0,,1.0,0.0
+retrieve,rank targets,hit@1,bm25,nist,T2,"",0.9896907216494846,0.9690721649484536,1.0,,1.0,-0.010309278350515427
+retrieve,rank targets,hit@1,bm25,cftc_units,T2,"",0.45454545454545453,0.2727272727272727,0.637499999999999,,0.45454545454545453,0.0
+retrieve,rank targets,hit@1,bm25,nist,T3,"",0.9896907216494846,0.9690721649484536,1.0,,1.0,-0.010309278350515427
+retrieve,rank targets,hit@1,bm25,cftc_units,T3,"",0.45454545454545453,0.2727272727272727,0.637499999999999,,0.45454545454545453,0.0
+retrieve,rank targets,hit@1,bm25,nist,T4,"",0.9896907216494846,0.9690721649484536,1.0,,1.0,-0.010309278350515427
+retrieve,rank targets,hit@1,bm25,cftc_units,T4,"",0.4090909090909091,0.22727272727272727,0.5909090909090909,,0.45454545454545453,-0.045454545454545414
+retrieve,rank targets,hit@1,ncd,cftc_units,T1,"",0.13636363636363635,0.0,0.2727272727272727,,0.18181818181818182,-0.04545454545454547
+retrieve,rank targets,hit@1,ncd,nist,T1,"",0.845360824742268,0.7628865979381443,0.9175257731958762,,0.8762886597938144,-0.030927835051546393
+retrieve,rank targets,hit@1,ncd,nist,T2,"",0.8350515463917526,0.7628865979381443,0.9072164948453608,,0.8762886597938144,-0.04123711340206182
+retrieve,rank targets,hit@1,ncd,cftc_units,T2,"",0.2727272727272727,0.09090909090909091,0.45454545454545453,,0.18181818181818182,0.09090909090909088
+retrieve,rank targets,hit@1,ncd,cftc_units,T3,"",0.3181818181818182,0.13636363636363635,0.5,,0.18181818181818182,0.13636363636363635
+retrieve,rank targets,hit@1,ncd,nist,T3,"",0.8969072164948454,0.8247422680412371,0.9484536082474226,,0.8762886597938144,0.020618556701030966
+retrieve,rank targets,hit@1,ncd,nist,T4,"",0.8350515463917526,0.7525773195876289,0.9072164948453608,,0.8762886597938144,-0.04123711340206182
+retrieve,rank targets,hit@1,ncd,cftc_units,T4,"",0.18181818181818182,0.045454545454545456,0.36363636363636365,,0.18181818181818182,0.0
+retrieve,rank targets,hit@1,random,cftc_units,T1,"",0.09090909090909091,0.0,0.22727272727272727,,0.09090909090909091,0.0
+retrieve,rank targets,hit@1,random,nist,T1,"",0.0,0.0,0.0,,0.0,0.0
+retrieve,rank targets,hit@1,random,nist,T2,"",0.0,0.0,0.0,,0.0,0.0
+retrieve,rank targets,hit@1,random,cftc_units,T2,"",0.09090909090909091,0.0,0.22727272727272727,,0.09090909090909091,0.0
+retrieve,rank targets,hit@1,random,cftc_units,T3,"",0.045454545454545456,0.0,0.13636363636363635,,0.09090909090909091,-0.045454545454545456
+retrieve,rank targets,hit@1,random,nist,T3,"",0.0,0.0,0.0,,0.0,0.0
+retrieve,rank targets,hit@1,random,cftc_units,T4,"",0.09090909090909091,0.0,0.22727272727272727,,0.09090909090909091,0.0
+retrieve,rank targets,hit@1,random,nist,T4,"",0.0,0.0,0.0,,0.0,0.0
+retrieve,rank targets,hit@1,tfidf_char,nist,T1,"",1.0,1.0,1.0,,1.0,0.0
+retrieve,rank targets,hit@1,tfidf_char,cftc_units,T1,"",0.4090909090909091,0.22727272727272727,0.6363636363636364,,0.4090909090909091,0.0
+retrieve,rank targets,hit@1,tfidf_char,nist,T2,"",0.979381443298969,0.9484536082474226,1.0,,1.0,-0.020618556701030966
+retrieve,rank targets,hit@1,tfidf_char,cftc_units,T2,"",0.4090909090909091,0.22727272727272727,0.6363636363636364,,0.4090909090909091,0.0
+retrieve,rank targets,hit@1,tfidf_char,nist,T3,"",1.0,1.0,1.0,,1.0,0.0
+retrieve,rank targets,hit@1,tfidf_char,cftc_units,T3,"",0.4090909090909091,0.22727272727272727,0.6363636363636364,,0.4090909090909091,0.0
+retrieve,rank targets,hit@1,tfidf_char,nist,T4,"",0.9896907216494846,0.9690721649484536,1.0,,1.0,-0.010309278350515427
+retrieve,rank targets,hit@1,tfidf_char,cftc_units,T4,"",0.2727272727272727,0.13636363636363635,0.45454545454545453,,0.4090909090909091,-0.1363636363636364
+retrieve,rank targets,hit@1,tfidf_word,cftc_units,T1,"",0.5454545454545454,0.36363636363636365,0.7727272727272727,,0.4090909090909091,0.1363636363636363
+retrieve,rank targets,hit@1,tfidf_word,nist,T1,"",1.0,1.0,1.0,,1.0,0.0
+retrieve,rank targets,hit@1,tfidf_word,nist,T2,"",0.9690721649484536,0.9381443298969072,1.0,,1.0,-0.030927835051546393
+retrieve,rank targets,hit@1,tfidf_word,cftc_units,T2,"",0.4090909090909091,0.22727272727272727,0.6363636363636364,,0.4090909090909091,0.0
+retrieve,rank targets,hit@1,tfidf_word,cftc_units,T3,"",0.5,0.2727272727272727,0.7272727272727273,,0.4090909090909091,0.09090909090909088
+retrieve,rank targets,hit@1,tfidf_word,nist,T3,"",1.0,1.0,1.0,,1.0,0.0
+retrieve,rank targets,hit@1,tfidf_word,nist,T4,"",1.0,1.0,1.0,,1.0,0.0
+retrieve,rank targets,hit@1,tfidf_word,cftc_units,T4,"",0.45454545454545453,0.2727272727272727,0.6818181818181818,,0.4090909090909091,0.045454545454545414
+retrieve,rank targets,hit@1,tfidf_word+conflict_filter,cftc_units,T1,"",0.36363636363636365,0.18181818181818182,0.5909090909090909,,0.2727272727272727,0.09090909090909094
+retrieve,rank targets,hit@1,tfidf_word+conflict_filter,nist,T1,"",1.0,1.0,1.0,,1.0,0.0
+retrieve,rank targets,hit@1,tfidf_word+conflict_filter,cftc_units,T2,"",0.4090909090909091,0.22727272727272727,0.6363636363636364,,0.2727272727272727,0.1363636363636364
+retrieve,rank targets,hit@1,tfidf_word+conflict_filter,nist,T2,"",0.9690721649484536,0.9381443298969072,1.0,,1.0,-0.030927835051546393
+retrieve,rank targets,hit@1,tfidf_word+conflict_filter,nist,T3,"",1.0,1.0,1.0,,1.0,0.0
+retrieve,rank targets,hit@1,tfidf_word+conflict_filter,cftc_units,T3,"",0.4090909090909091,0.22727272727272727,0.6363636363636364,,0.2727272727272727,0.1363636363636364
+retrieve,rank targets,hit@1,tfidf_word+conflict_filter,nist,T4,"",1.0,1.0,1.0,,1.0,0.0
+retrieve,rank targets,hit@1,tfidf_word+conflict_filter,cftc_units,T4,"",0.2727272727272727,0.13636363636363635,0.45454545454545453,,0.2727272727272727,0.0
+retrieve,rank targets,hit@3,bm25,nist,T1,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,bm25,cftc_units,T1,"",0.5,0.3181818181818182,0.7272727272727273,false,0.5,0.0
+retrieve,rank targets,hit@3,bm25,nist,T2,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,bm25,cftc_units,T2,"",0.5909090909090909,0.4090909090909091,0.8181818181818182,false,0.5,0.09090909090909094
+retrieve,rank targets,hit@3,bm25,nist,T3,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,bm25,cftc_units,T3,"",0.45454545454545453,0.2727272727272727,0.637499999999999,false,0.5,-0.04545454545454547
+retrieve,rank targets,hit@3,bm25,cftc_units,T4,"",0.45454545454545453,0.2727272727272727,0.637499999999999,false,0.5,-0.04545454545454547
+retrieve,rank targets,hit@3,bm25,nist,T4,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,ncd,nist,T1,"",0.8969072164948454,0.8247422680412371,0.9484536082474226,true,0.9072164948453608,-0.010309278350515427
+retrieve,rank targets,hit@3,ncd,cftc_units,T1,"",0.36363636363636365,0.18181818181818182,0.5454545454545454,false,0.4090909090909091,-0.04545454545454547
+retrieve,rank targets,hit@3,ncd,cftc_units,T2,"",0.5,0.3181818181818182,0.6829545454545444,false,0.4090909090909091,0.09090909090909088
+retrieve,rank targets,hit@3,ncd,nist,T2,"",0.8969072164948454,0.8247422680412371,0.9484536082474226,true,0.9072164948453608,-0.010309278350515427
+retrieve,rank targets,hit@3,ncd,cftc_units,T3,"",0.5,0.3181818181818182,0.6818181818181818,false,0.4090909090909091,0.09090909090909088
+retrieve,rank targets,hit@3,ncd,nist,T3,"",0.9175257731958762,0.8556701030927835,0.9690721649484536,true,0.9072164948453608,0.010309278350515427
+retrieve,rank targets,hit@3,ncd,cftc_units,T4,"",0.22727272727272727,0.09090909090909091,0.4090909090909091,false,0.4090909090909091,-0.18181818181818185
+retrieve,rank targets,hit@3,ncd,nist,T4,"",0.9072164948453608,0.845360824742268,0.9587628865979382,true,0.9072164948453608,0.0
+retrieve,rank targets,hit@3,random,cftc_units,T1,"",0.09090909090909091,0.0,0.22727272727272727,false,0.09090909090909091,0.0
+retrieve,rank targets,hit@3,random,nist,T1,"",0.0,0.0,0.0,false,0.0,0.0
+retrieve,rank targets,hit@3,random,nist,T2,"",0.0,0.0,0.0,false,0.0,0.0
+retrieve,rank targets,hit@3,random,cftc_units,T2,"",0.09090909090909091,0.0,0.22727272727272727,false,0.09090909090909091,0.0
+retrieve,rank targets,hit@3,random,cftc_units,T3,"",0.13636363636363635,0.0,0.2727272727272727,false,0.09090909090909091,0.04545454545454544
+retrieve,rank targets,hit@3,random,nist,T3,"",0.020618556701030927,0.0,0.05154639175257732,false,0.0,0.020618556701030927
+retrieve,rank targets,hit@3,random,nist,T4,"",0.0,0.0,0.0,false,0.0,0.0
+retrieve,rank targets,hit@3,random,cftc_units,T4,"",0.22727272727272727,0.09090909090909091,0.4090909090909091,false,0.09090909090909091,0.13636363636363635
+retrieve,rank targets,hit@3,tfidf_char,cftc_units,T1,"",0.45454545454545453,0.2727272727272727,0.637499999999999,false,0.45454545454545453,0.0
+retrieve,rank targets,hit@3,tfidf_char,nist,T1,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,tfidf_char,cftc_units,T2,"",0.45454545454545453,0.2727272727272727,0.637499999999999,false,0.45454545454545453,0.0
+retrieve,rank targets,hit@3,tfidf_char,nist,T2,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,tfidf_char,nist,T3,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,tfidf_char,cftc_units,T3,"",0.45454545454545453,0.2727272727272727,0.637499999999999,false,0.45454545454545453,0.0
+retrieve,rank targets,hit@3,tfidf_char,cftc_units,T4,"",0.4090909090909091,0.22727272727272727,0.6363636363636364,false,0.45454545454545453,-0.045454545454545414
+retrieve,rank targets,hit@3,tfidf_char,nist,T4,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,tfidf_word,cftc_units,T1,"",0.5909090909090909,0.40795454545454557,0.7727272727272727,false,0.5909090909090909,0.0
+retrieve,rank targets,hit@3,tfidf_word,nist,T1,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,tfidf_word,nist,T2,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,tfidf_word,cftc_units,T2,"",0.5454545454545454,0.36363636363636365,0.7727272727272727,false,0.5909090909090909,-0.045454545454545525
+retrieve,rank targets,hit@3,tfidf_word,nist,T3,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,tfidf_word,cftc_units,T3,"",0.5909090909090909,0.40795454545454557,0.7727272727272727,false,0.5909090909090909,0.0
+retrieve,rank targets,hit@3,tfidf_word,nist,T4,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,tfidf_word,cftc_units,T4,"",0.5454545454545454,0.36363636363636365,0.7727272727272727,false,0.5909090909090909,-0.045454545454545525
+retrieve,rank targets,hit@3,tfidf_word+conflict_filter,cftc_units,T1,"",0.5,0.2727272727272727,0.7272727272727273,false,0.5,0.0
+retrieve,rank targets,hit@3,tfidf_word+conflict_filter,nist,T1,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,tfidf_word+conflict_filter,nist,T2,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,tfidf_word+conflict_filter,cftc_units,T2,"",0.45454545454545453,0.2727272727272727,0.6818181818181818,false,0.5,-0.04545454545454547
+retrieve,rank targets,hit@3,tfidf_word+conflict_filter,cftc_units,T3,"",0.5,0.2727272727272727,0.7272727272727273,false,0.5,0.0
+retrieve,rank targets,hit@3,tfidf_word+conflict_filter,nist,T3,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,hit@3,tfidf_word+conflict_filter,cftc_units,T4,"",0.5,0.2727272727272727,0.7272727272727273,false,0.5,0.0
+retrieve,rank targets,hit@3,tfidf_word+conflict_filter,nist,T4,"",1.0,1.0,1.0,true,1.0,0.0
+retrieve,rank targets,recall@10,bm25,nist,T1,"",0.979684657368102,0.9619390539721043,0.9948453608247423,true,0.9751364463311099,0.0045482110369921
+retrieve,rank targets,recall@10,bm25,cftc_units,T1,"",0.43506493506493504,0.3116747835497835,0.5752435064935064,false,0.463474025974026,-0.02840909090909094
+retrieve,rank targets,recall@10,bm25,cftc_units,T2,"",0.4218073593073593,0.2975987554112554,0.5620062229437228,false,0.463474025974026,-0.041666666666666685
+retrieve,rank targets,recall@10,bm25,nist,T2,"",0.9719526986052153,0.9490600363856884,0.9922680412371134,true,0.9751364463311099,-0.003183747725894581
+retrieve,rank targets,recall@10,bm25,nist,T3,"",0.9508591065292097,0.9240506872852233,0.9756056701030927,true,0.9751364463311099,-0.024277339801900166
+retrieve,rank targets,recall@10,bm25,cftc_units,T3,"",0.35037878787878785,0.2462121212121212,0.47163825757575756,false,0.463474025974026,-0.11309523809523814
+retrieve,rank targets,recall@10,bm25,nist,T4,"",0.9641196684859512,0.9374823125126339,0.9871134020618557,true,0.9751364463311099,-0.011016777845158643
+retrieve,rank targets,recall@10,bm25,cftc_units,T4,"",0.3944805194805195,0.2700081168831169,0.536810064935065,false,0.463474025974026,-0.0689935064935065
+retrieve,rank targets,recall@10,ncd,cftc_units,T1,"",0.295995670995671,0.18993506493506496,0.4053706709956709,false,0.2911255411255411,0.004870129870129858
+retrieve,rank targets,recall@10,ncd,nist,T1,"",0.8505154639175257,0.7809063573883162,0.9115120274914088,true,0.8711340206185567,-0.020618556701030966
+retrieve,rank targets,recall@10,ncd,cftc_units,T2,"",0.28354978354978355,0.1926001082251082,0.37666396103896094,false,0.2911255411255411,-0.007575757575757569
+retrieve,rank targets,recall@10,ncd,nist,T2,"",0.8393470790378007,0.7689003436426117,0.9012027491408935,true,0.8711340206185567,-0.03178694158075601
+retrieve,rank targets,recall@10,ncd,nist,T3,"",0.834574264986636,0.776532550591829,0.8869807178312333,true,0.8711340206185567,-0.03655975563192071
+retrieve,rank targets,recall@10,ncd,cftc_units,T3,"",0.30113636363636365,0.2044981060606061,0.41098484848484845,false,0.2911255411255411,0.010010822510822526
+retrieve,rank targets,recall@10,ncd,nist,T4,"",0.8676975945017182,0.8041237113402062,0.9243986254295532,true,0.8711340206185567,-0.0034364261168384758
+retrieve,rank targets,recall@10,ncd,cftc_units,T4,"",0.21834415584415587,0.1354707792207792,0.3106060606060606,false,0.2911255411255411,-0.07278138528138525
+retrieve,rank targets,recall@10,random,cftc_units,T1,"",0.1350108225108225,0.06031520562770563,0.24786931818181818,false,0.1350108225108225,0.0
+retrieve,rank targets,recall@10,random,nist,T1,"",0.020618556701030927,0.0,0.05154639175257732,false,0.020618556701030927,0.0
+retrieve,rank targets,recall@10,random,nist,T2,"",0.020618556701030927,0.0,0.05154639175257732,false,0.020618556701030927,0.0
+retrieve,rank targets,recall@10,random,cftc_units,T2,"",0.1350108225108225,0.06031520562770563,0.24786931818181818,false,0.1350108225108225,0.0
+retrieve,rank targets,recall@10,random,cftc_units,T3,"",0.07196969696969696,0.028409090909090908,0.125,false,0.1350108225108225,-0.06304112554112554
+retrieve,rank targets,recall@10,random,nist,T3,"",0.011168384879725084,0.0,0.02577319587628866,false,0.020618556701030927,-0.009450171821305843
+retrieve,rank targets,recall@10,random,cftc_units,T4,"",0.12364718614718616,0.06574675324675325,0.1802083333333333,false,0.1350108225108225,-0.01136363636363634
+retrieve,rank targets,recall@10,random,nist,T4,"",0.0,0.0,0.0,false,0.020618556701030927,-0.020618556701030927
+retrieve,rank targets,recall@10,tfidf_char,cftc_units,T1,"",0.3595779220779221,0.23047889610389613,0.5016977813852812,false,0.3823051948051948,-0.022727272727272707
+retrieve,rank targets,recall@10,tfidf_char,nist,T1,"",0.9880230442692541,0.9742268041237113,1.0,true,0.9880230442692541,0.0
+retrieve,rank targets,recall@10,tfidf_char,cftc_units,T2,"",0.3793290043290043,0.25050054112554115,0.5184253246753247,false,0.3823051948051948,-0.002976190476190521
+retrieve,rank targets,recall@10,tfidf_char,nist,T2,"",0.9730644835253688,0.9507277137659187,0.9922680412371134,true,0.9880230442692541,-0.014958560743885352
+retrieve,rank targets,recall@10,tfidf_char,nist,T3,"",0.9739213440244369,0.9552668003054602,0.9912423634975182,true,0.9880230442692541,-0.014101700244817272
+retrieve,rank targets,recall@10,tfidf_char,cftc_units,T3,"",0.3143939393939394,0.18745265151515153,0.45454545454545453,false,0.3823051948051948,-0.06791125541125542
+retrieve,rank targets,recall@10,tfidf_char,nist,T4,"",0.9758944815039418,0.9536044572468163,0.9948453608247423,true,0.9880230442692541,-0.012128562765312378
+retrieve,rank targets,recall@10,tfidf_char,cftc_units,T4,"",0.3216991341991342,0.19101731601731603,0.4599837662337662,false,0.3823051948051948,-0.06060606060606061
+retrieve,rank targets,recall@10,tfidf_word,cftc_units,T1,"",0.5449134199134199,0.4209550865800866,0.6747835497835497,false,0.5335497835497836,0.011363636363636354
+retrieve,rank targets,recall@10,tfidf_word,nist,T1,"",0.9822619769557308,0.9651228016979989,0.9974226804123711,true,0.9794319789771578,0.0028299979785729734
+retrieve,rank targets,recall@10,tfidf_word,nist,T2,"",0.9790782292298362,0.9584596725288054,0.9948453608247423,true,0.9794319789771578,-0.0003537497473216078
+retrieve,rank targets,recall@10,tfidf_word,cftc_units,T2,"",0.49188311688311687,0.36634199134199136,0.6190746753246753,false,0.5335497835497836,-0.041666666666666685
+retrieve,rank targets,recall@10,tfidf_word,nist,T3,"",0.9740549828178694,0.9534321305841923,0.9927920962199313,true,0.9794319789771578,-0.0053769961592884385
+retrieve,rank targets,recall@10,tfidf_word,cftc_units,T3,"",0.44128787878787873,0.33328598484848476,0.5587121212121212,false,0.5335497835497836,-0.09226190476190482
+retrieve,rank targets,recall@10,tfidf_word,nist,T4,"",0.9730644835253688,0.9507277137659187,0.9922680412371134,true,0.9794319789771578,-0.006367495451789051
+retrieve,rank targets,recall@10,tfidf_word,cftc_units,T4,"",0.42775974025974023,0.2897524350649351,0.575487012987013,false,0.5335497835497836,-0.10579004329004332
+retrieve,rank targets,recall@10,tfidf_word+conflict_filter,nist,T1,"",0.9822619769557308,0.9651228016979989,0.9974226804123711,true,0.9794319789771578,0.0028299979785729734
+retrieve,rank targets,recall@10,tfidf_word+conflict_filter,cftc_units,T1,"",0.43127705627705626,0.316504329004329,0.5524891774891775,false,0.4085497835497835,0.022727272727272763
+retrieve,rank targets,recall@10,tfidf_word+conflict_filter,cftc_units,T2,"",0.41991341991341985,0.30573593073593075,0.5422077922077922,false,0.4085497835497835,0.011363636363636354
+retrieve,rank targets,recall@10,tfidf_word+conflict_filter,nist,T2,"",0.9790782292298362,0.9584596725288054,0.9948453608247423,true,0.9794319789771578,-0.0003537497473216078
+retrieve,rank targets,recall@10,tfidf_word+conflict_filter,nist,T3,"",0.9740549828178694,0.9534321305841923,0.9927920962199313,true,0.9794319789771578,-0.0053769961592884385
+retrieve,rank targets,recall@10,tfidf_word+conflict_filter,cftc_units,T3,"",0.37878787878787873,0.2802556818181817,0.48674242424242425,false,0.4085497835497835,-0.029761904761904767
+retrieve,rank targets,recall@10,tfidf_word+conflict_filter,cftc_units,T4,"",0.38798701298701294,0.26783008658008656,0.5130411255411255,false,0.4085497835497835,-0.02056277056277056
+retrieve,rank targets,recall@10,tfidf_word+conflict_filter,nist,T4,"",0.9730644835253688,0.9507277137659187,0.9922680412371134,true,0.9794319789771578,-0.006367495451789051
+split,official address,id_correct,lblkit_split,cfpb_1005,T1,plain headings vs the CFPB's own paragraph labels,0.0,0.0,0.0,false,0.8956743002544529,-0.8956743002544529
+split,official address,id_correct,lblkit_split,cfpb_1002,T5,clean text vs the CFPB's own paragraph labels,0.9576547231270358,0.9315960912052117,0.9804560260586319,false,,
+split,same clauses after disturbance,id_stability,blank_line_split,cfpb_1005,T1,hard wraps,1.0,1.0,1.0,true,,
+split,same clauses after disturbance,id_stability,blank_line_split,cfpb_1005,T1,OCR noise,0.9984709480122325,0.9974006116207951,0.999388379204893,true,,
+split,same clauses after disturbance,id_stability,blank_line_split,cfpb_1005,T1,plain headings,0.955045871559633,0.9501490825688073,0.9602446483180428,true,,
+split,same clauses after disturbance,id_stability,blank_line_split,cfpb_1005,T1,page headers,0.005963302752293578,0.004124617737003059,0.007951070336391437,false,,
+split,same clauses after disturbance,id_stability,blank_line_split,cfpb_1005,T1,HTML round trip,0.011926605504587157,0.009327217125382262,0.014678899082568808,false,,
+split,same clauses after disturbance,id_stability,blank_line_split,cfpb_1005,T3,page breaks + glued lists,0.0015290519877675841,0.0007645259938837921,0.002599388379204893,false,,
+split,same clauses after disturbance,id_stability,lblkit_split,cfpb_1005,T1,OCR noise,0.9979176677879225,0.9967964119814192,0.9988787441934968,true,,
+split,same clauses after disturbance,id_stability,lblkit_split,cfpb_1005,T1,hard wraps,0.7331411180522185,0.7222489187890437,0.7435567835976293,false,,
+split,same clauses after disturbance,id_stability,lblkit_split,cfpb_1005,T1,page headers,0.8097068716962998,0.7992872016658658,0.8190052859202307,false,,
+split,same clauses after disturbance,id_stability,lblkit_split,cfpb_1005,T1,plain headings,0.5660740028832292,0.5537361845266698,0.5780914624379305,false,,
+split,same clauses after disturbance,id_stability,lblkit_split,cfpb_1005,T1,HTML round trip,0.9610764055742431,0.9561108441454429,0.9655654332852796,true,,
+split,same clauses after disturbance,id_stability,lblkit_split,cfpb_1005,T3,page breaks + glued lists,0.4890277110363607,0.47637353836296653,0.5004004485023226,false,,
+split,same clauses after disturbance,spurious_per_100,blank_line_split,cfpb_1005,T1,plain headings,4.495412844036697,4.495412844036697,4.495412844036697,false,,
+split,same clauses after disturbance,spurious_per_100,blank_line_split,cfpb_1005,T1,OCR noise,0.0,0.0,0.0,true,,
+split,same clauses after disturbance,spurious_per_100,blank_line_split,cfpb_1005,T1,page headers,8.302752293577981,8.302752293577981,8.302752293577981,false,,
+split,same clauses after disturbance,spurious_per_100,blank_line_split,cfpb_1005,T1,HTML round trip,4.63302752293578,4.63302752293578,4.63302752293578,false,,
+split,same clauses after disturbance,spurious_per_100,blank_line_split,cfpb_1005,T1,hard wraps,0.0,0.0,0.0,true,,
+split,same clauses after disturbance,spurious_per_100,blank_line_split,cfpb_1005,T3,page breaks + glued lists,20.825688073394495,20.825688073394495,20.825688073394495,false,,
+split,same clauses after disturbance,spurious_per_100,lblkit_split,cfpb_1005,T1,OCR noise,0.048053820278712155,0.048053820278712155,0.048053820278712155,true,,
+split,same clauses after disturbance,spurious_per_100,lblkit_split,cfpb_1005,T1,hard wraps,10.171391958994073,10.171391958994073,10.171391958994073,false,,
+split,same clauses after disturbance,spurious_per_100,lblkit_split,cfpb_1005,T1,plain headings,3.2676597789524267,3.2676597789524267,3.2676597789524267,false,,
+split,same clauses after disturbance,spurious_per_100,lblkit_split,cfpb_1005,T1,HTML round trip,0.09610764055742431,0.09610764055742431,0.09610764055742431,true,,
+split,same clauses after disturbance,spurious_per_100,lblkit_split,cfpb_1005,T1,page headers,8.6977414704469,8.6977414704469,8.6977414704469,false,,
+split,same clauses after disturbance,spurious_per_100,lblkit_split,cfpb_1005,T3,page breaks + glued lists,11.773185968284478,11.773185968284478,11.773185968284478,false,,
+split,same clauses after disturbance,text_match,blank_line_split,cfpb_1005,T1,page headers,1.0,1.0,1.0,true,,
+split,same clauses after disturbance,text_match,blank_line_split,cfpb_1005,T1,hard wraps,1.0,1.0,1.0,true,,
+split,same clauses after disturbance,text_match,blank_line_split,cfpb_1005,T1,OCR noise,0.9984709480122325,0.9974006116207951,0.999388379204893,true,,
+split,same clauses after disturbance,text_match,blank_line_split,cfpb_1005,T1,HTML round trip,0.955045871559633,0.9501490825688073,0.9602446483180428,true,,
+split,same clauses after disturbance,text_match,blank_line_split,cfpb_1005,T1,plain headings,0.955045871559633,0.9501490825688073,0.9602446483180428,true,,
+split,same clauses after disturbance,text_match,blank_line_split,cfpb_1005,T3,page breaks + glued lists,0.7038226299694189,0.6928134556574923,0.7146788990825688,false,,
+split,same clauses after disturbance,text_match,lblkit_split,cfpb_1005,T1,hard wraps,0.9521063591222169,0.9469806182924876,0.9572320999519461,false,,
+split,same clauses after disturbance,text_match,lblkit_split,cfpb_1005,T1,page headers,1.0,1.0,1.0,true,,
+split,same clauses after disturbance,text_match,lblkit_split,cfpb_1005,T1,OCR noise,0.9979176677879225,0.9967964119814192,0.9988787441934968,true,,
+split,same clauses after disturbance,text_match,lblkit_split,cfpb_1005,T1,HTML round trip,1.0,1.0,1.0,true,,
+split,same clauses after disturbance,text_match,lblkit_split,cfpb_1005,T1,plain headings,1.0,1.0,1.0,true,,
+split,same clauses after disturbance,text_match,lblkit_split,cfpb_1005,T3,page breaks + glued lists,0.9716482460355599,0.9677999359282397,0.975656735543809,true,,
+uncovered,gap vs missing link,auc,1-max_sim:tfidf_word,nist,T1,"",0.9753086419753086,0.9476543209876543,0.9945802469135803,true,0.9772839506172839,-0.0019753086419752597
+uncovered,gap vs missing link,auc,1-max_sim:tfidf_word,cftc_units,T1,"",0.6923076923076923,0.4489403453689168,0.8917189952904238,false,0.7158555729984302,-0.023547880690737877
+uncovered,gap vs missing link,auc,1-max_sim:tfidf_word,cftc_units,T2,"",0.5667189952904239,0.3829277864992151,0.7425431711145997,false,0.7158555729984302,-0.14913657770800626
+uncovered,gap vs missing link,auc,1-max_sim:tfidf_word,nist,T2,"",0.9303703703703704,0.8651728395061729,0.9782716049382716,false,0.9772839506172839,-0.0469135802469135
+uncovered,gap vs missing link,auc,1-max_sim:tfidf_word,nist,T4,deleted targets replaced by meaning-flipped decoys,0.7254320987654321,0.6098641975308642,0.8237037037037037,false,0.9772839506172839,-0.25185185185185177
+uncovered,gap vs missing link,auc,1-max_sim:tfidf_word,cftc_units,T4,deleted targets replaced by meaning-flipped decoys,0.5965463108320251,0.3970565149136578,0.7990973312401883,false,0.7158555729984302,-0.11930926216640503
+uncovered,gap vs missing link,auc,lblkit_conformal,nist,T1,"",0.9520987654320988,0.9012222222222223,0.9901358024691358,true,0.9582716049382716,-0.006172839506172756
+uncovered,gap vs missing link,auc,lblkit_conformal,cftc_units,T1,"",0.6569858712715856,0.39872448979591835,0.8815345368916796,false,0.6750392464678179,-0.01805337519623229
+uncovered,gap vs missing link,auc,lblkit_conformal,nist,T2,"",0.9195061728395062,0.852074074074074,0.9716234567901235,false,0.9582716049382716,-0.03876543209876537
+uncovered,gap vs missing link,auc,lblkit_conformal,cftc_units,T2,"",0.6452119309262166,0.43716640502354787,0.8265502354788069,false,0.6750392464678179,-0.02982731554160123
+uncovered,gap vs missing link,auc,lblkit_conformal,nist,T4,deleted targets replaced by meaning-flipped decoys,0.7140740740740741,0.5955555555555555,0.8153209876543209,false,0.9582716049382716,-0.2441975308641975
+uncovered,gap vs missing link,auc,lblkit_conformal,cftc_units,T4,deleted targets replaced by meaning-flipped decoys,0.5792778649921507,0.3853414442700157,0.7747252747252747,false,0.6750392464678179,-0.09576138147566715
+uncovered,likely-gap calls,fdp,lblkit_conformal,nist,T1,"",0.09090909090909091,0.020388155262104843,0.18421052631578946,false,0.05128205128205128,0.03962703962703963
+uncovered,likely-gap calls,fdp,lblkit_conformal,cftc_units,T1,"",NaN,NaN,NaN,,NaN,NaN
+uncovered,likely-gap calls,fdp,lblkit_conformal,cftc_units,T2,"",NaN,NaN,NaN,,NaN,NaN
+uncovered,likely-gap calls,fdp,lblkit_conformal,nist,T2,"",0.06666666666666667,0.0,0.214363354037267,false,0.05128205128205128,0.015384615384615385
+uncovered,likely-gap calls,fdp,lblkit_conformal,cftc_units,T4,deleted targets replaced by meaning-flipped decoys,NaN,NaN,NaN,,NaN,NaN
+uncovered,likely-gap calls,fdp,lblkit_conformal,nist,T4,deleted targets replaced by meaning-flipped decoys,0.18181818181818182,0.0,0.4444444444444444,false,0.05128205128205128,0.13053613053613056
+uncovered,likely-gap calls,recall,lblkit_conformal,nist,T1,"",0.8888888888888888,0.7962868480725623,0.9756242740998838,,0.8222222222222222,0.06666666666666665
+uncovered,likely-gap calls,recall,lblkit_conformal,cftc_units,T1,"",0.0,0.0,0.0,,0.0,0.0
+uncovered,likely-gap calls,recall,lblkit_conformal,nist,T2,"",0.3111111111111111,0.1875,0.45652173913043476,,0.8222222222222222,-0.5111111111111111
+uncovered,likely-gap calls,recall,lblkit_conformal,cftc_units,T2,"",0.0,0.0,0.0,,0.0,0.0
+uncovered,likely-gap calls,recall,lblkit_conformal,nist,T4,deleted targets replaced by meaning-flipped decoys,0.2,0.09085858585858586,0.32001886792452827,,0.8222222222222222,-0.6222222222222222
+uncovered,likely-gap calls,recall,lblkit_conformal,cftc_units,T4,deleted targets replaced by meaning-flipped decoys,0.0,0.0,0.0,,0.0,0.0
+verify,flag wrong links,auc,1-sim:bm25,cftc_units,T1,random wrong target,0.7709110570424439,0.7086408488780752,0.8307758853744255,false,0.7665044606650446,0.004406596377399263
+verify,flag wrong links,auc,1-sim:bm25,nist,T1,random wrong target,0.9957151300236406,0.9906902580772262,0.9992144405043342,true,0.9955181245074862,0.00019700551615442485
+verify,flag wrong links,auc,1-sim:bm25,cftc_units,T2,random wrong target,0.747580427142471,0.6794214652608813,0.805683968640173,false,0.7665044606650446,-0.018924033522573658
+verify,flag wrong links,auc,1-sim:bm25,nist,T2,random wrong target,0.9951241134751773,0.9897507880220646,0.9990162037037037,true,0.9955181245074862,-0.00039401103230896073
+verify,flag wrong links,auc,1-sim:bm25,nist,T3,wrong target from the same family/section,0.9915780141843972,0.9833899724192278,0.9975879137115838,true,0.9955181245074862,-0.003940110323089052
+verify,flag wrong links,auc,1-sim:bm25,cftc_units,T3,wrong target from the same family/section,0.7441937624419376,0.6707268856447688,0.810792689670427,false,0.7665044606650446,-0.02231069822310705
+verify,flag wrong links,auc,1-sim:bm25,cftc_units,T4,most similar wrong target + paraphrased target,0.2768600332949161,0.20911128185427072,0.3483256498911512,false,0.7665044606650446,-0.48964442737012853
+verify,flag wrong links,auc,1-sim:bm25,nist,T4,most similar wrong target + paraphrased target,0.886730393668414,0.8528612909857128,0.9205994963511153,false,0.9955181245074862,-0.10878773083907223
+verify,flag wrong links,auc,1-sim:bm25,nist,T4,most similar wrong target,0.8872443211018605,0.8525285229725563,0.9219363500873676,false,0.9955181245074862,-0.10827380340562576
+verify,flag wrong links,auc,1-sim:bm25,cftc_units,T4,most similar wrong target,0.3010628761685235,0.22577314636957357,0.38379113843001667,false,0.7665044606650446,-0.4654415844965211
+verify,flag wrong links,auc,1-sim:tfidf_char,nist,T1,random wrong target,0.995419621749409,0.9901447990543736,0.9993117119779353,true,0.9955673758865248,-0.00014775413711576313
+verify,flag wrong links,auc,1-sim:tfidf_char,cftc_units,T1,random wrong target,0.7748040010813734,0.709897269532306,0.833360367666937,false,0.7730738037307381,0.0017301973506352875
+verify,flag wrong links,auc,1-sim:tfidf_char,nist,T2,random wrong target,0.9933510638297872,0.9859621256895194,0.9990149724192278,true,0.9955673758865248,-0.002216312056737557
+verify,flag wrong links,auc,1-sim:tfidf_char,cftc_units,T2,random wrong target,0.7490132468234658,0.675412273587456,0.8139348472560151,false,0.7730738037307381,-0.024060556907272268
+verify,flag wrong links,auc,1-sim:tfidf_char,cftc_units,T3,wrong target from the same family/section,0.7241207697412076,0.6457075315195754,0.7948407431984074,false,0.7730738037307381,-0.04895303398953044
+verify,flag wrong links,auc,1-sim:tfidf_char,nist,T3,wrong target from the same family/section,0.9885736800630418,0.9798524921197793,0.9963566292356185,true,0.9955673758865248,-0.0069936958234829705
+verify,flag wrong links,auc,1-sim:tfidf_char,cftc_units,T4,most similar wrong target + paraphrased target,0.3195031374055577,0.22888333973620184,0.4111329875784351,false,0.7730738037307381,-0.4535706663251804
+verify,flag wrong links,auc,1-sim:tfidf_char,cftc_units,T4,most similar wrong target,0.31527724420540404,0.23502208989627354,0.3946792162888974,false,0.7730738037307381,-0.45779655952533405
+verify,flag wrong links,auc,1-sim:tfidf_char,nist,T4,most similar wrong target + paraphrased target,0.7998252646726283,0.7521289443930518,0.8466119333950046,false,0.9955673758865248,-0.1957421112138965
+verify,flag wrong links,auc,1-sim:tfidf_char,nist,T4,most similar wrong target,0.8368280398807688,0.7914970706136293,0.8781233939767704,false,0.9955673758865248,-0.15873933600575596
+verify,flag wrong links,auc,1-sim:tfidf_word,cftc_units,T1,random wrong target,0.7957826439578264,0.7424324141659908,0.8422898080562314,false,0.7977561503108949,-0.001973506353068477
+verify,flag wrong links,auc,1-sim:tfidf_word,nist,T1,random wrong target,0.9965031520882585,0.9922663022064618,0.9993129432624114,true,0.9967494089834515,-0.0002462568951930866
+verify,flag wrong links,auc,1-sim:tfidf_word,cftc_units,T2,random wrong target,0.7487969721546364,0.6802034333603677,0.8064429575560962,false,0.7977561503108949,-0.0489591781562585
+verify,flag wrong links,auc,1-sim:tfidf_word,nist,T2,random wrong target,0.9967986603624901,0.9932020784081954,0.9995074862096138,true,0.9967494089834515,0.0000492513790385507
+verify,flag wrong links,auc,1-sim:tfidf_word,nist,T3,wrong target from the same family/section,0.9911347517730497,0.9836473108747045,0.997193902679275,true,0.9967494089834515,-0.0056146572104018855
+verify,flag wrong links,auc,1-sim:tfidf_word,cftc_units,T3,wrong target from the same family/section,0.7558615350586153,0.6807647644326477,0.8188633598761336,false,0.7977561503108949,-0.041894615252279555
+verify,flag wrong links,auc,1-sim:tfidf_word,nist,T4,most similar wrong target,0.8414533867817864,0.7971502723815397,0.8840091479083154,false,0.9967494089834515,-0.15529602220166516
+verify,flag wrong links,auc,1-sim:tfidf_word,cftc_units,T4,most similar wrong target + paraphrased target,0.18011269048533743,0.14002753233448584,0.22641983608656677,false,0.7977561503108949,-0.6176434598255575
+verify,flag wrong links,auc,1-sim:tfidf_word,nist,T4,most similar wrong target + paraphrased target,0.7491006269914688,0.7011486278137526,0.7966466234967623,false,0.9967494089834515,-0.2476487819919827
+verify,flag wrong links,auc,1-sim:tfidf_word,cftc_units,T4,most similar wrong target,0.21270329107440133,0.16641055192726342,0.265590984761173,false,0.7977561503108949,-0.5850528592364935
+verify,flag wrong links,auc,lblkit_weak,nist,T1,random wrong target,0.9961583924349882,0.9918242710795903,0.9992612293144209,true,0.9966016548463357,-0.00044326241134751143
+verify,flag wrong links,auc,lblkit_weak,cftc_units,T1,random wrong target,0.8019464720194647,0.7478460394701271,0.848345498783455,false,0.7991078669910787,0.0028386050283859543
+verify,flag wrong links,auc,lblkit_weak,nist,T2,random wrong target,0.995419621749409,0.9900426024428685,0.9992612293144209,true,0.9966016548463357,-0.0011820330969266601
+verify,flag wrong links,auc,lblkit_weak,cftc_units,T2,random wrong target,0.7529332251959989,0.6859637739929711,0.8102392538523925,false,0.7991078669910787,-0.046174641795079796
+verify,flag wrong links,auc,lblkit_weak,cftc_units,T3,wrong target from the same family/section,0.7677228489272285,0.6985028201725282,0.8269257354567573,false,0.7991078669910787,-0.03138501806385019
+verify,flag wrong links,auc,lblkit_weak,nist,T3,wrong target from the same family/section,0.9871946414499606,0.9769983747044918,0.9960635835303389,true,0.9966016548463357,-0.009407013396375064
+verify,flag wrong links,auc,lblkit_weak,nist,T4,most similar wrong target + paraphrased target,0.7369205468187892,0.6959566759173605,0.7835363346695448,false,0.9966016548463357,-0.2596811080275465
+verify,flag wrong links,auc,lblkit_weak,nist,T4,most similar wrong target,0.7803988076883545,0.7417810155206085,0.8230085311953952,false,0.9966016548463357,-0.21620284715798121
+verify,flag wrong links,auc,lblkit_weak,cftc_units,T4,most similar wrong target,0.14937892175694711,0.11544211806889487,0.18793539505698553,false,0.7991078669910787,-0.6497289452341316
+verify,flag wrong links,auc,lblkit_weak,cftc_units,T4,most similar wrong target + paraphrased target,0.12588039441669868,0.09629754129850172,0.16205980279165066,false,0.7991078669910787,-0.6732274725743801
+verify,flag wrong links,auc,lblkit_weak[char],nist,T1,random wrong target,0.9923167848699763,0.9827607860520094,0.9988179669030733,true,0.9933018124507487,-0.0009850275807723463
+verify,flag wrong links,auc,lblkit_weak[char],cftc_units,T1,random wrong target,0.7840497431738308,0.713095431197621,0.8434387672343877,false,0.7807515544741822,0.0032981886996485965
+verify,flag wrong links,auc,lblkit_weak[char],nist,T2,random wrong target,0.9933510638297872,0.9858636229314421,0.9990162037037037,true,0.9933018124507487,0.0000492513790385507
+verify,flag wrong links,auc,lblkit_weak[char],cftc_units,T2,random wrong target,0.7586374695863747,0.6846566639632333,0.8227480400108137,false,0.7807515544741822,-0.022114084887807528
+verify,flag wrong links,auc,lblkit_weak[char],nist,T3,wrong target from the same family/section,0.9848798266351458,0.9723687450748622,0.9954688731284476,true,0.9933018124507487,-0.008421985815602828
+verify,flag wrong links,auc,lblkit_weak[char],cftc_units,T3,wrong target from the same family/section,0.7376686573766865,0.6631124198186241,0.80585600530856,false,0.7807515544741822,-0.04308289709749569
+verify,flag wrong links,auc,lblkit_weak[char],nist,T4,most similar wrong target,0.8016240106896906,0.7620220474868948,0.8463973686915407,false,0.9933018124507487,-0.1916778017610581
+verify,flag wrong links,auc,lblkit_weak[char],cftc_units,T4,most similar wrong target + paraphrased target,0.2997823024715072,0.21383980023050328,0.3912888974260469,false,0.7807515544741822,-0.480969252002675
+verify,flag wrong links,auc,lblkit_weak[char],nist,T4,most similar wrong target + paraphrased target,0.7896495014903896,0.7496595230753418,0.8348776852708398,false,0.9933018124507487,-0.20365231096035907
+verify,flag wrong links,auc,lblkit_weak[char],cftc_units,T4,most similar wrong target,0.284095274683058,0.20725444999359713,0.36766871558458186,false,0.7807515544741822,-0.4966562797911242
+verify,flag wrong links,auc,random,cftc_units,T1,random wrong target,0.4807785888077859,0.39162070829954043,0.5779480940794809,false,0.4807785888077859,0.0
+verify,flag wrong links,auc,random,nist,T1,random wrong target,0.4997044917257683,0.414417109929078,0.5890526497241922,false,0.4997044917257683,0.0
+verify,flag wrong links,auc,random,nist,T2,random wrong target,0.4997044917257683,0.414417109929078,0.5890526497241922,false,0.4997044917257683,0.0
+verify,flag wrong links,auc,random,cftc_units,T2,random wrong target,0.4807785888077859,0.39162070829954043,0.5779480940794809,false,0.4807785888077859,0.0
+verify,flag wrong links,auc,random,cftc_units,T3,wrong target from the same family/section,0.4533289095332891,0.3601484737889848,0.5423108825481088,false,0.4807785888077859,-0.02744967927449682
+verify,flag wrong links,auc,random,nist,T3,wrong target from the same family/section,0.4997044917257683,0.414417109929078,0.5890526497241922,false,0.4997044917257683,0.0
+verify,flag wrong links,auc,random,nist,T4,most similar wrong target + paraphrased target,0.510278548668928,0.41965386987357384,0.5948414533867817,false,0.4997044917257683,0.01057405694315966
+verify,flag wrong links,auc,random,cftc_units,T4,most similar wrong target + paraphrased target,0.4720194647201946,0.374822320399539,0.5635228582404918,false,0.4807785888077859,-0.008759124087591275
+verify,flag wrong links,auc,random,nist,T4,most similar wrong target,0.510278548668928,0.41965386987357384,0.5948414533867817,false,0.4997044917257683,0.01057405694315966
+verify,flag wrong links,auc,random,cftc_units,T4,most similar wrong target,0.4720194647201946,0.374822320399539,0.5635228582404918,false,0.4807785888077859,-0.008759124087591275
+verify,calibrated wrong-link probability,ece,raw weak score,cftc_units,T5,no calibration,0.4069026799888844,0.37931270230753034,0.43734280645545126,false,,
+verify,calibrated wrong-link probability,ece,venn_abers(fit on cftc_units),cftc_units,T5,calibrated on other draws of cftc_units (in-domain contrast),0.028916301651774244,0.021146699193999575,0.05833366891907308,true,,
+verify,calibrated wrong-link probability,ece,venn_abers(fit on nist),cftc_units,T5,"calibrated on nist, scored on cftc_units",0.3685628676820881,0.33644665430442683,0.4075873968456493,false,,

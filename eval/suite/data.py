@@ -1,0 +1,140 @@
+"""The base datasets the suite perturbs. Each is a public document pair with known truth.
+
+  nist         NIST SP 800-171r3 requirements -> SP 800-53r5 controls, NIST's own source-control
+               links (97 x 1014, 157 links). Same drafters on both sides: the easy case.
+  cftc_units   EU margin RTS 2016/2251 articles -> CFTC 17 CFR 23.150-161 paragraphs, links from
+               the CFTC's 2017 comparability determination (44 x 79, 152 links, many-to-many).
+               Texts are close paraphrases of the official wording (see the benchmark README).
+  cftc_clause  the same pair at clause level, with the analyst-style mapping the CFTC benchmark
+               builds (best US clause inside each cited element).
+  cfpb         CFPB Regulation E (12 CFR 1005) as published, from the CFPB's RegML history
+               (github.com/cfpb/regulations-xml). Needs CFPB_REGML pointing at a clone.
+
+Every loader returns plain Polars tables, so a new dataset is one more function.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import os
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
+
+import polars as pl
+
+ROOT = Path(__file__).resolve().parents[2]  # lbl-tools/
+BENCH = ROOT / "benchmarks"
+
+
+@dataclass
+class LinkData:
+    name: str
+    domain: str
+    src: pl.DataFrame  # clause_id, text
+    tgt: pl.DataFrame  # clause_id, text
+    gold: pl.DataFrame  # source_id, target_id
+    family: Callable[[str], str]  # target id -> group used for "same family" (near-miss) rewires
+    notes: dict = field(default_factory=dict)
+
+
+def _module(path: Path, name: str):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def nist() -> LinkData | None:
+    d = BENCH / "nist_171_53" / "data"
+    if not (d / "source.csv").exists():
+        return None
+    src = pl.read_csv(d / "source.csv").select("clause_id", "text")
+    tgt = pl.read_csv(d / "target.csv").select("clause_id", "text")
+    gold = pl.read_csv(d / "mapping.csv").select("source_id", "target_id")
+    return LinkData("nist", "nist", src, tgt, gold, lambda c: c.split(":")[1].split("-")[0],
+                    {"truth": "NIST official source controls", "same_drafter": True})
+
+
+def _cftc():
+    return _module(BENCH / "cftc_eu_margin" / "run.py", "lbl_eval_cftc_run")
+
+
+def cftc_units() -> LinkData | None:
+    if not (BENCH / "cftc_eu_margin" / "data" / "eu_paraphrase.md").exists():
+        return None
+    m = _cftc()
+    eu, us, cw = m.load()
+    eu_u, us_u = m.unit_corpora(eu, us)
+    ug = m.unit_gold(eu_u, us_u, cw)
+    fam = lambda c: m.section_of(c)  # noqa: E731  same CFR section, other paragraph
+    return LinkData("cftc_units", "cftc", eu_u, us_u, ug.select("source_id", "target_id", "element", "tier"), fam,
+                    {"truth": "CFTC 2017 determination, element level", "same_drafter": False, "paraphrased_text": True})
+
+
+def cftc_clause() -> LinkData | None:
+    if not (BENCH / "cftc_eu_margin" / "gold_mapping.csv").exists():
+        return None
+    m = _cftc()
+    eu, us, _ = m.load()
+    gold = pl.read_csv(BENCH / "cftc_eu_margin" / "gold_mapping.csv")
+    fam = lambda c: m.section_of(c.split(":", 1)[1])  # noqa: E731
+    return LinkData("cftc_clause", "cftc", eu.select("clause_id", "text"), us.select("clause_id", "text"),
+                    gold.select("source_id", "target_id", "element"), fam,
+                    {"truth": "best US clause inside each CFTC-cited element (inferred)", "same_drafter": False})
+
+
+def link_datasets(names=("nist", "cftc_units")) -> list[LinkData]:
+    fns = {"nist": nist, "cftc_units": cftc_units, "cftc_clause": cftc_clause}
+    out = [fns[n]() for n in names]
+    return [d for d in out if d is not None]
+
+
+# ----------------------------------------------------------------------------- CFPB RegML
+
+
+def cfpb_root() -> Path | None:
+    p = os.environ.get("CFPB_REGML")
+    return Path(p) if p and Path(p).exists() else None
+
+
+def cfpb_paragraphs(reg: str = "1005", version: str | None = None) -> list[dict] | None:
+    """Paragraph rows (label, kind, level, text) of one RegML version."""
+    root = cfpb_root()
+    if root is None:
+        return None
+    files = sorted((root / "regulation" / reg).glob("*.xml"))
+    if not files:
+        return None
+    path = next((f for f in files if version and f.stem == version), files[-1])
+    render = _module(BENCH / "redline" / "cfpb_render.py", "lbl_eval_cfpb_render")
+    return render.lines_of(str(path)), path.name
+
+
+def cfpb_pairs(reg: str = "1005", n: int = 40, seed: int = 0) -> LinkData | None:
+    """Self-pairs from one regulation: each paragraph linked to its own copy. The hard tiers
+    rewrite the copy (paraphrase, flips), so truth is exact. Paragraphs with a modal verb only."""
+    got = cfpb_paragraphs(reg)
+    if not got:
+        return None
+    rows, fname = got
+    import random
+
+    rng = random.Random(seed)
+    paras = [r for r in rows if r["kind"] == "para" and 120 < len(r["text"]) < 900
+             and re.search(r"\b(shall|must)\b(?!\s+not)", r["text"])]
+    seen, uniq = set(), []
+    for r in paras:
+        if r["text"] not in seen:
+            seen.add(r["text"])
+            uniq.append(r)
+    rng.shuffle(uniq)
+    pick = uniq[:n]
+    ids = [f"p{i:03d}" for i in range(len(pick))]
+    src = pl.DataFrame({"clause_id": [f"a:{i}" for i in ids], "text": [r["text"] for r in pick]})
+    tgt = pl.DataFrame({"clause_id": [f"b:{i}" for i in ids], "text": [r["text"] for r in pick]})
+    gold = pl.DataFrame({"source_id": src["clause_id"], "target_id": tgt["clause_id"]})
+    return LinkData(f"cfpb_{reg}_pairs", "cfpb", src, tgt, gold, lambda c: c, {"file": fname})

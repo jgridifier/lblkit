@@ -1,0 +1,13 @@
+component,dataset,tier,method,metric,published,now,lo,hi,inside_ci,source
+verify,nist,T0,lblkit_weak,auc,0.996,0.9966016548463357,0.9927095646178093,0.999360963356974,true,nist_171_53/results.json e2_easy
+verify,nist,T3,lblkit_weak,auc,0.9855,0.9871946414499606,0.9769983747044918,0.9960635835303389,true,nist_171_53/results.json e2_hard
+uncovered,nist,T0,lblkit_conformal,auc,0.9726,0.9582716049382716,0.9135679012345679,0.9933395061728395,true,nist_171_53/results.json e1
+uncovered,nist,T0,lblkit_conformal,fdp,0.0422,0.05128205128205128,0.0,0.125,true,nist_171_53/results.json e1
+retrieve,cftc_units,T0,tfidf_word,hit@1,0.409,0.4090909090909091,0.22727272727272727,0.6363636363636364,true,cftc_eu_margin/results.json U1_align_tierA
+retrieve,cftc_units,T0,tfidf_word,hit@3,0.591,0.5909090909090909,0.40795454545454557,0.7727272727272727,true,cftc_eu_margin/results.json U1_align_tierA
+verify,cftc_units,T0,lblkit_weak,auc,0.781,0.7991078669910787,0.7368329278183293,0.8486901865369019,true,cftc_eu_margin/results.json U2_weak_random
+verify,cftc_units,T4,lblkit_weak,auc,0.152,0.14937892175694711,0.11544211806889487,0.18793539505698553,true,cftc_eu_margin/results.json U2_weak_hard
+redline,cfpb_1005,T0,lblkit_redline,recall,1.0,0.975,0.9541666666666667,0.9916666666666667,false,redline/results/synthetic_1005.json
+redline,cfpb_1005,T0,lblkit_redline,precision,0.991,0.9913009094503756,0.9833225814651401,1.0,true,redline/results/cfpb_1005_txt.json (real amendments)
+redline,cfpb_1005,T0,lblkit_redline,recall@real,0.991,0.9913009094503756,0.9833225814651401,1.0,true,redline/results/cfpb_1005_txt.json (real amendments)
+recovery,invented,T0,lblkit_recovery,recall,1.0,1.0,1.0,1.0,true,eval/recovery/after.json synthetic 10/10

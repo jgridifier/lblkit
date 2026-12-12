@@ -1,0 +1,120 @@
+{
+ "when": "2026-12-12T01:07:29+00:00",
+ "seeds": 3,
+ "quick": false,
+ "components": [
+  "retrieve",
+  "verify",
+  "uncovered",
+  "conflict",
+  "direction",
+  "redline",
+  "recovery",
+  "split"
+ ],
+ "rows": 470,
+ "local_rows_held_back": 2,
+ "python": "3.13.18",
+ "polars": "2.2.0",
+ "numpy": "2.5.3",
+ "altair": "6.4.0",
+ "bootstrap": 1000,
+ "gates": {
+  "retrieve.hit@3": [
+   "min",
+   0.8
+  ],
+  "retrieve.recall@10": [
+   "min",
+   0.7
+  ],
+  "verify.auc": [
+   "min",
+   0.9
+  ],
+  "uncovered.auc": [
+   "min",
+   0.9
+  ],
+  "uncovered.fdp": [
+   "max",
+   0.1
+  ],
+  "conflict.balanced_acc": [
+   "min",
+   0.9
+  ],
+  "conflict.false_alarm": [
+   "max",
+   0.05
+  ],
+  "direction.accuracy": [
+   "min",
+   0.8
+  ],
+  "redline.recall": [
+   "min",
+   0.95
+  ],
+  "redline.kind_acc": [
+   "min",
+   0.9
+  ],
+  "redline.spurious_per_100": [
+   "max",
+   1.0
+  ],
+  "recovery.recall": [
+   "min",
+   0.9
+  ],
+  "recovery.false_alarms_per_10k_words": [
+   "max",
+   5.0
+  ],
+  "split.id_stability": [
+   "min",
+   0.95
+  ],
+  "split.text_match": [
+   "min",
+   0.95
+  ],
+  "split.id_correct": [
+   "min",
+   0.95
+  ],
+  "split.spurious_per_100": [
+   "max",
+   1.0
+  ],
+  "verify.ece": [
+   "max",
+   0.1
+  ]
+ },
+ "inputs": {
+  "nist_171_53": {
+   "mapping.csv": "5c6957bfe39a2d69",
+   "source.csv": "69c98a1e142a7c64",
+   "target.csv": "15226db892d0b25c"
+  },
+  "cftc_eu_margin": {
+   "gold_mapping.csv": "ff854842bf2468b2",
+   "gold_mapping_units.csv": "c33fae734934c77d"
+  },
+  "recovery_synthetic": {
+   "plan_v1.md": "2cb42bd4ae774459",
+   "plan_v1_v2_labels.json": "cd2de330da5fdf2b",
+   "plan_v2.md": "f7014565de1ec4a2"
+  },
+  "cfpb_regulations_xml": {
+   "1002": [
+    "2017-20417_20220101.xml"
+   ],
+   "1005": [
+    "2018-01305.xml"
+   ]
+  }
+ }
+}
