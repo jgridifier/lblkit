@@ -62,6 +62,46 @@ line in the method tuple of the component.
 - `reproduction.csv`: base tier against the published numbers, with whether each is inside the new interval
 - `manifest.json`: versions, seeds, bootstrap count, gates, input file hashes
 
+## Look-alike wrong links (`lookalike.py`)
+
+The verify component's worst cell was EU–CFTC T4: a link swapped to the most similar wrong
+target scored as *more* right than the real links (AUC 0.15). Any score built on source–target
+similarity fails here by construction. The fix reads the mapping instead of the text
+(`lblkit.gaps.context`, default in `audit`): do the sources that link this target also link
+the source's other targets? It was designed on seeds 0–4 with NIST and a fixed half of the EU
+articles (`dev_articles`), then frozen; `lookalike.py` scores it on seeds 100–119 and only on
+links of the other half (the dev half stays in the mapping as unlabelled context).
+
+```bash
+python -m eval.suite.lookalike --seeds 20   # results/lookalike.csv, lookalike.html/.png
+```
+
+New verify variants (also on the main board): T0s/T4s thin the mapping to half of each
+source's links; T4b draws the look-alike from targets the mapping already links near the
+source, to attack the fix.
+
+Held-out AUC, 20 seeds, 95% CI (chance 0.5):
+
+| data | tier | text only | text + context | context alone |
+|---|---|---|---|---|
+| EU→CFTC articles | T0 random | 0.81 [0.77, 0.84] | 0.99 [0.98, 0.99] | 0.96 |
+| EU→CFTC articles | T4 look-alike | 0.19 [0.17, 0.21] | 0.92 [0.91, 0.94] | 0.96 |
+| EU→CFTC articles | T4p look-alike + paraphrase | 0.19 | 0.90 [0.89, 0.92] | 0.96 |
+| EU→CFTC articles | T4b look-alike from the neighbourhood | 0.35 | 0.93 [0.92, 0.95] | 0.96 |
+| EU→CFTC articles | T4s look-alike, thinned mapping | 0.12 | 0.27 [0.23, 0.32] | 0.59 |
+| EU→CFTC clauses | T4 look-alike | 0.22 | 0.22 (no change) | 0.50 |
+| NIST | T0 / T4 | 1.00 / 0.79 | 1.00 / 0.79 (no change) | 0.50 |
+
+Tried and dropped: round-trip rank (the two-corpus cycle check) 0.30 and natural-logic scope
+mismatch 0.30 on EU→CFTC T4; both read the same text the look-alike was chosen to match.
+Context lifted from clauses to articles on the clause mapping: 0.62 alone, no gain blended.
+
+What it does not fix: the EU–CFTC article mapping is element-level (every article cited for
+an element × every CFR paragraph cited for it), so co-links are unusually clean. On a mapping
+with one target per clause (cftc_clause, NIST) the context term switches itself off, and with
+half the links missing it no longer rescues the score. Calibration fitted on NIST still
+transfers badly (ECE 0.35 with context vs 0.37 without).
+
 ## Limits
 
 - The recovery pair is invented and the tool was developed on it, so T0–T4 recovery numbers are

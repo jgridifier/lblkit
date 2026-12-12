@@ -4,7 +4,9 @@
              (hit@1, hit@3, recall@10 of all right targets; chance from the hypergeometric)
   verify     10% of the gold links rewired to a wrong target. Does the method's score put the
              wrong links first? (AUC; chance 0.5). T5: Venn-Abers fitted on NIST, applied to
-             EU-CFTC (expected calibration error).
+             EU-CFTC (expected calibration error). T4s: the same look-alike swap in a mapping
+             thinned to half its links. T4b: the look-alike is drawn from targets the mapping
+             already links near the source (built to beat the mapping-context check).
   uncovered  hide the links of some sources (a link is missing) and delete the targets of others
              (a real gap). Can the method tell the two apart (AUC), and do its "likely gap"
              calls keep the false discovery rate under alpha = 0.1 (FDP)?
@@ -186,6 +188,25 @@ def retrieve(board, datasets: list[LinkData], seeds: int):
 # ============================================================================= verify
 
 
+def thin(gold: pl.DataFrame, rng: random.Random, keep: float = 0.5) -> pl.DataFrame:
+    """A sparser, analyst-style mapping: keep about `keep` of each source's links (at least one)."""
+    by: dict[str, list[dict]] = {}
+    for r in gold.select("source_id", "target_id").to_dicts():
+        by.setdefault(r["source_id"], []).append(r)
+    out = []
+    for s in sorted(by):
+        rs = by[s]
+        rng.shuffle(rs)
+        out += rs[: max(1, int(round(len(rs) * keep)))]
+    return pl.DataFrame(out)
+
+
+def _block_pool(s: str, t: str, good: dict[str, set[str]], linked_by: dict[str, set[str]]) -> list[str]:
+    """Targets of sources that share one of s's other targets: where a context check looks."""
+    nb = set().union(*[linked_by[x] - {s} for x in good[s] - {t}]) if good[s] - {t} else set()
+    return sorted({u for x in nb for u in good[x]} - good[s])
+
+
 def _rewire(gold: pl.DataFrame, tgt: pl.DataFrame, fam, rng, mode: str, S=None, sidx=None, frac=0.1):
     tids = tgt["clause_id"].to_list()
     good = _gold_sets(gold)
@@ -195,6 +216,9 @@ def _rewire(gold: pl.DataFrame, tgt: pl.DataFrame, fam, rng, mode: str, S=None, 
     for t in tids:
         by_fam.setdefault(fam(t), []).append(t)
     tindex = {t: j for j, t in enumerate(tids)}
+    linked_by: dict[str, set[str]] = {}
+    for r in rows:
+        linked_by.setdefault(r["target_id"], set()).add(r["source_id"])
     out = []
     for k, r in enumerate(rows):
         r = dict(r, correct=True)
@@ -206,7 +230,9 @@ def _rewire(gold: pl.DataFrame, tgt: pl.DataFrame, fam, rng, mode: str, S=None, 
             else:
                 pool = tids
             pool = [t for t in pool if t not in good[r["source_id"]]] or [t for t in tids if t not in good[r["source_id"]]]
-            if mode == "lookalike":
+            if mode == "block":
+                pool = _block_pool(r["source_id"], r["target_id"], good, linked_by) or pool
+            if mode in ("lookalike", "block"):
                 i = sidx[r["source_id"]]
                 r["target_id"] = max(pool, key=lambda t: S[i, tindex[t]])
             else:
@@ -217,52 +243,77 @@ def _rewire(gold: pl.DataFrame, tgt: pl.DataFrame, fam, rng, mode: str, S=None, 
 
 
 VERIFY_TIERS = {"T0": ("T0", "random"), "T1": ("T1", "random"), "T2": ("T2", "random"),
-                "T3": ("T0", "family"), "T4": ("T0", "lookalike"), "T4p": ("T2", "lookalike")}
+                "T3": ("T0", "family"), "T4": ("T0", "lookalike"), "T4p": ("T2", "lookalike"),
+                "T0s": ("T0", "random"), "T4s": ("T0", "lookalike"), "T4b": ("T0", "block")}
+VERIFY_TIER_LABEL = {"T4p": "T4", "T0s": "T3", "T4s": "T4", "T4b": "T4"}  # board tier of each extra variant
+VARIANT = {"random": "random wrong target", "family": "wrong target from the same family/section",
+           "lookalike": "most similar wrong target", "block": "most similar wrong target among the mapping's neighbours"}
 
 
-def verify(board, datasets: list[LinkData], seeds: int, sims=("tfidf_word", "tfidf_char", "bm25")):
+def score_links(src, tgt, mc: pl.DataFrame, Ss: dict, seed: int) -> dict[str, np.ndarray]:
+    """Every verify method's wrong-link score for the links in mc (higher = more likely wrong).
+    Shared by verify() and the look-alike study (eval/suite/lookalike.py)."""
+    sidx = {c: i for i, c in enumerate(src["clause_id"].to_list())}
+    tidx = {c: j for j, c in enumerate(tgt["clause_id"].to_list())}
+    pairs = list(zip(mc["source_id"], mc["target_id"]))
+    out: dict[str, np.ndarray] = {}
+    for name, sim in (("lblkit_weak", "tfidf"), ("lblkit_weak[char]", Ss["tfidf_char"])):
+        res = audit(src, tgt, mc.select("source_id", "target_id"), checks=("weak",), similarity=sim, seed=seed)
+        lt = mc.select("source_id", "target_id").join(res.link_table, on=["source_id", "target_id"], how="left")
+        out[name] = lt["weak_raw"].to_numpy()
+        out[name + "+context"] = lt["weak_ctx"].to_numpy()
+        if name == "lblkit_weak":
+            out["context:colink"] = -np.nan_to_num(lt["colink"].to_numpy(), nan=0.0)
+            out["context:ppr"] = -lt["ppr"].to_numpy()
+            # tried and kept for the record: round-trip rank (two-corpus cycle check) and
+            # natural-logic scope mismatch
+            out["round_trip_rank"] = lt["rank_source"].to_numpy().astype(float)
+            out["natlog_mismatch"] = (lt["missing_weight"] + lt["extra_weight"]).to_numpy()
+    for s, S in Ss.items():
+        out[f"1-sim:{s}"] = np.array([-S[sidx[p], tidx[q]] for p, q in pairs])
+    out["random"] = np.random.default_rng(seed).random(len(pairs))
+    return out
+
+
+def verify(board, datasets: list[LinkData], seeds: int, sims=("tfidf_word", "tfidf_char", "bm25"), seed0: int = 0):
     for d in datasets:
         for tier_key, (surf, mode) in VERIFY_TIERS.items():
             tier = tier_key[:2]
-            variant = {"random": "random wrong target", "family": "wrong target from the same family/section",
-                       "lookalike": "most similar wrong target"}[mode] + (" + paraphrased target" if tier_key == "T4p" else "")
+            sparse = tier_key.endswith("s")
+            variant = VARIANT[mode] + (" + paraphrased target" if tier_key == "T4p" else "") + \
+                (" in a mapping thinned to half its links" if sparse else "")
             cases: dict[str, tuple[list, list]] = {}
-            for seed in range(seeds):
+            for seed in range(seed0, seed0 + seeds):
                 rng = random.Random(seed * 17 + 1)
                 src, tgt = surface(d, surf, seed)
                 a, b = src["text"].to_list(), tgt["text"].to_list()
                 Ss = {s: similarity(s, a, b) for s in sims}
                 sidx = {c: i for i, c in enumerate(src["clause_id"].to_list())}
-                tidx = {c: j for j, c in enumerate(tgt["clause_id"].to_list())}
-                mc = _rewire(d.gold, tgt, d.family, rng, mode, Ss["tfidf_word"], sidx)
+                gold = thin(d.gold, random.Random(seed + 99)) if sparse else d.gold
+                mc = _rewire(gold, tgt, d.family, rng, mode, Ss["tfidf_word"], sidx)
                 y = (~mc["correct"]).to_numpy()
-                pairs = list(zip(mc["source_id"], mc["target_id"]))
-                for name, sim in (("lblkit_weak", "tfidf"), ("lblkit_weak[char]", Ss["tfidf_char"])):
-                    res = audit(src, tgt, mc.select("source_id", "target_id"), checks=("weak",), similarity=sim, seed=seed)
-                    lt = res.link_table.join(mc, on=["source_id", "target_id"])
-                    c = cases.setdefault(name, ([], []))
-                    c[0].extend(lt["weak_raw"].to_list())
-                    c[1].extend((~lt["correct"]).to_list())
-                for s, S in Ss.items():
-                    c = cases.setdefault(f"1-sim:{s}", ([], []))
-                    c[0].extend([-S[sidx[p], tidx[q]] for p, q in pairs])
+                for m, sc in score_links(src, tgt, mc, Ss, seed).items():
+                    c = cases.setdefault(m, ([], []))
+                    c[0].extend(sc.tolist())
                     c[1].extend(y.tolist())
-                c = cases.setdefault("random", ([], []))
-                c[0].extend(np.random.default_rng(seed).random(len(pairs)).tolist())
-                c[1].extend(y.tolist())
             for m, (sc, yy) in cases.items():
-                board.add(COMPONENT_V, "flag wrong links", d.name, tier, m, "auc", stats.auc_ci(sc, yy),
-                          chance=0.5, n=len(yy), variant=variant)
+                board.add(COMPONENT_V, "flag wrong links", d.name, VERIFY_TIER_LABEL.get(tier_key, tier),
+                          m, "auc", stats.auc_ci(sc, yy), chance=0.5, n=len(yy), variant=variant)
 
 
 def verify_heldout_calibration(board, train: LinkData, test: LinkData, seeds: int):
     """T5: fit Venn-Abers on one corpus pair's labelled links, apply to another's."""
+    for col, tag in (("weak_raw", ""), ("weak_ctx", " +context")):
+        _heldout_calibration(board, train, test, seeds, col, tag)
+
+
+def _heldout_calibration(board, train: LinkData, test: LinkData, seeds: int, col: str, tag: str):
     def scored(d, seed, mode="random"):
         rng = random.Random(seed * 17 + 1)
         mc = _rewire(d.gold, d.tgt, d.family, rng, mode)
         res = audit(d.src, d.tgt, mc.select("source_id", "target_id"), checks=("weak",), seed=seed)
         lt = res.link_table.join(mc, on=["source_id", "target_id"])
-        return lt["weak_raw"].to_numpy(), (~lt["correct"]).cast(pl.Int8).to_numpy()
+        return lt[col].to_numpy(), (~lt["correct"]).cast(pl.Int8).to_numpy()
 
     xt, yt = zip(*[scored(test, s + 1000) for s in range(seeds)])
     xt, yt = np.concatenate(xt), np.concatenate(yt)
@@ -281,7 +332,7 @@ def verify_heldout_calibration(board, train: LinkData, test: LinkData, seeds: in
         for _ in range(stats.N_BOOT):
             i = rng.integers(0, len(yt), len(yt))
             boots.append(expected_calibration_error(prob[i], yt[i]))
-        board.add(COMPONENT_V, "calibrated wrong-link probability", test.name, "T5", name, "ece",
+        board.add(COMPONENT_V, "calibrated wrong-link probability", test.name, "T5", name + tag, "ece",
                   (e, float(np.quantile(boots, 0.025)), float(np.quantile(boots, 0.975))), n=len(yt), variant=variant)
 
 

@@ -130,7 +130,7 @@ def reproduction(df: pl.DataFrame) -> pl.DataFrame:
 
 
 # the method a user gets by default, per component (the pass map shows these; baselines are in the panels)
-PRIMARY = {"retrieve": ["tfidf_word"], "verify": ["lblkit_weak", "venn_abers(fit on nist)"], "uncovered": ["lblkit_conformal"],
+PRIMARY = {"retrieve": ["tfidf_word"], "verify": ["lblkit_weak+context", "venn_abers(fit on nist) +context"], "uncovered": ["lblkit_conformal"],
            "conflict": ["lblkit_natlog", "lblkit_redline"], "direction": ["lblkit_natlog"], "redline": ["lblkit_redline"],
            "recovery": ["lblkit_recovery"], "split": ["lblkit_split"]}
 

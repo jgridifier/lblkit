@@ -14,6 +14,8 @@ Checks (each can be switched off with `checks=`):
     rough          neighbourhood rough sets: look-alike source clauses mapped, this one not.
     jsm            JSM method + dead-end tests: element combinations that are never covered.
     weak           links no better than a random pairing, ranked low, or missing elements;
+                   blended with mapping context (do the source's other targets share
+                   sources with this target?) when the mapping is many-to-many;
                    Venn-Abers calibrated when labelled links are given.
     direction      natural-logic label per link: equivalent / narrower / broader / overlap.
     conflict       linked clauses with opposite modality or different quantities.
@@ -34,6 +36,7 @@ from ..io import load_corpus, load_mapping
 from ..schema import Finding, Result, severity_for
 from . import natlog
 from .calibrate import VennAbers, benjamini_hochberg, conformal_pvalues
+from .context import colink_support, context_weak, ppr_support, redundancy
 from .cycles import round_trip, triangle
 from .lattice import combination_gap, jsm_hypotheses, rough_neighbourhoods
 from .text import Vectorizer, _kernel_cosine, _kernel_rank_desc, apply_synonyms, key_terms, surface, terms, unigram_idf
@@ -123,6 +126,23 @@ class _Context:
         return (1.0 + ge) / (len(self.null) + 1.0)
 
 
+def add_context(lt: pl.DataFrame, use: bool = True) -> pl.DataFrame:
+    """Mapping-context columns (lblkit.gaps.context) and weak_score, the score the weak check uses."""
+    if lt.height == 0:
+        return lt.with_columns(*(pl.lit(None, dtype=pl.Float64).alias(c) for c in ("colink", "ppr", "context_lambda", "weak_ctx", "weak_score")))
+    pairs = list(zip(lt["source_id"], lt["target_id"]))
+    col, _ = colink_support(pairs)
+    lam = redundancy(pairs)
+    wc = context_weak(lt["weak_raw"].to_numpy(), col, lam)
+    return lt.with_columns(
+        pl.Series("colink", col, dtype=pl.Float64),
+        pl.Series("ppr", ppr_support(pairs), dtype=pl.Float64),
+        pl.lit(lam, dtype=pl.Float64).alias("context_lambda"),
+        pl.Series("weak_ctx", wc, dtype=pl.Float64),
+        pl.Series("weak_score", wc if use else lt["weak_raw"].to_numpy(), dtype=pl.Float64),
+    )
+
+
 def annotate_links(ctx: _Context) -> pl.DataFrame:
     """One row per link with the features every link check uses."""
     rows = []
@@ -191,6 +211,7 @@ def audit(
     direction: str = "issues",
     synonyms: dict[str, str] | None = None,
     vocabulary: str = "shared",
+    context: bool = True,
     seed: int = 0,
 ) -> Result:
     """Audit `mapping` (source -> target links) and return a Result of findings.
@@ -207,6 +228,9 @@ def audit(
                      {"swap": "derivative", "covered swap entity": "counterparty"}
     direction        "all" emits a direction label for every link, "issues" only for
                      narrower/overlap links, "none" for none
+    context          True (default): the weak check blends the text score with mapping
+                     context (lblkit.gaps.context), which catches look-alike wrong links in
+                     many-to-many mappings; one-to-one mappings are unaffected. False: text only.
     vocabulary       "shared" (default): direction and partial-coverage checks only count
                      key terms the other corpus uses somewhere, so drafting-style words
                      ('competent authority' vs 'Commission') do not read as missing scope.
@@ -233,7 +257,7 @@ def audit(
     ctx = _Context(src, tgt, links, similarity, k_terms, seed, synonyms)
     if vocabulary == "all":
         ctx.svocab = ctx.tvocab = None
-    lt = annotate_links(ctx)
+    lt = add_context(annotate_links(ctx), use=context)
     findings: list[Finding] = []
     metrics: dict = {}
 
@@ -243,15 +267,15 @@ def audit(
         lab = _as_labelled(labelled)
         joined = lt.join(lab, on=["source_id", "target_id"], how="inner")
         if joined.height >= 10 and joined["correct"].n_unique() == 2:
-            va = VennAbers().fit(joined["weak_raw"].to_numpy(), (~joined["correct"]).cast(pl.Int8).to_numpy())
-            p, p0, p1 = va.predict(lt["weak_raw"].to_numpy())
+            va = VennAbers().fit(joined["weak_score"].to_numpy(), (~joined["correct"]).cast(pl.Int8).to_numpy())
+            p, p0, p1 = va.predict(lt["weak_score"].to_numpy())
             weak_prob = (p, p0, p1)
             metrics["weak_calibration"] = {"labelled_links": joined.height, "wrong": int((~joined["correct"]).sum())}
         else:
             warnings.append("labelled links need >= 10 rows with both verdicts; weak-link scores left uncalibrated")
     # conformal outlier test among links: are this link's raw scores unusual for the corpus' links?
     if lt.height:
-        raw = lt["weak_raw"].to_numpy()
+        raw = lt["weak_score"].to_numpy()
         pvals = conformal_pvalues(raw, raw, higher_is_stranger=True)
         qvals = benjamini_hochberg(pvals)
     weak_keys: set[tuple[str, str]] = set()
@@ -265,7 +289,7 @@ def audit(
                 score, calibrated, interval = float(weak_prob[0][k]), True, [float(weak_prob[1][k]), float(weak_prob[2][k])]
                 flag = score >= 0.5
             else:
-                score, calibrated, interval = float(r["weak_raw"]), False, None
+                score, calibrated, interval = float(r["weak_score"]), False, None
                 flag = score >= weak_threshold or qvals[k] <= alpha
             if not flag:
                 continue
@@ -286,6 +310,14 @@ def audit(
                 bits.append(f"target never mentions {r['missing_terms']}")
             if better:
                 bits.append(f"{better['target_id']} looks closer (similarity {better['sim']:.2f})")
+            if context and r["context_lambda"] >= 0.3 and r["weak_score"] > r["weak_raw"]:
+                sib = sorted(linked_targets.get(r["source_id"], set()) - {r["target_id"]})
+                if not sib:
+                    bits.append("it is this source's only link in a mapping where sources usually share several targets")
+                elif (r["colink"] or 0) < 0.1:
+                    bits.append(f"no other source that links to {', '.join(sib[:3])}{' and others' if len(sib) > 3 else ''} also links here")
+                else:
+                    bits.append(f"few sources that link to this source's other targets also link here (overlap {r['colink']:.2f})")
             reason = "Weak link: " + ("; ".join(bits) if bits else "low overall support") + "."
             findings.append(
                 Finding(
@@ -295,6 +327,8 @@ def audit(
                     evidence={
                         "sim": r["sim"], "chance": r["chance"], "rank_target": r["rank_target"],
                         "missing_weight": r["missing_weight"], "raw": r["weak_raw"],
+                        "colink": r["colink"], "ppr": r["ppr"], "context_lambda": r["context_lambda"],
+                        "with_context": r["weak_ctx"],
                         "conformal_q": float(qvals[k]), "better_candidate": better,
                     },
                 )

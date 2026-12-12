@@ -114,6 +114,15 @@ Default weak-link score (no labels): 0.45 × chance-level similarity + 0.35 × r
 0.20 × missing-element weight. With labels, Venn-Abers maps it to a calibrated probability
 with an interval.
 
+Mapping context (`lblkit.gaps.context`, on by default, `context=False` to switch off): a link
+whose target no other source links together with the source's other targets is out of place,
+however similar it reads. The weak score becomes (1 − λ) × text + λ × (0.3 × text + 0.7 ×
+(1 − co-link support)), where λ is the share of links in a many-to-many position (about 0.05
+on NIST, so nothing changes there; about 0.93 on the EU–CFTC article mapping). This is what
+catches look-alike wrong links (a target swapped for one that reads like the source): on
+held-out EU articles the AUC goes from 0.19 to 0.92. It needs a many-to-many mapping; on a
+one-target-per-clause mapping or a thinned one it does not help (see `eval/suite/README.md`).
+
 ## Benchmark: NIST SP 800-171 Rev 3 → SP 800-53 Rev 5
 
 Ground truth: NIST's own source-control links (157 links, 97 requirements, 1,014 controls),
@@ -173,6 +182,7 @@ quoting these numbers.
 | Clause level: right CFR section in top 3 of 12 | 0.74 | |
 | Weak links, random rewire (clause level): AUC / flag precision / recall | 0.92 / 0.43 / 0.88 | |
 | Weak links, rewire to the most similar wrong clause: AUC | 0.24 (fails) | |
+| Same, article level, with mapping context (held-out articles, 20 seeds) | 0.92 [0.91, 0.94] (text only 0.19) | 0.50 |
 | Unlinked EU articles with a CFTC counterpart: top suggestion points to it | 5 of 10, my reading (Art. 1, 18, 31, 38, 40) | |
 
 What these numbers show:

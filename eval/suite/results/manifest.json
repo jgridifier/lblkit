@@ -116,5 +116,10 @@
     "2018-01305.xml"
    ]
   }
+ },
+ "verify_rerun": {
+  "when": "2026-12-12",
+  "seeds": 3,
+  "note": "verify rows rerun with mapping context (lblkit.gaps.context); other components unchanged from the earlier full run"
  }
 }
