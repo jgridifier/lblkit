@@ -50,16 +50,22 @@ concept's misses are; `"witness"` is the scout card's version (it failed); `Fals
 
 ## Plugging in an embedding model
 
-```python
-from lblkit.twosample import compare
-from lblkit.twosample.encoders import sentence_transformer, cached
+Opt in with the extra; the base install is unchanged and stays on TF-IDF:
 
-enc = cached(sentence_transformer("all-MiniLM-L6-v2"))   # pip install "lblkit[embed]"; ~90 MB, offline after the first download
-r = compare(eu, us, embed=enc, mapping=mapping, align="cca")
+```bash
+pip install "lblkit[embeddings]"     # adds sentence-transformers and PyTorch
 ```
 
-Any function from a list of strings to an `(n, d)` array works; rows are L2-normalised for you. Not on the
-eval yet: see the docs page for where we expect it to help and what it costs.
+```python
+r = compare(eu, us, embed="sentence-transformers")                     # all-MiniLM-L6-v2, ~90 MB, offline after first download
+r = compare(eu, us, embed="sentence-transformers:all-mpnet-base-v2", mapping=mapping, align="cca")
+r = compare(eu, us, embed=my_encoder)                                  # any texts -> (n, d) callable
+```
+
+`python -m lblkit.twosample A B --embed sentence-transformers` does the same from the shell. Without the
+extra, asking for a sentence encoder stops with an error that says what to install. Rows are
+L2-normalised for you, and each model loads once per process. Not on the eval: see the docs page for
+where we expect it to help and what it costs.
 
 ## Read this before you trust a rejection
 

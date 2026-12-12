@@ -252,3 +252,25 @@ def test_encoder_plug():
     assert r.params["embed"] == "enc"
     with pytest.raises(ValueError):
         compare(a, b, embed=lambda t: np.zeros((3, 2)), permutations=10, me=False)
+
+
+def test_embeddings_extra_is_opt_in(monkeypatch, tmp_path):
+    """Without the [embeddings] extra, asking for a sentence encoder says what to install;
+    the base install keeps working with TF-IDF."""
+    import sys as _sys
+
+    from lblkit.twosample import cli
+
+    monkeypatch.setitem(_sys.modules, "sentence_transformers", None)  # simulate: extra not installed
+    rng = random.Random(5)
+    a, _ = _book(rng, per=8)
+    b, _ = _book(rng, per=8)
+    with pytest.raises(ImportError, match=r"lblkit\[embeddings\]"):
+        compare(a, b, embed="sentence-transformers", permutations=10, me=False)
+    assert compare(a, b, permutations=10, me=False).summary["mmd"]["p"] is not None
+    fa, fb = tmp_path / "a.md", tmp_path / "b.md"
+    fa.write_text("\n\n".join(a))
+    fb.write_text("\n\n".join(b))
+    p = cli.argparse.ArgumentParser()
+    cli._args(p)
+    assert cli.run(p.parse_args([str(fa), str(fb), "--embed", "sentence-transformers", "--no-me"])) == 2

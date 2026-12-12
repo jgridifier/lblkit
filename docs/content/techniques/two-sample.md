@@ -137,12 +137,18 @@ Run it **after** pair matching, not instead of it. Two places pay off:
 
 ## Room for an embedding model
 
-Everything above runs on TF-IDF, which only sees which words a clause uses. A sentence-embedding model places clauses by meaning instead. The `embed` option takes any function from a list of texts to an array, so one can be plugged in without touching the tests:
+Everything above runs on TF-IDF, which only sees which words a clause uses. A sentence-embedding model places clauses by meaning instead. It is one optional install and one option away; the base install does not change:
+
+```bash
+pip install "lblkit[embeddings]"
+```
 
 ```python
-from lblkit.twosample.encoders import sentence_transformer, cached
-r = compare(eu, us, embed=cached(sentence_transformer()), mapping=mapping, align="cca")
+r = compare(eu, us, embed="sentence-transformers", mapping=mapping, align="cca")   # or "sentence-transformers:<model>"
+r = compare(eu, us, embed=my_encoder)                                              # any texts -> (n, d) function
 ```
+
+Without the extra, asking for it stops with a message that says what to install.
 
 This is **not on the eval yet**. Our honest guess, by fix:
 
@@ -155,13 +161,13 @@ This is **not on the eval yet**. Our honest guess, by fix:
 
 What it costs:
 
-- **Install**: `sentence-transformers` brings PyTorch, a large dependency. It would be an optional extra (`pip install "lblkit[embed]"`), never required.
+- **Install**: `sentence-transformers` brings PyTorch, a large dependency, so it is an optional extra (`pip install "lblkit[embeddings]"`), never required.
 - **Model size**: about 90 MB for a small model (MiniLM), about 420 MB for a stronger one (mpnet).
 - **Offline**: works offline after a one-time download; nothing is sent anywhere when it runs.
 - **Speed**: a few thousand clauses embed in well under a minute on a laptop CPU; `cached()` keeps them for reruns.
 - **Explainability**: the witness and the concept test stay the same, but "why are these two clauses close?" no longer has a word-level answer.
 
-The next step, if you want it, is one eval run with a small model on the style and cluster checks.
+A natural next step is one eval run with a small model on the style and cluster checks.
 
 <details class="math" markdown="1">
 <summary>The maths, if you want it</summary>

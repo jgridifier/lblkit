@@ -3,7 +3,8 @@
     from lblkit.twosample import compare
     from lblkit.twosample.encoders import sentence_transformer
 
-    enc = sentence_transformer("all-MiniLM-L6-v2")        # optional dependency, see below
+    res = compare("eu.md", "us.md", embed="sentence-transformers")   # pip install "lblkit[embeddings]"
+    enc = sentence_transformer("all-mpnet-base-v2")          # or pick the model yourself
     res = compare("eu.md", "us.md", embed=enc)              # or Options(embed=enc)
     res = compare("eu.md", "us.md", embed=enc, mapping="links.csv", align="cca")
 
@@ -11,8 +12,9 @@ An encoder is any callable texts -> array of shape (n, d). compare() normalises 
 kernel sees unit vectors whatever the encoder returns. Precomputed vectors also work:
 compare(a, b, embeddings=(Za, Zb)).
 
-Nothing in this module is installed with lblkit and none of it is tested by the eval: the default
-(TF-IDF) and the eval stay dependency-free. Where a learned encoder is likely to help, and what it
+Nothing here is installed with the base package: `pip install "lblkit[embeddings]"` adds
+sentence-transformers (and PyTorch). Without it, the default (TF-IDF) works as before and asking for
+a sentence encoder raises an ImportError that says what to install. The eval does not test encoders. Where a learned encoder is likely to help, and what it
 costs, is written up on the docs page (Kernel two-sample tests > Room for an embedding model).
 """
 
@@ -27,13 +29,15 @@ Encoder = Callable[[list[str]], np.ndarray]
 
 def sentence_transformer(model: str = "all-MiniLM-L6-v2", *, device: str | None = None, batch_size: int = 64,
                          cache_folder: str | None = None) -> Encoder:
-    """A sentence-transformers model as an encoder (needs `pip install sentence-transformers`,
-    which brings PyTorch). The model downloads once to `cache_folder` (or the library default);
+    """A sentence-transformers model as an encoder (needs `pip install "lblkit[embeddings]"`,
+    which brings sentence-transformers and PyTorch). The model downloads once to `cache_folder` (or the library default);
     after that it runs offline. Untested here: lblkit does not depend on it."""
     try:
         from sentence_transformers import SentenceTransformer  # type: ignore
     except ImportError as e:  # pragma: no cover - optional
-        raise ImportError("sentence_transformer() needs `pip install sentence-transformers`") from e
+        raise ImportError(
+            "Sentence embeddings are an optional extra. Install them with:  pip install \"lblkit[embeddings]\"  "
+            "(adds sentence-transformers and PyTorch). The default embed='tfidf' needs nothing extra.") from e
     m = SentenceTransformer(model, device=device, cache_folder=cache_folder)
 
     def encode(texts: list[str]) -> np.ndarray:
@@ -41,6 +45,20 @@ def sentence_transformer(model: str = "all-MiniLM-L6-v2", *, device: str | None 
 
     encode.__name__ = f"sentence_transformer[{model}]"
     return encode
+
+
+DEFAULT_MODEL = "all-MiniLM-L6-v2"
+_BY_NAME: dict[str, Encoder] = {}
+
+
+def by_name(spec: str) -> Encoder:
+    """Resolve `embed="sentence-transformers"` or `"sentence-transformers:<model>"` to a cached encoder,
+    loaded once per process."""
+    _, _, model = spec.partition(":")
+    model = model or DEFAULT_MODEL
+    if model not in _BY_NAME:
+        _BY_NAME[model] = cached(sentence_transformer(model))
+    return _BY_NAME[model]
 
 
 def cached(encoder: Encoder) -> Encoder:

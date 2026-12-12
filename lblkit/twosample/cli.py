@@ -38,6 +38,8 @@ def _args(p):
                    help="test in a space where mapped pairs line up, so drafting style stops reading as content")
     p.add_argument("--polarity", action="store_true", help="also tell 'shall' from 'shall not' and 'may' (look-alikes)")
     p.add_argument("--step-down", action="store_true", help="flag concepts one at a time, retesting the rest")
+    p.add_argument("--embed", default="tfidf",
+                   help="tfidf (default), lsa, or sentence-transformers[:model] (pip install \"lblkit[embeddings]\")")
     p.add_argument("--seed", type=int, default=0)
 
 
@@ -54,8 +56,6 @@ def _tags(path, ids):
 def run(args: argparse.Namespace) -> int:
     from lblkit.io import load_corpus
 
-    from . import BASE, DEFAULT, compare
-
     if args.align and not args.mapping:
         print("lblkit twosample: --align needs --mapping", file=sys.stderr)
         return 2
@@ -64,11 +64,26 @@ def run(args: argparse.Namespace) -> int:
             print(f"lblkit twosample: no such file: {src}", file=sys.stderr)
             return 2
     A, B = load_corpus(args.a), load_corpus(args.b)
+    try:
+        res = _compare(args, A, B)
+    except ImportError as e:  # an optional extra that is not installed
+        print(f"lblkit twosample: {e}", file=sys.stderr)
+        return 2
+    return _report(args, res)
+
+
+def _compare(args, A, B):
+    from . import BASE, DEFAULT, compare
+
     o = BASE if args.base else DEFAULT
-    res = compare(A, B, a_name=Path(args.a).stem, b_name=Path(args.b).stem, options=o,
+    return compare(A, B, a_name=Path(args.a).stem, b_name=Path(args.b).stem, options=o,
                   strata_a=_tags(args.tags_a, A["clause_id"].to_list()), strata_b=_tags(args.tags_b, B["clause_id"].to_list()),
                   permutations=args.permutations, blocked=args.blocked, me=not args.no_me, seed=args.seed,
-                  mapping=args.mapping, align=args.align, polarity=args.polarity, step_down=args.step_down)
+                  mapping=args.mapping, align=args.align, polarity=args.polarity, step_down=args.step_down,
+                  embed=args.embed)
+
+
+def _report(args, res) -> int:
     if args.output:
         res.write(args.output)
     else:

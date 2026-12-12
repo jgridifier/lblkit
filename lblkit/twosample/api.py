@@ -49,8 +49,8 @@ class Options:
     concept_stat
                 "kernel": a concept's own block of the MMD (wording and amount); "share": the
                 squared difference of its share on the two sides (amount only).
-    embed       "tfidf", "lsa", or any callable texts -> array (n, d) (a sentence encoder, say):
-                see lblkit.twosample.encoders.
+    embed       "tfidf", "lsa", "sentence-transformers[:model]" (needs `pip install "lblkit[embeddings]"`),
+                or any callable texts -> array (n, d): see lblkit.twosample.encoders.
     peaks       "global": witness peaks tested against the whole corpus (per-side max statistic);
                 "concepts": only inside flagged concepts, against that concept's own clauses, so a
                 real hole can clear the bar; a concept gone outright is reported whole (fix 3).
@@ -132,8 +132,13 @@ class Analysis:
 def embed(texts: list[str], o: Options = DEFAULT, seed: int = 0, dense: bool = False) -> np.ndarray:
     """Embed texts as the options say: a built-in kind, or the caller's encoder (any callable
     texts -> (n, d) array). dense=True swaps TF-IDF for LSA (style maps need dense vectors)."""
-    if callable(o.embed):
-        Z = np.asarray(o.embed(list(texts)), dtype=np.float64)
+    enc = o.embed
+    if isinstance(enc, str) and enc.split(":", 1)[0] in ("sentence-transformers", "sbert"):
+        from lblkit.twosample.encoders import by_name
+
+        enc = by_name(enc)
+    if callable(enc):
+        Z = np.asarray(enc(list(texts)), dtype=np.float64)
         if Z.ndim != 2 or Z.shape[0] != len(texts):
             raise ValueError(f"encoder returned shape {Z.shape}, expected ({len(texts)}, d)")
         return C._kernel_l2_normalize(Z)
