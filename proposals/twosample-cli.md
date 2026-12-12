@@ -30,3 +30,16 @@ Owner: the kernel two-sample method (lblkit/twosample). Two shared-file changes,
 `python -m eval.suite.twosample`, which writes the usual `eval/scores/kernel_two_sample.json`. If more
 corpus-level methods arrive, `score.py` could call `eval.suite.<module>.run()` for any registered method that
 names one; not needed for this PR.
+
+## 4. (Optional) an extra for learned encoders (pyproject.toml)
+
+`lblkit/twosample/encoders.py` has `sentence_transformer(model)`, which imports
+`sentence-transformers` only when called. Nothing in lblkit depends on it and the eval does not use
+it. If the scaffold owner wants a one-line install for it:
+
+```diff
+ [project.optional-dependencies]
++embed = ["sentence-transformers>=3"]
+```
+
+It pulls in PyTorch (a large install), which is why it stays out of the default dependencies.

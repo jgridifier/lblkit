@@ -33,6 +33,11 @@ def _args(p):
     p.add_argument("--base", action="store_true", help="the plain method: one-sided witness, no concept tests")
     p.add_argument("--blocked", action="store_true", help="also run the within-concept (blocked) test")
     p.add_argument("--no-me", action="store_true", help="skip the ME test")
+    p.add_argument("--mapping", help="mapping CSV (source_id in A, target_id in B); with --align, fits a style map on it")
+    p.add_argument("--align", choices=("cca", "procrustes", "shift"),
+                   help="test in a space where mapped pairs line up, so drafting style stops reading as content")
+    p.add_argument("--polarity", action="store_true", help="also tell 'shall' from 'shall not' and 'may' (look-alikes)")
+    p.add_argument("--step-down", action="store_true", help="flag concepts one at a time, retesting the rest")
     p.add_argument("--seed", type=int, default=0)
 
 
@@ -51,6 +56,9 @@ def run(args: argparse.Namespace) -> int:
 
     from . import BASE, DEFAULT, compare
 
+    if args.align and not args.mapping:
+        print("lblkit twosample: --align needs --mapping", file=sys.stderr)
+        return 2
     for src in (args.a, args.b):
         if not Path(src).exists():
             print(f"lblkit twosample: no such file: {src}", file=sys.stderr)
@@ -59,7 +67,8 @@ def run(args: argparse.Namespace) -> int:
     o = BASE if args.base else DEFAULT
     res = compare(A, B, a_name=Path(args.a).stem, b_name=Path(args.b).stem, options=o,
                   strata_a=_tags(args.tags_a, A["clause_id"].to_list()), strata_b=_tags(args.tags_b, B["clause_id"].to_list()),
-                  permutations=args.permutations, blocked=args.blocked, me=not args.no_me, seed=args.seed)
+                  permutations=args.permutations, blocked=args.blocked, me=not args.no_me, seed=args.seed,
+                  mapping=args.mapping, align=args.align, polarity=args.polarity, step_down=args.step_down)
     if args.output:
         res.write(args.output)
     else:

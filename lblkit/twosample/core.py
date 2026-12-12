@@ -14,6 +14,7 @@ References
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -422,3 +423,274 @@ def witness_weights(w: np.ndarray, scale: float = 1.0) -> np.ndarray:
     z = (w - w.mean()) / sd
     e = np.exp(scale * np.clip(z, -3, 3))
     return e / e.mean()
+
+
+# ============================================================================= per-concept test (fix 1)
+
+
+@dataclass
+class ConceptTest:
+    labels: list  # concepts in test order
+    p: dict  # concept -> p-value (from the round in which it was decided)
+    stat: dict  # concept -> observed statistic
+    share_a: dict  # concept -> share of side A (by clause count or by text mass)
+    share_b: dict
+    flagged: list  # concepts flagged thinner on one side, in the order they were flagged
+    rounds: int = 1
+
+
+def concept_test(is_b: np.ndarray, strata: np.ndarray, permutations: int = 300, seed: int = 0, *,
+                 K: np.ndarray | None = None, mass: np.ndarray | None = None, step_down: bool = False,
+                 q: float = 0.10) -> ConceptTest:
+    """Is any shared concept thinner on one side? One test per concept, BH across concepts.
+
+    stat   with K: the concept's own block of the MMD, s_g' K_gg s_g ("kernel"); without K: the
+           squared difference of the concept's share on the two sides ("share", counts only).
+    mass   weight of each clause (e.g. its length in characters). Shares and the signed MMD
+           weights are then mass / side total instead of 1 / side count, so splitting one clause
+           into three, or merging two, changes nothing. None: every clause weighs 1.
+    step_down
+           Removing one concept raises every other concept's share on that side a little, and on
+           a small rulebook that can push a neighbour over the line. With step_down, flag only the
+           strongest BH rejection, drop that concept from both sides, renormalise, and test the
+           rest again (BH still over all concepts, flagged ones counted as rejections); stop when
+           BH rejects nothing more.
+    """
+    rng = np.random.default_rng(seed)
+    is_b = np.asarray(is_b, bool)
+    strata = np.asarray(strata, dtype=object)
+    mass = np.ones(is_b.size) if mass is None else np.asarray(mass, float)
+    keep = np.ones(is_b.size, bool)
+    labels = sorted(set(strata.tolist()), key=str)
+    P_out, S_out, sa_out, sb_out = {}, {}, {}, {}
+    flagged: list = []
+    rounds = 0
+    first = True
+    while True:
+        rounds += 1
+        idx_all = np.flatnonzero(keep)
+        if idx_all.size < 4 or (~is_b[idx_all]).sum() < 2 or is_b[idx_all].sum() < 2:
+            break
+        lb = is_b[idx_all]
+        ms = mass[idx_all]
+        st = strata[idx_all]
+        live = [g for g in labels if g not in flagged]
+        L = _kernel_perm_labels(lb, permutations, rng)
+        L = np.vstack([lb[None, :], L])  # row 0 = observed
+        MB = (L * ms).sum(1, keepdims=True)
+        MA = ms.sum() - MB
+        S = np.where(L, ms / MB, -ms / MA)  # (P+1, n): + on B, - on A, summing to 0
+        pv, obs = {}, {}
+        for g in live:
+            j = np.flatnonzero(st == g)
+            if j.size == 0:
+                continue
+            Sg = S[:, j]
+            if K is None:
+                t = Sg.sum(1) ** 2  # (share_B - share_A)^2
+            else:
+                Kg = K[np.ix_(idx_all[j], idx_all[j])]
+                t = ((Sg @ Kg) * Sg).sum(1)
+            obs[g] = float(t[0])
+            pv[g] = float((1 + (t[1:] >= t[0] - 1e-12).sum()) / (1 + permutations))
+            if first or g not in P_out:
+                sa_out[g] = float(ms[(st == g) & ~lb].sum() / max(ms[~lb].sum(), 1e-12))
+                sb_out[g] = float(ms[(st == g) & lb].sum() / max(ms[lb].sum(), 1e-12))
+        for g in pv:
+            if g not in flagged:
+                P_out[g], S_out[g] = pv[g], obs[g]
+        first = False
+        gs = list(pv)
+        if not gs:
+            break
+        # BH over the whole family: concepts flagged in earlier rounds keep their place (as p = 0),
+        # so a step-down round is never stricter than the first one
+        pall = np.array([pv[g] for g in gs] + [0.0] * len(flagged))
+        rej = bh(pall, q)[: len(gs)]
+        if not rej.any():
+            break
+        if not step_down:
+            flagged = [g for g, r in sorted(zip(gs, rej), key=lambda x: pv[x[0]]) if r]
+            break
+        cand = [g for g, r in zip(gs, rej) if r]
+        g = min(cand, key=lambda x: (pv[x], -obs[x]))
+        flagged.append(g)
+        keep &= strata != g
+    return ConceptTest(labels, P_out, S_out, sa_out, sb_out, flagged, rounds)
+
+
+# ============================================================================= style alignment (fix 2)
+
+
+@dataclass
+class StyleMap:
+    """A linear map, fitted on mapped clause pairs, that puts both sides' embeddings in one space
+    where the same requirement lands in the same place whatever its drafting style.
+
+    kind="cca"         canonical correlation analysis (Hotelling 1936): project each side on the
+                       `dim` directions along which mapped pairs agree most; both sides move.
+    kind="procrustes"  rotate side A onto side B (orthogonal Procrustes, Schoenemann 1966); B stays.
+    kind="shift"       move side A by the mean difference of its pairs; B stays.
+    """
+
+    kind: str
+    Wa: np.ndarray | None = None
+    Wb: np.ndarray | None = None
+    ma: np.ndarray | None = None
+    mb: np.ndarray | None = None
+    corr: np.ndarray | None = None  # canonical correlations (cca)
+    pairs: int = 0
+
+    def transform(self, Za: np.ndarray, Zb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        if self.kind == "cca":
+            A, B = (Za - self.ma) @ self.Wa, (Zb - self.mb) @ self.Wb
+        elif self.kind == "procrustes":
+            A, B = Za @ self.Wa, Zb
+        elif self.kind == "shift":
+            A, B = Za + self.ma, Zb
+        else:
+            raise ValueError(self.kind)
+        return _kernel_l2_normalize(np.asarray(A, float)), _kernel_l2_normalize(np.asarray(B, float))
+
+
+def _kernel_inv_sqrt(M: np.ndarray) -> np.ndarray:
+    w, V = np.linalg.eigh((M + M.T) / 2)
+    return (V * np.maximum(w, 1e-12) ** -0.5) @ V.T
+
+
+def fit_style_map(Za: np.ndarray, Zb: np.ndarray, pairs, kind: str = "cca", dim: int = 32,
+                  reg: float = 0.1) -> StyleMap:
+    """Fit a StyleMap on mapped pairs [(i, j), ...] (row i of Za is mapped to row j of Zb).
+
+    Fit it on dense embeddings (LSA or a sentence encoder), not raw TF-IDF: a map on a
+    vocabulary-sized space has more parameters than there are pairs. `reg` is ridge added to each
+    side's covariance (cca), which keeps it stable with a few hundred pairs. The map cannot create
+    or delete clauses, so a concept with no counterpart stays unmatched after it; but it is fitted
+    to make mapped pairs agree, so it can shrink a difference that runs along the same directions
+    as drafting style. The eval measures that trade."""
+    I = np.array([p[0] for p in pairs], int)
+    J = np.array([p[1] for p in pairs], int)
+    if I.size < 3:
+        raise ValueError("need at least 3 mapped pairs to fit a style map")
+    X, Y = Za[I], Zb[J]
+    if kind == "shift":
+        return StyleMap("shift", ma=(Y - X).mean(0), pairs=int(I.size))
+    if kind == "procrustes":
+        U, _, Vt = np.linalg.svd(X.T @ Y, full_matrices=False)
+        return StyleMap("procrustes", Wa=U @ Vt, pairs=int(I.size))
+    if kind != "cca":
+        raise ValueError(f"unknown style map {kind!r}; use 'cca', 'procrustes' or 'shift'")
+    mx, my = X.mean(0), Y.mean(0)
+    Xc, Yc = X - mx, Y - my
+    n = Xc.shape[0]
+    Ix = _kernel_inv_sqrt(Xc.T @ Xc / n + reg * np.eye(Xc.shape[1]))
+    Iy = _kernel_inv_sqrt(Yc.T @ Yc / n + reg * np.eye(Yc.shape[1]))
+    U, s, Vt = np.linalg.svd(Ix @ (Xc.T @ Yc / n) @ Iy)
+    r = int(max(1, min(dim, s.size)))
+    return StyleMap("cca", Wa=Ix @ U[:, :r], Wb=Iy @ Vt.T[:, :r], ma=mx, mb=my, corr=s[:r], pairs=int(I.size))
+
+
+# ============================================================================= peaks inside flagged concepts (fix 3)
+
+
+def concept_peaks(K: np.ndarray, is_b: np.ndarray, strata: np.ndarray, flagged: dict, permutations: int = 300,
+                  seed: int = 0, alpha: float = 0.05, min_thin: int = 3) -> dict:
+    """Where inside a thinner concept is the missing part?
+
+    flagged  concept -> side it is thinner on ("a" or "b").
+    For each flagged concept, test only its own clauses: the witness on the thick side within the
+    concept, against a max-statistic permutation null of that side within the concept. A handful
+    of clauses per test instead of the whole corpus, so a real hole can clear the bar.
+    When the thin side has fewer than `min_thin` clauses of the concept (the concept is gone, not
+    thinned), every thick-side clause is the hole and all of them are returned.
+    Returns concept -> {"side": thick side, "clauses": indices (pooled), "p": adjusted p per clause,
+    "whole": bool}.
+    """
+    is_b = np.asarray(is_b, bool)
+    strata = np.asarray(strata, dtype=object)
+    out = {}
+    for k, (g, thin) in enumerate(sorted(flagged.items(), key=lambda x: str(x[0]))):
+        idx = np.flatnonzero(strata == g)
+        thick_b = thin == "a"  # thinner on A: the hole is in B's clauses
+        thick = idx[is_b[idx] == thick_b]
+        n_thin = idx.size - thick.size
+        if thick.size == 0:
+            continue
+        if n_thin < min_thin:
+            out[g] = {"side": "b" if thick_b else "a", "clauses": thick.tolist(), "p": [None] * thick.size,
+                      "whole": True}
+            continue
+        sub = is_b[idx]
+        pr = permutation_test(K[np.ix_(idx, idx)], sub, permutations, seed + 101 * k)
+        gs = np.where(sub, pr.witness, -pr.witness)
+        null = np.sort(pr.peak_null_b if thick_b else pr.peak_null_a)
+        P = null.size
+        sel = np.flatnonzero(sub == thick_b)
+        padj = np.array([(1 + (P - np.searchsorted(null, gs[j] - 1e-12))) / (1 + P) for j in sel])
+        keep = padj <= alpha
+        out[g] = {"side": "b" if thick_b else "a", "clauses": idx[sel[keep]].tolist(), "p": padj[keep].tolist(),
+                  "whole": False}
+    return out
+
+
+# ============================================================================= polarity and modality kernel (fix 4)
+
+# Written before the eval's second decoy set, and kept apart from it: the eval checks how far a
+# fixed word list carries to decoys worded with cues it does not contain.
+_POL_CUES = (
+    ("negation", r"\b(?:not|no|never|neither|nor|none|cannot|without)\b|n't\b"),
+    ("prohibition", r"\b(?:prohibit\w*|forbid\w*|refrain\w*|bann?(?:ed|s)?|disallow\w*)\b"),
+    ("permission", r"\b(?:may|permit\w*|allow\w*|option(?:al|ally)?|discretion\w*|convenient)\b"),
+    ("obligation", r"\b(?:shall|must|requir\w*|mandator\w*|obligat\w*)\b"),
+)
+_POL_RX = [(n, re.compile(rx, re.I)) for n, rx in _POL_CUES]
+
+
+def polarity_features(texts: list[str]) -> np.ndarray:
+    """Per clause, how much it negates, forbids, permits and obliges (log of 1 + cue count).
+    Two clauses with the same words but opposite force (shall / shall not / may) get different
+    vectors, which TF-IDF does not give them."""
+    F = np.array([[len(rx.findall(t)) for _, rx in _POL_RX] for t in texts], dtype=np.float64)
+    return np.log1p(F)
+
+
+def polarity_kernel(F: np.ndarray, tau: float = 0.5) -> np.ndarray:
+    """Gaussian kernel on polarity features. Multiply it into the text kernel (K * Kp) so two
+    clauses are close only when they say similar things with the same force."""
+    D = _kernel_sqdist(F, F)
+    return np.exp(-D / (2 * tau * tau))
+
+
+# ============================================================================= concept-weighted BH (fix 5)
+
+
+def concentration_weights(groups: np.ndarray, uncovered: np.ndarray, scale: float = 1.0) -> np.ndarray:
+    """BH weights for the uncovered clauses (mean 1): a clause gets more weight when many clauses of
+    its concept are uncovered, less when it is a lone miss in a well-covered concept.
+
+    A concept the other side lacks leaves a block of uncovered clauses in one concept; missing
+    links leave a scattered few. The weight is (uncovered share of the concept / overall uncovered
+    share) ** scale. It uses which clauses are uncovered, not their p-values, so the weights do not
+    look at the p-values they reweight (the condition for weighted BH to keep its FDR level).
+    groups     concept of every source clause (tags or clusters)
+    uncovered  bool per source clause
+    Returns weights for the uncovered clauses, in their order.
+    """
+    groups = np.asarray(groups, dtype=object)
+    unc = np.asarray(uncovered, bool)
+    base = unc.mean() if unc.any() else 1.0
+    rate = {g: unc[groups == g].mean() for g in set(groups[unc].tolist())}
+    w = np.array([(rate[g] / base) ** scale for g in groups[unc]], float)
+    return w / w.mean() if w.size else w
+
+
+def text_mass(texts: list[str], lo: float = 0.10, hi: float = 0.90) -> np.ndarray:
+    """Clause weight for share_by="text": its length in characters, clipped to the 10th-90th
+    percentile of lengths. Unclipped length makes shares immune to splitting and merging but lets
+    a few very long clauses dominate (the eval lost a third of its power on thinned concepts);
+    clipped length kept most of both."""
+    L = np.array([len(t) for t in texts], float)
+    if L.size == 0:
+        return L
+    a, b = np.quantile(L, [lo, hi])
+    return np.clip(L, a, b)

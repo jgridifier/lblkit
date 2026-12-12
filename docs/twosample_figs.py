@@ -84,7 +84,8 @@ def concepts():
 
 DATA = {"nist53": "NIST 800-53, half-split", "cftc_clause_eu": "EU margin clauses, half-split (held out)",
         "nist": "NIST 171 vs 53", "cftc_units": "EU vs US margin, articles", "cftc_clause": "EU vs US margin, clauses (held out)"}
-TIER = {"T0": "T0 as is", "T1": "T1 OCR noise", "T2": "T2 reworded", "T3": "T3 split/merged", "T4": "T4 look-alikes", "T5": "T5 held out"}
+TIER = {"T0": "T0 as is", "T1": "T1 OCR noise", "T2": "T2 reworded", "T3": "T3 split/merged", "T4": "T4 look-alikes", "T4b": "T4b look-alikes, other wording",
+        "T5": "T5 held out"}
 PAL = [TEAL, AMBER, BLUE, RED, GREEN, MUTED]
 
 
@@ -97,7 +98,7 @@ def _case(d):
     v = pl.col("variant").fill_null("").str.replace("half-split, ", "")
     t = pl.col("tier").replace(TIER)
     held = pl.col("variant").fill_null("").str.contains(" on B")
-    lab = pl.when(held).then(v.str.replace(r"^(\w+), (T\d) on B$", "$2: $1").str.replace("T0", "as is"))
+    lab = pl.when(held).then(v.str.replace(r"^(\w+), (T\w+) on B$", "$2: $1").str.replace("T0", "as is"))
     return d.with_columns(pl.when(pl.col("tier") == "T5").then(lab.otherwise("as is: " + v)).otherwise(t + ": " + v).alias("case"),
                           pl.col("dataset").replace(DATA).alias("data"))
 
@@ -187,5 +188,96 @@ def ev_real():
     return _dots(d, "rate", "On real rulebook pairs: the remainder check, and gap-ledger recall", flat=True)
 
 
+# ----------------------------------------------------------------------------- the five fixes
+
+FIX1 = {"stratified[tags]": "count clauses (default)", "stratified[tags,text]": "count text (share_by='text')",
+        "stratified[tags,text,step-down]": "fix + step-down"}
+
+
+def _rename(d, names):
+    return d.filter(pl.col("method").is_in(list(names))).with_columns(pl.col("method").replace(names))
+
+
+def fix1_fdp():
+    d = _ev()
+    if d is None:
+        return None
+    d = d.filter((pl.col("check") == "concept flags") & (pl.col("metric") == "fdp"))
+    return _dots(_rename(d, FIX1), "share of flags that were wrong",
+                 "Fix 1: false concept flags, counting clauses vs counting text (target 0.10)", gate=0.10)
+
+
+def fix1_recall():
+    d = _ev()
+    if d is None:
+        return None
+    d = d.filter((pl.col("check") == "concept flags") & (pl.col("metric") == "recall"))
+    return _dots(_rename(d, FIX1), "share of planted concepts flagged on the right side",
+                 "Fix 1: what counting text costs in concepts found")
+
+
+STY = {"no alignment (TF-IDF)": "no alignment", "Procrustes rotation (LSA)": "Procrustes rotation", "CCA (LSA)": "CCA (align='cca')"}
+
+
+def fix2():
+    d = _ev()
+    if d is None:
+        return None
+    d = d.filter((pl.col("check") == "style alignment") & pl.col("metric").is_in(["size", "power"]))
+    d = d.with_columns(pl.col("variant").str.replace("thirds, ", "half-split, "))
+    return _dots(_rename(d, STY), "share of runs that said 'different'",
+                 "Fix 2: a style map fitted on mapped pairs. Null rows should sit near 0.05", chance=0.05)
+
+
+PK = {"top-10 peaks, one-sided (base)": "top 10 (textbook)", "two-sided peaks, FWER 0.05 per side": "two-sided, whole corpus",
+      "peaks inside flagged concepts": "inside flagged concepts (fix)"}
+
+
+def fix3():
+    d = _ev()
+    if d is None:
+        return None
+    d = d.filter((pl.col("check") == "reported peaks") & (pl.col("metric") == "precision"))
+    return _dots(_rename(d, PK), "share of reported clauses that are gap clauses",
+                 "Fix 3: are the reported clauses the missing ones? (precision)")
+
+
+def fix3_recall():
+    d = _ev()
+    if d is None:
+        return None
+    d = d.filter((pl.col("check") == "reported peaks") & (pl.col("metric") == "recall"))
+    return _dots(_rename(d, PK), "share of gap clauses reported", "Fix 3: how many of the missing clauses are reported (recall)")
+
+
+POL = {"stratified[tags]": "text kernel", "stratified[tags,polarity]": "text x polarity kernel (fix)"}
+
+
+def fix4():
+    d = _ev()
+    if d is None:
+        return None
+    d = d.filter((pl.col("check") == "concept flags") & (pl.col("metric") == "recall")
+                 & pl.col("variant").str.contains("T4|gone|thinned") & (pl.col("tier").is_in(["T0", "T4", "T4b", "T5"])))
+    return _dots(_rename(d, POL), "share of planted concepts flagged",
+                 "Fix 4: look-alikes. T4 uses the old decoys; T4b uses wording outside the polarity word list")
+
+
+LED = {"conformal p + BH (gaps.audit today)": "plain BH (today)", "conformal p + witness-weighted BH": "witness-weighted (card)",
+       "conformal p + concept-weighted BH (clusters)": "concept-weighted, clusters (fix)",
+       "conformal p + concept-weighted BH (tags)": "concept-weighted, tags (fix)"}
+
+
+def fix5():
+    d = _ev()
+    if d is None:
+        return None
+    d = d.filter(pl.col("check") == "gap ledger")
+    d = _rename(d, LED).with_columns((pl.col("method") + " · " + pl.col("metric")).alias("method"))
+    return _dots(d, "rate", "Fix 5: gap ledger on real pairs: recall, and share of flags that were wrong", flat=True)
+
+
 CHARTS = {"ts-clouds": clouds, "ts-null": null, "ts-concepts": concepts, "ts-size": ev_size, "ts-power": ev_power,
-          "ts-witness": ev_witness, "ts-witness-real": ev_witness_real, "ts-concepts-ev": ev_concepts, "ts-concepts-fdp": ev_concepts_fdp, "ts-real": ev_real}
+          "ts-witness": ev_witness, "ts-witness-real": ev_witness_real, "ts-concepts-ev": ev_concepts, "ts-concepts-fdp": ev_concepts_fdp, "ts-real": ev_real,
+          "ts-fix1-fdp": fix1_fdp, "ts-fix1-recall": fix1_recall, "ts-fix2": fix2, "ts-fix3": fix3, "ts-fix3-recall": fix3_recall,
+          "ts-fix4": fix4, "ts-fix5": fix5}

@@ -6,12 +6,12 @@
     [f for f in res.findings if f.kind == "thin_region"]    # themes one side has and the other lacks
 
 Also: remainder() (are the clauses a mapping left unmapped one coherent theme or scattered
-noise?) and gap_ledger() (lblkit's conformal gap p-values with witness-weighted BH).
+noise?) and gap_ledger() (lblkit's conformal gap p-values, BH weighted by how concentrated each concept's misses are).
 """
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 
 import numpy as np
 import polars as pl
@@ -40,6 +40,25 @@ class Options:
                 "within the same concepts, do the two sides say different things?". Cheaper
                 (touches only within-concept Gram blocks) but blind to a concept being thinner.
     me          also run the ME test (held-out half, J interpretable test locations).
+    share_by    "clauses": a concept's share is its number of clauses over the side's total;
+                "text": its characters over the side's characters (each clause's length clipped
+                to the 10th-90th percentile), so splitting or merging clauses barely moves it (fix 1).
+    step_down   flag concepts one at a time: flag the strongest, drop it from both sides,
+                renormalise, retest the rest (fix 1). Stops one missing concept from making its
+                neighbours look thinner.
+    concept_stat
+                "kernel": a concept's own block of the MMD (wording and amount); "share": the
+                squared difference of its share on the two sides (amount only).
+    embed       "tfidf", "lsa", or any callable texts -> array (n, d) (a sentence encoder, say):
+                see lblkit.twosample.encoders.
+    peaks       "global": witness peaks tested against the whole corpus (per-side max statistic);
+                "concepts": only inside flagged concepts, against that concept's own clauses, so a
+                real hole can clear the bar; a concept gone outright is reported whole (fix 3).
+    polarity    multiply the text kernel by a kernel on negation / prohibition / permission /
+                obligation cues, so "shall" and "shall not" stop counting as the same clause (fix 4).
+    align       None, "cca", "procrustes" or "shift": fit a style map on the mapped pairs passed
+                to compare(mapping=...) and test in the aligned space (fix 2). Uses dense
+                embeddings (LSA with `align_embed_dim` dimensions unless `embed` is a callable).
     """
 
     two_sided: bool = True
@@ -56,9 +75,19 @@ class Options:
     n_concepts: int | None = None  # auto clusters when no tags are given; None: sqrt(N/2) in [4, 30]
     max_peaks: int = 10
     me_null: str = "perm"
+    share_by: str = "clauses"
+    step_down: bool = False
+    concept_stat: str = "kernel"
+    align: str | None = None
+    align_dim: int = 32
+    align_reg: float = 0.1
+    align_embed_dim: int = 128
+    peaks: str = "concepts"
+    polarity: bool = False
+    polarity_tau: float = 0.5
 
 
-BASE = Options(two_sided=False, stratified=False, blocked=False)
+BASE = Options(two_sided=False, stratified=False, blocked=False, share_by="clauses", peaks="global")
 DEFAULT = Options()
 
 
@@ -100,8 +129,20 @@ class Analysis:
     options: Options = DEFAULT
 
 
+def embed(texts: list[str], o: Options = DEFAULT, seed: int = 0, dense: bool = False) -> np.ndarray:
+    """Embed texts as the options say: a built-in kind, or the caller's encoder (any callable
+    texts -> (n, d) array). dense=True swaps TF-IDF for LSA (style maps need dense vectors)."""
+    if callable(o.embed):
+        Z = np.asarray(o.embed(list(texts)), dtype=np.float64)
+        if Z.ndim != 2 or Z.shape[0] != len(texts):
+            raise ValueError(f"encoder returned shape {Z.shape}, expected ({len(texts)}, d)")
+        return C._kernel_l2_normalize(Z)
+    kind = "lsa" if dense and o.embed == "tfidf" else o.embed
+    return C.embed_texts(texts, kind, o.align_embed_dim if dense else o.dim, seed)
+
+
 def analyse(Za: np.ndarray, Zb: np.ndarray, ids_a: list[str], ids_b: list[str], options: Options = DEFAULT,
-            strata_a=None, strata_b=None, seed: int = 0) -> Analysis:
+            strata_a=None, strata_b=None, seed: int = 0, texts: list[str] | None = None) -> Analysis:
     import time
 
     o = options
@@ -112,6 +153,10 @@ def analyse(Za: np.ndarray, Zb: np.ndarray, ids_a: list[str], ids_b: list[str], 
     t = time.perf_counter()
     sigma = (o.bandwidth or C.median_bandwidth(Z, seed=seed)) * o.bandwidth_scale
     K = C._kernel_gauss(Z, Z, sigma)
+    if o.polarity:
+        if texts is None:
+            raise ValueError("polarity needs the clause texts (compare() passes them)")
+        K = K * C.polarity_kernel(C.polarity_features(texts), o.polarity_tau)
     secs["gram"] = time.perf_counter() - t
 
     strata = None
@@ -141,21 +186,37 @@ def analyse(Za: np.ndarray, Zb: np.ndarray, ids_a: list[str], ids_b: list[str], 
         peaks[top] = True
 
     concepts = []
-    if o.stratified and strata is not None and pr.block_stats:
-        n, m = int((~is_b).sum()), int(is_b.sum())
-        labs = list(pr.block_stats)
-        pvals = np.array([(1 + (nul >= obs - 1e-12).sum()) / (1 + nul.size) for obs, nul in pr.block_stats.values()])
-        rej = C.bh(pvals, o.alpha)
+    if o.stratified and strata is not None:
+        t = time.perf_counter()
+        # share_by="text" needs the texts; without them (arrays only) shares fall back to clause counts
+        ms = C.text_mass(texts) if (o.share_by == "text" and texts is not None) else None
+        ct = C.concept_test(is_b, strata, o.permutations, seed + 5, K=K if o.concept_stat == "kernel" else None,
+                            mass=ms, step_down=o.step_down, q=o.alpha)
+        secs["concepts"] = time.perf_counter() - t
         from ..gaps.calibrate import benjamini_hochberg
 
-        qv = benjamini_hochberg(pvals)
+        labs = [g for g in ct.labels if g in ct.p]
+        qv = benjamini_hochberg(np.array([ct.p[g] for g in labs])) if labs else []
+        order = {g: k for k, g in enumerate(ct.flagged)}
         for k, g in enumerate(labs):
             idx = np.flatnonzero(strata == g)
             na_, nb_ = int((~is_b[idx]).sum()), int(is_b[idx].sum())
-            sa_, sb_ = na_ / max(n, 1), nb_ / max(m, 1)
+            sa_, sb_ = ct.share_a[g], ct.share_b[g]
             concepts.append({"concept": str(g), "n_a": na_, "n_b": nb_, "share_a": sa_, "share_b": sb_,
-                             "thinner_on": "b" if sa_ > sb_ else "a", "p": float(pvals[k]), "q": float(qv[k]),
-                             "flagged": bool(rej[k]), "stat": float(pr.block_stats[g][0])})
+                             "share_by": o.share_by, "thinner_on": "b" if sa_ > sb_ else "a", "p": ct.p[g],
+                             "q": float(qv[k]), "flagged": g in order, "flag_order": order.get(g),
+                             "stat": ct.stat[g]})
+
+    if o.peaks == "concepts" and o.two_sided and concepts:
+        fl = {c["concept"]: c["thinner_on"] for c in concepts if c["flagged"]}
+        sk = np.array([str(x) for x in strata], dtype=object)
+        cp = C.concept_peaks(K, is_b, sk, fl, o.permutations, seed + 23, o.alpha)
+        peaks = np.zeros(len(ids), bool)
+        peak_p = np.full(len(ids), np.nan)
+        for v in cp.values():
+            peaks[v["clauses"]] = True
+            for j, pj in zip(v["clauses"], v["p"]):
+                peak_p[j] = pj if pj is not None else np.nan
 
     blocked = None
     if o.blocked and strata is not None:
@@ -219,27 +280,47 @@ def _themes(an: Analysis, texts: list[str]) -> list[dict]:
     return out
 
 
+def _pairs(mapping, ids_a: list[str], ids_b: list[str]) -> list[tuple[int, int]]:
+    from ..io import load_mapping
+
+    mp = mapping if isinstance(mapping, pl.DataFrame) else load_mapping(mapping)
+    pa = {c: i for i, c in enumerate(ids_a)}
+    pb = {c: j for j, c in enumerate(ids_b)}
+    return [(pa[s_], pb[t_]) for s_, t_ in zip(mp["source_id"].to_list(), mp["target_id"].to_list())
+            if s_ in pa and t_ in pb]
+
+
 def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | None = None,
-            strata_a=None, strata_b=None, embeddings=None, seed: int = 0, **overrides) -> Result:
+            strata_a=None, strata_b=None, embeddings=None, mapping=None, seed: int = 0, **overrides) -> Result:
     """Kernel two-sample comparison of two corpora (two rulebooks, the two sides of a mapping,
     mapped vs unmapped clauses, two versions of a document).
 
     a, b         paths, clause tables (clause_id, text) or lists of strings
     strata_a/_b  optional concept tags per clause (same vocabulary on both sides); without them,
                  shared concepts are clusters of the pooled clauses
-    embeddings   optional (Za, Zb) arrays from any encoder; default is TF-IDF (word n-grams)
+    embeddings   optional (Za, Zb) arrays from any encoder; default is TF-IDF (word n-grams).
+                 Or set embed=<callable> to have compare() call your encoder.
+    mapping      optional mapping (source_id in a, target_id in b); with align="cca" (or
+                 "procrustes", "shift") its pairs fit a style map and the test runs in the
+                 aligned space, so drafting style stops reading as content
     options      Options(...) or keyword overrides, e.g. compare(a, b, two_sided=False)
     """
     o = replace(options or DEFAULT, **overrides)
     A, B = _as_corpus(a, "a"), _as_corpus(b, "b")
     ta, tb = A["text"].to_list(), B["text"].to_list()
+    ids_a, ids_b = A["clause_id"].to_list(), B["clause_id"].to_list()
     if embeddings is None:
-        Zall = C.embed_texts(ta + tb, o.embed, o.dim, seed)
+        Zall = embed(ta + tb, o, seed, dense=bool(o.align))
         Za, Zb = Zall[: len(ta)], Zall[len(ta):]
     else:
         Za, Zb = (np.asarray(e, float) for e in embeddings)
-    ids_a, ids_b = A["clause_id"].to_list(), B["clause_id"].to_list()
-    an = analyse(Za, Zb, ids_a, ids_b, o, strata_a, strata_b, seed)
+    style = None
+    if o.align:
+        if mapping is None:
+            raise ValueError("align needs mapping=... (the pairs the style map is fitted on)")
+        style = C.fit_style_map(Za, Zb, _pairs(mapping, ids_a, ids_b), o.align, o.align_dim, o.align_reg)
+        Za, Zb = style.transform(Za, Zb)
+    an = analyse(Za, Zb, ids_a, ids_b, o, strata_a, strata_b, seed, texts=ta + tb)
     texts = ta + tb
     names = {"a": a_name, "b": b_name}
     other = {"a": b_name, "b": a_name}
@@ -286,7 +367,14 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
                 source=[an.ids[loc]] if loc < len(ids_a) else [], target=[an.ids[loc]] if loc >= len(ids_a) else [],
                 evidence={"denser_in": names[side], "diff": d}))
     warnings = []
-    if an.p <= o.alpha:
+    if style is not None and style.corr is not None and style.corr.size and style.corr[0] < 0.5:
+        warnings.append(f"The mapped pairs barely line up (top canonical correlation {style.corr[0]:.2f}): the "
+                        "two sides differ by more than word choice, and the style map removes little of it.")
+    if style is not None:
+        warnings.append(f"Aligned on {style.pairs} mapped pairs ({style.kind}). Mapped pairs that are also tested "
+                        "pull the two sides together, so the global p-value is conservative; the concept test "
+                        "and the witness on unmapped clauses are the outputs to read.")
+    if an.p <= o.alpha and style is None:
         warnings.append("The two sides differ, but the test cannot tell content from drafting style: on the eval, "
                         "paraphrasing one half of a rulebook made it reject every time. Read the concepts and the "
                         "witness before concluding anything is missing.")
@@ -299,7 +387,9 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
     res = Result(
         tool=TOOL, findings=findings,
         inputs={"a": {"name": a_name, "clauses": len(ids_a)}, "b": {"name": b_name, "clauses": len(ids_b)}},
-        params={k: v for k, v in asdict(o).items()} | {"seed": seed, "embeddings": "given" if embeddings is not None else o.embed},
+        params={k: (v if not callable(v) else getattr(v, "__name__", "encoder")) for k, v in ((f.name, getattr(o, f.name)) for f in fields(o))}
+        | {"seed": seed, "embeddings": "given" if embeddings is not None else
+           (o.embed if not callable(o.embed) else "encoder")},
         summary={
             "mmd": {"mmd2": an.mmd2, "p": an.p, "reject": an.p <= o.alpha, "bandwidth": an.sigma,
                     "permutations": o.permutations},
@@ -307,6 +397,9 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
                                               "locations": [an.ids[i] for i in an.me.locations]},
             "blocked": an.blocked,
             "concepts_flagged": sum(c["flagged"] for c in an.concepts),
+            "style_map": None if style is None else {"kind": style.kind, "pairs": style.pairs,
+                                                     "canonical_corr": None if style.corr is None else
+                                                     [round(float(x), 3) for x in style.corr[:5]]},
             "seconds": an.seconds,
         },
         warnings=warnings,
@@ -336,17 +429,18 @@ def remainder(source, mapping, *, options: Options | None = None, seed: int = 0,
     return res
 
 
-def gap_ledger(source, target, mapping, *, q: float = 0.1, weighted: bool = True, scale: float = 1.0,
-               options: Options | None = None, seed: int = 0) -> Result:
-    """lblkit's uncovered-clause p-values (conformal, from gaps.audit) with witness-weighted BH.
+def gap_ledger(source, target, mapping, *, q: float = 0.1, weighted: bool | str = "concept", scale: float = 1.0,
+               strata=None, options: Options | None = None, seed: int = 0) -> Result:
+    """lblkit's uncovered-clause p-values (conformal, from gaps.audit) with weighted BH.
 
-    The witness of source vs target says where the source has mass the target lacks; those
-    clauses get more weight (more power), the rest less, mean weight 1. weighted=False gives
-    plain BH, the same as audit().
-
-    Eval: it failed the scout card's kill test. On NIST 171 -> 53 it found fewer real gaps than
-    plain BH (recall 0.74 vs 0.84), and on the EU-US margin pairs neither found any. Kept, switchable,
-    so the experiment can be rerun with better witnesses."""
+    weighted="concept"  (fix 5) weight each uncovered clause by how many of its concept's clauses
+                        are uncovered: a block of misses in one concept reads as a gap, a lone miss
+                        as a missing link. Concepts are `strata` (a tag per source clause, in source
+                        order) or, without them, clusters of the source clauses.
+    weighted="witness"  the scout card's idea: weight by the MMD witness of source vs target.
+                        It failed its kill test on the eval (fewer real gaps than plain BH).
+    weighted=False      plain BH, the same as audit().
+    The eval page has the numbers for all three."""
     from ..gaps import audit
 
     o = replace(options or DEFAULT, two_sided=True, stratified=False, me=False)
@@ -355,27 +449,42 @@ def gap_ledger(source, target, mapping, *, q: float = 0.1, weighted: bool = True
     unc = [f for f in res.findings if f.kind == "uncovered"]
     ids = [f.source[0] for f in unc]
     p = np.array([f.evidence["p"] for f in unc])
-    w = witness_for(src, tgt, ids, o, seed) if weighted and ids else np.ones(len(ids))
-    wts = C.witness_weights(w, scale) if weighted else np.ones(len(ids))
+    if weighted is True:
+        weighted = "witness"
+    if weighted == "witness" and ids:
+        wts = C.witness_weights(witness_for(src, tgt, ids, o, seed), scale)
+    elif weighted == "concept" and ids:
+        sid = src["clause_id"].to_list()
+        if strata is None:
+            Zs = embed(src["text"].to_list(), o, seed)
+            strata = C.auto_strata(Zs, o.n_concepts, seed)
+        pos = {c: i for i, c in enumerate(sid)}
+        unc_mask = np.zeros(len(sid), bool)
+        unc_mask[[pos[c] for c in ids]] = True
+        w_all = C.concentration_weights(np.asarray(list(strata), dtype=object), unc_mask, scale)
+        order = {c: k for k, c in enumerate(c for c, u in zip(sid, unc_mask) if u)}
+        wts = np.array([w_all[order[c]] for c in ids])
+    else:
+        wts = np.ones(len(ids))
     rej = C.weighted_bh(p, wts, q)
     out = []
     for f, pi, wi, r in zip(unc, p, wts, rej):
         out.append(Finding(kind="uncovered", score=0.9 if r else max(0.2, 1 - pi) * 0.6,
                            label="likely_gap" if r else "missing_link", source=f.source, target=f.target,
-                           method="conformal+weighted_bh" if weighted else "conformal+bh",
+                           method=f"conformal+{weighted}_weighted_bh" if weighted else "conformal+bh",
                            reason=(f"{'Likely real gap' if r else 'Probably a missing link'}: conformal p={pi:.3f}, "
                                    f"witness weight {wi:.2f} (q={q})."),
                            evidence={"p": float(pi), "weight": float(wi)}))
     return Result(tool=TOOL, findings=out, params={"q": q, "weighted": weighted, "scale": scale},
                   summary={"likely_gaps": int(rej.sum()), "uncovered": len(ids)},
                   warnings=(["Witness-weighted BH lost recall against plain BH on the eval; compare with "
-                             "weighted=False before relying on it."] if weighted else [])).finalize()
+                             "weighted=False before relying on it."] if weighted == "witness" else [])).finalize()
 
 
 def witness_for(src: pl.DataFrame, tgt: pl.DataFrame, ids: list[str], o: Options = DEFAULT, seed: int = 0) -> np.ndarray:
     """Source-side gap score (minus the leave-one-out witness) at the given source clauses."""
     ta, tb = src["text"].to_list(), tgt["text"].to_list()
-    Z = C.embed_texts(ta + tb, o.embed, o.dim, seed)
+    Z = embed(ta + tb, o, seed)
     an = analyse(Z[: len(ta)], Z[len(ta):], src["clause_id"].to_list(), tgt["clause_id"].to_list(),
                  replace(o, me=False, stratified=False, two_sided=False, permutations=1), seed=seed)
     pos = {c: i for i, c in enumerate(an.ids[: len(ta)])}

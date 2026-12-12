@@ -7,10 +7,10 @@ answers: Taken as a whole, do two corpora cover the same ground, and which conce
 status: partial
 color: blue
 plugins: kernel_two_sample
-dek: Treat each rulebook as a cloud of clauses and ask whether the two clouds could come from the same place. The test per shared concept and the check on unmapped leftovers earn their place. The clause-level witness is a pointer at best, and the global test cannot tell drafting style from content.
+dek: Treat each rulebook as a cloud of clauses and ask whether the two clouds could come from the same place. The test per shared concept, the search for the missing part inside a flagged concept, and the check on unmapped leftovers earn their place. With a few mapped pairs, a style map stops rewording from reading as a gap.
 ---
 
-<p><span class="status partial">partly tested</span> On the eval board with its own harness. The per-concept test and the remainder check work; three of the enhancements did not, and this page says which.</p>
+<p><span class="status partial">partly tested</span> On the eval board with its own harness. The per-concept test, the search inside flagged concepts, the style map and the remainder check work. The first eval left five failures; four fixes held up and one did not, and this page says which.</p>
 
 ## The idea in one picture
 
@@ -39,7 +39,7 @@ The scout card proposed four ways to make this useful on rulebooks. Each is a sw
 | `stratified` | one test per shared concept (tags, or clusters), BH across concepts | **Works with real tags.** Names the right concept and side; ties a plain count of shares, edges it when clauses are reworded |
 | `two_sided` | witness peaks on both sides, each with its own null | **Better pointer, not a finder.** Lifts the witness from chance to the level of a nearest-match check; peaks rarely pass the significance bar |
 | `blocked` | permutations within concepts only | **Fast, fragile.** Half the time of the full test, but split and merged clauses look like a difference |
-| weighted BH (`gap_ledger`) | the witness weights gaps.audit's uncovered p-values | **Failed its kill test.** Lower recall than plain BH |
+| weighted BH (`gap_ledger`) | the witness weights gaps.audit's uncovered p-values | **Failed its kill test.** Lower recall than plain BH; replaced by concept weights (fix 5 below) |
 | `remainder()` | unmapped clauses vs mapped ones | **Works.** Says whether the leftovers are one skipped theme or scattered misses |
 
 ## One test per concept
@@ -60,15 +60,15 @@ The eval needs cases where we know the answer exactly. So it splits one rulebook
 
 [[chart ts-power]]
 
-**Which concept, which side.** With real tags, the concept test names the deleted concept on the right side in 92% of NIST cases and 61% of held-out EU ones. A plain count of each concept's share does almost as well (92%, 64%); the kernel test pulls ahead when B is reworded and the concept only thinned (44% vs 28% on the held-out clauses). Clusters in place of tags do not work: they flag regions, but rarely the deleted one. Look-alikes (T4) hide the gap from both.
+**Which concept, which side.** With real tags, the concept test names the deleted concept on the right side in 90% of NIST cases and 64% of held-out EU ones (tiers T0 to T3). A plain count of each concept's share does as well (92%, 63%); the kernel test edges it when a concept is only thinned (58% vs 53% on NIST, 44% vs 43% held out). Clusters in place of tags do not work: they flag regions, but rarely the deleted one. Look-alikes (T4) hide the gap from both.
 
 [[chart ts-concepts-ev]]
 
-False flags are above the 10% target in several cells (up to 22%). Part of that is real: delete one concept and every other concept's share grows a little.
+False flags are above the 10% target in many cells (up to 36%). Part of that is real: delete one concept and every other concept's share grows a little.
 
 [[chart ts-concepts-fdp]]
 
-**Pointing at the gap clauses.** The plain witness is at chance (AUC 0.49 on NIST, 0.44 held out). Two-sided, it rises to 0.72 and 0.69, level with "how unlike is this clause's best match on the other side" (0.69, 0.70), and ahead of it when a concept is thinned rather than gone (0.73 vs 0.59). On real rulebook pairs it falls behind: 0.66 vs 0.98 on NIST, 0.54 vs 0.68 on EU vs US articles, and both at chance on held-out EU vs US clauses. The card's second kill test asked whether witness peaks are closer to known gaps than random clauses: two-sided, yes on half-splits; on real pairs, barely.
+**Pointing at the gap clauses.** The plain witness is at chance (AUC 0.49 on NIST and held out). Two-sided, it rises to 0.62 and 0.63 across all tiers, level with "how unlike is this clause's best match on the other side" (0.62, 0.63), and a little ahead of it when a concept is thinned rather than gone (0.60 vs 0.58). On real rulebook pairs it falls behind: 0.66 vs 0.98 on NIST, 0.54 vs 0.68 on EU vs US articles, and both near chance on held-out EU vs US clauses. With the style map of fix 2 it passes the nearest-match check on EU vs US articles (0.74 vs 0.68). The card's second kill test asked whether witness peaks are closer to known gaps than random clauses: two-sided, yes on half-splits; on real pairs, barely.
 
 [[chart ts-witness]]
 
@@ -78,17 +78,53 @@ False flags are above the 10% target in several cells (up to 22%). Part of that 
 
 [[chart ts-real]]
 
-**Speed.** 10,000 permutations of 3,000 clauses take 2.7 seconds in NumPy on four cores (1.4 s blocked), so the Rust kernel the card suggested is not needed yet.
+**Speed.** 10,000 permutations of 3,000 clauses take 2.8 seconds in NumPy on four cores (1.5 s blocked), so the Rust kernel the card suggested is not needed yet.
 
-## What did not work
+## Closing the gaps
+
+The first eval left five failures. Each got a fix, each fix is a switch, and each was scored on the same eval, with two new tiers: a sub-theme of a concept deleted ("part"), and look-alikes worded outside any fixed word list (T4b). Here is what held up.
+
+| # | Failure | Fix (switch) | Result |
+|---|---|---|---|
+| 3 | Reported clauses were mostly not the missing ones | look inside each flagged concept (`peaks="concepts"`, **on**) | **Works.** Precision from under 0.25 to 0.85–1.0 |
+| 2 | Rewording alone reads as a difference | style map fitted on mapped pairs (`align="cca"`, needs a mapping) | **Works.** False alarms from 100% to 11% |
+| 4 | Look-alikes hide gaps | polarity and modality kernel (`polarity=True`, off) | **Works on the usual wording, costs false flags.** Recall at T4 from 0 to 0.56 on NIST |
+| 5 | Witness-weighted gap ledger lost recall | weight by how concentrated a concept's misses are (`gap_ledger`, **on**) | **Works.** NIST recall 0.84 to 0.96 with tags, fewer wrong flags |
+| 1 | Split and merged clauses make false concept flags | count shares by text, not clauses (`share_by="text"`, off) | **Did not carry over.** Fewer false flags on NIST, more on the held-out clauses |
+
+**Fix 3: find the missing part inside the concept.** Searching the whole corpus for single clauses that clear a family-wise bar asks too much: thousands of clauses, few survivors, mostly wrong. Once the concept test has said *which* concept is thinner, lblkit runs the witness again on that concept's clauses alone, against a shuffle of that concept alone. If the thin side has almost none of the concept left, the whole concept is the gap and all its clauses are reported. Precision rises from below 0.25 to between 0.85 and 1.0 in every cell where a concept was flagged. When a concept is gone, recall is 0.95 to 0.99 on NIST and 0.85 to 0.94 held out (T0 to T3); when only a sub-theme is gone, 0.23 to 0.45 on NIST and 0.67 to 0.69 held out. When a concept is thinned at random, there is no "missing part" to find, and recall stays between 0.1 and 0.2.
+
+[[chart ts-fix3]]
+
+[[chart ts-fix3-recall]]
+
+**Fix 2: learn the drafting style from pairs you already have.** If some clauses are already mapped (by an analyst, an agent or gaps.audit), those pairs show how the same requirement is written on each side. CCA (Hotelling 1936) finds the directions along which mapped pairs agree, and the test runs in that space. The eval splits a rulebook in three: part 1 and its reworded copy are the training pairs, A is part 2, B is part 3 reworded. Reworded with nothing missing, plain TF-IDF said "different" in 100% of runs; after CCA, 11% on NIST and 11% held out. With two concepts gone, the test still finds them in 33% and 39% of runs, about what plain TF-IDF manages on text that was never reworded (28%), and the witness ranks gap clauses better (AUC 0.59 to 0.72 on NIST, 0.59 to 0.64 held out). Procrustes, which only rotates, removes less of the style (50% and 17% false alarms). On text that was not reworded, CCA changes nothing (no false alarms either way). On a real EU vs US pair with its gold mapping, CCA lifts the witness from 0.54 to 0.74, past the nearest-match check (0.68). On NIST 171 vs 53, where the two texts share most of their words, it does not help (0.66 to 0.62; nearest match 0.98).
+
+[[chart ts-fix2]]
+
+**Fix 4: tell "shall" from "shall not".** A second kernel compares how often each clause uses negation, prohibition, permission and obligation cues, and multiplies into the text kernel, so two clauses with the same words and opposite force are no longer neighbours. At T4 (look-alikes in the usual wording), the concept test's recall goes from 0 to 0.56 on NIST when a concept is gone (0.06 to 0.33 when thinned), and from 0.56 to 0.67 held out. At T4b, where the decoys say "is exempt from having to" or "abstain from", it does nothing: a word list only knows its words. It also adds false flags when B is reworded, because rewording changes the cue words: on NIST with nothing missing, 0.56 false flags per run against 0.17. So it stays off unless look-alikes are the worry.
+
+[[chart ts-fix4]]
+
+**Fix 5: weight the gap ledger by where the misses cluster.** A real coverage hole is many uncovered clauses in one concept; scattered misses are noise. So each uncovered clause's p-value gets a weight from how much more often its concept is uncovered than the corpus as a whole, and weighted BH runs on that. With NIST control families as concepts, recall goes from 0.84 to 0.96 and wrong flags from 7% to 2%; with clusters in place of tags, 0.84 recall and 4% wrong. On the EU vs US pairs no method finds any gap, the same as before.
+
+[[chart ts-fix5]]
+
+**Fix 1: count by text, not clauses.** A concept's share was its number of clauses. Split one clause in two and its concept looks bigger. Counting characters instead (each clause's length clipped to the 10th–90th percentile, so one huge clause does not dominate) helped in a 30-case development run on NIST: false flags on split and merged text fell from 23% to 7%. On the full eval it is mixed: on NIST split and merged text, wrong flags fall (false flags per null run 0.17 to 0.06), but on the held-out EU clauses reworded with nothing missing they rise (0.06 to 0.17), and recall moves up in some cells and down in others. Step-down testing did not help either. Both stay as switches, off by default.
+
+[[chart ts-fix1-fdp]]
+
+## What still does not work
 
 <ul class="limits">
-<li><strong>Drafting style reads as content.</strong> Reword one half and every global test rejects, every time. Between two rulebooks from different drafting traditions, a "they differ" verdict says almost nothing. lblkit says so in every result that rejects.</li>
-<li><strong>The witness is not a gap finder.</strong> It never beat the nearest-match check on a real pair. Use it to rank where to read first within a flagged concept.</li>
-<li><strong>Significant peaks are rare and mostly wrong.</strong> The family-wise correction is strict, and with thousands of clauses few single clauses clear it; precision was mostly below 0.25.</li>
-<li><strong>Look-alikes hide gaps.</strong> A dropped duty replaced by a clause with the same words and the opposite meaning is invisible to any bag-of-words kernel (T4). Natural logic, on the wrong-links page, is the tool for that.</li>
-<li><strong>Clusters are not concepts.</strong> Without shared tags the concept test flags regions that are not the missing concept.</li>
-<li><strong>Weighted BH lost power.</strong> The scout card's gap-ledger idea failed its own kill test.</li>
+<li><strong>Drafting style reads as content, without a mapping.</strong> Reword one half and every global test rejects, every time. With mapped pairs, the CCA style map brings that to 11%; without any, a "they differ" verdict between two drafting traditions says almost nothing, and lblkit says so in every result that rejects.</li>
+<li><strong>The style map can hide a gap that looks like style.</strong> It is fitted to make pairs agree, so a difference that runs along the same directions as drafting style is removed with it: with two concepts gone and B reworded, the test finds them in only a third of runs. It did nothing on NIST 171 vs 53, where the texts already share their words.</li>
+<li><strong>The witness is a pointer, not a gap finder.</strong> On the whole corpus it never beat the nearest-match check on a real pair unless CCA was used. Inside a flagged concept it is the right tool (fix 3).</li>
+<li><strong>A thinned concept has no "missing part".</strong> When clauses go at random, the search inside the concept reports few of them (recall near 0.1), correctly: there is no one place to point at.</li>
+<li><strong>Look-alikes outside the word list still hide gaps.</strong> The polarity kernel catches "shall not" and "is prohibited from", not "is exempt from having to" (T4b). Natural logic, on the wrong-links page, is the tool for that.</li>
+<li><strong>Clusters are not concepts.</strong> Without shared tags the concept test flags regions that are not the missing concept. A sentence-embedding model is the likeliest fix (below).</li>
+<li><strong>Counting by text did not carry over.</strong> It helped on NIST and hurt on the held-out clauses (fix 1).</li>
+<li><strong>False concept flags sit above 10% in many cells.</strong> BH at q = 0.10 aims at about 10% on average, and deleting one concept makes every other concept's share grow a little.</li>
 <li><strong>Small samples.</strong> Six cases per cell and three seeds: intervals on the rates are wide (about ±0.2).</li>
 </ul>
 
@@ -97,7 +133,35 @@ False flags are above the 10% target in several cells (up to 22%). Part of that 
 Run it **after** pair matching, not instead of it. Two places pay off:
 
 1. **The remainder check.** When an agent or analyst has mapped most clauses, ask whether the unmapped ones are one coherent theme (a real coverage hole, worth a section in the report) or scattered leftovers (missing links, worth a second pass).
-2. **The concept test with tags.** If both sides carry the same taxonomy (a regulatory ontology, a control family, a product line), it tells you which concept is thinner on which side, with a false discovery rate, in seconds. It works on any corpus-to-corpus pair: code to policy, policy to regulation, regulation to regulation.
+2. **The concept test with tags, then the search inside each flagged concept.** If both sides carry the same taxonomy (a regulatory ontology, a control family, a product line), it tells you which concept is thinner on which side, with a false discovery rate, in seconds, and then which clauses on the thick side are the missing part. If you already have some mapped pairs, add `align="cca"` so rewording does not read as a gap. It works on any corpus-to-corpus pair: code to policy, policy to regulation, regulation to regulation.
+
+## Room for an embedding model
+
+Everything above runs on TF-IDF, which only sees which words a clause uses. A sentence-embedding model places clauses by meaning instead. The `embed` option takes any function from a list of texts to an array, so one can be plugged in without touching the tests:
+
+```python
+from lblkit.twosample.encoders import sentence_transformer, cached
+r = compare(eu, us, embed=cached(sentence_transformer()), mapping=mapping, align="cca")
+```
+
+This is **not on the eval yet**. Our honest guess, by fix:
+
+| Where | Expected gain | Why |
+|---|---|---|
+| Drafting style (fix 2) | **large** | These models are trained to put paraphrases together, which is exactly the rewording that makes TF-IDF reject. CCA on mapped pairs can still sit on top for what is left. |
+| Clusters in place of tags | **large** | Clusters on TF-IDF group shared wording, not shared topics. Meaning-based clusters should land much closer to real concepts, which matters when no taxonomy exists. |
+| Finding gap clauses (witness) | moderate | A better space helps every distance-based score, the nearest-match baseline included, so the gap between them may not move much. |
+| Look-alikes (fix 4) | **small** | General sentence models are known to place "shall" and "shall not" close together. The polarity kernel stays. For real look-alike checking, a cross-encoder trained on entailment, run on candidate pairs, is the right tool, and it is a different step from this test. |
+
+What it costs:
+
+- **Install**: `sentence-transformers` brings PyTorch, a large dependency. It would be an optional extra (`pip install "lblkit[embed]"`), never required.
+- **Model size**: about 90 MB for a small model (MiniLM), about 420 MB for a stronger one (mpnet).
+- **Offline**: works offline after a one-time download; nothing is sent anywhere when it runs.
+- **Speed**: a few thousand clauses embed in well under a minute on a laptop CPU; `cached()` keeps them for reruns.
+- **Explainability**: the witness and the concept test stay the same, but "why are these two clauses close?" no longer has a word-level answer.
+
+The next step, if you want it, is one eval run with a small model on the style and cluster checks.
 
 <details class="math" markdown="1">
 <summary>The maths, if you want it</summary>
@@ -110,18 +174,29 @@ Per-concept test: the block of the Gram matrix for concept g with the global wei
 
 ME test (Jitkrittum et al. 2016): features f(x) = k(x, vⱼ) at J locations chosen greedily from training clauses to maximise Hotelling's λ = n·d̄ᵀ(Σ + γI)⁻¹d̄; tested on held-out clauses with a permutation null (or χ²_J).
 
-Weighted BH (Genovese, Roeder and Wasserman 2006): reject p₍ᵢ₎ / wᵢ ≤ iq / m with weights wᵢ = exp(c·zᵢ) normalised to mean 1, z the standardised witness.
+Weighted BH (Genovese, Roeder and Wasserman 2006): reject p₍ᵢ₎ / wᵢ ≤ iq / m with weights normalised to mean 1. The card's weights were wᵢ = exp(c·zᵢ), z the standardised witness; fix 5 uses wᵢ = (uncovered rate of i's concept / overall uncovered rate)^c.
+
+Peaks inside a concept (fix 3): for a flagged concept g, restrict the Gram matrix to g's clauses, recompute the witness with weights over g alone, and take the max-statistic permutation null over the thick side's clauses within g. If the thin side has fewer than three of g's clauses, report all of the thick side's.
+
+Style map (fix 2): on mapped pairs (xᵢ, yᵢ) in a dense embedding (LSA, 128 dimensions), regularised CCA: whiten each side with (Σ + λI)^(−1/2), take the SVD of the whitened cross-covariance, keep the top 32 directions, and project each side with its own map. λ = 0.1.
+
+Polarity kernel (fix 4): f(x) = log(1 + counts of negation, prohibition, permission and obligation cues); k_pol(x, y) = exp(−‖f(x) − f(y)‖² / 2τ²) with τ = 0.5, multiplied into the text kernel (a product of kernels is a kernel).
+
+Text shares (fix 1): weights s use each clause's length, clipped to the 10th–90th percentile, over its side's total, in place of 1/n.
 
 </details>
 
 ## Use it
 
 ```python
-from lblkit.twosample import compare, remainder
+from lblkit.twosample import compare, remainder, gap_ledger
 
 r = compare("eu.md", "us.md", a_name="EU", b_name="US", strata_a=eu_tags, strata_b=us_tags)
 r = remainder("eu.md", "mapping.csv")         # unmapped vs mapped clauses of the source
 r = compare(eu, us, two_sided=False, stratified=False)   # the plain method, for comparison
+r = compare(eu, us, mapping=mapping, align="cca")        # learn the drafting style from mapped pairs first
+r = compare(eu, us, polarity=True)                       # when look-alike duties are the worry
+r = gap_ledger(eu, us, mapping)                          # uncovered clauses, BH weighted by concept
 ```
 
-`python -m lblkit.twosample eu.md us.md --tags-a eu_tags.csv --tags-b us_tags.csv`
+`python -m lblkit.twosample eu.md us.md --tags-a eu_tags.csv --tags-b us_tags.csv [--mapping m.csv --align cca] [--polarity]`

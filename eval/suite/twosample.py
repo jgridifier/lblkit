@@ -1,7 +1,7 @@
 """Eval for the kernel two-sample method (lblkit.twosample): writes eval/scores/kernel_two_sample.json
 and results/twosample.csv.
 
-    python -m eval.suite.twosample --seeds 3          # about 10 minutes
+    python -m eval.suite.twosample --seeds 3          # about 40 minutes
     python -m eval.suite.twosample --quick            # 1 seed, fewer repeats
 
 The method is corpus level (kind "other"), so it gets its own harness instead of score.py.
@@ -12,12 +12,22 @@ Design: exact truth by construction ("half-split")
       null      nothing planted. Every rejection is a false alarm.
       gone      concept F1 deleted from B, concept F2 deleted from A (a gap on each side)
       thinned   75% of F1 deleted from B and 75% of F2 from A (thinner, not gone)
+      part      half of F1 (the half nearest one of its clauses: a sub-theme) deleted from B, and
+                likewise for F2 from A. Truth is the sub-theme's clauses on the other side (fix 3)
   Concepts are the rulebook's own tags (NIST 800-53 family; CFTC determination element).
   Tiers change side B only, so the halves no longer look alike even where they mean the same:
       T0 as is; T1 OCR noise and hard line wraps; T2 paraphrase + another rulebook's vocabulary;
       T3 clauses split and merged; T4 each deleted clause comes back as a look-alike that says
       something else (a meaning flip), so the gap is still real but the words are still there;
+      T4b the same, with look-alikes worded with cues the polarity kernel's word list does NOT
+      contain ("is barred from", "it is unnecessary to", "avoid ..."), so fix 4 is not graded on
+      its own list;
       T5 the held-out corpus (CFTC/EU clause level, never used to choose a setting).
+
+Design: style alignment ("thirds", fix 2)
+  Three disjoint parts of one rulebook: part 1 as mapped pairs (clause, reworded clause) to fit a
+  style map on; A = part 2 as is; B = part 3 reworded; gaps as above. A and B share no clause, so
+  the permutation null stays valid and the pairs can teach only drafting style.
 
 Design: real rulebook pairs ("cross")
   Source vs target of a real mapping with one concept's target clauses removed. Drafting style
@@ -31,7 +41,11 @@ Checks (component "coverage"):
   peaks           precision / recall of reported peaks: base (top 10, one side) vs two-sided
   concepts        recall of planted concepts (right side) and FDP of concept flags:
                   stratified MMD + BH (tags; clusters), vs a share-count test + BH
-  ledger          weighted vs plain BH on gaps.audit's conformal p-values (power, FDP)  [kill: no gain or FDP > q]
+  ledger          plain BH vs witness-weighted vs concept-weighted BH on gaps.audit's conformal
+                  p-values (recall, FDP)                                       [kill: no gain or FDP > q]
+  fixes           concept test counted by text and step-down (fix 1); style map (fix 2); peaks
+                  inside flagged concepts (fix 3); text x polarity kernel (fix 4); concept-weighted
+                  ledger (fix 5)
   remainder       unmapped-vs-mapped test: rejects for a skipped theme, not for scattered missing links
   speed           seconds for 10,000 permutations, full vs blocked
 """
@@ -43,6 +57,7 @@ import json
 import random
 import sys
 import time
+import zlib
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -71,6 +86,15 @@ Q = 0.10
 GATES = {"size": ("max_value", 0.10), "auc": ("min", 0.80), "power": ("min", 0.80), "recall": ("min", 0.80),
          "fdp": ("max", 0.10), "precision": ("min", 0.80)}
 METHOD = "kernel_two_sample"
+CONCEPT_DEFAULT = "stratified[tags]"  # the concept test compare() uses by default (shares by clause count)
+# fix 1 variants of the per-concept test (name -> switches of lblkit.twosample.core.concept_test)
+CONCEPT_VARIANTS = {
+    "stratified[tags]": {"kernel": True, "text": False, "step_down": False},
+    "stratified[tags,text]": {"kernel": True, "text": True, "step_down": False},
+    "stratified[tags,step-down]": {"kernel": True, "text": False, "step_down": True},
+    "stratified[tags,text,step-down]": {"kernel": True, "text": True, "step_down": True},
+    "share[tags,text,step-down]": {"kernel": False, "text": True, "step_down": True},
+}
 
 
 # ============================================================================= corpora
@@ -154,8 +178,29 @@ def _decoy(text: str, rng) -> str | None:
     return None
 
 
+# A second decoy set for fix 4, worded with cues that lblkit.twosample.core's polarity word list does
+# NOT contain (no not/no/prohibit/may/shall...), so the polarity kernel is not graded on its own list.
+def _decoy_free(text: str, rng) -> str | None:
+    import re as _re
+
+    forms = [
+        (P._MODAL, lambda m: f"is exempt from having{m.group(2)}to {m.group(3)}"),
+        (P._MODAL, lambda m: f"is barred from {P.gerund(m.group(3))}"),
+        (P._IMP, lambda m: f"{m.group(1)}It is unnecessary to {m.group(2).lower()}"),
+        (P._IMP, lambda m: f"{m.group(1)}Avoid {P.gerund(m.group(2))}"),
+        (P._IMP, lambda m: f"{m.group(1)}Abstain from {P.gerund(m.group(2))}"),
+    ]
+    for rx, fn in rng.sample(forms, len(forms)):
+        flags = 0 if rx is P._IMP else _re.I
+        m = _re.search(rx, text, flags)
+        if m:
+            return text[: m.start()] + fn(m) + text[m.end():]
+    return None
+
+
 def half_split_case(c: Corpus, tier: str, variant: str, seed: int) -> Case:
-    rng = random.Random(seed * 7919 + hash((c.name, tier, variant)) % 997)
+    # zlib.crc32, not hash(): Python salts str hashes per process, which made cases differ run to run
+    rng = random.Random(seed * 7919 + zlib.crc32(f"{c.name}|{tier}|{variant}".encode()) % 997)
     n = len(c.ids)
     order = list(range(n))
     rng.shuffle(order)
@@ -168,11 +213,21 @@ def half_split_case(c: Corpus, tier: str, variant: str, seed: int) -> Case:
     cands = sorted(t for t, k in counts.items() if k >= 8 and t != "untagged")
     f1, f2 = rng.sample(cands, 2)
     keep = 0.0 if variant == "gone" else (0.25 if variant == "thinned" else 1.0)
+    region: dict = {}
+    if variant == "part":
+        # a sub-theme of the concept goes: the half of its clauses nearest one of them
+        for f in (f1, f2):
+            members = [i for i in range(n) if c.tags[i] == f]
+            Zf = C.embed_texts([c.texts[i] for i in members], "tfidf")
+            sim = Zf @ Zf[rng.randrange(len(members))]
+            cut = np.median(sim)
+            region[f] = {members[k] for k in range(len(members)) if sim[k] >= cut}
 
     def drop(idx, f):
         out, gone = [], []
         for i in idx:
-            if c.tags[i] == f and rng.random() >= keep:
+            hit = (i in region[f]) if variant == "part" else (c.tags[i] == f and rng.random() >= keep)
+            if hit:
                 gone.append(i)
             else:
                 out.append(i)
@@ -183,17 +238,22 @@ def half_split_case(c: Corpus, tier: str, variant: str, seed: int) -> Case:
         Bi, gone_b = drop(Bi, f1)
         A, gone_a = drop(A, f2)
         planted = {f1: "b", f2: "a"}
-        gap_a = {c.ids[i] for i in A if c.tags[i] == f1}
-        gap_b = {c.ids[i] for i in Bi if c.tags[i] == f2}
+        if variant == "part":
+            gap_a = {c.ids[i] for i in A if i in region[f1]}
+            gap_b = {c.ids[i] for i in Bi if i in region[f2]}
+        else:
+            gap_a = {c.ids[i] for i in A if c.tags[i] == f1}
+            gap_b = {c.ids[i] for i in Bi if c.tags[i] == f2}
     ida, ta, ga = [c.ids[i] for i in A], [c.texts[i] for i in A], [c.tags[i] for i in A]
     idb, tb, gb = [c.ids[i] for i in Bi], [c.texts[i] for i in Bi], [c.tags[i] for i in Bi]
-    if tier == "T4" and variant != "null":
+    if tier in ("T4", "T4b") and variant != "null":
         # deleted clauses come back as look-alikes that say something else
+        mk = _decoy if tier == "T4" else _decoy_free
         for i in gone_b:
-            if (d := _decoy(c.texts[i], rng)):
+            if (d := mk(c.texts[i], rng)):
                 idb.append(c.ids[i] + "#decoy"), tb.append(d), gb.append(f1)
         for i in gone_a:
-            if (d := _decoy(c.texts[i], rng)):
+            if (d := mk(c.texts[i], rng)):
                 ida.append(c.ids[i] + "#decoy"), ta.append(d), ga.append(f2)
     idb, tb, gb = _perturb_b(tier, idb, tb, gb, rng, c.domain)
     if tier == "T3":
@@ -284,6 +344,28 @@ def score_case(cs: Case, P_: int, seed: int, bw_scale: float = 1.0, J: int = 5, 
         "stratified[tags]": concept_flags(st_tags, Q),
         "share_test[tags]": concept_flags(share_test(cs.ga, cs.gb, P_, rng), Q),
     }
+    # fix 1: count by text (characters, not clauses) and step-down testing
+    mass = C.text_mass(texts)
+    for name, kw in CONCEPT_VARIANTS.items():
+        ct = C.concept_test(is_b, tags, P_, seed + 17, K=K if kw["kernel"] else None,
+                            mass=mass if kw["text"] else None, step_down=kw["step_down"], q=Q)
+        out["concepts"][name] = {g: ("b" if ct.share_a[g] > ct.share_b[g] else "a") for g in ct.flagged}
+    # fix 4: text kernel times a polarity-and-modality kernel
+    Kpol = K * C.polarity_kernel(C.polarity_features(texts))
+    prp = C.permutation_test(Kpol, is_b, P_, seed + 29)
+    out["mmd_pol_p"] = prp.p
+    out["wit_pol"] = np.where(is_b, prp.witness, -prp.witness)
+    kw = CONCEPT_VARIANTS[CONCEPT_DEFAULT]
+    ct = C.concept_test(is_b, tags, P_, seed + 17, K=Kpol, mass=mass if kw["text"] else None,
+                        step_down=kw["step_down"], q=Q)
+    out["concepts"][CONCEPT_DEFAULT[:-1] + ",polarity]"] = {
+        g: ("b" if ct.share_a[g] > ct.share_b[g] else "a") for g in ct.flagged}
+    # fix 3: peaks only inside flagged concepts (the default concept test's flags)
+    cp = C.concept_peaks(K, is_b, tags, out["concepts"][CONCEPT_DEFAULT], P_, seed + 23, ALPHA)
+    f3 = np.zeros(len(ids), bool)
+    for v in cp.values():
+        f3[v["clauses"]] = True
+    out["peaks_concept"] = f3
     # clusters: a flagged cluster counts as right if most of its members on the thick side are planted gap clauses
     fl = concept_flags(st_auto, Q)
     right = 0
@@ -327,13 +409,16 @@ class Board(B.Board):
 
 def half_split(b: Board, c: Corpus, tiers, seeds: int, reps: int, P_: int, log):
     for tier in tiers:
-        for variant in ("null", "gone", "thinned"):
-            if tier == "T4" and variant == "null":
+        for variant in ("null", "gone", "thinned", "part"):
+            if tier in ("T4", "T4b") and variant in ("null", "part"):
                 continue
-            rej = {"mmd": [], "me": [], "blocked": []}
-            ys, sc = [], {"wit_base": [], "wit_two": [], "nn": []}
-            pk = {"peaks_base": [0, 0, 0], "peaks_two": [0, 0, 0]}  # true flags, flags, positives
-            con = {k: [0, 0, 0] for k in ("stratified[tags]", "share_test[tags]")}  # right, flags, planted
+            if variant == "part" and tier not in ("T0", "T2"):
+                continue
+            rej = {"mmd": [], "me": [], "blocked": [], "mmd_pol": []}
+            ys, sc = [], {"wit_base": [], "wit_two": [], "nn": [], "wit_pol": []}
+            pk = {"peaks_base": [0, 0, 0], "peaks_two": [0, 0, 0], "peaks_concept": [0, 0, 0]}  # true flags, flags, positives
+            con = {k: [0, 0, 0] for k in ("stratified[tags]", "share_test[tags]", *CONCEPT_VARIANTS,
+                                          CONCEPT_DEFAULT[:-1] + ",polarity]")}  # right, flags, planted
             auto = [0, 0, 0]
             t0 = time.perf_counter()
             for s in range(seeds):
@@ -344,6 +429,7 @@ def half_split(b: Board, c: Corpus, tiers, seeds: int, reps: int, P_: int, log):
                     rej["mmd"].append(o["mmd_p"] <= ALPHA)
                     rej["me"].append(o["me_p"] <= ALPHA)
                     rej["blocked"].append(o["blocked_p"] <= ALPHA)
+                    rej["mmd_pol"].append(o["mmd_pol_p"] <= ALPHA)
                     if not cs.null:
                         ys.append(o["y"])
                         for k in sc:
@@ -367,7 +453,7 @@ def half_split(b: Board, c: Corpus, tiers, seeds: int, reps: int, P_: int, log):
             vt = f"half-split, {variant}" + (f", {tier} on B" if c.held_out and tier != "T0" else "")
             metric = "size" if variant == "null" else "power"
             for k, name in (("mmd", "MMD permutation test (base)"), ("me", "ME test (base)"),
-                            ("blocked", "blocked within-concept test")):
+                            ("blocked", "blocked within-concept test"), ("mmd_pol", "MMD, text x polarity kernel")):
                 b.add(COMP, "global test", c.name, T, name, metric, _rate_ci(rej[k]), chance=ALPHA, n=nrun, variant=vt)
             if variant == "null":
                 for k in con:
@@ -378,10 +464,11 @@ def half_split(b: Board, c: Corpus, tiers, seeds: int, reps: int, P_: int, log):
                 continue
             y = np.concatenate(ys)
             for k, name in (("wit_base", "witness, one-sided (base)"), ("wit_two", "witness, two-sided"),
-                            ("nn", "1 - best match (baseline)")):
+                            ("wit_pol", "witness, two-sided, text x polarity"), ("nn", "1 - best match (baseline)")):
                 b.add(COMP, "find the gap clauses", c.name, T, name, "auc", stats.auc_ci(np.concatenate(sc[k]), y),
                       chance=0.5, n=len(y), variant=vt)
-            for k, name in (("peaks_base", "top-10 peaks, one-sided (base)"), ("peaks_two", "two-sided peaks, FWER 0.05 per side")):
+            for k, name in (("peaks_base", "top-10 peaks, one-sided (base)"), ("peaks_two", "two-sided peaks, FWER 0.05 per side"),
+                            ("peaks_concept", "peaks inside flagged concepts")):
                 tp, fl, pos = pk[k]
                 b.add(COMP, "reported peaks", c.name, T, name, "precision", (tp / fl if fl else float("nan"),) * 3,
                       n=fl, variant=vt, note="no peaks reported" if not fl else "")
@@ -397,6 +484,78 @@ def half_split(b: Board, c: Corpus, tiers, seeds: int, reps: int, P_: int, log):
                   note="right = most of the cluster's thick-side clauses are planted")
             b.add(COMP, "concept flags", c.name, T, "stratified[clusters]", "recall",
                   (min(1.0, auto[0] / auto[2]),) * 3, n=auto[2], variant=vt)
+
+
+# ============================================================================= style alignment (fix 2)
+
+
+def thirds_case(c: Corpus, tier: str, variant: str, seed: int):
+    """Three disjoint parts of one rulebook: part 1 gives mapped pairs (clause, reworded clause) to
+    fit the style map on; A = part 2 as is; B = part 3 reworded (the tier). Gaps as in the half
+    split. A and B share no clause, so the permutation test stays valid; the pairs teach only style."""
+    rng = random.Random(seed * 31 + zlib.crc32(f"{c.name}|thirds|{tier}|{variant}".encode()) % 997)
+    idx = list(range(len(c.ids)))
+    rng.shuffle(idx)
+    k = len(idx) // 3
+    tr, A, Bi = idx[:k], idx[k:2 * k], idx[2 * k:]
+    counts: dict = {}
+    for i in A + Bi:
+        counts[c.tags[i]] = counts.get(c.tags[i], 0) + 1
+    f1, f2 = rng.sample(sorted(t for t, n in counts.items() if n >= 8 and t != "untagged"), 2)
+    if variant != "null":
+        Bi = [i for i in Bi if c.tags[i] != f1]
+        A = [i for i in A if c.tags[i] != f2]
+    tt = [c.texts[i] for i in tr]
+    _, tt2, _ = _perturb_b(tier, [c.ids[i] for i in tr], tt, [c.tags[i] for i in tr], rng, c.domain)
+    _, tb, _ = _perturb_b(tier, [c.ids[i] for i in Bi], [c.texts[i] for i in Bi], [c.tags[i] for i in Bi], rng, c.domain)
+    ta = [c.texts[i] for i in A]
+    y = np.array([c.tags[i] == f1 for i in A] + [c.tags[i] == f2 for i in Bi])
+    return ta, tb, tt, tt2, y
+
+
+STYLE_METHODS = {"no alignment (TF-IDF)": None, "Procrustes rotation (LSA)": "procrustes", "CCA (LSA)": "cca"}
+
+
+def style(b: "Board", c: Corpus, seeds: int, reps: int, P_: int, log):
+    for tier in ("T0", "T2"):
+        for variant in ("null", "gone"):
+            rej = {k: [] for k in STYLE_METHODS}
+            auc = {k: ([], []) for k in STYLE_METHODS}
+            t0 = time.perf_counter()
+            for sd_ in range(seeds * reps):
+                ta, tb, tt, tt2, y = thirds_case(c, tier, variant, sd_)
+                na, nb, nt = len(ta), len(tb), len(tt)
+                texts = ta + tb + tt + tt2
+                is_b = np.r_[np.zeros(na, bool), np.ones(nb, bool)]
+                pairs = [(na + nb + j, na + nb + nt + j) for j in range(nt)]  # rows of tt and tt2 in the pooled texts
+                Zt = C.embed_texts(texts, "tfidf", seed=sd_)
+                Zl = C.embed_texts(texts, "lsa", 128, seed=sd_)
+                for name, kind in STYLE_METHODS.items():
+                    if kind is None:
+                        Z = Zt[: na + nb]
+                    else:
+                        sm = C.fit_style_map(Zl, Zl, pairs, kind, 32, 0.1)
+                        Za, _ = sm.transform(Zl[:na], Zl[:1])
+                        _, Zb = sm.transform(Zl[:1], Zl[na:na + nb])
+                        Z = np.vstack([Za, Zb])
+                    K = C._kernel_gauss(Z, Z, C.median_bandwidth(Z, seed=sd_))
+                    pr = C.permutation_test(K, is_b, P_, sd_)
+                    rej[name].append(pr.p <= ALPHA)
+                    if variant != "null":
+                        auc[name][0].append(np.where(is_b, pr.witness, -pr.witness))
+                        auc[name][1].append(y)
+            n = seeds * reps
+            log(f"  {c.name} style {tier} {variant}: {n} cases in {time.perf_counter() - t0:.0f}s")
+            T = "T5" if c.held_out else tier
+            vt = f"thirds, {variant}" + (f", {tier} on B" if c.held_out and tier != "T0" else "")
+            for name in STYLE_METHODS:
+                b.add(COMP, "style alignment", c.name, T, name, "size" if variant == "null" else "power",
+                      _rate_ci(rej[name]), chance=ALPHA, n=n, variant=vt,
+                      note="style map fitted on separate mapped pairs (part 1)" if STYLE_METHODS[name] else "")
+                if variant != "null":
+                    b.add(COMP, "style alignment", c.name, T, name, "auc",
+                          stats.auc_ci(np.concatenate(auc[name][0]), np.concatenate(auc[name][1])),
+                          chance=0.5, n=int(sum(len(v) for v in auc[name][1])), variant=vt)
 
 
 # ============================================================================= real pairs
@@ -424,11 +583,26 @@ def _themes(d):
     return out
 
 
+def _source_tags(d):
+    """A concept tag per source clause, where the benchmark has one (in source order), else None."""
+    if "element" in d.gold.columns:
+        first = d.gold.group_by("source_id", maintain_order=True).agg(pl.col("element").first())
+        tag = dict(zip(first["source_id"], first["element"]))
+        return np.array([tag.get(c, "untagged") for c in d.src["clause_id"]], dtype=object)
+    p = ROOT / "benchmarks" / "nist_171_53" / "data" / "source.csv"
+    if d.name == "nist" and p.exists():
+        sh = pl.read_csv(p)
+        tag = dict(zip(sh["clause_id"], sh["heading"]))
+        return np.array([tag.get(c, "untagged") for c in d.src["clause_id"]], dtype=object)
+    return None
+
+
 def cross(b: Board, d, seeds: int, reps: int, P_: int, log, tier="T0"):
     themes = _themes(d)
     linked = set(d.gold["source_id"])
-    ys, wit, nn, rem_theme, rem_scat = [], [], [], [], []
-    led = {"plain": [0, 0, 0], "weighted": [0, 0, 0]}  # tp, flags, gaps
+    ys, wit, nn, rem_theme, rem_scat, wit_cca = [], [], [], [], [], []
+    led = {"plain": [0, 0, 0], "weighted": [0, 0, 0], "concept[clusters]": [0, 0, 0], "concept[tags]": [0, 0, 0]}  # tp, flags, gaps
+    stags = _source_tags(d)
     t0 = time.perf_counter()
     for s in range(seeds):
         for r in range(reps):
@@ -447,6 +621,16 @@ def cross(b: Board, d, seeds: int, reps: int, P_: int, log, tier="T0"):
             ys.append(y)
             wit.append((-pr.witness[:na])[mask])
             nn.append((-(Z[:na] @ Z[na:].T).max(1))[mask])
+            # fix 2 on a real pair: CCA fitted on the mapping's own pairs (those left after the removal)
+            Zl = C.embed_texts(ts + tt, "lsa", 128, seed=sd)
+            ps_, pt_ = {c: i for i, c in enumerate(d.src["clause_id"])}, {c: j for j, c in enumerate(tgt["clause_id"])}
+            prs = [(ps_[a], na + pt_[t_]) for a, t_ in zip(d.gold["source_id"], d.gold["target_id"]) if a in ps_ and t_ in pt_]
+            sm = C.fit_style_map(Zl, Zl, prs, "cca", 32, 0.1)
+            Za_, _ = sm.transform(Zl[:na], Zl[:1])
+            _, Zb_ = sm.transform(Zl[:1], Zl[na:])
+            Zc = np.vstack([Za_, Zb_])
+            prc = C.permutation_test(C._kernel_gauss(Zc, Zc, C.median_bandwidth(Zc, seed=sd)), is_b, P_, sd)
+            wit_cca.append((-prc.witness[:na])[mask])
             # remainder: theme skipped (links of the theme's gap sources dropped) vs as many random sources dropped
             src_linked = sorted(linked)
             for kind, drop in (("theme", gap), ("scattered", set(rng.sample(src_linked, len(gap))))):
@@ -474,7 +658,16 @@ def cross(b: Board, d, seeds: int, reps: int, P_: int, log, tier="T0"):
             truth = np.array([u in gap for u in uid])
             pos = {c: i for i, c in enumerate(d.src["clause_id"])}
             w = np.array([-pr.witness[pos[u]] for u in uid])
-            for k, rej in (("plain", C.bh(pv, Q)), ("weighted", C.weighted_bh(pv, C.witness_weights(w), Q))):
+            unc_mask = np.array([c in set(uid) for c in d.src["clause_id"]])
+            order = {c: k for k, c in enumerate(c for c, u in zip(d.src["clause_id"], unc_mask) if u)}
+            cl = C.auto_strata(C.embed_texts(ts, "tfidf", seed=sd), None, sd)
+            w_cl = C.concentration_weights(cl, unc_mask)
+            w_tg = C.concentration_weights(stags, unc_mask) if stags is not None else None
+            tests = [("plain", C.bh(pv, Q)), ("weighted", C.weighted_bh(pv, C.witness_weights(w), Q)),
+                     ("concept[clusters]", C.weighted_bh(pv, np.array([w_cl[order[u]] for u in uid]), Q))]
+            if w_tg is not None:
+                tests.append(("concept[tags]", C.weighted_bh(pv, np.array([w_tg[order[u]] for u in uid]), Q)))
+            for k, rej in tests:
                 led[k][0] += int((rej & truth).sum())
                 led[k][1] += int(rej.sum())
                 led[k][2] += int(truth.sum())
@@ -486,12 +679,19 @@ def cross(b: Board, d, seeds: int, reps: int, P_: int, log, tier="T0"):
           chance=0.5, n=len(y), variant=vt)
     b.add(COMP, "find the gap clauses", d.name, T, "1 - best match (baseline)", "auc",
           stats.auc_ci(np.concatenate(nn), y), chance=0.5, n=len(y), variant=vt)
+    b.add(COMP, "find the gap clauses", d.name, T, "witness, two-sided, CCA on mapped pairs", "auc",
+          stats.auc_ci(np.concatenate(wit_cca), y), chance=0.5, n=len(y), variant=vt,
+          note="style map fitted on the mapping's pairs, the gap's own links excluded")
     b.add(COMP, "remainder: theme or scattered", d.name, T, "MMD on unmapped vs mapped", "power", _rate_ci(rem_theme),
           chance=ALPHA, n=len(rem_theme), variant="the mapping skipped one concept's clauses")
     b.add(COMP, "remainder: theme or scattered", d.name, T, "MMD on unmapped vs mapped", "size", _rate_ci(rem_scat),
           chance=ALPHA, n=len(rem_scat), variant="as many links missing at random")
-    for k, name in (("plain", "conformal p + BH (gaps.audit today)"), ("weighted", "conformal p + witness-weighted BH")):
+    for k, name in (("plain", "conformal p + BH (gaps.audit today)"), ("weighted", "conformal p + witness-weighted BH"),
+                    ("concept[clusters]", "conformal p + concept-weighted BH (clusters)"),
+                    ("concept[tags]", "conformal p + concept-weighted BH (tags)")):
         tp, fl, gp = led[k]
+        if k == "concept[tags]" and stags is None:
+            continue
         b.add(COMP, "gap ledger", d.name, T, name, "recall", stats.ratio_ci([tp], [gp]) if gp else (float("nan"),) * 3,
               n=gp, variant="concept removed from target + as many links hidden; q = 0.1")
         b.add(COMP, "gap ledger", d.name, T, name, "fdp", ((fl - tp) / fl if fl else 0.0,) * 3, n=fl,
@@ -520,11 +720,12 @@ def speed(b: Board, log):
 
 def run(seeds=3, reps=6, P_=300, quick=False, log=print):
     b = Board()
-    tiers = ("T0", "T1", "T2", "T3", "T4")
+    tiers = ("T0", "T1", "T2", "T3", "T4", "T4b")
     for c in (nist53(), cftc_eu_clauses()):
         if c is None:
             continue
-        half_split(b, c, ("T0", "T2", "T4") if c.held_out else tiers, seeds, reps, P_, log)
+        half_split(b, c, ("T0", "T2", "T3", "T4", "T4b") if c.held_out else tiers, seeds, reps, P_, log)
+        style(b, c, seeds, reps, P_, log)
     for d in D.link_datasets(("nist", "cftc_units", "cftc_clause")):
         cross(b, d, seeds, reps, P_, log)
     if not quick:
