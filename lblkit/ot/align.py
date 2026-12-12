@@ -38,8 +38,8 @@ from . import core
 @dataclass
 class OTConfig:
     mode: str = "unbalanced"  # unbalanced | partial | balanced
-    eps: float = 0.1  # entropic regularisation, in cost units (see transport: cost is normalised)
-    tau: float = 1.0  # marginal relaxation (unbalanced), in cost units
+    eps: float = 0.1  # entropic regularisation, in cost units (see transport: cost is normalised; dev seeds 100-104)
+    tau: float = 0.3  # marginal relaxation (unbalanced), in cost units (chosen on dev seeds 100-104)
     tau_b: float | None = None  # target-side relaxation if different (None = tau)
     mass: float = 0.8  # partial: share of min(sum a, sum b) that must move
     marginals: str = "uniform"  # uniform | breadth
@@ -75,7 +75,7 @@ class Alignment:
     plan: np.ndarray  # (n, m) dense plan (zeros off the kept pairs when topk)
     a: np.ndarray
     b: np.ndarray
-    source_gap: np.ndarray  # 1 - row mass / a  in [0, 1]
+    source_gap: np.ndarray  # 1 - row mass / a (<= 1; negative when a clause attracts more than its mass)
     target_gap: np.ndarray  # 1 - column mass / b
     spread: float
     eps: float
@@ -248,7 +248,7 @@ def transport(S: np.ndarray, cfg: OTConfig | None = None, *, sids=None, tids=Non
     rm, cm = T.sum(1), T.sum(0)
     return Alignment(
         plan=T, a=a, b=b,
-        source_gap=np.clip(1.0 - rm / a, 0.0, 1.0), target_gap=np.clip(1.0 - cm / b, 0.0, 1.0),
+        source_gap=np.minimum(1.0 - rm / a, 1.0), target_gap=np.minimum(1.0 - cm / b, 1.0),
         spread=spread, eps=eps, iters=iters, converged=P.converged, backend=P.backend,
         params=asdict(cfg),
     )
@@ -373,12 +373,12 @@ def align(source, target, mapping=None, config: OTConfig | None = None, *, simil
 def _gap_finding(kind, side, cid, g, p, rejected, method, al):
     other = "target" if side == "source" else "source"
     if p is None:
-        label, reason = None, f"{g:.0%} of {cid}'s mass found no counterpart in the {other} corpus."
+        label, reason = None, f"{max(g, 0):.0%} of {cid}'s mass found no counterpart in the {other} corpus."
     else:
         label = "likely_gap" if rejected else "undetermined"
-        reason = (f"{g:.0%} of {cid}'s mass found no counterpart in the {other} corpus; clauses the mapping "
+        reason = (f"{max(g, 0):.0%} of {cid}'s mass found no counterpart in the {other} corpus; clauses the mapping "
                   f"covers leave this much unmatched with probability {p:.2f}.")
-    return Finding(kind=kind, score=float(g), reason=reason, method=method,
+    return Finding(kind=kind, score=float(min(max(g, 0.0), 1.0)), reason=reason, method=method,
                    source=[cid] if side == "source" else [], target=[cid] if side == "target" else [],
                    label=label, severity="high" if rejected else "info",
                    evidence={"unmatched_share": float(g), **({"p": p} if p is not None else {})})
