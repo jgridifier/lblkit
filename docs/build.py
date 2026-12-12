@@ -21,6 +21,8 @@ Directives (each on its own line, or inline for [[num]]):
                           eval results for one component: tiers on x, 95% intervals, gate, chance
   [[num component dataset tier method metric]]
                           one eval number with its interval, e.g. 0.75 [0.71, 0.79]
+  [[jnum component metric method scenario acc=hard decoys=40]]
+                          one number from the judges eval (eval/suite/results/judges.csv)
   [[card METHOD]]         the score-card chart of a registered method
   [[picture METHOD]]      the live picture of a registered method on the toy example
   [[passmap]] [[methods-grid]] [[techniques-grid]] [[ticker]]
@@ -53,6 +55,7 @@ from lblkit import __version__, load_corpus, load_mapping  # noqa: E402
 from lblkit.methods import KINDS, Method, methods  # noqa: E402
 
 import figures  # noqa: E402
+import judges_figs  # noqa: E402
 import visuals  # noqa: E402
 
 CONTENT = DOCS / "content"
@@ -343,6 +346,8 @@ def score_chart(card: dict) -> str:
         pl.col("tier").replace(TIERS).alias("tier name"),
         pl.col("dataset").replace(DATASETS))
     out = []
+    if (d["component"] == "judges").all():
+        return judges_score_chart(card, d)
     colors = alt.Scale(domain=["this method", "lblkit default", "chance / raw"], range=[AMBER, TEAL, MUTED])
     if card["kind"] == "calibrator":
         e = d.filter(pl.col("metric") == "ece").with_columns(
@@ -380,6 +385,27 @@ def score_chart(card: dict) -> str:
     return "\n".join(out)
 
 
+
+
+def judges_score_chart(card: dict, d: pl.DataFrame) -> str:
+    """Score card of a judge plug-in: simulated judge panels (eval/suite/judges.py)."""
+    fusion = card["method"] == "dependence_aware_fusion"
+    metric = "accuracy" if fusion else "auc"
+    e = d.filter(pl.col("metric") == metric).with_columns(pl.col("dataset").replace(judges_figs.SCEN).alias("panel"))
+    order = ["hard judges, 40 decoys", "easy judges, 40 decoys", "hard judges, no decoys", "easy judges, no decoys"]
+    who = alt.Color("method:N", title=None, legend=alt.Legend(orient="bottom")) if fusion else alt.value(AMBER)
+    base = alt.Chart(e).encode(y=alt.Y("tier:N", sort=order, title=None, axis=alt.Axis(labelLimit=220)), color=who,
+                               yOffset=alt.YOffset("method:N") if fusion else alt.value(0))
+    xt = "accuracy of the fused verdicts" if fusion else "AUC for ranking dependent pairs first (0.5 = chance)"
+    c = (base.mark_rule(strokeWidth=2).encode(x=alt.X("lo:Q", title=xt, scale=alt.Scale(domain=[0.3 if fusion else 0, 1])), x2="hi:Q")
+         + base.mark_point(filled=True, size=70, opacity=1).encode(x="value:Q", tooltip=["method", "panel", "tier", alt.Tooltip("value:Q", format=".3f"), "n"]))
+    if not fusion:
+        c = c + alt.Chart(pl.DataFrame({"x": [0.5]})).mark_rule(strokeDash=[5, 4], color=MUTED).encode(x="x:Q")
+    c = c.properties(width="container", height=150 if fusion else 90).facet(
+        row=alt.Row("panel:N", sort=judges_figs.SCEN_ORDER, title=None,
+                    header=alt.Header(labelAngle=0, labelAlign="left", labelAnchor="start", labelOrient="top")), spacing=6)
+    return (chart(c) + f'<p class="meta">Simulated judge panels, {card["seeds"]} test seeds, 95% bootstrap intervals. '
+            'Details and the other tests on the <a href="../techniques/judges.html">judges page</a>.</p>')
 
 
 # ----------------------------------------------------------------------------- eval evidence
@@ -508,16 +534,18 @@ class Renderer:
     def __call__(self, name: str, args: list[str], kw: dict) -> str:
         up = "../" * self.depth
         if name == "fig":
-            f = figures.FIGURES.get(args[0]) or VISUAL_FIGS.get(args[0])
+            f = figures.FIGURES.get(args[0]) or VISUAL_FIGS.get(args[0]) or judges_figs.FIGURES.get(args[0])
             return f() if f else f"<p>[missing figure {esc(args[0])}]</p>"
         if name == "chart":
-            return chart(figures.CHARTS[args[0]]())
+            return chart({**figures.CHARTS, **judges_figs.CHARTS}[args[0]]())
         if name == "ref":
             return self.refs.get(args[0], f"<p>[missing refresher {esc(args[0])}]</p>")
         if name == "evidence":
             return evidence(**kw)
         if name == "num":
             return num(*args, **kw)
+        if name == "jnum":
+            return judges_figs.jnum(*args, **kw)
         if name == "card":
             card = self.cards.get(args[0])
             return score_chart(card).replace('href="../scoreboard.html', f'href="{up}scoreboard.html') if card else "<p class='meta'>No score card yet.</p>"
