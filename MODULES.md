@@ -81,10 +81,16 @@ scorer. It is one module plus its eval score card. The tool code does not change
    no printing, no global state.
 4. **CLI.** `lblkit/<tool>/cli.py` exposes `register(subparsers)`; add one subparser named
    after the tool, set `func=run` where `run(args) -> int`, write `Result.to_json()` to
-   `-o/--output` or stdout. `lblkit.cli` imports `lblkit.<tool>.cli` automatically; a missing
-   module is skipped, a broken one is listed in `--help` and does not break the others.
-5. **Conventions.** Polars for tables, Altair for charts (optional extra `charts`), NumPy
+   `-o/--output` or stdout. Add the module to `TOOL_MODULES` in `lblkit/cli.py` and the tool
+   name to `lblkit.TOOLS` (a test checks both); a broken module is listed in `--help` and
+   does not break the others. Tools today: gaps, calib, ot, twosample, redline, recovery,
+   judges.
+5. **Optional dependencies.** Import them inside the function that needs them through
+   `lblkit._optional.require(module, extra)`, which raises `MissingExtra` with the install
+   command; add the extra to `EXTRAS` there and to `pyproject.toml` (a test checks both).
+   The base install stays Polars + NumPy.
+6. **Conventions.** Polars for tables, Altair for charts (optional extra `charts`), NumPy
    for numerics. No pandas, no matplotlib. Keep hot loops in small pure functions over
    NumPy arrays (named `_kernel_*`) so they can move to Rust later. Public documents only.
-6. **Tests.** `pytest`, fast (< 10 s per file), no network. Put fixtures in
+7. **Tests.** `pytest`, fast (< 10 s per file), no network. Put fixtures in
    `tests/data/<tool>/`.

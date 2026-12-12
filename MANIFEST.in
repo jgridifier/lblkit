@@ -6,3 +6,4 @@ prune benchmarks
 prune docs
 prune site
 global-exclude __pycache__ *.py[cod]
+include CHANGELOG.md RELEASING.md

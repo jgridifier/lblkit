@@ -1,0 +1,46 @@
+name: Rust kernels
+
+# Builds lblkit-ot-rs and checks it against the NumPy kernels. Runs only when the Rust code or
+# the OT module changes. Linux on pull requests; all platforms on main and by hand.
+
+on:
+  pull_request:
+    paths: ["rust/**", "lblkit/ot/**", "tests/test_ot*.py", ".github/workflows/rust.yml"]
+  push:
+    branches: [main]
+    paths: ["rust/**", "lblkit/ot/**", "tests/test_ot*.py", ".github/workflows/rust.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "macos-14", "windows-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@v1
+        with:
+          working-directory: rust/lblkit-ot-rs
+          args: --release --out dist
+          manylinux: auto
+      - name: Install lblkit with the built kernels
+        shell: bash
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pip install --no-index --find-links rust/lblkit-ot-rs/dist lblkit-ot-rs
+      - run: lblkit doctor
+      - name: Parity with the NumPy kernels
+        run: pytest -q tests/test_ot.py tests/test_ot_rust_parity.py

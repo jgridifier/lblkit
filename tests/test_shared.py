@@ -27,3 +27,11 @@ def test_heading_level_from_int_flag():
 
 def test_text_blocks_public():
     assert text_blocks("a para here\n\nanother para") == ["a para here", "another para"]
+
+
+def test_schema_kinds_cover_every_tool():
+    from lblkit import calib, twosample
+
+    assert set(twosample.KINDS) <= KINDS["twosample"]
+    assert calib.KINDS == KINDS["calib"]
+    assert {"uncovered", "unmapped_target", "weak_link"} == KINDS["ot"]

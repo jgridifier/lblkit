@@ -31,14 +31,17 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# The base install is Polars + NumPy. Each extra turns on one capability; `lblkit doctor`
+# shows which are installed. A missing extra raises lblkit.MissingExtra naming the pip command.
 pdf = ["pypdf>=4", "pdfplumber>=0.10"]
-embeddings = ["sentence-transformers>=3"]  # opt-in sentence encoders for lblkit.twosample (brings PyTorch)
 docx = ["python-docx>=1.1"]
 charts = ["altair>=5"]
-all = ["pypdf>=4", "pdfplumber>=0.10", "python-docx>=1.1", "altair>=5"]
-docs = ["altair>=5", "markdown>=3.5"]
 judges = ["crowd-kit>=1.4"]
-dev = ["pytest>=7", "pypdf>=4", "pdfplumber>=0.10", "python-docx>=1.1", "altair>=5", "markdown>=3.5", "build>=1", "twine>=5"]
+embeddings = ["sentence-transformers>=3"]     # learned encoders for twosample/similarity; brings PyTorch
+rust = ["lblkit-ot-rs>=0.1,<0.2"]            # compiled OT kernels (prebuilt wheels); NumPy is the fallback
+all = ["lblkit[pdf,docx,charts,judges,embeddings]"]  # everything with a pure-pip install; add [rust] for the kernels
+docs = ["altair>=5", "markdown>=3.5"]
+dev = ["lblkit[pdf,docx,charts,docs]", "pytest>=7", "build>=1", "twine>=5", "maturin>=1.5,<2", "mypy>=1.10"]
 
 [project.urls]
 Homepage = "https://github.com/jgridifier/lblkit"
@@ -59,6 +62,15 @@ include = ["lblkit*"]
 
 [tool.setuptools.package-data]
 lblkit = ["py.typed", "data/*"]
+
+[tool.mypy]
+# Strict on the shared surface (CI runs `mypy` with these files); the tool modules have a
+# known backlog of annotation fixes, tracked before 1.0.
+files = ["lblkit/__init__.py", "lblkit/_optional.py", "lblkit/cli.py", "lblkit/schema.py",
+         "lblkit/methods/__init__.py", "lblkit/ot/backend.py"]
+ignore_missing_imports = true
+follow_imports = "silent"
+check_untyped_defs = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

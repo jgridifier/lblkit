@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from .._optional import MissingExtra
 from .classify import inline_diff
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -26,7 +27,7 @@ def _require_docx():
         from docx.oxml import OxmlElement
         from docx.oxml.ns import qn
     except ImportError as e:  # pragma: no cover
-        raise ImportError("Word output needs python-docx: pip install 'lblkit[docx]'") from e
+        raise MissingExtra("Word output needs python-docx: pip install 'lblkit[docx]'") from e
     import docx
 
     return docx, OxmlElement, qn

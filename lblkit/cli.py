@@ -1,6 +1,6 @@
 """`lblkit` command line.
 
-Built-in subcommands: `split`, `schema`, `methods`, `validate`, `version`.
+Built-in subcommands: `split`, `schema`, `methods`, `validate`, `doctor`.
 Tool subcommands are plugged in by modules: any module listed in TOOL_MODULES (or
 registered under the "lblkit.commands" entry-point group) that exposes
 
@@ -21,7 +21,16 @@ from pathlib import Path
 
 from . import __version__
 
-TOOL_MODULES = ["lblkit.gaps.cli", "lblkit.redline.cli", "lblkit.recovery.cli"]
+# One entry per tool; the order is the order in `lblkit --help`.
+TOOL_MODULES = [
+    "lblkit.gaps.cli",
+    "lblkit.calib.cli",
+    "lblkit.ot.cli",
+    "lblkit.twosample.cli",
+    "lblkit.redline.cli",
+    "lblkit.recovery.cli",
+    "lblkit.judges.cli",
+]
 
 
 def _cmd_split(args: argparse.Namespace) -> int:
@@ -70,6 +79,32 @@ def _cmd_methods(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    """What is installed: version, optional extras, OT backend, methods that failed to load."""
+    import platform
+
+    from ._optional import install_hint, status
+    from .methods import load_errors, methods
+
+    print(f"lblkit {__version__} on Python {platform.python_version()} ({platform.system()} {platform.machine()})")
+    print("optional extras:")
+    for st in status():
+        mark = "yes" if st.installed else "no "
+        hint = "" if st.installed else f"   -> {install_hint(st.extra)}"
+        print(f"  {st.extra:<11} {mark}  {st.purpose}{hint}")
+    try:
+        from .ot import backend
+
+        print(f"ot backend: {backend.name()}")
+    except Exception as e:  # noqa: BLE001
+        print(f"ot backend: unavailable ({e})")
+    print(f"methods registered: {len(methods())}")
+    errs = load_errors()
+    for mod, err in errs.items():
+        print(f"  could not load {mod}: {err}")
+    return 1 if errs else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="lblkit", description="Line-by-line comparison tools.")
     parser.add_argument("--version", action="version", version=f"lblkit {__version__}")
@@ -92,6 +127,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("validate", help="check a result JSON against the shared schema")
     p.add_argument("result")
     p.set_defaults(func=_cmd_validate)
+
+    p = sub.add_parser("doctor", help="show the version, which optional extras are installed and the OT backend")
+    p.set_defaults(func=_cmd_doctor)
 
     skipped: list[str] = []
     for name in TOOL_MODULES:
@@ -128,7 +166,13 @@ def main(argv: list[str] | None = None) -> int:
     if not getattr(args, "func", None):
         parser.print_help()
         return 2
-    return int(args.func(args) or 0)
+    from ._optional import MissingExtra
+
+    try:
+        return int(args.func(args) or 0)
+    except MissingExtra as e:  # a clear one-line fix, not a traceback
+        print(f"lblkit: {e}", file=sys.stderr)
+        return 3
 
 
 if __name__ == "__main__":  # pragma: no cover

@@ -8,22 +8,42 @@ format, one JSON result format, one CLI.
 | Tool | What it does | Status |
 |---|---|---|
 | `lblkit gaps` | Audits an existing mapping between two corpora: uncovered clauses, weak or wrong links, conflicts, direction labels, combination gaps, cycle checks | working, tested on NIST and EU–CFTC margin benchmarks |
+| `lblkit calib` | Label-free probability that each link is wrong, calibrated on decoy links made in the same corpus pair | experimental, scored cross-corpus (`eval/scores/decoy_two_groups.json`) |
+| `lblkit ot` | Partial and unbalanced optimal transport between two corpora: gaps on both sides, weak links; optional Rust core | experimental (`eval/scores/unbalanced_ot.json`) |
+| `lblkit twosample` | Kernel two-sample tests (MMD witness, ME test): does one corpus cover ground the other lacks, and where | experimental (`eval/scores/kernel_two_sample.json`) |
 | `lblkit redline` | Redlines and change extraction between document versions (meaning changes, not just text) | working, tested on CFPB rule versions and synthetic edits (`lblkit/redline/README.md`) |
 | `lblkit recovery` | Compares two versions of a bank recovery or resolution plan and checks it against a requirements list | working, tested on a synthetic pair and a public plan pair (`lblkit/recovery/README.md`) |
+| `lblkit judges` | Finds AI agents and reviewers whose votes on links are not independent (echo families, rubber stamps) and fuses verdicts counting each group once | experimental, tested on simulated judge panels (`python -m eval.suite.judges`) |
 | `lblkit split` | Splits PDF, DOCX, HTML or text into clauses with stable ids | working |
-| `lblkit.judges` (Python) | Finds AI agents and reviewers whose votes on links are not independent (echo families, rubber stamps) and fuses verdicts counting each group once | experimental, tested on simulated judge panels (`python -m eval.suite.judges`) |
 
-**Status: early (0.1.0, alpha).** The API may change before 1.0. Docs:
-https://jgridifier.github.io/lblkit/ (method pages and the eval scoreboard).
+Every tool is also one Python function that returns the same `Result` (findings with a kind,
+a score, a severity and a one-sentence reason), so agents and the CLI read the same output.
+
+**Status: early (0.1.0, alpha).** The API may change before 1.0 (see [CHANGELOG.md](CHANGELOG.md)).
+Docs: https://jgridifier.github.io/lblkit/ (method pages and the eval scoreboard).
 
 ## Install
 
 ```bash
-pip install "lblkit @ git+https://github.com/jgridifier/lblkit"   # until the PyPI release
-pip install "lblkit[all] @ git+https://github.com/jgridifier/lblkit"  # + PDF, DOCX, Altair
+pip install "lblkit @ git+https://github.com/jgridifier/lblkit"            # until the PyPI release
+pip install "lblkit[all] @ git+https://github.com/jgridifier/lblkit"       # every optional extra
 ```
 
-Core needs only Polars and NumPy. From a clone: `pip install -e ".[dev]"` then `pytest`.
+The base install is Polars and NumPy only. Turn on what you need:
+
+| Extra | Adds | For |
+|---|---|---|
+| `pdf` | pypdf, pdfplumber | PDF input, with layout-aware paragraphs |
+| `docx` | python-docx | Word input; redlines as Word tracked changes |
+| `charts` | Altair | charts in HTML reports |
+| `judges` | crowd-kit | crowd-kit baselines next to `lblkit.judges` |
+| `embeddings` | sentence-transformers (PyTorch) | learned encoders, e.g. `twosample.compare(embed="sentence-transformers")` |
+| `rust` | lblkit-ot-rs (prebuilt wheels) | faster `lblkit.ot` kernels; NumPy is used without it |
+| `all` | all of the above except `rust` | |
+
+`lblkit doctor` shows what is installed. Using a feature whose extra is missing raises
+`lblkit.MissingExtra` with the exact `pip install` command. From a clone:
+`pip install -e ".[dev]"` then `pytest`.
 
 ## Limits (read before quoting a number)
 
@@ -36,8 +56,8 @@ Core needs only Polars and NumPy. From a clone: `pip install -e ".[dev]"` then `
   and applied to another loses its calibration. On the EU–US units, expected calibration
   error is 0.03 when fitted on EU–US labels and 0.37 when fitted on NIST labels (worse than
   0.10, the gate; `eval/scores/venn_abers.json`). Fit on labelled links from the pair you
-  are auditing. Methods that hold across pairs are being built and will show on the
-  scoreboard's cross-corpus rows.
+  are auditing, or use `lblkit calib`, which needs no labels; its cross-corpus rows are in
+  `eval/scores/decoy_two_groups.json`.
 - **The look-alike fix only helps where sources share several targets.** A wrong link that
   points to something more similar than the right answer defeats text similarity (AUC 0.24
   on EU–US text). The mapping-context check helps only where the mapping has structure:
@@ -76,6 +96,18 @@ result = audit("eu.pdf", "us.html", "mapping.csv",
 result.to_json()        # shared schema, see `lblkit schema`
 result.to_frame()       # findings as a Polars table
 result.link_table       # one row per link: similarity, rank, direction, missing terms
+```
+
+The other tools follow the same pattern:
+
+```python
+import lblkit
+
+lblkit.calib.calibrate("eu.pdf", "us.html", "mapping.csv")   # P(link is wrong), no labels
+lblkit.ot.align("eu.pdf", "us.html", "mapping.csv")          # gaps on both sides, weak links
+lblkit.twosample.compare("eu.pdf", "us.html")                # where one side is thinner
+lblkit.redline.compare("rule_2019.pdf", "rule_2024.pdf")     # material changes between versions
+lblkit.judges.fuse(votes)                                    # verdicts, dependent judges counted once
 ```
 
 The toy example finds the planted problems: a link from portfolio reconciliation to trade
@@ -242,12 +274,17 @@ lblkit/io.py           clause loading and splitting (shared)
 lblkit/schema.py       Result / Finding (shared)
 lblkit/cli.py          `lblkit` entry point; tools plug in via lblkit/<tool>/cli.py
 lblkit/methods/        method registry + built-in methods (one module each)
+lblkit/_optional.py    which extra provides what; MissingExtra; used by `lblkit doctor`
+lblkit/calib/          decoy two-groups calibration, recalibration, prediction-powered intervals
+lblkit/ot/             partial / unbalanced OT; NumPy kernels in core.py, Rust twins in rust/lblkit-ot-rs
+lblkit/twosample/      MMD, witness, ME test; encoders.py for optional learned encoders
 lblkit/judges/         data, ds (Dawid–Skene), detect (4 dependence tests), fuse, simulate, baselines
 lblkit/gaps/           text.py (TF-IDF, terms, modality), calibrate.py (Venn-Abers, conformal, BH),
                        lattice.py (FCA, rough sets, JSM), cycles.py, natlog.py, core.py (audit)
 benchmarks/            reproducible benchmarks
 eval/suite/            graded eval suite; eval/scores/ holds per-method score cards
 docs/build.py          generates the docs site from the registry and the eval results
+rust/lblkit-ot-rs/     companion package with the compiled OT kernels (PyO3, abi3 wheels)
 MODULES.md             contract for adding a method or a tool
 ```
 
