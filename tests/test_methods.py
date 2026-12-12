@@ -32,7 +32,10 @@ def test_calibrator_contract(m):
     rng = np.random.default_rng(0)
     x = rng.random(200)
     y = (rng.random(200) < x).astype(int)
-    p, lo, hi = (np.asarray(v, float) for v in m.fn().fit(x, y).predict(np.array([0.05, 0.5, 0.95])))
+    obj = m.fn().fit(x, y)
+    if hasattr(obj, "adapt"):  # optional hook: decoy links (known wrong) scored like the real links
+        obj.adapt(x, rng.uniform(0.4, 1.0, 300))
+    p, lo, hi = (np.asarray(v, float) for v in obj.predict(np.array([0.05, 0.5, 0.95])))
     assert p.shape == lo.shape == hi.shape == (3,)
     assert ((0 <= lo) & (lo <= p + 1e-9) & (p <= hi + 1e-9) & (hi <= 1)).all()
     assert p[0] < p[2]

@@ -102,6 +102,36 @@ with one target per clause (cftc_clause, NIST) the context term switches itself 
 half the links missing it no longer rescues the score. Calibration fitted on NIST still
 transfers badly (ECE 0.35 with context vs 0.37 without).
 
+## Calibration across corpus pairs (`calib_transfer.py`)
+
+```
+CFPB_REGML=~/data/regulations-xml python -m eval.suite.calib_transfer --seeds 8 --jobs 4
+```
+
+Leave one family out (NIST, EU–CFTC, CFPB): every calibrator that needs labels is fitted on
+the other families and scored on the held-out pairs (10 pairs: NIST plain, reworded, OCR noise;
+EU–CFTC article units, reworded, clause level; four CFPB regulations against a reworded copy).
+Wrong links are planted at 5%, 10% and 25% (random and same-family near-misses), 8 seeds.
+Metrics: ECE, Brier skill, AUC, error-rate bias, the wrong share among links confirmed at
+α = 0.05, and coverage and width of the mapping's error-rate interval. Results in
+`results/calib_transfer.csv`; chart `results/calib_transfer.png`.
+
+At 10% wrong: decoy model ECE 0.006–0.027 on 9 pairs, 0.11 on EU–CFTC clause level; Venn-Abers
+fitted on other families 0.05–0.06 on NIST and CFPB, 0.29–0.45 on EU–CFTC. At 25% wrong the
+decoy model is 0.02–0.08. Its confirmed sets keep the wrong share at 0.02–0.09 on average for
+α = 0.05 (Benjamini-Hochberg rule 0.02–0.06): close to α, not a strict guarantee per run.
+Prediction-powered error-rate intervals are 20–35% narrower than Wilson with the same 20 or
+50 checked links and cover 93–99% at 10–25% wrong, but only about 80% at 5% wrong with 20
+checked links.
+
+Limits: decoys are random links, so they model careless errors; near-miss decoys
+(`kind="near"`) were too harsh outside CFPB and are not the default. The EU–CFTC clause-level
+gold is an inferred analyst-style mapping, so some "right" links read as random and the
+label-free share comes out about twice the planted one. CFPB pairs are a regulation against a
+reworded copy of itself, so they are easy. The decoy model needs the mapping-context score:
+on the plain text score EU–CFTC decoys and links separate poorly (0.72) and ECE is 0.33; the
+model warns when separation is under 0.85.
+
 ## Limits
 
 - The recovery pair is invented and the tool was developed on it, so T0–T4 recovery numbers are

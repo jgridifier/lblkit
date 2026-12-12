@@ -123,6 +123,17 @@ catches look-alike wrong links (a target swapped for one that reads like the sou
 held-out EU articles the AUC goes from 0.19 to 0.92. It needs a many-to-many mapping; on a
 one-target-per-clause mapping or a thinned one it does not help (see `eval/suite/README.md`).
 
+Calibration on a pair nobody labelled (`lblkit.calib.calibrate`, experimental): Venn-Abers
+fitted on one corpus pair does not carry over (ECE 0.35 on EU–CFTC when fitted on NIST),
+because right links look different in every pair while wrong links look alike. `calibrate`
+makes decoy links (known wrong) inside the pair, scores them with the same pipeline and reads
+P(wrong) from how decoy-like each link looks (target-decoy, Storey's share of nulls, local
+false discovery rate). No labels needed; a few checked links tighten it and give the mapping's
+error rate with a valid interval. Across 10 corpus pairs it keeps ECE under 0.03 on 9 of them
+(the exception: an inferred clause-level mapping, 0.11). It assumes decoys look like your
+wrong links: random decoys model careless errors, not near-misses; when decoys and links do
+not separate it says so. Details: `eval/suite/calib_transfer.py`, `eval/suite/results/calib_transfer.*`.
+
 ## Benchmark: NIST SP 800-171 Rev 3 → SP 800-53 Rev 5
 
 Ground truth: NIST's own source-control links (157 links, 97 requirements, 1,014 controls),

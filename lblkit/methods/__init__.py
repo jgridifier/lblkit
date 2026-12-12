@@ -30,7 +30,9 @@ KINDS: dict[str, str] = {
     "calibrator": (
         "fn() -> object with fit(scores, labels) -> self and predict(scores) -> (p, lo, hi) arrays in [0, 1]; "
         "labels are 1 for a wrong link. Scored on verify T5: fitted on one corpus pair, ECE on another, "
-        "and the in-domain contrast."
+        "and the in-domain contrast. Optional: adapt(link_scores, decoy_scores) -> self, called on the "
+        "pair being scored before predict, with decoy links (known wrong) scored the same way "
+        "(lblkit.calib.scores_and_decoys); a calibrator with adapt may ignore fit's labels."
     ),
     "link_scorer": (
         "fn(src: pl.DataFrame, tgt: pl.DataFrame, mapping: pl.DataFrame[source_id, target_id]) -> "
