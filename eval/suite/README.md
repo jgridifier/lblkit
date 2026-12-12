@@ -132,6 +132,29 @@ reworded copy of itself, so they are easy. The decoy model needs the mapping-con
 on the plain text score EU–CFTC decoys and links separate poorly (0.72) and ECE is 0.33; the
 model warns when separation is under 0.85.
 
+## Correlated judges (`judges.py`)
+
+Simulated review panels for `lblkit.judges`: 300 links (30% wrong), seven or eight judges, five
+panel types (all independent; an echo family as minority or majority; rubber stamps who copy
+another judge 85% of the time; a mix). Each runs with harder (60-75% right) and easier (75-90%)
+judges, with and without 40 decoys, plus stress runs with 20 or 80 decoys, obvious decoys and
+60% vote coverage.
+
+- Detection: AUC, precision, recall and false flags per test over judge pairs, with chance.
+- Fusion: accuracy, ECE, Brier and "block wins" (links where a related block was wrong together
+  while most other judges were right) for majority vote, Dawid-Skene, crowd-kit DS/GLAD/MACE
+  (optional extra, first 10 seeds), each `fuse` variant, the known-groups ceiling, and `fuse` with
+  30 checked links (never scored).
+- Direction: how often copy detection names the right copier among the true copy pairs it flags.
+
+Defaults were tuned on seeds 0-9 (`--dev`); the reported run uses seeds 1000-1019.
+
+```
+python -m eval.suite.judges            # writes results/judges.csv and the five score cards
+python -m eval.suite.judges --dev      # tuning seeds, results/judges_dev.csv (not committed)
+python -m eval.suite.judges --cards    # rewrite eval/scores/ from an existing judges.csv
+```
+
 ## Limits
 
 - The recovery pair is invented and the tool was developed on it, so T0–T4 recovery numbers are
