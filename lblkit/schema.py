@@ -41,7 +41,7 @@ import math
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 SCHEMA_ID = "lblkit.result/v1"
 SEVERITIES = ("high", "medium", "low", "info")
@@ -81,6 +81,13 @@ KINDS: dict[str, set[str]] = {
         "requirement_covered", "requirement_partial", "requirement_missing",
         "requirement_coverage_changed",
     },
+    # partial / unbalanced optimal transport (lblkit.ot); same meanings as under "gaps"
+    "ot": {"uncovered", "unmapped_target", "weak_link"},
+    # kernel two-sample tests (lblkit.twosample); meanings in lblkit.twosample.KINDS,
+    # plus "uncovered" from remainder() (an unmapped clause with no close counterpart)
+    "twosample": {"thin_region", "thin_concept", "test_location", "uncovered"},
+    # label-free calibration (lblkit.calib): P(link is wrong), label right / unsure / likely wrong
+    "calib": {"link_verdict"},
 }
 
 
@@ -157,7 +164,7 @@ class Result:
 
     def finalize(self) -> "Result":
         """Sort findings, assign ids, fill the per-kind summary."""
-        self.findings.sort(key=lambda f: (_SEV_RANK[f.severity], -f.score, f.kind, f.source, f.target))
+        self.findings.sort(key=lambda f: (_SEV_RANK[cast(str, f.severity)], -f.score, f.kind, f.source, f.target))
         for i, f in enumerate(self.findings):
             f.id = f"{self.tool}-{i:06d}"
         counts: dict[str, int] = {}
@@ -167,7 +174,7 @@ class Result:
         self.summary.setdefault("by_kind", dict(sorted(counts.items())))
         sev: dict[str, int] = {s: 0 for s in SEVERITIES}
         for f in self.findings:
-            sev[f.severity] += 1
+            sev[cast(str, f.severity)] += 1  # set by Finding.__post_init__
         self.summary.setdefault("by_severity", sev)
         return self
 

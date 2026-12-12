@@ -9,6 +9,7 @@ import os
 
 import numpy as np
 
+from .._optional import MissingExtra
 from . import core
 
 try:  # optional compiled extension, built from rust/lblkit-ot-rs
@@ -24,7 +25,7 @@ def available() -> bool:
 def name(backend: str = "auto") -> str:
     want = (os.environ.get("LBLKIT_OT_BACKEND") or backend or "auto").lower()
     if want == "rust" and _rs is None:
-        raise ImportError("LBLKIT_OT_BACKEND=rust but lblkit_ot_rs is not installed (pip install ./rust/lblkit-ot-rs)")
+        raise MissingExtra("LBLKIT_OT_BACKEND=rust but lblkit_ot_rs is not installed: pip install 'lblkit[rust]' (or pip install ./rust/lblkit-ot-rs from a clone)")
     if want == "numpy":
         return "numpy"
     return "rust" if _rs is not None else "numpy"

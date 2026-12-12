@@ -29,6 +29,8 @@ from typing import Iterable
 
 import polars as pl
 
+from ._optional import MissingExtra
+
 CLAUSE_SCHEMA: dict[str, pl.DataType] = {
     "clause_id": pl.String,
     "doc_id": pl.String,
@@ -417,7 +419,7 @@ def read_pdf(path: Path, layout: bool | None = None) -> list[tuple[str, int | No
             import pdfplumber  # noqa: F401
         except ImportError:
             if layout:
-                raise ImportError("layout=True needs pdfplumber: pip install 'lblkit[pdf]'")
+                raise MissingExtra("layout=True needs pdfplumber: pip install 'lblkit[pdf]'")
         else:
             from .redline.loader import pdf_blocks
 
@@ -425,7 +427,7 @@ def read_pdf(path: Path, layout: bool | None = None) -> list[tuple[str, int | No
     try:
         from pypdf import PdfReader
     except ImportError as e:  # pragma: no cover
-        raise ImportError("PDF input needs pypdf: pip install 'lblkit[pdf]'") from e
+        raise MissingExtra("PDF input needs pypdf: pip install 'lblkit[pdf]'") from e
     reader = PdfReader(str(path))
     out: list[tuple[str, int | None, bool]] = []
     for i, page in enumerate(reader.pages, start=1):
@@ -440,7 +442,7 @@ def read_docx(path: Path) -> list[tuple[str, int | None, bool]]:
     try:
         import docx  # python-docx
     except ImportError as e:  # pragma: no cover
-        raise ImportError("DOCX input needs python-docx: pip install 'lblkit[docx]'") from e
+        raise MissingExtra("DOCX input needs python-docx: pip install 'lblkit[docx]'") from e
     d = docx.Document(str(path))
     out: list[tuple[str, int | None, bool]] = []
     for para in d.paragraphs:

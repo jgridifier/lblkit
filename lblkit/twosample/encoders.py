@@ -32,12 +32,10 @@ def sentence_transformer(model: str = "all-MiniLM-L6-v2", *, device: str | None 
     """A sentence-transformers model as an encoder (needs `pip install "lblkit[embeddings]"`,
     which brings sentence-transformers and PyTorch). The model downloads once to `cache_folder` (or the library default);
     after that it runs offline. Untested here: lblkit does not depend on it."""
-    try:
-        from sentence_transformers import SentenceTransformer  # type: ignore
-    except ImportError as e:  # pragma: no cover - optional
-        raise ImportError(
-            "Sentence embeddings are an optional extra. Install them with:  pip install \"lblkit[embeddings]\"  "
-            "(adds sentence-transformers and PyTorch). The default embed='tfidf' needs nothing extra.") from e
+    from .._optional import require
+
+    SentenceTransformer = require("sentence_transformers", "embeddings",
+                                  "Sentence embeddings (the default embed='tfidf' needs nothing extra)").SentenceTransformer
     m = SentenceTransformer(model, device=device, cache_folder=cache_folder)
 
     def encode(texts: list[str]) -> np.ndarray:

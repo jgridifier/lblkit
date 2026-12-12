@@ -1,5 +1,8 @@
 name: CI
 
+# Kept to two jobs per pull-request push: hosted runners have been slow to start, and every
+# job waits in the same queue. The full Python matrix runs on main.
+
 on:
   pull_request:
   push:
@@ -13,44 +16,44 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  check:
+    name: tests, CLI, package, docs (3.12)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - run: pytest
+      - name: Type-check the shared surface
+        run: mypy
+      - run: lblkit --help && lblkit methods && lblkit doctor
+      - run: python examples/quickstart.py
+      - name: Build sdist and wheel
+        run: python -m build && python -m twine check --strict dist/*
+      - name: Install the wheel alone in a clean venv and smoke-test it
+        run: |
+          python -m venv /tmp/w
+          /tmp/w/bin/pip install dist/*.whl
+          cd /tmp && /tmp/w/bin/lblkit doctor && /tmp/w/bin/python -c "import lblkit; print(lblkit.__version__)"
+      - run: python docs/build.py
+
+  test:
+    name: tests (${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.10", "3.12", "3.13"]
+        python: ${{ github.event_name == 'push' && fromJSON('["3.10", "3.13"]') || fromJSON('["3.10"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+          cache: pip
       - run: python -m pip install -e ".[dev]"
       - run: pytest
-      - run: lblkit --help && lblkit methods
-      - run: python examples/quickstart.py
-
-  package:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python -m pip install build twine
-      - run: python -m build
-      - run: python -m twine check --strict dist/*
-      - name: Install the wheel alone and smoke-test it
-        run: |
-          python -m venv /tmp/w
-          /tmp/w/bin/pip install dist/*.whl
-          cd /tmp && /tmp/w/bin/lblkit methods && /tmp/w/bin/python -c "import lblkit; print(lblkit.__version__)"
-
-  docs:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python -m pip install -e ".[docs]"
-      - run: python docs/build.py

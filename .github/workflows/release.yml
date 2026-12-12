@@ -1,9 +1,16 @@
 name: Release
 
-# Publishes to PyPI with trusted publishing (no API token stored here).
-# One-time setup on pypi.org: add a pending publisher for project "lblkit",
-# owner jgridifier, repository lblkit, workflow release.yml, environment pypi.
-# Then: bump lblkit/__init__.py __version__, tag vX.Y.Z, publish a GitHub release.
+# Builds and publishes two packages with PyPI trusted publishing (no API token stored here):
+#   lblkit         pure Python: one sdist and one py3-none-any wheel
+#   lblkit-ot-rs   Rust kernels: abi3 wheels (CPython >= 3.10) for Linux, macOS, Windows + sdist
+#
+# Not run yet. Before the first real release (see RELEASING.md):
+#   1. On pypi.org (and test.pypi.org for dry runs) add a pending trusted publisher for each
+#      project: owner jgridifier, repository lblkit, workflow release.yml, environment pypi
+#      (testpypi for the dry run).
+#   2. In the repo settings, create environments "pypi" and "testpypi"; add a required reviewer.
+#   3. Dry run: Actions > Release > Run workflow > testpypi.
+#   4. Real run: tag vX.Y.Z matching lblkit.__version__ and publish a GitHub release.
 
 on:
   release:
@@ -21,45 +28,120 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  lblkit:
+    name: lblkit sdist + wheel
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install build twine -e ".[dev]"
+      - run: python -m pip install -e ".[dev]"
       - run: pytest
       - name: Tag matches the package version
         if: github.event_name == 'release'
         run: |
           v=$(python -c "import lblkit; print(lblkit.__version__)")
           test "${GITHUB_REF_NAME#v}" = "$v" || { echo "tag $GITHUB_REF_NAME != version $v"; exit 1; }
-      - run: python -m build
+      - run: python -m build --outdir dist
       - run: python -m twine check --strict dist/*
+      - name: The wheel installs alone and runs
+        run: |
+          python -m venv /tmp/w && /tmp/w/bin/pip install dist/*.whl
+          cd /tmp && /tmp/w/bin/lblkit doctor
       - uses: actions/upload-artifact@v4
         with:
-          name: dist
+          name: dist-lblkit
           path: dist/
 
+  rust-wheels:
+    name: lblkit-ot-rs ${{ matrix.target }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64 }
+          - { os: ubuntu-latest, target: aarch64 }
+          - { os: macos-14, target: aarch64 }
+          - { os: macos-13, target: x86_64 }
+          - { os: windows-latest, target: x64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@v1
+        with:
+          working-directory: rust/lblkit-ot-rs
+          target: ${{ matrix.target }}
+          args: --release --out dist
+          manylinux: auto
+      - name: Parity with the NumPy kernels (native targets only)
+        if: matrix.target != 'aarch64' || runner.os == 'macOS'
+        shell: bash
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pip install --no-index --find-links rust/lblkit-ot-rs/dist lblkit-ot-rs
+          pytest -q tests/test_ot_rust_parity.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-rs-${{ matrix.os }}-${{ matrix.target }}
+          path: rust/lblkit-ot-rs/dist/
+
+  rust-sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          working-directory: rust/lblkit-ot-rs
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-rs-sdist
+          path: rust/lblkit-ot-rs/dist/
+
   publish:
-    needs: build
+    needs: [lblkit, rust-wheels, rust-sdist]
     runs-on: ubuntu-latest
     environment:
       name: ${{ github.event_name == 'release' && 'pypi' || inputs.repository }}
-      url: https://pypi.org/project/lblkit/
     permissions:
       id-token: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: dist
-          path: dist/
-      - name: Publish to TestPyPI
+          pattern: dist-rs-*
+          path: dist-rs/
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-lblkit
+          path: dist-lblkit/
+      # Kernels first: the lblkit[rust] extra resolves only once lblkit-ot-rs is on the index.
+      - name: Publish lblkit-ot-rs to TestPyPI
         if: github.event_name == 'workflow_dispatch' && inputs.repository == 'testpypi'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
-      - name: Publish to PyPI
+          packages-dir: dist-rs/
+          skip-existing: true
+      - name: Publish lblkit to TestPyPI
+        if: github.event_name == 'workflow_dispatch' && inputs.repository == 'testpypi'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist-lblkit/
+      - name: Publish lblkit-ot-rs to PyPI
         if: github.event_name == 'release' || inputs.repository == 'pypi'
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist-rs/
+          skip-existing: true
+      - name: Publish lblkit to PyPI
+        if: github.event_name == 'release' || inputs.repository == 'pypi'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist-lblkit/

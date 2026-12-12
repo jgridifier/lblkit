@@ -35,9 +35,12 @@ def majority(votes, gold=None) -> pl.DataFrame:
 
 
 def crowdkit_aggregate(votes, method: str = "ck_ds", *, seed: int = 0) -> pl.DataFrame:
-    """item_id, p_right from a crowd-kit aggregator. Raises ImportError without crowd-kit."""
-    import pandas as pd
-    from crowdkit.aggregation import GLAD, MACE, DawidSkene
+    """item_id, p_right from a crowd-kit aggregator. Raises MissingExtra without crowd-kit."""
+    from .._optional import require
+
+    agg = require("crowdkit.aggregation", "judges", "crowd-kit baselines")
+    GLAD, MACE, DawidSkene = agg.GLAD, agg.MACE, agg.DawidSkene
+    import pandas as pd  # crowd-kit's own interface; installed with it
 
     p = as_panel(votes)
     r, c = np.nonzero(p.V != MISSING)
