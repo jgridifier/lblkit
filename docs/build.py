@@ -69,6 +69,17 @@ HEADLINE = {"retrieve": "hit@3", "verify": "auc", "uncovered": "auc", "conflict"
 DEFAULT_ROWS = {"retrieve": "tfidf_word", "verify": "lblkit_weak+context", "uncovered": "lblkit_conformal",
                 "conflict": "lblkit_natlog", "direction": "lblkit_natlog", "redline": "lblkit_redline",
                 "recovery": "lblkit_recovery", "split": "lblkit_split"}
+MANIFEST = {
+    "name": "lblkit docs", "short_name": "lblkit", "start_url": "./index.html", "scope": "./",
+    "display": "standalone", "background_color": "#f2e8d5", "theme_color": "#f2e8d5",
+    "description": "Line-by-line checks for one document mapped onto another: the techniques, the evidence and the scoreboard.",
+    "icons": [
+        {"src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+        {"src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+        {"src": "assets/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        {"src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml"},
+    ],
+}
 KIND_COLOR = {"similarity": "teal", "calibrator": "green", "link_scorer": "red", "other": "blue"}
 DATASETS = {
     "nist": "NIST 800-171 → 800-53 (official links)",
@@ -95,6 +106,8 @@ METHOD_NAMES = {
 }
 
 STYLE = """<style>
+nav a.brand{display:inline-flex;align-items:center;gap:.4em;font-weight:800}
+nav a.brand img{display:inline-block;vertical-align:middle}
 .chart{width:100%;margin:1rem 0 .4rem;overflow-x:auto}.chart .vega-embed{width:100%}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.3rem;margin:1rem 0}
 .mgrid .card{margin:0}.mgrid .card h3{margin:.2rem 0 .4rem;font-size:1.25rem}.mgrid .card p{font-size:.98rem;margin:.3rem 0}
@@ -123,7 +136,8 @@ NAV = [("index.html", "Home"), ("workflow.html", "Where it fits"), ("application
 
 def page(title: str, body: str, depth: int = 0, desc: str = "") -> str:
     up = "../" * depth
-    nav = "<nav>" + "".join(f'<a href="{up}{h}">{t}</a>' for h, t in NAV) + f'<a href="{REPO}">GitHub</a></nav>'
+    nav = (f'<nav><a class="brand" href="{up}index.html"><img src="{up}assets/icons/favicon.svg" alt="" width="22" height="22">lblkit</a>'
+           + "".join(f'<a href="{up}{h}">{t}</a>' for h, t in NAV) + f'<a href="{REPO}">GitHub</a></nav>')
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · lblkit</title>
@@ -131,6 +145,14 @@ def page(title: str, body: str, depth: int = 0, desc: str = "") -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
 <link rel="stylesheet" href="{up}assets/brief.css">
+<link rel="icon" href="{up}assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{up}assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{up}assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="{up}manifest.webmanifest">
+<meta name="theme-color" content="#f2e8d5">
+<meta name="apple-mobile-web-app-title" content="lblkit">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 {visuals.STYLE}{STYLE}{VEGA}
 </head><body><main>
 {body.replace("%%NAV%%", nav).replace("%%UP%%", up)}
@@ -718,6 +740,7 @@ def main(argv=None):
     for m in ms:
         (out / "methods" / f"{m.name}.html").write_text(method_page(m, cards.get(m.name), techniques))
     (out / ".nojekyll").write_text("")
+    (out / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=2))
     print(f"{len(list(out.rglob('*.html')))} pages, {len(techniques)} techniques, {len(ms)} plug-ins, {len(cards)} score cards -> {out}")
 
 

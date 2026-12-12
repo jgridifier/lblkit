@@ -4,6 +4,8 @@ kicker: line-by-line checks for one document mapped onto another
 dek: You already have a mapping between two documents, made by people, a model or an agent. lblkit checks it, finds what it misses, and says how sure each answer is, with tests behind every number.
 ---
 
+<p class="hero-logo"><img src="assets/icons/favicon.svg" alt="lblkit logo: clauses linked across two columns, one link flagged red, one clause with no partner in amber" width="112" height="112"></p>
+
 [[ticker]]
 
 ## The problem in one picture
