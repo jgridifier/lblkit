@@ -1,19 +1,22 @@
 ---
-title: Optimal transport gaps
+title: Optimal transport
 kicker: technique · corpus to corpus
 order: 12
-tool: lblkit.ot · unbalanced and partial transport
-answers: With no mapping at all, which clauses in one corpus have nothing to land on in the other?
+tool: lblkit.ot · unbalanced, partial and balanced transport
+answers: Which links does the overall picture not support, and which clauses have nothing to land on in the other corpus?
 status: tested
 color: teal
-dek: Treat each corpus as a pile of mass and move one onto the other as cheaply as possible. Relaxed versions of the problem let a clause keep its mass when every destination is too far away, and the mass it keeps is a gap score. We measured how much that adds over simply asking how close each clause's best match is.
+dek: Treat each corpus as a pile of mass and move one onto the other as cheaply as possible, without overloading any one clause. A link the cheapest plan barely uses is doubtful, and mass that cannot find a home marks a gap. On NIST it beats lblkit's weak-link score on wrong links that look right, but dividing each similarity by the source's best match does just as well. On the CFTC and EU margin rules it loses to a simple popularity count.
 ---
 
 ## The question
 
-Most of lblkit starts from a mapping that already exists and asks what is wrong with it. Sometimes there is no mapping yet, or you do not trust it, and the first question is simpler: which clauses on this side have no counterpart on the other side at all?
+Most checks in lblkit look at one link at a time: is this source clause similar enough to this target clause? Optimal transport looks at all of them at once. Every clause holds the same amount of mass, every target can absorb only so much, and the plan moves mass along the cheapest routes. Clauses compete: if ten sources want the same target, the weakest claimants are pushed elsewhere.
 
-The obvious answer is to look at each clause's best match and call it a gap when even the best match is poor. Optimal transport adds one idea on top: clauses compete. If ten clauses all want the same target and it can only absorb so much, the weakest claimants are pushed elsewhere, and a clause with nowhere good to go is left holding its mass.
+That competition gives two signals from one plan:
+
+- **A weak link.** The mapping says source A links to target X, but the plan sends A's mass somewhere else. The link has little support from the overall picture.
+- **A gap.** A clause whose every route is expensive keeps its mass at home. The share it keeps is its gap score, on either side.
 
 [[fig ot-mass]]
 
@@ -21,120 +24,150 @@ The obvious answer is to look at each clause's best match and call it a gap when
 
 [[fig ot-knobs]]
 
-- **Balanced** transport must move everything, so it has no way to say "no match". We keep it as a baseline: its gap score is how dissimilar a clause's forced partners are.
-- **Unbalanced** transport lets mass stay behind at a price ρ per unit. Small ρ means clauses opt out easily.
-- **Partial** transport moves a fixed share of the total and leaves the rest where it is cheapest to leave it.
-
-For all three the gap score of a clause is the share of its mass that did not move (or, for balanced, how poor its destinations are). The plan itself is a soft mapping: the target that receives most of a clause's mass is its proposed link.
+- **Unbalanced** transport (the default) lets mass stay behind at a price τ per unit, on both sides.
+- **Partial** transport moves a fixed share of the total and leaves the rest where leaving it is cheapest.
+- **Balanced** transport must move everything, so it has no way to say "no match". It is the plain-OT baseline.
 
 <details class="math" markdown="1">
 <summary>The maths, if you want it</summary>
 
-Source weights a, target weights b, cost C<sub>ij</sub> = 1 − similarity. Entropic unbalanced transport (Chizat, Peyré, Schmitzer & Vialard 2018) solves
+Source weights a, target weights b, similarity S. The cost is C = (r − S) / s, where r is the median of the sources' best similarity and s the median spread between a source's best and median similarity. Both are read off S without labels, so one setting of ε and τ carries across corpus pairs with very different similarity levels.
 
-min<sub>T ≥ 0</sub> ⟨C, T⟩ + ε KL(T ‖ a⊗b) + ρ KL(T1 ‖ a) + ρ<sub>b</sub> KL(Tᵀ1 ‖ b)
+Entropic unbalanced transport (Chizat, Peyré, Schmitzer & Vialard 2018) solves
 
-with Sinkhorn-like scaling in the log domain: f ← −ρ/(ρ+ε) · ε log Σ<sub>j</sub> b<sub>j</sub> exp((g<sub>j</sub> − C<sub>ij</sub>)/ε), and the same for g. The gap score of source i is 1 − (T1)<sub>i</sub>/a<sub>i</sub>.
+min<sub>T ≥ 0</sub> ⟨C, T⟩ + ε KL(T ‖ a⊗b) + τ KL(T1 ‖ a) + τ KL(Tᵀ1 ‖ b)
 
-Entropic partial transport (Benamou et al. 2015; Chapel, Alaya & Gasso 2020) minimises ⟨C, T⟩ + ε KL(T ‖ a⊗b) subject to T1 ≤ a, Tᵀ1 ≤ b and Σ T = s. The inequality constraints are not affine, so the Bregman projections need Dykstra's correction terms to land on the right answer.
+by scaling iterations in the log domain. The KL is taken against a⊗b rather than the bare entropy, so the answer does not depend on how many clauses each side has. Partial transport (Benamou et al. 2015; Chapel, Alaya & Gasso 2020) minimises ⟨C, T⟩ + ε KL(T ‖ a⊗b) subject to T1 ≤ a, Tᵀ1 ≤ b and the total equal to a set share of the mass.
 
-The eval uses ε = 0.05, ρ = 0.1 on the source side, uniform weights and s = 0.9, chosen on ten tuning seeds kept apart from the test seeds.
+- **Gap score** of source i: 1 − (T1)<sub>i</sub> / a<sub>i</sub>, and the same for targets with Tᵀ1 and b.
+- **Weak-link score** of a mapped link (i, j): 1 − T<sub>ij</sub> / (a<sub>i</sub> / k<sub>i</sub>), clipped to [0, 1], where k<sub>i</sub> is the number of links source i has. A source with three links should send each about a third of its mass.
+- **Likely gaps:** each unlinked clause's gap score is compared with the gap scores of the clauses the mapping links (a conformal p-value), and Benjamini–Hochberg keeps the expected share of false calls under α.
+
+The defaults are ε = 0.1 and τ = 0.3 in cost units, chosen on tuning seeds 100–104. Every number on this page comes from seeds 0–2, which were not used for tuning.
 
 </details>
 
-## The enhancements we tried
+## The enhancements
 
-The scout card for this technique listed several upgrades. Three are in the eval so far:
+Each one is a single switch on top of the default, and each is scored on its own.
 
-- **Breadth marginals.** Some targets genuinely cover many source clauses (a broad "policy and procedures" control). Uniform target weights make those targets look oversubscribed. We estimate each target's breadth without labels, from how many sources would pick it as their best match, and give it that much capacity.
-- **Ontology mask.** When both corpora share a set of families or headings, moving mass across families costs extra.
-- **Top-k sparse cost.** Only each clause's k best targets are edges. This is the path that scales to very large corpora, and it should score the same as the dense version.
+- **Breadth marginals.** Some targets genuinely cover many sources, such as a broad "policies and procedures" control. With equal capacities they look oversubscribed. This switch gives each target as much capacity as the mapping already uses it (plus one), and each source as much mass as it has links. It is the version registered as the `unbalanced_ot` plug-in.
+- **Co-cluster mask.** Spectral co-clustering of the similarity matrix (Dhillon 2001) finds concept groups shared by both corpora without any labels, and moving mass between groups costs extra. You can bring your own groups instead, such as EuroVoc or FIBO concepts.
+- **Structure (fused Gromov–Wasserstein).** Clauses that sit close together in one corpus should land close together in the other. This adds that agreement to the cost, by a linearised approximation.
+- **Top-k sparse.** Only each clause's 10 cheapest routes are kept. This is the path that scales to very large corpora.
 
 [[fig ot-mask]]
 
-The scrambled control is the kill test from the scout card. Each clause keeps its own similarities, but they are dealt to random targets, so clauses no longer compete for the same destinations. If transport works through competition, the control should do worse. If it scores the same, the gain is coming from each clause's own similarity spread, which nearest neighbour already sees.
-
 ## What we measured
 
-We delete the linked targets of some source clauses, which turns those clauses into real gaps, and score how well each method ranks the gaps above everything else. A second population is the one lblkit's existing [uncovered check](gaps.html) faces: only the clauses with no link yet, where a gap must be told apart from a link that is merely missing. Data:
+The same tests the rest of lblkit faces, on two corpus pairs: **NIST 800-171 → 800-53** with the official links, and **CFTC → EU margin units** (the texts are paraphrases, not the official wording). Every score is set against simpler scores that use no transport at all:
 
-- **NIST 800-171 → 800-53**, the official links, as is, with the targets reworded, and with every deleted target replaced by a look-alike that says something else.
-- **CFTC → EU margin units**, the same three ways (the texts are paraphrases, not the official wording).
-- **Simulated corpora** with known structure: one target per topic, broad targets with popular topics, gaps with close siblings, and a target corpus three times larger than it needs to be.
-
-Every number comes from ten test seeds that were not used for tuning, with 95% intervals.
+- **Popularity prior:** a link to a target the mapping rarely uses is suspect. It knows nothing about the text.
+- **Similarity × popularity:** the similarity of the link times its target's popularity. The scout card's drop rule was that transport is not worth keeping if it never beats this.
+- **Similarity ÷ source's best:** each link's similarity divided by the best similarity its source has to any target. Transport's cost is scaled in a similar way, so this asks whether the plan adds anything beyond that rescaling.
+- **The same plan with no competition:** targets may absorb any amount of mass, so sources stop crowding each other out. If competition is what helps, this should do worse.
 
 [[ref auc]]
 
+### Which links are wrong?
+
+Ten percent of the mapping's links are moved to a wrong target: a random one, one from the same family, or the most similar wrong one (the hard cases). Pick the case from the menu.
+
+[[chart ot-verify]]
+
+- **On NIST, transport beats lblkit's weak-link score on wrong links that look right, but a simple rescaling does as well.** When the wrong target is the most similar one, the plug-in scores [[onum "flag wrong links" auc ot:unbalanced+breadth nist T4]], against [[onum "flag wrong links" auc lblkit_weak nist T4]] for lblkit's weak-link score and [[onum "flag wrong links" auc "judge x prior" nist T4]] for similarity × popularity. Dividing each similarity by the source's best match scores [[onum "flag wrong links" auc "relative similarity" nist T4]], and the plan with no competition [[onum "flag wrong links" auc "ot:unbalanced+breadth (no competition)" nist T4]]. Plans with more competition do worse here, not better: balanced transport scores [[onum "flag wrong links" auc ot:balanced nist T4]] and partial [[onum "flag wrong links" auc ot:partial nist T4]]. On the easier cases everything is near 1.
+- **On CFTC → EU, transport loses to a popularity count.** The EU articles map onto a few heavily used CFR sections, so a link to a rarely used section is already suspect: the popularity prior alone scores [[onum "flag wrong links" auc "popularity prior" cftc_units T0]] on random wrong links, the plug-in [[onum "flag wrong links" auc ot:unbalanced+breadth cftc_units T0]]. With look-alike wrong links, transport falls below chance ([[onum "flag wrong links" auc ot:unbalanced+breadth cftc_units T4]]), as does every score that reads only the text, while lblkit's mapping-context check holds at [[onum "flag wrong links" auc mapping_context cftc_units T4]].
+- **Of the switches, breadth marginals help most** (CFTC random wrong links: [[onum "flag wrong links" auc ot:unbalanced cftc_units T0]] without, [[onum "flag wrong links" auc ot:unbalanced+breadth cftc_units T0]] with). Top-10 sparse is level with the dense plan on NIST. The co-cluster mask and the structure term both lose some of the look-alike result on NIST.
+
+### The kill tests
+
+[[chart ot-kill]]
+
+- **Does the plan beat similarity × popularity?** On NIST, yes, on the hard cases: by [[onum "plan minus judge x prior" auc_gain ot:unbalanced+breadth nist T4]] on look-alike wrong links. On CFTC → EU, no, at any tier: [[onum "plan minus judge x prior" auc_gain ot:unbalanced+breadth cftc_units T0]] on random wrong links. So the card's drop rule does not trigger.
+- **Does competition for targets do the work?** No. On NIST look-alikes the plan is level with the same plan without competition ([[onum "plan minus no competition" auc_gain ot:unbalanced+breadth nist T4]]) and with similarity ÷ source's best ([[onum "plan minus relative similarity" auc_gain ot:unbalanced+breadth nist T4]]). The gain over lblkit's weak-link score comes from comparing each link with its source's best match, which a one-line score can do. The only place competition might help is CFTC look-alikes ([[onum "plan minus no competition" auc_gain ot:unbalanced+breadth cftc_units T4]], an interval that includes zero), where every text score is below chance anyway. This kill test fails.
+- **Does the plan's signal come from the text?** Each source is given another source's similarity row, so only the mapping's shape is left. The plan should then do no better than the popularity prior. Its estimate falls below the popularity prior on every tier and both pairs (for example [[onum "rows shuffled minus popularity" auc_gain ot:unbalanced+breadth nist T4]] on NIST look-alikes), so this test passes: the plan is not quietly reading popularity off the mapping.
+
+### A clause with no link: real gap or missing link?
+
+Some sources lose their links but keep their targets (a link nobody made), others lose their targets too (a real gap). A useful gap score puts the real gaps first. This is the question lblkit's [uncovered check](gaps.html) answers today.
+
 [[chart ot-gaps]]
 
-What the chart says:
+- **On NIST, transport is level with the best similarity and with lblkit's check**: [[onum "gap vs missing link" auc ot:unbalanced+breadth nist T0]] against [[onum "gap vs missing link" auc "1-max_sim:tfidf_word" nist T0]] and [[onum "gap vs missing link" auc lblkit_conformal nist T0]]. It falls behind when the targets are reworded ([[onum "gap vs missing link" auc ot:unbalanced nist T2]] against [[onum "gap vs missing link" auc "1-max_sim:tfidf_word" nist T2]]).
+- **Its likely-gap calls keep their promise on NIST.** At α = 0.1 the plug-in's false share is [[onum "likely-gap calls" fdp ot:unbalanced+breadth nist T0]] and it finds [[onum "likely-gap calls" recall ot:unbalanced+breadth nist T0]] of the real gaps, against [[onum "likely-gap calls" fdp lblkit_conformal nist T0]] and [[onum "likely-gap calls" recall lblkit_conformal nist T0]] for lblkit's check.
+- **The CFTC numbers cannot be read.** The EU articles share their CFR sections, so deleting one article's targets orphans most of the others. Only 7 missing-link cases are left across three seeds, and the intervals span most of the scale. No method makes a likely-gap call there.
+- **The structure term and top-10 sparsity hurt gap scores on NIST** ([[onum "gap vs missing link" auc ot:unbalanced+fgw0.3 nist T0]] and [[onum "gap vs missing link" auc ot:unbalanced+top10 nist T0]]): both move mass onto routes a gap clause should not have.
 
-- **Unbalanced transport ranks gaps about as well as nearest neighbour, with small gains and losses.** On NIST as is, nearest neighbour scores [[onum "gap vs covered" auc "nearest neighbour (1 - max sim)" nist T0]] and unbalanced transport [[onum "gap vs covered" auc "unbalanced OT" nist T0]]. It is a little ahead on the paraphrased CFTC → EU pair ([[onum "gap vs covered" auc "unbalanced OT" cftc_units T0]] against [[onum "gap vs covered" auc "nearest neighbour (1 - max sim)" cftc_units T0]]) and on simulated gaps with close siblings ([[onum "gap vs covered" auc "unbalanced OT" sim lookalike]] against [[onum "gap vs covered" auc "nearest neighbour (1 - max sim)" sim lookalike]]), and a little behind when most targets are unrelated ([[onum "gap vs covered" auc "unbalanced OT" sim surplus]] against [[onum "gap vs covered" auc "nearest neighbour (1 - max sim)" sim surplus]]).
-- **The scrambled control scores like the real thing** ([[onum "gap vs covered" auc "control: targets scrambled per source" cftc_units T0]] on CFTC → EU, [[onum "gap vs covered" auc "control: targets scrambled per source" sim lookalike]] on the sibling gaps). So the gains do not come from clauses competing for targets. They come from transport smoothing each clause's own similarities, roughly a softer version of "how far is the best match". The card's kill test fails.
-- **Partial transport is worse than unbalanced** on NIST ([[onum "gap vs covered" auc "partial OT" nist T0]]). A fixed total pushes out clauses with many weak matches as readily as real gaps.
-- **Breadth marginals mostly undo the loss with surplus targets** ([[onum "gap vs covered" auc "unbalanced + breadth marginals" sim surplus]]) and change little elsewhere. **The top-k sparse version gives about the same answers as the dense one,** which is the point: it is the version that scales.
-- **The ontology mask is the enhancement with a real effect, in both directions.** On simulated corpora, where families are right by construction, it lifts gap ranking from [[onum "gap vs covered" auc "unbalanced OT" sim surplus]] to [[onum "gap vs covered" auc "unbalanced + ontology mask" sim surplus]] when most targets are unrelated. On NIST it hurts ([[onum "gap vs covered" auc "unbalanced + ontology mask" nist T0]]), because real 800-171 requirements map across 800-53 families.
-- **Against lblkit's existing uncovered check** (gaps against missing links), transport is level on NIST and ahead on CFTC → EU: [[onum "gap vs missing link" auc "unbalanced OT" cftc_units T0]] against [[onum "gap vs missing link" auc "lblkit conformal (existing check)" cftc_units T0]].
+### Clauses the real mapping never cites
 
-### Where the mass goes
+There is no planted gap here. The CFTC determination found every EU element comparable, so the card's kill test on real gaps cannot be run. The nearest stand-in is the clauses the mapping never cites: 10 of 44 EU articles and 43 of 79 US units, and 859 of 1,014 800-53 controls on NIST. The methods get no mapping.
 
-[[chart ot-links]]
+[[chart ot-natural]]
 
-The plan's biggest flow for each covered clause is a proposed link. It is right no more often than the nearest neighbour, and on CFTC → EU a little less often ([[onum "covered sources: top target" hit@1 "unbalanced OT" cftc_units T0]] against [[onum "covered sources: top target" hit@1 "nearest neighbour (1 - max sim)" cftc_units T0]]). With the ontology mask on simulated corpora, the right target rate jumps, because the mask removes most wrong candidates. The scrambled control falls to zero, as it should: its plan points at random targets.
+- **NIST:** transport ranks uncited controls first as well as the best similarity does ([[onum "uncited vs cited (target)" auc ot:unbalanced nist T0 variant="no mapping;"]] against [[onum "uncited vs cited (target)" auc "1-max_sim:tfidf_word" nist T0]]).
+- **CFTC → EU:** both are weak, around 0.6 to 0.7, with wide intervals. Never cited is not the same as no counterpart.
+- Giving the plug-in the full mapping lifts NIST to [[onum "uncited vs cited (target)" auc ot:unbalanced+breadth nist T0 variant="full mapping"]], but that is partly circular: its capacities come from the same citations.
 
-### Flagging gaps with an error rate
+### Proposing links and speed
 
-[[chart ot-flags]]
+With no mapping, ranking each source's targets by where the plan sends its mass finds a right target in the top three as often as similarity does on NIST ([[onum "rank targets" hit@3 ot:unbalanced nist T0]]), and less often on CFTC → EU at the first place ([[onum "rank targets" hit@1 ot:unbalanced cftc_units T0]] against [[onum "rank targets" hit@1 tfidf_word cftc_units T0]]).
 
-To turn a score into decisions, each method's gap score is compared with the scores of clauses that are already mapped (conformal p-values), and the Benjamini–Hochberg procedure keeps the expected share of false flags at 10%. With only a few dozen mapped clauses to compare against, the smallest possible p-value is between 1 in 40 and 1 in 70, so almost nothing can be flagged at 10%, by transport or by nearest neighbour. Treat the ranking as the useful output and the flags as a conservative short list.
+A solve on NIST (97 × 1,014 clauses) takes [[onum "seconds per solve" seconds ot:unbalanced nist -]] in NumPy, [[onum "seconds per solve" seconds ot:unbalanced+top10 nist -]] with top-10 sparsity and [[onum "seconds per solve" seconds ot:unbalanced+fgw0.3 nist -]] with the structure term. Every solve converged. The eval ran without the Rust core, which gives the same answers to 1e-15.
 
-## Where it breaks
+At larger sizes the Rust core (PyO3) is what makes this practical. On a 4-core machine (`benchmarks/ot_speed`):
 
-- **It does not beat a strong similarity.** When the similarity already separates gaps well (NIST), transport adds nothing. With noisy similarities it gains a few points, and even there the competition story is not what helps.
-- **The ontology has to be right.** A mask built from families that real links cross makes things worse. Check how often your existing links cross families before you turn it on.
-- **Partial transport needs the gap share.** The total to move should match the share of clauses that have a counterpart. A wrong guess moves the cut-off and hurts ranking.
-- **Structure terms did not help either.** A fused Gromov–Wasserstein term, which asks linked clauses' neighbourhoods to line up, lowered weak-link AUC on NIST look-alikes from 0.91 to 0.83 (next section).
-- **Still to test:** a permutation null for the gap threshold, and structure taken from the mapping graph instead of from text (the idea that made lblkit's [mapping context](../methods/mapping_context.html) check work).
-
-## Checking links that already exist
-
-The same plan can audit a mapping: a link the plan sends little mass along is doubtful. We scored this as a weak-link checker on lblkit's verify tiers (3 seeds, `benchmarks/ot_dev/link_controls.py`), with two controls: the same plan with no competition for targets, and plain nearest neighbour.
-
-| AUC, wrong links vs right links | NIST, random wrong target | NIST, look-alike wrong target | CFTC → EU, random | CFTC → EU, look-alike |
-|---|---|---|---|---|
-| Unbalanced transport, breadth marginals | 0.99 | 0.91 | 0.71 | 0.27 |
-| Same, no competition (control) | 0.99 | 0.92 | 0.76 | 0.22 |
-| Nearest neighbour (control) | 1.00 | 0.92 | 0.79 | 0.15 |
-| lblkit's current default ([mapping context](../methods/mapping_context.html)) | 1.00 | 0.78 | 1.00 | 0.93 |
-| Transport with structure from the mapping | 0.99 | 0.92 | 0.96 | **0.97** |
-| Transport between concept clusters | 0.99 | 0.81 | 0.80 | 0.50 |
-
-Plain transport does no better than nearest neighbour, and the no-competition control matches it, so the kill test fails here too. On the CFTC → EU look-alikes, every text-only method scores below 0.5, worse than a coin: the wrong targets read more like the source than the right ones do. Balanced and partial transport, the co-clustering mask and a fused Gromov–Wasserstein term built from text all land within a few points of the first rows.
+- **Dense unbalanced:** 12 to 27 times faster than NumPy (8,000 × 8,000 in 4.5 s against 106 s). POT's scaling-domain solver is as fast at moderate ε; the log domain is what keeps the answer right at small ε.
+- **Partial transport:** about 90 times faster than POT's log-domain version at 1,000 × 1,000, and 140 times at 2,000.
+- **Top-k sparse:** a million clauses a side with 32 neighbours each solves in 13 s.
 
 ### Two follow-ups
 
-**Structure from the mapping** (`lblkit.ot.mapstruct`, plug-in `ot_mapping_structure`). The fused Gromov–Wasserstein term takes each corpus's geometry from the mapping graph instead of the text: two targets are close when the same sources cite them, two sources when they link the same targets. Each link is scored with that link left out. On CFTC → EU this is the best weak-link checker in lblkit on the look-alike tiers (0.97, against 0.93 for the default), and it passes its kill tests: rewiring the mapping at random drops it to about 0.6, text geometry to about 0.3, and dropping the leave-one-out to about 0.65. It is behind the default on random wrong targets (0.96 against 1.00). On NIST the mapping is close to one-to-one, so structure carries no weight and the method falls back to text. Honest caveat: co-link support alone scores about the same on CFTC, so most of the gain is the mapping's structure, with transport adding little on top.
+**Structure from the mapping** (`lblkit.ot.mapstruct`, plug-in `ot_mapping_structure`). The fused Gromov–Wasserstein term takes each corpus's geometry from the mapping graph instead of the text: two targets are close when the same sources cite them, two sources when they link the same targets. Each link is scored with that link left out. Wrong-link AUC, 3 seeds (`benchmarks/ot_dev/mapstruct_eval.py`):
 
-**Transport between concept clusters** (`lblkit.ot.hier`, plug-in `ot_concept_clusters`). Cluster each corpus, transport between clusters, then within matched pairs. It lifts CFTC → EU look-alikes from below chance to chance (0.50; random clusters 0.28), and it never beats nearest neighbour on gaps or on NIST.
+| | NIST, random | NIST, look-alike | CFTC → EU, random | CFTC → EU, look-alike |
+|---|---|---|---|---|
+| Structure from the mapping | 0.99 | 0.92 | 0.96 | **0.97** |
+| lblkit's mapping-context check (default) | 1.00 | 0.78 | 1.00 | 0.93 |
+| Nearest neighbour | 1.00 | 0.92 | 0.79 | 0.15 |
+| Kill test: mapping rewired at random | 0.99 | 0.90 | 0.60 | 0.67 |
+| Kill test: text geometry instead | 0.99 | 0.91 | 0.28 | 0.31 |
 
-## Speed
+On CFTC → EU this is the best look-alike checker in lblkit, and both kill tests pass: scramble the mapping or swap in text geometry and the gain is gone. Leave-one-out matters (without it, about 0.65). It is behind the default on random wrong links. On NIST the mapping is close to one-to-one, so there is no structure to use and it falls back to text. Co-link support alone scores about the same on CFTC, so most of the gain is the mapping's structure; transport adds little on top.
 
-The solvers have a Rust core (PyO3) with a NumPy fallback that gives the same answers to 1e-15. On a 4-core machine (`benchmarks/ot_speed`):
+**Transport between concept clusters** (`lblkit.ot.hier`, plug-in `ot_concept_clusters`). Cluster each corpus, transport between clusters, then within matched pairs. It lifts CFTC → EU look-alikes from below chance to chance (0.50; random clusters of the same sizes 0.28). It never beats nearest neighbour on gaps, and on NIST it is worse (look-alikes 0.81).
 
-- **Dense unbalanced Sinkhorn:** 12 to 27 times faster than NumPy (8,000 × 8,000 in 4.5 s against 106 s). POT's scaling-domain solver is as fast at moderate ε. The log domain is what keeps the answer right at small ε, where POT's stabilised solver drifts.
-- **Partial transport:** about 90 times faster than POT's log-domain version at 1,000 × 1,000, and 140 times at 2,000.
-- **Top-k sparse:** a million clauses a side with 32 neighbours each solves in 13 s.
+## Where it breaks
+
+- **When a rescaled similarity already says it.** As a weak-link check, the plan's advantage over lblkit's current score is matched by dividing each similarity by the source's best match. That rescaling is the cheaper fix for lblkit's weak-link score.
+- **When popularity already says it.** If a few targets carry most of the mapping, a count of how often each target is used beats the plan at spotting random wrong links. Check how concentrated your mapping is first.
+- **When the right link is not the most similar pair.** On the paraphrased CFTC texts every text-only score, transport included, ranks look-alike wrong links as right. Only the mapping's own context catches them (the default check, or the structure-from-the-mapping follow-up above).
+- **Transductive.** The plan depends on the whole batch. Adding or removing clauses changes other clauses' scores.
+- **Approximate error control.** The likely-gap calls compare against the clauses the mapping links, treated as covered. They are only roughly exchangeable with the clauses under test.
+- **The structure term is a heuristic.** It linearises fused Gromov–Wasserstein; it is not the exact unbalanced version (Séjourné, Vialard & Peyré 2021), and in this eval it did not help.
+- **Shared targets defeat planted gaps.** Where many sources share each target, deleting targets to plant a gap orphans other sources, so gap tests on such pairs need real, independently labelled gaps.
 
 ## Use it
 
 ```python
-from lblkit.ot import align, OTConfig
+from lblkit.ot import OTConfig, align
 
-res = align("eu.md", "us.md", "mapping.csv",
-            OTConfig(mode="unbalanced", marginals="breadth"))   # mask="cocluster", structure=0.3, topk=32
-res.alignment.source_gap        # unplaced share of each source clause's mass
-res.findings                    # uncovered / unmapped_target (with conformal p and BH call), weak_link
+res = align("eu.md", "us.md", "mapping.csv", OTConfig(marginals="breadth"))
+res.findings                 # weak_link, uncovered and unmapped_target findings
+res.alignment.source_gap     # one number per source clause
+res.alignment.plan           # the soft many-to-many alignment
 ```
 
-On a cost matrix directly: `lblkit.ot.unbalanced(C, a, b, eps, rho)`, `partial(C, a, b, mass, eps)` and `balanced(C, a, b, eps)` return the plan. The Rust core is used when `lblkit-ot-rs` is installed (`pip install ./rust/lblkit-ot-rs`).
+Each switch is one field of `OTConfig`:
+
+| switch | what it does |
+|---|---|
+| `mode` | `"unbalanced"` (default), `"partial"` (with `mass`) or `"balanced"` |
+| `marginals="breadth"` | target capacity from how often the mapping uses it; source mass from its link count |
+| `mask="cocluster"` | label-free concept groups; pass `strata=` to `align` to use your own |
+| `structure=0.3` | fused Gromov–Wasserstein weight; `structure_from="groups"` uses a clause hierarchy |
+| `topk=10` | keep each clause's k cheapest routes (sparse solve) |
+| `backend` | `"auto"` uses the Rust core when it is installed |
+
+On a cost matrix directly: `lblkit.ot.unbalanced(C, a, b, ...)`, `partial(C, a, b, mass, ...)` and `balanced(C, a, b, ...)` return the plan. The Rust core is used when `lblkit-ot-rs` is installed (`pip install ./rust/lblkit-ot-rs`).
+
+To rerun these numbers: `python -m eval.suite.ot --cards` (writes `eval/suite/results/ot.csv` and the plug-in's score card).

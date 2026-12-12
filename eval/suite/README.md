@@ -167,20 +167,29 @@ python -m eval.suite.judges --cards    # rewrite eval/scores/ from an existing j
 - The planted meaning flips in T4 come from a fixed set of templates; a method tuned to those
   templates could pass T4 without being robust. Keep T4 out of any tuning loop.
 
-## Optimal transport gaps (`ot.py`)
+## Optimal transport (`ot.py`)
 
 ```bash
-python -m eval.suite.ot            # 10 test seeds (1000+), about 2 minutes
-python -m eval.suite.ot --dev      # tuning seeds 0-9 -> results/ot_dev.csv (gitignored)
-python -m eval.suite.ot --cards    # also write eval/scores/<plug-in>.json for registered OT plug-ins
+python -m eval.suite.ot --cards    # seeds 0-2 -> results/ot.csv and eval/scores/unbalanced_ot.json
+python -m eval.suite.ot --quick    # one seed -> results/ot_dev.csv (gitignored)
 ```
 
-Can mass left behind by unbalanced or partial transport find clauses with no counterpart? Real
-gaps are made by deleting the linked targets of some sources (NIST 800-171 → 800-53, CFTC → EU
-units; tiers T0, T2, T4 as in `uncovered`), plus simulated corpora with known structure
-(`clean`, `breadth`, `lookalike`, `surplus`). Scored: AUC and average precision of the gap
-score over all sources and over unmapped sources only (next to lblkit's conformal check), FDP
-and recall of BH flags at q = 0.1, and hit@1 of each covered source's biggest flow. Baselines:
-nearest neighbour and balanced OT; the kill-test control deals each source's similarities to
-random targets. Solvers come from `lblkit.ot` when it exists, else from the NumPy stand-in
-`ot_ref.py` (checked against POT in `tests/test_ot_eval.py`); `results/ot.csv` records which.
+Scores `lblkit.ot` on the suite's own mapping checks: the default `OTConfig()` and each switch
+alone on top of it (balanced, partial, breadth marginals, co-cluster mask, structure 0.3, top-10).
+Settings are read from `OTConfig`; its defaults were tuned on seeds 100-104, so only seeds 0-2
+are scored here.
+
+- **verify:** the same rewired links as `links.verify` (T0-T4, T4p, T4b), against lblkit_weak,
+  mapping_context, 1 - sim, a popularity prior (target in-degree) and similarity x popularity.
+- **uncovered:** `links.uncovered_setup` cases (sources the real mapping never cites are left out
+  and scored under natural gaps), AUC of the unclipped gap, FDP and recall of `align`'s
+  likely-gap calls at alpha 0.1, against lblkit_conformal and 1 - max sim.
+- **natural gaps:** clauses the real mapping never cites against those it cites, with and
+  without the mapping (CFTC: 10 EU articles, 43 US units; NIST: 859 800-53 controls).
+- **retrieve:** plan rows as a ranking with no mapping, against tfidf_word.
+- **kill tests:** similarity rows shuffled across sources (gain over popularity should be
+  <= 0.01) and plan minus similarity x popularity, both with paired bootstrap intervals.
+- **runtime:** seconds per solve, backend and convergence.
+
+On CFTC -> EU units the planted-gap tier cannot be read: sources share their targets, so deleting
+one source's targets orphans most others and only a handful of missing-link cases remain.

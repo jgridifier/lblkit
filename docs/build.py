@@ -342,8 +342,6 @@ def score_chart(card: dict) -> str:
     if d.height == 0:
         return "<p>No rows in the score card.</p>"
     name = card["method"]
-    if (d["component"] == "ot_gaps").all():
-        return ot_score_chart(card, d)
     d = d.with_columns(
         pl.when(pl.col("is_method")).then(pl.lit("this method"))
         .when(pl.col("method").is_in(["random", "raw weak score"])).then(pl.lit("chance / raw"))
@@ -411,25 +409,6 @@ def judges_score_chart(card: dict, d: pl.DataFrame) -> str:
                     header=alt.Header(labelAngle=0, labelAlign="left", labelAnchor="start", labelOrient="top")), spacing=6)
     return (chart(c) + f'<p class="meta">Simulated judge panels, {card["seeds"]} test seeds, 95% bootstrap intervals. '
             'Details and the other tests on the <a href="../techniques/judges.html">judges page</a>.</p>')
-
-
-def ot_score_chart(card: dict, d: pl.DataFrame) -> str:
-    """Score card of an OT plug-in: gap ranking against nearest neighbour (eval/suite/ot.py)."""
-    e = d.filter((pl.col("check") == "gap vs covered") & (pl.col("metric") == "auc"))
-    e = e.with_columns(pl.struct("dataset", "tier").map_elements(
-        lambda r: ot_figs.SETTING.get((r["dataset"], r["tier"]), f'{r["dataset"]} {r["tier"]}'), return_dtype=pl.String).alias("setting"),
-        pl.when(pl.col("is_method")).then(pl.lit("this method")).otherwise(pl.lit("nearest neighbour")).alias("who"))
-    base = alt.Chart(e).encode(y=alt.Y("setting:N", sort=ot_figs.SETTING_ORDER, title=None, axis=alt.Axis(labelLimit=280)),
-                               color=alt.Color("who:N", scale=alt.Scale(domain=["this method", "nearest neighbour"], range=[AMBER, MUTED]),
-                                               title=None, legend=alt.Legend(orient="bottom")),
-                               yOffset=alt.YOffset("who:N"))
-    c = (base.mark_rule(strokeWidth=2).encode(x=alt.X("lo:Q", title="AUC of the gap score (0.5 = chance)", scale=alt.Scale(domain=[0.4, 1])), x2="hi:Q")
-         + base.mark_point(filled=True, size=70, opacity=1).encode(x="value:Q", tooltip=["who", "setting", alt.Tooltip("value:Q", format=".3f"), "n"]))
-    return (chart(c.properties(width="container", height=300)) + f'<p class="meta">{card["seeds"]} test seeds, 95% bootstrap intervals. '
-            'Details and the enhancements on the <a href="../techniques/ot.html">optimal transport page</a>.</p>')
-
-
-# ----------------------------------------------------------------------------- eval evidence
 
 
 def _gate(g) -> tuple[str, float] | None:
