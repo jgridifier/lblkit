@@ -64,3 +64,18 @@ scores seeds 0-2.
 - Speed: on dense problems at moderate eps, POT's scaling-domain Sinkhorn (no exponentials) is as
   fast as the Rust log-domain kernel; the log domain is what stays correct at small eps. The Rust
   gain is largest on the sparse top-k path (benchmarks/ot_speed).
+
+## Experimental: concept-cluster (hierarchical) OT, `lblkit.ot.hier`
+
+Cluster both corpora into concepts (spectral co-clustering or joint TF-IDF/LSA, hard or soft),
+solve unbalanced OT between cluster measures, then within matched cluster pairs, and combine
+(HOTT-style, Yurochkin et al. 2019). Link plug-in: `ot_concept_clusters` (experimental). Kill test:
+`HierConfig(shuffle=seed)` permutes cluster memberships (same sizes); `k=1` is flat OT exactly.
+Settings were picked on dev seeds only (benchmarks/ot_dev/hier_tune.py); results in
+benchmarks/ot_dev/hier_eval.csv (gaps, test seeds 1000-1009) and hier_links.csv (links, seeds 0-2).
+
+- Gaps: no setting beats flat OT or nearest neighbour. The dev-best setting is a weak concept prior
+  that reproduces flat OT; real two-level plans lose AUC on NIST (0.93 vs 0.97 flat).
+- Wrong links: on CFTC the plug-in lifts the look-alike tiers (T4 0.50 vs nearest neighbour 0.15,
+  unbalanced OT 0.27; random clusters 0.28) and T0/T2 slightly, but T4 only reaches chance level.
+  On NIST it costs look-alike AUC (T4 0.81 vs 0.92) and random clusters do as well there.
