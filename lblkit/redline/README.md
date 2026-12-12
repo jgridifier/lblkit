@@ -17,7 +17,7 @@ You get three things from one run:
 ## Quickstart (5 minutes)
 
 ```bash
-pip install -e "tools/lblkit[pdf,docx,charts]"   # once; the pdf extra includes pdfplumber for PDF layout
+pip install -e ".[pdf,docx,charts]"   # once; the pdf extra includes pdfplumber for PDF layout
 
 # 1. the sample in this repo: everything at once
 lblkit redline tests/data/redline/old.pdf tests/data/redline/new.pdf \

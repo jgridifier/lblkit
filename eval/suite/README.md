@@ -8,7 +8,7 @@ below). Gates are set above what the base tier reaches in places on purpose: the
 show what is not good enough yet.
 
 ```bash
-pip install -e .            # lblkit, from the repo root (tools/lblkit)
+pip install -e .            # lblkit, from the repo root
 pip install altair vl-convert-python
 python benchmarks/nist_171_53/prepare.py   # downloads the NIST catalogs (not committed)
 git clone --depth 1 --filter=blob:none --sparse https://github.com/cfpb/regulations-xml ~/data/regulations-xml

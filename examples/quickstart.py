@@ -1,6 +1,6 @@
 """Five-minute quickstart: audit a small EU -> US mapping and print what it finds.
 
-    pip install -e .            # from tools/lblkit
+    pip install -e .            # from the repository root
     python examples/quickstart.py
 """
 

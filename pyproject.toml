@@ -4,10 +4,25 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lblkit"
-version = "0.1.0"
-description = "Line-by-line comparison tools: mapping gaps, redlines, recovery plan comparison"
+dynamic = ["version"]
+description = "Line-by-line comparison tools for regulation, policy and code: mapping gap audits, meaning-aware redlines, plan comparison"
 readme = "README.md"
 requires-python = ">=3.10"
+authors = [{ name = "jgridifier" }]
+keywords = ["regulation", "compliance", "crosswalk", "mapping", "redline", "conformal", "calibration"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Text Processing :: General",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Typing :: Typed",
+]
 dependencies = [
   "polars>=1.0",
   "numpy>=1.24",
@@ -18,10 +33,22 @@ pdf = ["pypdf>=4", "pdfplumber>=0.10"]
 docx = ["python-docx>=1.1"]
 charts = ["altair>=5"]
 all = ["pypdf>=4", "pdfplumber>=0.10", "python-docx>=1.1", "altair>=5"]
-dev = ["pytest>=7", "pypdf>=4", "pdfplumber>=0.10", "python-docx>=1.1", "altair>=5"]
+docs = ["altair>=5", "markdown>=3.5"]
+dev = ["pytest>=7", "pypdf>=4", "pdfplumber>=0.10", "python-docx>=1.1", "altair>=5", "markdown>=3.5", "build>=1", "twine>=5"]
+
+[project.urls]
+Homepage = "https://github.com/jgridifier/lblkit"
+Documentation = "https://jgridifier.github.io/lblkit/"
+Issues = "https://github.com/jgridifier/lblkit/issues"
 
 [project.scripts]
 lblkit = "lblkit.cli:main"
+
+# Third-party methods register here; see MODULES.md
+# [project.entry-points."lblkit.methods"]
+
+[tool.setuptools.dynamic]
+version = { attr = "lblkit.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["lblkit*"]

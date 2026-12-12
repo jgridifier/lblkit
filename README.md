@@ -10,13 +10,44 @@ format, one JSON result format, one CLI.
 | `lblkit recovery` | Compares two versions of a bank recovery or resolution plan and checks it against a requirements list | working, tested on a synthetic pair and a public plan pair (`lblkit/recovery/README.md`) |
 | `lblkit split` | Splits PDF, DOCX, HTML or text into clauses with stable ids | working |
 
+**Status: early (0.1.0, alpha).** The API may change before 1.0. Docs:
+https://jgridifier.github.io/lblkit/ (method pages and the eval scoreboard).
+
 ## Install
 
 ```bash
-cd tools/lblkit
-pip install -e ".[all]"        # core needs only polars + numpy; [all] adds PDF, DOCX, Altair
-pytest                         # 97 tests, a few seconds
+pip install "lblkit @ git+https://github.com/jgridifier/lblkit"   # until the PyPI release
+pip install "lblkit[all] @ git+https://github.com/jgridifier/lblkit"  # + PDF, DOCX, Altair
 ```
+
+Core needs only Polars and NumPy. From a clone: `pip install -e ".[dev]"` then `pytest`.
+
+## Limits (read before quoting a number)
+
+- **Paraphrased benchmark texts.** The EU and US margin texts in
+  `benchmarks/cftc_eu_margin/data/` are close paraphrases, not the official wording. Rerun
+  on the official text before quoting those numbers.
+- **Recovery is in-sample.** `lblkit recovery` was tuned on the same plan pair it is scored
+  on, so its recall is not an out-of-sample estimate.
+- **Calibration does not transfer between corpora.** Venn-Abers fitted on one corpus pair
+  and applied to another loses its calibration. On the EU–US units, expected calibration
+  error is 0.03 when fitted on EU–US labels and 0.37 when fitted on NIST labels (worse than
+  0.10, the gate; `eval/scores/venn_abers.json`). Fit on labelled links from the pair you
+  are auditing. Methods that hold across pairs are being built and will show on the
+  scoreboard's cross-corpus rows.
+- **The look-alike fix only helps where sources share several targets.** A wrong link that
+  points to something more similar than the right answer defeats text similarity (AUC 0.24
+  on EU–US text). The mapping-context check helps only where the mapping has structure:
+  sources with several targets and targets with several sources.
+- **Lexical by default.** Built-in similarities read words, not meaning. Plug an embedding
+  in as a `similarity` method for text that says the same thing in other words.
+
+## Methods are plug-ins
+
+A method (a similarity, a calibrator, a link scorer) is one module in `lblkit/methods/` or in
+any package that declares a `lblkit.methods` entry point, plus its score card in
+`eval/scores/<name>.json`. `lblkit methods` lists them; `python -m eval.suite.score <name>`
+scores one by its kind; the docs site builds a page for each. Contract: [MODULES.md](MODULES.md).
 
 ## Five-minute quickstart
 
@@ -186,10 +217,13 @@ What these numbers show:
 lblkit/io.py           clause loading and splitting (shared)
 lblkit/schema.py       Result / Finding (shared)
 lblkit/cli.py          `lblkit` entry point; tools plug in via lblkit/<tool>/cli.py
+lblkit/methods/        method registry + built-in methods (one module each)
 lblkit/gaps/           text.py (TF-IDF, terms, modality), calibrate.py (Venn-Abers, conformal, BH),
                        lattice.py (FCA, rough sets, JSM), cycles.py, natlog.py, core.py (audit)
 benchmarks/            reproducible benchmarks
-MODULES.md             contract for adding a tool
+eval/suite/            graded eval suite; eval/scores/ holds per-method score cards
+docs/build.py          generates the docs site from the registry and the eval results
+MODULES.md             contract for adding a method or a tool
 ```
 
 Hot loops are `_kernel_*` functions over NumPy arrays (`_kernel_cosine`, `_kernel_rank_desc`,

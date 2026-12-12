@@ -1,0 +1,8 @@
+include README.md MODULES.md CONTRIBUTING.md
+recursive-include tests *.py
+recursive-include tests/data *
+prune eval
+prune benchmarks
+prune docs
+prune site
+global-exclude __pycache__ *.py[cod]

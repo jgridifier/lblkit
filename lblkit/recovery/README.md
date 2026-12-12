@@ -11,7 +11,7 @@ anything `lblkit.io.load_corpus` reads.
 ## Quickstart (5 minutes)
 
 ```bash
-pip install -e tools/lblkit        # once, from the repository root
+pip install -e .                   # once, from the repository root
 
 # 1. what changed between two versions, plus a checklist against EU BRRD Annex A
 lblkit recovery compare tests/data/recovery/plan_v1.md tests/data/recovery/plan_v2.md \
