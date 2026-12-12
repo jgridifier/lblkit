@@ -1,6 +1,6 @@
 """`lblkit` command line.
 
-Built-in subcommands: `split`, `schema`, `validate`, `version`.
+Built-in subcommands: `split`, `schema`, `methods`, `validate`, `version`.
 Tool subcommands are plugged in by modules: any module listed in TOOL_MODULES (or
 registered under the "lblkit.commands" entry-point group) that exposes
 
@@ -55,6 +55,21 @@ def _cmd_validate(args: argparse.Namespace) -> int:
     return 0 if not problems else 1
 
 
+def _cmd_methods(args: argparse.Namespace) -> int:
+    from .methods import load_errors, methods
+
+    ms = methods(kind=args.kind)
+    if args.json:
+        print(json.dumps([{"name": m.name, "kind": m.kind, "status": m.status, "summary": m.summary,
+                           "reference": m.reference, "tags": list(m.tags)} for m in ms], indent=1))
+    else:
+        for m in ms:
+            print(f"{m.name:<22} {m.kind:<12} {m.status:<13} {m.summary}")
+    for mod, err in load_errors().items():
+        print(f"(could not load {mod}: {err})", file=sys.stderr)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="lblkit", description="Line-by-line comparison tools.")
     parser.add_argument("--version", action="version", version=f"lblkit {__version__}")
@@ -68,6 +83,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("schema", help="print the JSON Schema of tool results")
     p.set_defaults(func=_cmd_schema)
+
+    p = sub.add_parser("methods", help="list pluggable methods (similarity, calibrators, link scorers)")
+    p.add_argument("--kind", help="only this kind")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=_cmd_methods)
 
     p = sub.add_parser("validate", help="check a result JSON against the shared schema")
     p.add_argument("result")
