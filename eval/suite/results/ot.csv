@@ -2,22 +2,29 @@ component,check,dataset,tier,variant,method,metric,value,lo,hi,chance,n,gate,pas
 verify,flag wrong links,nist,T0,T0: random wrong target,lblkit_weak,auc,0.9966016548463357,0.9927095646178093,0.999360963356974,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T0,T0: random wrong target,mapping_context,auc,0.9966016548463357,0.9927095646178093,0.999360963356974,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T0,T0: random wrong target,1-sim:tfidf_word,auc,0.9967494089834515,0.9928573187549252,0.9994089834515366,0.5,471,>= 0.9,true,""
+verify,flag wrong links,nist,T0,T0: random wrong target,relative similarity,auc,0.9964539007092199,0.9925125591016549,0.9994089834515366,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T0,T0: random wrong target,popularity prior,auc,0.45641252955082745,0.40641807033096927,0.5004672724586288,0.5,471,>= 0.9,false,""
 verify,flag wrong links,nist,T0,T0: random wrong target,judge x prior,auc,0.9973404255319149,0.9939913317572892,0.9998042257683215,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T0,T0: random wrong target,ot:unbalanced,auc,0.9933510638297872,0.9875837273443656,0.9979806934594169,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T0,T0: random wrong target,ot:unbalanced [rows shuffled],auc,0.23586485421591805,0.18925581166272656,0.2832508372734437,0.5,471,>= 0.9,false,""
+verify,flag wrong links,nist,T0,T0: random wrong target,ot:unbalanced [no competition],auc,0.9908392434988179,0.9833518026004728,0.996553634751773,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T0,T0: random wrong target,ot:balanced,auc,0.9901004728132388,0.9815270390070922,0.9975374310480694,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T0,T0: random wrong target,ot:partial,auc,0.9899527186761229,0.9813312647754137,0.9973909081954294,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T0,T0: random wrong target,ot:unbalanced+breadth,auc,0.994139085894405,0.9888667257683215,0.99822695035461,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T0,T0: random wrong target,ot:unbalanced+breadth [rows shuffled],auc,0.2748719464144996,0.2244188337273444,0.3257732466509062,0.5,471,>= 0.9,false,""
+verify,flag wrong links,nist,T0,T0: random wrong target,ot:unbalanced+breadth [no competition],auc,0.9894602048857368,0.9813263396375098,0.9958173266351458,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T0,T0: random wrong target,ot:unbalanced+cocluster,auc,0.9900019700551616,0.9811761229314421,0.9966767631993696,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T0,T0: random wrong target,ot:unbalanced+fgw0.3,auc,0.994533096926714,0.9896572104018913,0.99822695035461,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T0,T0: random wrong target,ot:unbalanced+top10,auc,0.9946808510638298,0.9887657604412924,0.9989657210401891,0.5,471,>= 0.9,true,""
 kill tests,plan minus judge x prior,nist,T0,T0: random wrong target,ot:unbalanced,auc_gain,-0.003989361702127714,-0.009013002364066214,-0.00014775413711587415,,471,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T0,T0: random wrong target,ot:unbalanced,auc_gain,0.0025118203309693055,-0.0027580772261622836,0.008277925531914955,,471,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T0,T0: random wrong target,ot:unbalanced,auc_gain,-0.003102836879432691,-0.007982417257683214,0.0007387706855792597,,471,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T0,T0: random wrong target,ot:unbalanced,auc_gain,-0.2205476753349094,-0.2875492513790386,-0.1466219710401892,,471,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T0,T0: random wrong target,ot:balanced,auc_gain,-0.007239952718676168,-0.015761672576832173,-0.0002462568951930838,,471,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T0,T0: random wrong target,ot:partial,auc_gain,-0.007387706855792042,-0.015810923955870727,-0.0002955082742316373,,471,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T0,T0: random wrong target,ot:unbalanced+breadth,auc_gain,-0.0032013396375099035,-0.007342149330181277,0.0001489854215918368,,471,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T0,T0: random wrong target,ot:unbalanced+breadth,auc_gain,0.004678881008668201,-0.0007880220646178104,0.01108279156816397,,471,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T0,T0: random wrong target,ot:unbalanced+breadth,auc_gain,-0.0023148148148148806,-0.006402679275019696,0.001034278959810897,,471,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T0,T0: random wrong target,ot:unbalanced+breadth,auc_gain,-0.18154058313632787,-0.2462747488179669,-0.11083099389282895,,471,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T0,T0: random wrong target,ot:unbalanced+cocluster,auc_gain,-0.0073384554767533805,-0.01532087273443659,-0.001524330181245031,,471,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T0,T0: random wrong target,ot:unbalanced+fgw0.3,auc_gain,-0.0028073286052009427,-0.007393863278171758,0.0007880220646178104,,471,,,drop rule: the plan never beats judge x prior
@@ -25,22 +32,29 @@ kill tests,plan minus judge x prior,nist,T0,T0: random wrong target,ot:unbalance
 verify,flag wrong links,nist,T1,T1: random wrong target,lblkit_weak,auc,0.9961583924349882,0.9918242710795903,0.9992612293144209,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T1,T1: random wrong target,mapping_context,auc,0.996059889676911,0.9915767828999212,0.9992132092198581,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T1,T1: random wrong target,1-sim:tfidf_word,auc,0.9965031520882585,0.9922663022064618,0.9993129432624114,0.5,471,>= 0.9,true,""
+verify,flag wrong links,nist,T1,T1: random wrong target,relative similarity,auc,0.9959613869188337,0.9917737884160757,0.9990654550827422,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T1,T1: random wrong target,popularity prior,auc,0.45641252955082745,0.40641807033096927,0.5004672724586288,0.5,471,>= 0.9,false,""
 verify,flag wrong links,nist,T1,T1: random wrong target,judge x prior,auc,0.9971926713947991,0.9938423463356975,0.9996564716312056,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T1,T1: random wrong target,ot:unbalanced,auc,0.9945823483057525,0.9896547478329393,0.99822695035461,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T1,T1: random wrong target,ot:unbalanced [rows shuffled],auc,0.2327127659574468,0.18655314223798267,0.2773849980299449,0.5,471,>= 0.9,false,""
+verify,flag wrong links,nist,T1,T1: random wrong target,ot:unbalanced [no competition],auc,0.9888199369582348,0.9800458037825058,0.995419621749409,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T1,T1: random wrong target,ot:balanced,auc,0.9925630417651694,0.9863081166272656,0.997832939322301,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T1,T1: random wrong target,ot:partial,auc,0.9930063041765169,0.9874408983451537,0.9977344365642238,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T1,T1: random wrong target,ot:unbalanced+breadth,auc,0.9957151300236406,0.9916272655634357,0.9985729412923562,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T1,T1: random wrong target,ot:unbalanced+breadth [rows shuffled],auc,0.27393617021276595,0.22212248817966904,0.324077767927502,0.5,471,>= 0.9,false,""
+verify,flag wrong links,nist,T1,T1: random wrong target,ot:unbalanced+breadth [no competition],auc,0.9869483845547675,0.9771953802206462,0.9943853427895981,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T1,T1: random wrong target,ot:unbalanced+cocluster,auc,0.9900019700551616,0.9822202521670607,0.9964323532308905,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T1,T1: random wrong target,ot:unbalanced+fgw0.3,auc,0.9953211189913318,0.9909857663514579,0.9984239558707644,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T1,T1: random wrong target,ot:unbalanced+top10,auc,0.9949024822695035,0.9892367267533492,0.9991147064617809,0.5,471,>= 0.9,true,""
 kill tests,plan minus judge x prior,nist,T1,T1: random wrong target,ot:unbalanced,auc_gain,-0.002610323089046518,-0.0064039105594956595,0.00034845350669818973,,471,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T1,T1: random wrong target,ot:unbalanced,auc_gain,0.00576241134751776,0.0010822990543735923,0.011920065011820335,,471,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T1,T1: random wrong target,ot:unbalanced,auc_gain,-0.001379038613081196,-0.005077817178881025,0.002068557919621794,,471,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T1,T1: random wrong target,ot:unbalanced,auc_gain,-0.22369976359338065,-0.29138100866824274,-0.15245025610717103,,471,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T1,T1: random wrong target,ot:balanced,auc_gain,-0.00462962962962965,-0.010442523640661927,1.2312844759626477e-6,,471,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T1,T1: random wrong target,ot:partial,auc_gain,-0.004186367218282139,-0.009210007880220639,-0.0001465228526399115,,471,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T1,T1: random wrong target,ot:unbalanced+breadth,auc_gain,-0.0014775413711584084,-0.005024871946414466,0.0016745468873128333,,471,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T1,T1: random wrong target,ot:unbalanced+breadth,auc_gain,0.008766745468873127,0.0032973798266350746,0.016058412135539775,,471,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T1,T1: random wrong target,ot:unbalanced+breadth,auc_gain,-0.0002462568951930866,-0.003792356185973178,0.0031533195429472045,,471,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T1,T1: random wrong target,ot:unbalanced+breadth,auc_gain,-0.1824763593380615,-0.24867452226162334,-0.11581523345153671,,471,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T1,T1: random wrong target,ot:unbalanced+cocluster,auc_gain,-0.007190701339637506,-0.014433732269503587,-0.0012306688337273392,,471,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T1,T1: random wrong target,ot:unbalanced+fgw0.3,auc_gain,-0.0018715524034672582,-0.006254925137903822,0.0015772754137115862,,471,,,drop rule: the plan never beats judge x prior
@@ -48,22 +62,29 @@ kill tests,plan minus judge x prior,nist,T1,T1: random wrong target,ot:unbalance
 verify,flag wrong links,nist,T2,T2: random wrong target,lblkit_weak,auc,0.995419621749409,0.9900426024428685,0.9992612293144209,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T2,T2: random wrong target,mapping_context,auc,0.995419621749409,0.9900426024428685,0.9992612293144209,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T2,T2: random wrong target,1-sim:tfidf_word,auc,0.9967986603624901,0.9932020784081954,0.9995074862096138,0.5,471,>= 0.9,true,""
+verify,flag wrong links,nist,T2,T2: random wrong target,relative similarity,auc,0.9951241134751773,0.9898542159180457,0.998966952324665,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T2,T2: random wrong target,popularity prior,auc,0.45641252955082745,0.40641807033096927,0.5004672724586288,0.5,471,>= 0.9,false,""
 verify,flag wrong links,nist,T2,T2: random wrong target,judge x prior,auc,0.9967001576044129,0.9919707939322301,0.9996059889676912,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T2,T2: random wrong target,ot:unbalanced,auc,0.9919227738376675,0.9850768321513003,0.9970461485421591,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T2,T2: random wrong target,ot:unbalanced [rows shuffled],auc,0.2323187549251379,0.18787923561859732,0.2779255319148936,0.5,471,>= 0.9,false,""
+verify,flag wrong links,nist,T2,T2: random wrong target,ot:unbalanced [no competition],auc,0.9829590228526399,0.9723687450748622,0.9917774822695036,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T2,T2: random wrong target,ot:balanced,auc,0.9916765169424744,0.9846298758865248,0.9969476457840819,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T2,T2: random wrong target,ot:partial,auc,0.9925137903861309,0.9860089144996059,0.9973404255319149,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T2,T2: random wrong target,ot:unbalanced+breadth,auc,0.9920705279747833,0.985121158392435,0.9973896769109535,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T2,T2: random wrong target,ot:unbalanced+breadth [rows shuffled],auc,0.2691587864460205,0.2185517631993696,0.32033712568951933,0.5,471,>= 0.9,false,""
+verify,flag wrong links,nist,T2,T2: random wrong target,ot:unbalanced+breadth [no competition],auc,0.9811367218282112,0.9696094365642237,0.9909882289204097,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T2,T2: random wrong target,ot:unbalanced+cocluster,auc,0.9872931442080378,0.9773862293144208,0.9950748620961387,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T2,T2: random wrong target,ot:unbalanced+fgw0.3,auc,0.9775413711583925,0.9631094858156029,0.9887731481481482,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T2,T2: random wrong target,ot:unbalanced+top10,auc,0.9947301024428684,0.9890163268321513,0.9989177009456265,0.5,471,>= 0.9,true,""
 kill tests,plan minus judge x prior,nist,T2,T2: random wrong target,ot:unbalanced,auc_gain,-0.004777383766745413,-0.011479265169424754,0.0012312844759653219,,471,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T2,T2: random wrong target,ot:unbalanced,auc_gain,0.008963750985027552,0.0028073286052009427,0.015615149724192265,,471,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T2,T2: random wrong target,ot:unbalanced,auc_gain,-0.0032013396375097924,-0.009360224586288443,0.0022163120567375598,,471,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T2,T2: random wrong target,ot:unbalanced,auc_gain,-0.22409377462568955,-0.2904526201733648,-0.15247857565011821,,471,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T2,T2: random wrong target,ot:balanced,auc_gain,-0.0050236406619385,-0.012170015760441315,0.0010835303388494477,,471,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T2,T2: random wrong target,ot:partial,auc_gain,-0.004186367218282028,-0.01044129235618596,0.0013297872340425343,,471,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T2,T2: random wrong target,ot:unbalanced+breadth,auc_gain,-0.004629629629629539,-0.011627019306540625,0.001526792750196962,,471,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T2,T2: random wrong target,ot:unbalanced+breadth,auc_gain,0.010933806146572134,0.004382141449960597,0.018124507486209532,,471,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T2,T2: random wrong target,ot:unbalanced+breadth,auc_gain,-0.0030535855003939183,-0.0092592592592593,0.0024133175728919846,,471,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T2,T2: random wrong target,ot:unbalanced+breadth,auc_gain,-0.18725374310480697,-0.25281040681639083,-0.11572842789598112,,471,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T2,T2: random wrong target,ot:unbalanced+cocluster,auc_gain,-0.009407013396375064,-0.019603895784081886,-0.0005380713159969414,,471,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T2,T2: random wrong target,ot:unbalanced+fgw0.3,auc_gain,-0.019158786446020426,-0.03340105397951143,-0.0069912332545311534,,471,,,drop rule: the plan never beats judge x prior
@@ -71,22 +92,29 @@ kill tests,plan minus judge x prior,nist,T2,T2: random wrong target,ot:unbalance
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,lblkit_weak,auc,0.9871946414499606,0.9769983747044918,0.9960635835303389,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,mapping_context,auc,0.9874408983451537,0.9774908884948779,0.9961103723404255,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,1-sim:tfidf_word,auc,0.9911347517730497,0.9836473108747045,0.997193902679275,0.5,471,>= 0.9,true,""
+verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,relative similarity,auc,0.991725768321513,0.9842395587076438,0.9976851851851852,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,popularity prior,auc,0.37330082742316784,0.30489066193853426,0.43464834515366424,0.5,471,>= 0.9,false,""
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,judge x prior,auc,0.980644208037825,0.9635047281323877,0.9935997832939323,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,ot:unbalanced,auc,0.9906914893617021,0.9835007880220646,0.9970941686367218,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,ot:unbalanced [rows shuffled],auc,0.3071315996847912,0.24368351063829785,0.3794486308116627,0.5,471,>= 0.9,false,""
+verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,ot:unbalanced [no competition],auc,0.9890661938534279,0.9809384850275809,0.9956178585500394,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,ot:balanced,auc,0.9896572104018913,0.9818730299448384,0.996946414499606,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,ot:partial,auc,0.9889184397163121,0.9808399822695035,0.9965548660362491,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth,auc,0.9926615445232466,0.9873423955870765,0.9976359338061466,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth [rows shuffled],auc,0.3211682427107959,0.2588492415287628,0.38800975177304964,0.5,471,>= 0.9,false,""
+verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth [no competition],auc,0.9871946414499606,0.9778356481481482,0.9945343282111899,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,ot:unbalanced+cocluster,auc,0.9719759653270291,0.9583942819148936,0.9837975275807722,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,ot:unbalanced+fgw0.3,auc,0.9928585500394012,0.986897901891253,0.9976851851851852,0.5,471,>= 0.9,true,""
 verify,flag wrong links,nist,T3,T3: wrong target from the same family/section,ot:unbalanced+top10,auc,0.992686170212766,0.9859141055949566,0.9980545705279747,0.5,471,>= 0.9,true,""
 kill tests,plan minus judge x prior,nist,T3,T3: wrong target from the same family/section,ot:unbalanced,auc_gain,0.01004728132387711,-0.002710057131599697,0.027630023640661916,,471,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T3,T3: wrong target from the same family/section,ot:unbalanced,auc_gain,0.0016252955082742826,-0.0049251379038612875,0.007585943656422321,,471,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T3,T3: wrong target from the same family/section,ot:unbalanced,auc_gain,-0.001034278959810897,-0.007930703309692621,0.004926369188337253,,471,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T3,T3: wrong target from the same family/section,ot:unbalanced,auc_gain,-0.06616922773837663,-0.17331498719464147,0.04576561268715523,,471,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T3,T3: wrong target from the same family/section,ot:balanced,auc_gain,0.009013002364066214,-0.004826635145784075,0.027003299842395585,,471,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T3,T3: wrong target from the same family/section,ot:partial,auc_gain,0.008274231678487065,-0.005517385736800637,0.02588406225374308,,471,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth,auc_gain,0.012017336485421581,-0.0008385047281323277,0.02951265760441296,,471,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth,auc_gain,0.005466903073286011,-0.0006414992119779028,0.012075206855791882,,471,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth,auc_gain,0.0009357762017335736,-0.005566637115839298,0.007683215130023571,,471,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth,auc_gain,-0.05213258471237192,-0.15402814716312058,0.054686268715524004,,471,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T3,T3: wrong target from the same family/section,ot:unbalanced+cocluster,auc_gain,-0.008668242710795915,-0.024528418045705193,0.008161569148936216,,471,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T3,T3: wrong target from the same family/section,ot:unbalanced+fgw0.3,auc_gain,0.012214342001576117,-0.0006414992119779028,0.029703506698187568,,471,,,drop rule: the plan never beats judge x prior
@@ -94,22 +122,29 @@ kill tests,plan minus judge x prior,nist,T3,T3: wrong target from the same famil
 verify,flag wrong links,nist,T4,T4: most similar wrong target,lblkit_weak,auc,0.7803988076883545,0.7417810155206085,0.8230085311953952,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4,T4: most similar wrong target,mapping_context,auc,0.7798334875115633,0.7409291807996711,0.8220282146160962,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4,T4: most similar wrong target,1-sim:tfidf_word,auc,0.8414533867817864,0.7971502723815397,0.8840091479083154,0.5,469,>= 0.9,false,""
+verify,flag wrong links,nist,T4,T4: most similar wrong target,relative similarity,auc,0.9162298283482372,0.8875488231061774,0.9435733374447528,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4,T4: most similar wrong target,popularity prior,auc,0.42699660807893924,0.3629612498715181,0.48016240106896907,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4,T4: most similar wrong target,judge x prior,auc,0.7892897522869771,0.728837753109261,0.8438778394490698,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4,T4: most similar wrong target,ot:unbalanced,auc,0.9043581046356255,0.8632323465926611,0.9411116250385446,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4,T4: most similar wrong target,ot:unbalanced [rows shuffled],auc,0.3381128584643848,0.2803910987768527,0.39548386267858976,0.5,469,>= 0.9,false,""
+verify,flag wrong links,nist,T4,T4: most similar wrong target,ot:unbalanced [no competition],auc,0.9245040600267243,0.8910884983040395,0.9530321718573337,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4,T4: most similar wrong target,ot:balanced,auc,0.8206393257272073,0.7317106074622264,0.8986188200226128,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4,T4: most similar wrong target,ot:partial,auc,0.8183780450200432,0.7277173913043479,0.8975562750539623,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4,T4: most similar wrong target,ot:unbalanced+breadth,auc,0.9092918079967108,0.8778381642512078,0.9418426868126221,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4,T4: most similar wrong target,ot:unbalanced+breadth [rows shuffled],auc,0.3593894542090657,0.29878327680131567,0.42023846232911916,0.5,469,>= 0.9,false,""
+verify,flag wrong links,nist,T4,T4: most similar wrong target,ot:unbalanced+breadth [no competition],auc,0.9173604687018193,0.8824866378867304,0.9473262925274951,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4,T4: most similar wrong target,ot:unbalanced+cocluster,auc,0.8500359749203412,0.7950894233734197,0.9009854558536334,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4,T4: most similar wrong target,ot:unbalanced+fgw0.3,auc,0.834104224483503,0.7581759430568403,0.9034638709014287,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4,T4: most similar wrong target,ot:unbalanced+top10,auc,0.9005036488847775,0.8484158186864015,0.9457819405899888,0.5,469,>= 0.9,false,""
 kill tests,plan minus judge x prior,nist,T4,T4: most similar wrong target,ot:unbalanced,auc_gain,0.11506835234864843,0.05883441258094351,0.1761833179155103,,469,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T4,T4: most similar wrong target,ot:unbalanced,auc_gain,-0.020145955391098758,-0.04327525953335394,0.002637732552163656,,469,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T4,T4: most similar wrong target,ot:unbalanced,auc_gain,-0.011871723712611693,-0.03397188816939043,0.00909780039058492,,469,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T4,T4: most similar wrong target,ot:unbalanced,auc_gain,-0.08888374961455442,-0.1754631770993936,0.006863500873676666,,469,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T4,T4: most similar wrong target,ot:balanced,auc_gain,0.03134957344023026,-0.06208114914174124,0.12254728132387706,,469,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T4,T4: most similar wrong target,ot:partial,auc_gain,0.029088292733066123,-0.0659420289855072,0.12124062082433965,,469,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T4,T4: most similar wrong target,ot:unbalanced+breadth,auc_gain,0.12000205570973377,0.07353787645184504,0.1743293246993525,,469,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T4,T4: most similar wrong target,ot:unbalanced+breadth,auc_gain,-0.008068660705108477,-0.030024925480522092,0.016500925069380216,,469,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T4,T4: most similar wrong target,ot:unbalanced+breadth,auc_gain,-0.006938020351526353,-0.027507965875218445,0.012695292424709553,,469,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T4,T4: most similar wrong target,ot:unbalanced+breadth,auc_gain,-0.06760715386987354,-0.15270518552780343,0.02403124678795357,,469,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T4,T4: most similar wrong target,ot:unbalanced+cocluster,auc_gain,0.060746222633364155,-0.011111111111111134,0.1374344742522356,,469,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T4,T4: most similar wrong target,ot:unbalanced+fgw0.3,auc_gain,0.0448144721965259,-0.04016214410525238,0.12748226950354613,,469,,,drop rule: the plan never beats judge x prior
@@ -117,22 +152,29 @@ kill tests,plan minus judge x prior,nist,T4,T4: most similar wrong target,ot:unb
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,lblkit_weak,auc,0.7369205468187892,0.6959566759173605,0.7835363346695448,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,mapping_context,auc,0.7371261177921677,0.6968830301161476,0.7836365505190667,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,1-sim:tfidf_word,auc,0.7491006269914688,0.7011486278137526,0.7966466234967623,0.5,469,>= 0.9,false,""
+verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,relative similarity,auc,0.8326652276698531,0.769810617740775,0.8865723609826291,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,popularity prior,auc,0.4366841401994038,0.3785351783328194,0.48962444752800904,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,judge x prior,auc,0.7061876862986947,0.6428551238565114,0.763392948915613,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced,auc,0.8226436427176482,0.7620323260355638,0.8767987460170623,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced [rows shuffled],auc,0.34366327474560593,0.28354532839963,0.4012102991057662,0.5,469,>= 0.9,false,""
+verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced [no competition],auc,0.8891972453489567,0.8457087059307226,0.9266368588755267,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:balanced,auc,0.7285435296536129,0.6318635008736767,0.8245079144824751,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:partial,auc,0.720115119745092,0.6226693390893207,0.8152006886627609,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth,auc,0.8377017165176277,0.7895223044506116,0.8847864631514031,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth [rows shuffled],auc,0.36262719703977797,0.3017820433754754,0.4219434165895775,0.5,469,>= 0.9,false,""
+verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth [no competition],auc,0.877171343406311,0.8262796793092816,0.9183279370952822,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+cocluster,auc,0.8081765854661321,0.7512083718778908,0.8610481550005139,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+fgw0.3,auc,0.7591222119436736,0.6984749203412479,0.8173103607770582,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+top10,auc,0.8317401582896495,0.7652726385034433,0.8909587316270943,0.5,469,>= 0.9,false,""
 kill tests,plan minus judge x prior,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced,auc_gain,0.11645595641895357,0.04829761537670891,0.18343997327577347,,469,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced,auc_gain,-0.0665536026313085,-0.10111907698632959,-0.0323221811080276,,469,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced,auc_gain,-0.010021584952204843,-0.05006809538493166,0.02998959296947281,,469,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced,auc_gain,-0.0930208654537979,-0.17836172782403126,0.006501182033096908,,469,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:balanced,auc_gain,0.022355843354918248,-0.08526313084592448,0.12942620002055708,,469,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:partial,auc_gain,0.013927433446397353,-0.09554810360777052,0.12162992085517521,,469,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth,auc_gain,0.13151403021893304,0.08561517113783532,0.18594023023949022,,469,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth,auc_gain,-0.039469626888683274,-0.07653921266317197,-0.003286565936889737,,469,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth,auc_gain,0.005036488847774634,-0.04204697296741709,0.05358078939253779,,469,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth,auc_gain,-0.07405694315962585,-0.15834489670058588,0.020215335594613984,,469,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+cocluster,auc_gain,0.10198889916743747,0.03251618871415353,0.17238603659163323,,469,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+fgw0.3,auc_gain,0.052934525644978914,-0.003970089423373426,0.11005755987254598,,469,,,drop rule: the plan never beats judge x prior
@@ -140,22 +182,29 @@ kill tests,plan minus judge x prior,nist,T4p,T4p: most similar wrong target + pa
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,lblkit_weak,auc,0.7918593894542091,0.7512912426765341,0.8354918285538082,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,mapping_context,auc,0.7920649604275877,0.7518231575701511,0.8352965361290986,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,1-sim:tfidf_word,auc,0.8532223250077089,0.8111278137526982,0.8969074416692363,0.5,469,>= 0.9,false,""
+verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,relative similarity,auc,0.9230136704697297,0.8963267036694419,0.9489310309384315,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,popularity prior,auc,0.41730907595847466,0.3520916846541268,0.4752383338472608,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,judge x prior,auc,0.8144721965258506,0.7579427484839141,0.8666409702949943,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced,auc,0.9086750950765752,0.8678486997635934,0.9449134032274643,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced [rows shuffled],auc,0.34679823208962895,0.2867201151197451,0.40123471065885497,0.5,469,>= 0.9,false,""
+verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced [no competition],auc,0.9334977901120362,0.9045957960735944,0.9588344125809436,0.5,469,>= 0.9,true,""
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:balanced,auc,0.8245965669647446,0.73739336005756,0.9023088189947579,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:partial,auc,0.8227978209476822,0.7332048514749717,0.9020993935656286,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth,auc,0.9148422242779319,0.8837341967314215,0.9466042244835029,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth [rows shuffled],auc,0.36360365916332615,0.3029088292733066,0.4257516188714153,0.5,469,>= 0.9,false,""
+verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth [no competition],auc,0.9284099085209169,0.8983849830403947,0.9547229931133724,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+cocluster,auc,0.8547641073080481,0.7990903484427999,0.904834772330147,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+fgw0.3,auc,0.841093637578374,0.7666101346489875,0.9101686966800288,0.5,469,>= 0.9,false,""
 verify,flag wrong links,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+top10,auc,0.9033816425120773,0.8507079350395724,0.9485263130845925,0.5,469,>= 0.9,false,""
 kill tests,plan minus judge x prior,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced,auc_gain,0.09420289855072461,0.039803679720423486,0.14962097851783335,,469,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced,auc_gain,-0.024822695035460973,-0.04481447219652579,-0.006372700174735346,,469,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced,auc_gain,-0.014338575393154529,-0.03582074211121389,0.00622494603761948,,469,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced,auc_gain,-0.07051084386884571,-0.15944662863603656,0.03284445986226745,,469,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:balanced,auc_gain,0.010124370438894026,-0.0822823517319355,0.09599522047486891,,469,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:partial,auc_gain,0.008325624421831601,-0.08431364991263234,0.09524617124062082,,469,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth,auc_gain,0.10037002775208137,0.05596155822797829,0.15079144824750748,,469,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth,auc_gain,-0.013567684242984934,-0.0316630691746325,0.005807379997944229,,469,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth,auc_gain,-0.008171446191797771,-0.02837136396340841,0.01140918902250998,,469,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth,auc_gain,-0.05370541679514851,-0.1393237999794429,0.03924285640867499,,469,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+cocluster,auc_gain,0.040291910782197515,-0.028538390379278397,0.10882413403227467,,469,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,nist,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+fgw0.3,auc_gain,0.026621441052523398,-0.05373496762257178,0.10552215027238156,,469,,,drop rule: the plan never beats judge x prior
@@ -163,22 +212,29 @@ kill tests,plan minus judge x prior,nist,T4b,T4b: most similar wrong target amon
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,lblkit_weak,auc,0.7991078669910787,0.7368329278183293,0.8486901865369019,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,mapping_context,auc,0.9961070559610705,0.9912408759124087,0.9994052446607191,0.5,456,>= 0.9,true,""
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,1-sim:tfidf_word,auc,0.7977561503108949,0.736932954852663,0.8471485536631521,0.5,456,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T0,T0: random wrong target,relative similarity,auc,0.7887266828872669,0.7224641795079751,0.8431481481481481,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,popularity prior,auc,0.8346580156799135,0.7707150581238172,0.8941490943498243,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,judge x prior,auc,0.8696134090294674,0.8255677210056772,0.908705731278724,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,ot:unbalanced,auc,0.624493106244931,0.5492781832927819,0.6992727764260611,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,ot:unbalanced [rows shuffled],auc,0.45309543119762097,0.3697032981886996,0.5393984860773182,0.5,456,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T0,T0: random wrong target,ot:unbalanced [no competition],auc,0.7314949986482833,0.6692457420924575,0.7907664233576642,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,ot:balanced,auc,0.5871857258718572,0.5105704244390376,0.6662949445796161,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,ot:partial,auc,0.6285752906190862,0.5560827250608272,0.6984144363341445,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,ot:unbalanced+breadth,auc,0.7071640984049743,0.6388496891051636,0.7732900783995674,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,ot:unbalanced+breadth [rows shuffled],auc,0.5261422005947554,0.4437374966207083,0.6137354690456881,0.5,456,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T0,T0: random wrong target,ot:unbalanced+breadth [no competition],auc,0.7610705596107056,0.7004217356042174,0.8172181670721818,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,ot:unbalanced+cocluster,auc,0.6683157610164909,0.5901811300351447,0.7458610435252772,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,ot:unbalanced+fgw0.3,auc,0.5921600432549338,0.5153771289537713,0.6660462287104623,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T0,T0: random wrong target,ot:unbalanced+top10,auc,0.6974587726412544,0.6315713706407138,0.7540247364152474,0.5,456,>= 0.9,false,""
 kill tests,plan minus judge x prior,cftc_units,T0,T0: random wrong target,ot:unbalanced,auc_gain,-0.24512030278453634,-0.33447350635306844,-0.15599216004325497,,456,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T0,T0: random wrong target,ot:unbalanced,auc_gain,-0.10700189240335223,-0.1611814003784807,-0.05388888888888891,,456,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T0,T0: random wrong target,ot:unbalanced,auc_gain,-0.16423357664233584,-0.2374722898080562,-0.0906690997566909,,456,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T0,T0: random wrong target,ot:unbalanced,auc_gain,-0.3815625844822925,-0.481647742633144,-0.2673594214652609,,456,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T0,T0: random wrong target,ot:balanced,auc_gain,-0.28242768315761013,-0.3737618275209516,-0.18960800216274665,,456,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T0,T0: random wrong target,ot:partial,auc_gain,-0.24103811841038114,-0.3216666666666666,-0.16244187618275216,,456,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T0,T0: random wrong target,ot:unbalanced+breadth,auc_gain,-0.16244931062449308,-0.23834685050013518,-0.08864895917815625,,456,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T0,T0: random wrong target,ot:unbalanced+breadth,auc_gain,-0.05390646120573128,-0.10160313598269802,-0.006270613679372831,,456,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T0,T0: random wrong target,ot:unbalanced+breadth,auc_gain,-0.08156258448229259,-0.14650783995674505,-0.012216815355501483,,456,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T0,T0: random wrong target,ot:unbalanced+breadth,auc_gain,-0.30851581508515813,-0.402051230062179,-0.2039740470397405,,456,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T0,T0: random wrong target,ot:unbalanced+cocluster,auc_gain,-0.20129764801297645,-0.2827135712354691,-0.1227953500946202,,456,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T0,T0: random wrong target,ot:unbalanced+fgw0.3,auc_gain,-0.2774533657745336,-0.3648154906731549,-0.18598945660989466,,456,,,drop rule: the plan never beats judge x prior
@@ -186,22 +242,29 @@ kill tests,plan minus judge x prior,cftc_units,T0,T0: random wrong target,ot:unb
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,lblkit_weak,auc,0.8019464720194647,0.7478460394701271,0.848345498783455,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,mapping_context,auc,0.997242497972425,0.9936198972695323,0.9995674506623412,0.5,456,>= 0.9,true,""
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,1-sim:tfidf_word,auc,0.7957826439578264,0.7424324141659908,0.8422898080562314,0.5,456,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T1,T1: random wrong target,relative similarity,auc,0.786699107866991,0.7255467693971344,0.8382927818329278,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,popularity prior,auc,0.8346580156799135,0.7707150581238172,0.8941490943498243,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,judge x prior,auc,0.8632603406326034,0.8197614220059476,0.9033326574749933,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,ot:unbalanced,auc,0.627088402270884,0.5504068667207354,0.7012327656123276,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,ot:unbalanced [rows shuffled],auc,0.4513652338469857,0.3688469856718032,0.5378500946201676,0.5,456,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T1,T1: random wrong target,ot:unbalanced [no competition],auc,0.7310624493106245,0.672396593673966,0.7899445796161124,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,ot:balanced,auc,0.5957826439578264,0.5197012706136793,0.6761868072452014,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,ot:partial,auc,0.6280616382806163,0.5591727493917276,0.6992754798594214,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,ot:unbalanced+breadth,auc,0.7161935658286023,0.6483725331170587,0.778073803730738,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,ot:unbalanced+breadth [rows shuffled],auc,0.5243038659097053,0.44096782914301164,0.6102338469856718,0.5,456,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T1,T1: random wrong target,ot:unbalanced+breadth [no competition],auc,0.7688564476885644,0.7133590159502569,0.8222397945390646,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,ot:unbalanced+cocluster,auc,0.6813733441470667,0.6076148959178157,0.7519201135442012,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,ot:unbalanced+fgw0.3,auc,0.5922141119221411,0.5200838064341714,0.6624506623411732,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T1,T1: random wrong target,ot:unbalanced+top10,auc,0.7168423898350905,0.6612462827791294,0.7656663963233307,0.5,456,>= 0.9,false,""
 kill tests,plan minus judge x prior,cftc_units,T1,T1: random wrong target,ot:unbalanced,auc_gain,-0.23617193836171935,-0.3262003244120033,-0.14813801027304677,,456,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T1,T1: random wrong target,ot:unbalanced,auc_gain,-0.10397404703974045,-0.16150581238172476,-0.04818734793187349,,456,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T1,T1: random wrong target,ot:unbalanced,auc_gain,-0.15961070559610702,-0.23280075696134092,-0.08452554744525552,,456,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T1,T1: random wrong target,ot:unbalanced,auc_gain,-0.3832927818329278,-0.48437483103541495,-0.26804203838875373,,456,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T1,T1: random wrong target,ot:balanced,auc_gain,-0.26747769667477694,-0.3562178967288456,-0.1753298188699648,,456,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T1,T1: random wrong target,ot:partial,auc_gain,-0.23519870235198703,-0.3112395241957285,-0.15365166261151672,,456,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T1,T1: random wrong target,ot:unbalanced+breadth,auc_gain,-0.1470667748040011,-0.2213746958637469,-0.07499932414165993,,456,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T1,T1: random wrong target,ot:unbalanced+breadth,auc_gain,-0.05266288185996215,-0.10165314949986483,-0.0033982157339821173,,456,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T1,T1: random wrong target,ot:unbalanced+breadth,auc_gain,-0.07050554203838877,-0.13701676128683435,0.0017329007839956532,,456,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T1,T1: random wrong target,ot:unbalanced+breadth,auc_gain,-0.31035414977020814,-0.4055846174641795,-0.20418288726682887,,456,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T1,T1: random wrong target,ot:unbalanced+cocluster,auc_gain,-0.18188699648553663,-0.26791632873749655,-0.09747093809137616,,456,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T1,T1: random wrong target,ot:unbalanced+fgw0.3,auc_gain,-0.27104622871046224,-0.355742092457421,-0.18507299270072997,,456,,,drop rule: the plan never beats judge x prior
@@ -209,22 +272,29 @@ kill tests,plan minus judge x prior,cftc_units,T1,T1: random wrong target,ot:unb
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,lblkit_weak,auc,0.7529332251959989,0.6859637739929711,0.8102392538523925,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,mapping_context,auc,0.993728034603947,0.986154366044877,0.9982184374155177,0.5,456,>= 0.9,true,""
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,1-sim:tfidf_word,auc,0.7487969721546364,0.6802034333603677,0.8064429575560962,0.5,456,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T2,T2: random wrong target,relative similarity,auc,0.7208434712084347,0.6496809948634766,0.7849817518248174,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,popularity prior,auc,0.8346580156799135,0.7707150581238172,0.8941490943498243,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,judge x prior,auc,0.8268180589348473,0.7749486347661529,0.8721877534468776,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,ot:unbalanced,auc,0.6090835360908353,0.5349364693160313,0.6779426872127602,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,ot:unbalanced [rows shuffled],auc,0.4732089753987564,0.38895174371451746,0.5633427953500946,0.5,456,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T2,T2: random wrong target,ot:unbalanced [no competition],auc,0.6610975939443092,0.5944525547445255,0.7249026763990267,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,ot:balanced,auc,0.6037307380373074,0.528131927547986,0.6789767504731008,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,ot:partial,auc,0.6328196809948635,0.5605258177885916,0.7006961340902946,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,ot:unbalanced+breadth,auc,0.6869964855366315,0.6192470938091377,0.751573398215734,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,ot:unbalanced+breadth [rows shuffled],auc,0.5509597188429305,0.4662037037037037,0.6352689916193566,0.5,456,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T2,T2: random wrong target,ot:unbalanced+breadth [no competition],auc,0.6982968369829684,0.6342741281427413,0.75823600973236,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,ot:unbalanced+cocluster,auc,0.5989997296566639,0.5209685050013517,0.6755352798053528,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,ot:unbalanced+fgw0.3,auc,0.6026223303595566,0.5287239794539065,0.6706745066234118,0.5,456,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T2,T2: random wrong target,ot:unbalanced+top10,auc,0.7108137334414707,0.6458434712084347,0.7673161665314949,0.5,456,>= 0.9,false,""
 kill tests,plan minus judge x prior,cftc_units,T2,T2: random wrong target,ot:unbalanced,auc_gain,-0.21773452284401196,-0.3013003514463368,-0.13624493106244925,,456,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T2,T2: random wrong target,ot:unbalanced,auc_gain,-0.052014057853473905,-0.10965936739659368,0.00530413625304132,,456,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T2,T2: random wrong target,ot:unbalanced,auc_gain,-0.11175993511759941,-0.18508718572587188,-0.0371816707218167,,456,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T2,T2: random wrong target,ot:unbalanced,auc_gain,-0.3614490402811571,-0.46159975669099756,-0.24894025412273588,,456,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T2,T2: random wrong target,ot:balanced,auc_gain,-0.2230873208975399,-0.3100919167342525,-0.1330048661800487,,456,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T2,T2: random wrong target,ot:partial,auc_gain,-0.19399837793998376,-0.27073533387402,-0.10850027034333608,,456,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T2,T2: random wrong target,ot:unbalanced+breadth,auc_gain,-0.13982157339821577,-0.21397134360638015,-0.06887807515544747,,456,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T2,T2: random wrong target,ot:unbalanced+breadth,auc_gain,-0.011300351446336898,-0.06544539064612055,0.041479453906461274,,456,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T2,T2: random wrong target,ot:unbalanced+breadth,auc_gain,-0.03384698567180322,-0.10678832116788314,0.03923019735063536,,456,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T2,T2: random wrong target,ot:unbalanced+breadth,auc_gain,-0.283698296836983,-0.379279535009462,-0.1803433360367667,,456,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T2,T2: random wrong target,ot:unbalanced+cocluster,auc_gain,-0.22781832927818335,-0.3108644228169775,-0.14906731549067317,,456,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T2,T2: random wrong target,ot:unbalanced+fgw0.3,auc_gain,-0.2241957285752907,-0.3082035685320356,-0.14090024330900244,,456,,,drop rule: the plan never beats judge x prior
@@ -232,22 +302,29 @@ kill tests,plan minus judge x prior,cftc_units,T2,T2: random wrong target,ot:unb
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,lblkit_weak,auc,0.7677228489272285,0.6985028201725282,0.8269257354567573,0.5,455,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,mapping_context,auc,0.9835766423357665,0.9604056071665561,0.9972378898473788,0.5,455,>= 0.9,true,""
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,1-sim:tfidf_word,auc,0.7558615350586153,0.6807647644326477,0.8188633598761336,0.5,455,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,relative similarity,auc,0.7459079849590798,0.6646704268967043,0.8130446803804469,0.5,455,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,popularity prior,auc,0.819813094448131,0.749424905994249,0.8869276708692767,0.5,455,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,judge x prior,auc,0.8464941384649414,0.7877115129396152,0.896709798717098,0.5,455,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced,auc,0.6233687237336872,0.5422445255474453,0.6976401791639018,0.5,455,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced [rows shuffled],auc,0.4460572882105729,0.36252972240654724,0.528147810218978,0.5,455,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced [no competition],auc,0.7024441495244415,0.6253746405662464,0.7656533399690334,0.5,455,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,ot:balanced,auc,0.575149303251493,0.4903077305905773,0.6527372262773723,0.5,455,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,ot:partial,auc,0.6048164122981641,0.5270128290201282,0.6796754036717539,0.5,455,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth,auc,0.7049601857996018,0.6381421422251714,0.7716033510285335,0.5,455,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth [rows shuffled],auc,0.5295841627958416,0.44602618336651184,0.6091296173412962,0.5,455,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth [no competition],auc,0.7340190223401902,0.6580720526432206,0.7956909422694095,0.5,455,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced+cocluster,auc,0.6811269630612696,0.5910694536606945,0.7579953273612032,0.5,455,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced+fgw0.3,auc,0.5766699845166998,0.49252930767529307,0.649558311214333,0.5,455,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced+top10,auc,0.6629893828798938,0.5904687845609378,0.7278823822163238,0.5,455,>= 0.9,false,""
 kill tests,plan minus judge x prior,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced,auc_gain,-0.22312541473125413,-0.30995009400575096,-0.13930546339305463,,455,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced,auc_gain,-0.07907542579075422,-0.1362613359876133,-0.015295288652952852,,455,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced,auc_gain,-0.1225392612253926,-0.1937085268745853,-0.052388852023888585,,455,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced,auc_gain,-0.3737558062375581,-0.48369691439946916,-0.26026805463393055,,455,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T3,T3: wrong target from the same family/section,ot:balanced,auc_gain,-0.2713448352134483,-0.3658012607830126,-0.18577540920150404,,455,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T3,T3: wrong target from the same family/section,ot:partial,auc_gain,-0.2416777261667773,-0.32584812541473124,-0.16184334218093355,,455,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth,auc_gain,-0.14153395266533952,-0.2192062043795621,-0.06933062375580622,,455,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth,auc_gain,-0.029058836540588384,-0.07521566025215665,0.018442407653174078,,455,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth,auc_gain,-0.04094779915947799,-0.1063398584383986,0.02406754589692542,,455,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced+breadth,auc_gain,-0.29022893165228936,-0.3903291583720416,-0.18372525436850257,,455,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced+cocluster,auc_gain,-0.16536717540367174,-0.25422956757354565,-0.0790560716655608,,455,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T3,T3: wrong target from the same family/section,ot:unbalanced+fgw0.3,auc_gain,-0.26982415394824155,-0.35987613359876125,-0.18458236562707364,,455,,,drop rule: the plan never beats judge x prior
@@ -255,22 +332,29 @@ kill tests,plan minus judge x prior,cftc_units,T3,T3: wrong target from the same
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,lblkit_weak,auc,0.14937892175694711,0.11544211806889487,0.18793539505698553,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,mapping_context,auc,0.9329619669611986,0.9094586374695864,0.9540466128825714,0.5,449,>= 0.9,true,""
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,1-sim:tfidf_word,auc,0.21270329107440133,0.16641055192726342,0.265590984761173,0.5,449,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,relative similarity,auc,0.14556921500832373,0.09776539889870663,0.2077474708669484,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,popularity prior,auc,0.7569150979638878,0.6522217953643232,0.8610657574593418,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,judge x prior,auc,0.5364963503649635,0.453955372006659,0.622490075553848,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,ot:unbalanced,auc,0.25192086054552437,0.16301062876168523,0.347110705596107,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,ot:unbalanced [rows shuffled],auc,0.5601869637597644,0.46316509796388783,0.6561403508771929,0.5,449,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,ot:unbalanced [no competition],auc,0.18712383147650147,0.13049686259444232,0.259814797029069,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,ot:balanced,auc,0.2942118068894865,0.19464560122935076,0.39581732616212056,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,ot:partial,auc,0.2937956204379562,0.19374279677295428,0.39456636573184783,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,ot:unbalanced+breadth,auc,0.2742348572160328,0.1952794852093738,0.36690357280061464,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,ot:unbalanced+breadth [rows shuffled],auc,0.6034703547189141,0.5123367268536304,0.6907558586246638,0.5,449,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,ot:unbalanced+breadth [no competition],auc,0.21955436035343834,0.15510388654117044,0.30148226405429635,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,ot:unbalanced+cocluster,auc,0.2945319503137406,0.19867460622358818,0.39452234601101294,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,ot:unbalanced+fgw0.3,auc,0.2679600461006531,0.17114707388910233,0.3722715776667947,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4,T4: most similar wrong target,ot:unbalanced+top10,auc,0.20044179792547062,0.14124407734665131,0.26520681265206814,0.5,449,>= 0.9,false,""
 kill tests,plan minus judge x prior,cftc_units,T4,T4: most similar wrong target,ot:unbalanced,auc_gain,-0.2845754898194391,-0.42635900883595856,-0.14559882827506726,,449,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T4,T4: most similar wrong target,ot:unbalanced,auc_gain,0.0647970290690229,-0.01333397362018183,0.14125928415930333,,449,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T4,T4: most similar wrong target,ot:unbalanced,auc_gain,0.10635164553720064,0.03037920988602895,0.1812363939044692,,449,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T4,T4: most similar wrong target,ot:unbalanced,auc_gain,-0.19672813420412338,-0.32627657190421305,-0.07370341913177104,,449,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T4,T4: most similar wrong target,ot:balanced,auc_gain,-0.24228454347547695,-0.4068118517095658,-0.07624055576898459,,449,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T4,T4: most similar wrong target,ot:partial,auc_gain,-0.24270072992700725,-0.4059434626712767,-0.07805496862594441,,449,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T4,T4: most similar wrong target,ot:unbalanced+breadth,auc_gain,-0.26226149314893066,-0.38296356767831996,-0.13397602125752342,,449,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T4,T4: most similar wrong target,ot:unbalanced+breadth,auc_gain,0.05468049686259446,-0.011525963631706994,0.12079011397105899,,449,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T4,T4: most similar wrong target,ot:unbalanced+breadth,auc_gain,0.12866564220770907,0.06844986553976183,0.1922733384556281,,449,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T4,T4: most similar wrong target,ot:unbalanced+breadth,auc_gain,-0.1534447432449737,-0.2683730311179408,-0.04963423613778976,,449,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T4,T4: most similar wrong target,ot:unbalanced+cocluster,auc_gain,-0.24196440005122288,-0.387195063388398,-0.102288225124856,,449,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T4,T4: most similar wrong target,ot:unbalanced+fgw0.3,auc_gain,-0.26853630426431035,-0.42523210398258426,-0.11274811115379696,,449,,,drop rule: the plan never beats judge x prior
@@ -278,22 +362,29 @@ kill tests,plan minus judge x prior,cftc_units,T4,T4: most similar wrong target,
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,lblkit_weak,auc,0.12588039441669868,0.09629754129850172,0.16205980279165066,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,mapping_context,auc,0.9040210014086311,0.8758467793571519,0.9306585350236907,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,1-sim:tfidf_word,auc,0.18011269048533743,0.14002753233448584,0.22641983608656677,0.5,449,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,relative similarity,auc,0.11771673709822,0.07195143424254065,0.17294307849916762,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,popularity prior,auc,0.7773082340888718,0.6771417595082597,0.8743677167370981,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,judge x prior,auc,0.4955820207452939,0.4195255474452555,0.5709549878345498,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced,auc,0.229606863875016,0.15164713791778717,0.32054040210014084,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced [rows shuffled],auc,0.5840696632091177,0.48411048149571007,0.6821872198745038,0.5,449,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced [no competition],auc,0.15600589063900627,0.09786544371878601,0.22983816749903954,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:balanced,auc,0.27788449225252915,0.18779293123319246,0.37348572160327825,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:partial,auc,0.27308234088871813,0.18314684978870532,0.36527004097835825,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth,auc,0.25035215776667946,0.17236521961838905,0.3424462159047253,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth [rows shuffled],auc,0.6391023178383916,0.5420532398514535,0.7297749391727494,0.5,449,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth [no competition],auc,0.1847867844794468,0.11895088999871943,0.2628681649378921,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+cocluster,auc,0.2695607632219234,0.18618821231911895,0.3603350300934819,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+fgw0.3,auc,0.23684210526315788,0.1512973812267896,0.3332116788321168,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+top10,auc,0.18862850557049557,0.1343225765142784,0.253022954283519,0.5,449,>= 0.9,false,""
 kill tests,plan minus judge x prior,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced,auc_gain,-0.2659751568702779,-0.39359473043923676,-0.13521737738506853,,449,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced,auc_gain,0.07360097323600973,0.006744621590472547,0.14452154565245226,,449,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced,auc_gain,0.111890126776796,0.048336854911000135,0.1804424382123191,,449,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced,auc_gain,-0.19323857087975416,-0.30866468177743633,-0.08462511205019844,,449,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:balanced,auc_gain,-0.21769752849276475,-0.36759668331412476,-0.07522169932129606,,449,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:partial,auc_gain,-0.22249967985657576,-0.3712479190677424,-0.08035920092201312,,449,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth,auc_gain,-0.24522986297861443,-0.35824369317454213,-0.12357376104494813,,449,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth,auc_gain,0.06556537328723266,0.009187315917531039,0.12937876168523496,,449,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth,auc_gain,0.13263542066845946,0.07649747086694839,0.19804632475348946,,449,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+breadth,auc_gain,-0.1382059162504803,-0.23814028684850813,-0.043634748367268564,,449,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+cocluster,auc_gain,-0.2260212575233705,-0.33951450249711873,-0.11127144960942505,,449,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T4p,T4p: most similar wrong target + paraphrased target,ot:unbalanced+fgw0.3,auc_gain,-0.25873991548213604,-0.4006450889998719,-0.11785599948777052,,449,,,drop rule: the plan never beats judge x prior
@@ -301,22 +392,29 @@ kill tests,plan minus judge x prior,cftc_units,T4p,T4p: most similar wrong targe
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,lblkit_weak,auc,0.2630298373671405,0.19713791778716866,0.3297125112050198,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,mapping_context,auc,0.9126648738634908,0.8782174414137534,0.9452010500704315,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,1-sim:tfidf_word,auc,0.31354846971443207,0.25546484825201693,0.3770088999871942,0.5,449,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,relative similarity,auc,0.2601485465488539,0.17744509540274042,0.3419315853502369,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,popularity prior,auc,0.559290562171853,0.4568878857728262,0.6690605391215264,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,judge x prior,auc,0.4318734793187348,0.34369797669355867,0.5213327570751697,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced,auc,0.3648354462799334,0.26593273786656424,0.4575906005890639,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced [rows shuffled],auc,0.5312459982071969,0.43061851709565885,0.6288913433218082,0.5,449,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced [no competition],auc,0.2970930977077731,0.2094362274298886,0.3817422205147906,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:balanced,auc,0.4187796132667435,0.31480183122038674,0.5108232488154693,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:partial,auc,0.40149186835702394,0.29648642591881164,0.4916970802919708,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth,auc,0.35920092201306186,0.27226277372262775,0.4484969266231271,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth [rows shuffled],auc,0.5430913049045972,0.4456628569599181,0.6401611922141118,0.5,449,>= 0.9,false,""
+verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth [no competition],auc,0.3068254578050967,0.2217977653988987,0.3928800102445896,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+cocluster,auc,0.4236457933154053,0.3139582532974773,0.5343185747214751,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+fgw0.3,auc,0.37962607248047125,0.2743629145857344,0.47352894096555254,0.5,449,>= 0.9,false,""
 verify,flag wrong links,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+top10,auc,0.31799846331156356,0.2394936931745422,0.3959581892687924,0.5,449,>= 0.9,false,""
 kill tests,plan minus judge x prior,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced,auc_gain,-0.0670380330388014,-0.20847899859136895,0.060849660647970254,,449,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced,auc_gain,0.06774234857216033,-0.004593257779485182,0.14390606991932384,,449,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced,auc_gain,0.10468689973107953,0.0247999103598412,0.18331572544499938,,449,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced,auc_gain,-0.028044563964656155,-0.188320367524651,0.11828899346907412,,449,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:balanced,auc_gain,-0.01309386605199131,-0.16744381482904339,0.13415290049942374,,449,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:partial,auc_gain,-0.03038161096171088,-0.18203675246510437,0.11683074017159681,,449,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth,auc_gain,-0.07267255730567296,-0.1994133371750544,0.03592489435266996,,449,,,drop rule: the plan never beats judge x prior
+kill tests,plan minus no competition,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth,auc_gain,0.05237546420796518,-0.018122518888462016,0.1215456524522986,,449,,,above zero: competition for targets adds something
+kill tests,plan minus relative similarity,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth,auc_gain,0.09905237546420798,0.030705756178768112,0.17129754129850172,,449,,,above zero: competition for targets adds something
 kill tests,rows shuffled minus popularity,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+breadth,auc_gain,-0.016199257267255796,-0.16321311947752593,0.11941749903956969,,449,,,pass: gain <= 0.01
 kill tests,plan minus judge x prior,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+cocluster,auc_gain,-0.008227686003329515,-0.1407406518120118,0.12466224868741195,,449,,,drop rule: the plan never beats judge x prior
 kill tests,plan minus judge x prior,cftc_units,T4b,T4b: most similar wrong target among the mapping's neighbours,ot:unbalanced+fgw0.3,auc_gain,-0.052247406838263566,-0.20401619925726724,0.09377080932257652,,449,,,drop rule: the plan never beats judge x prior
@@ -692,17 +790,17 @@ retrieve,rank targets,cftc_units,T2,no mapping,ot:unbalanced+fgw0.3,recall@10,0.
 retrieve,rank targets,cftc_units,T2,no mapping,ot:unbalanced+top10,hit@1,0.3431372549019608,0.2549019607843137,0.4411764705882353,0.056589724497393926,102,,,""
 retrieve,rank targets,cftc_units,T2,no mapping,ot:unbalanced+top10,hit@3,0.5392156862745098,0.45098039215686275,0.6470588235294118,0.1613624647876323,102,>= 0.8,false,""
 retrieve,rank targets,cftc_units,T2,no mapping,ot:unbalanced+top10,recall@10,0.38092903828197944,0.32790382819794583,0.4359856442577031,0.1265822784810127,102,>= 0.7,false,""
-runtime,seconds per solve,cftc_units,-,"",ot:balanced,seconds,0.006932143840872,0.005504354000549938,0.010362747999351996,,44,,,backend numpy; converged 44/44
-runtime,seconds per solve,cftc_units,-,"",ot:partial,seconds,0.014882050113556033,0.011484718999781762,0.023408232999827305,,44,,,backend numpy; converged 44/44
-runtime,seconds per solve,cftc_units,-,"",ot:unbalanced,seconds,0.0025598618636567235,0.001782786000148917,0.0040059880002445425,,44,,,backend numpy; converged 44/44
-runtime,seconds per solve,cftc_units,-,"",ot:unbalanced+breadth,seconds,0.002654023371490309,0.0017853489998742589,0.003897496999343275,,35,,,backend numpy; converged 35/35
-runtime,seconds per solve,cftc_units,-,"",ot:unbalanced+cocluster,seconds,0.0044311273181847355,0.0032381959999838728,0.008040059999984805,,44,,,backend numpy; converged 44/44
-runtime,seconds per solve,cftc_units,-,"",ot:unbalanced+fgw0.3,seconds,0.01670265475000964,0.011231409999709285,0.025690041999951063,,44,,,backend numpy; converged 44/44
-runtime,seconds per solve,cftc_units,-,"",ot:unbalanced+top10,seconds,0.002787308863699681,0.0019180740000592778,0.006090074999519857,,44,,,backend numpy; converged 44/44
-runtime,seconds per solve,nist,-,"",ot:balanced,seconds,0.0174983211136557,0.011268398000538582,0.047288138999647344,,44,,,backend numpy; converged 44/44
-runtime,seconds per solve,nist,-,"",ot:partial,seconds,0.02615254513640056,0.018111305000275024,0.054397507999965455,,44,,,backend numpy; converged 44/44
-runtime,seconds per solve,nist,-,"",ot:unbalanced,seconds,0.022941002772788786,0.014969138000196835,0.04898128800050472,,44,,,backend numpy; converged 44/44
-runtime,seconds per solve,nist,-,"",ot:unbalanced+breadth,seconds,0.026802319857077758,0.015163420999670052,0.05003660799957288,,35,,,backend numpy; converged 35/35
-runtime,seconds per solve,nist,-,"",ot:unbalanced+cocluster,seconds,0.06435974684092632,0.04547276999983296,0.09859466300076747,,44,,,backend numpy; converged 44/44
-runtime,seconds per solve,nist,-,"",ot:unbalanced+fgw0.3,seconds,0.26171812284097873,0.21508807300051558,0.3673990910001521,,44,,,backend numpy; converged 44/44
-runtime,seconds per solve,nist,-,"",ot:unbalanced+top10,seconds,0.011520570522737795,0.008399007999287278,0.020483420999880764,,44,,,backend numpy; converged 44/44
+runtime,seconds per solve,cftc_units,-,"",ot:balanced,seconds,0.007267797227293407,0.005374130999371118,0.014830363999863039,,44,,,backend numpy; converged 44/44
+runtime,seconds per solve,cftc_units,-,"",ot:partial,seconds,0.015409838999982061,0.011765068999920913,0.025034103000507457,,44,,,backend numpy; converged 44/44
+runtime,seconds per solve,cftc_units,-,"",ot:unbalanced,seconds,0.0024914055227120775,0.0018395649994999985,0.004357523000180663,,44,,,backend numpy; converged 44/44
+runtime,seconds per solve,cftc_units,-,"",ot:unbalanced+breadth,seconds,0.0026516597428261385,0.0017927199996847776,0.004235385000356473,,35,,,backend numpy; converged 35/35
+runtime,seconds per solve,cftc_units,-,"",ot:unbalanced+cocluster,seconds,0.0045608297727788094,0.003278189999946335,0.009179052000035881,,44,,,backend numpy; converged 44/44
+runtime,seconds per solve,cftc_units,-,"",ot:unbalanced+fgw0.3,seconds,0.017756502227340123,0.011072023999986413,0.04265496199968766,,44,,,backend numpy; converged 44/44
+runtime,seconds per solve,cftc_units,-,"",ot:unbalanced+top10,seconds,0.0029128147727161295,0.002120438999554608,0.007077437999214453,,44,,,backend numpy; converged 44/44
+runtime,seconds per solve,nist,-,"",ot:balanced,seconds,0.017409537954542677,0.011859747000016796,0.029495507999854453,,44,,,backend numpy; converged 44/44
+runtime,seconds per solve,nist,-,"",ot:partial,seconds,0.02682458770443025,0.02045386800000415,0.04341478699916479,,44,,,backend numpy; converged 44/44
+runtime,seconds per solve,nist,-,"",ot:unbalanced,seconds,0.023040127386386965,0.016292307000185247,0.040510890999939875,,44,,,backend numpy; converged 44/44
+runtime,seconds per solve,nist,-,"",ot:unbalanced+breadth,seconds,0.025551761885721395,0.02074955499938369,0.04466204799973639,,35,,,backend numpy; converged 35/35
+runtime,seconds per solve,nist,-,"",ot:unbalanced+cocluster,seconds,0.061030301727214464,0.04745341299985739,0.09764561199972377,,44,,,backend numpy; converged 44/44
+runtime,seconds per solve,nist,-,"",ot:unbalanced+fgw0.3,seconds,0.26853375795454587,0.22364430200013885,0.36620367300020007,,44,,,backend numpy; converged 44/44
+runtime,seconds per solve,nist,-,"",ot:unbalanced+top10,seconds,0.011401687000071352,0.007955654000397772,0.018945138000162842,,44,,,backend numpy; converged 44/44

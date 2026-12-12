@@ -13,8 +13,9 @@ and top-10 sparsity. "ot:unbalanced+breadth" is the registered plug-in `unbalanc
 
     verify      10% of the gold links rewired to a wrong target (tiers T0-T4, T4p, T4b as in
                 links.py). Score: 1 - plan mass on the link / the source's fair share. Baselines:
-                lblkit_weak, mapping_context, 1 - sim, a popularity prior (target in-degree in the
-                mapping) and judge x prior (similarity times in-degree).
+                lblkit_weak, mapping_context, 1 - sim, relative similarity (1 - S_ij / max_j S_ij),
+                a popularity prior (target in-degree in the mapping) and judge x prior (similarity
+                times in-degree).
     uncovered   links.uncovered_setup: some sources lose their links (missing link), others lose
                 their targets (real gap). Score: the unclipped source gap; likely-gap calls from
                 align() at alpha 0.1. Baselines: lblkit_conformal, 1 - max sim.
@@ -24,7 +25,9 @@ and top-10 sparsity. "ot:unbalanced+breadth" is the registered plug-in `unbalanc
                 so this stands in for the card's kill test on real gaps.
     retrieve    plan rows as a ranking (no mapping), against tfidf_word.
     kill tests  (1) similarity rows shuffled across sources: the plan should fall to the
-                popularity prior (gain <= 0.01); (2) plan against judge x prior, paired.
+                popularity prior (gain <= 0.01); (2) plan against judge x prior, paired; (3) plan
+                against the same plan with no competition for targets (tau_b ~ 0) and against
+                relative similarity S_ij / max_j S_ij (the controls in benchmarks/ot_dev/link_controls.py).
     runtime     seconds per solve and the backend used.
 """
 
@@ -177,15 +180,20 @@ def verify(board: B.Board, datasets, seeds: int, clock: Clock, sims: Sims, log=p
                 lt = m.join(res.link_table, on=["source_id", "target_id"], how="left")
                 pop, jxp = priors(S, si, ti)
                 got = {"lblkit_weak": lt["weak_raw"].to_numpy(), "mapping_context": lt["weak_ctx"].to_numpy(),
-                       "1-sim:tfidf_word": -S[si, ti], "popularity prior": pop, "judge x prior": jxp}
+                       "1-sim:tfidf_word": -S[si, ti], "relative similarity": 1 - S[si, ti] / np.maximum(S.max(1)[si], 1e-12),
+                       "popularity prior": pop, "judge x prior": jxp}
                 sids, tids = src["clause_id"].to_list(), tgt["clause_id"].to_list()
                 perm = np.random.default_rng(seed + 7).permutation(S.shape[0])
                 for name, cfg in cfgs.items():
                     al = clock.solve((d.name, name), cfg, S, **_kw(cfg, sids, tids, m, src, tgt, sims))
                     got[name] = al.link_score(si, ti)
-                    if name in ("ot:unbalanced", PLUGIN):  # kill test 1: each source gets another's similarity row
+                    if name in ("ot:unbalanced", PLUGIN):
+                        # kill test 1: each source gets another's similarity row (only the mapping's shape is left)
                         sh = transport(S[perm], cfg, sids=sids, tids=tids, mapping=m)
                         got[name + " [rows shuffled]"] = sh.link_score(si, ti)
+                        # control: targets take any amount of mass, so sources stop competing for them
+                        nc = transport(S, replace(cfg, tau_b=1e-6), sids=sids, tids=tids, mapping=m)
+                        got[name + " [no competition]"] = nc.link_score(si, ti)
                 for k, v in got.items():
                     cases.setdefault(k, []).extend(np.asarray(v, float).tolist())
             y = np.array(y_all, bool)
@@ -197,13 +205,18 @@ def verify(board: B.Board, datasets, seeds: int, clock: Clock, sims: Sims, log=p
                 board.add(COMPONENT_K, "plan minus judge x prior", d.name, key, name, "auc_gain",
                           auc_diff_ci(cases[name], cases["judge x prior"], y), n=len(y), variant=var,
                           note="drop rule: the plan never beats judge x prior")
+                if name + " [no competition]" in cases:
+                    for ctl, chk in ((name + " [no competition]", "plan minus no competition"),
+                                     ("relative similarity", "plan minus relative similarity")):
+                        board.add(COMPONENT_K, chk, d.name, key, name, "auc_gain", auc_diff_ci(cases[name], cases[ctl], y),
+                                  n=len(y), variant=var, note="above zero: competition for targets adds something")
                 if name + " [rows shuffled]" in cases:
                     g = auc_diff_ci(cases[name + " [rows shuffled]"], cases["popularity prior"], y)
                     board.add(COMPONENT_K, "rows shuffled minus popularity", d.name, key, name, "auc_gain", g,
                               n=len(y), variant=var, note="pass: gain <= 0.01" + ("" if g[0] <= 0.01 else "; failed"))
             log(f"verify {d.name} {key}: " + ", ".join(
-                f"{k}={_auc(cases[k], y):.3f}" for k in ("lblkit_weak", "judge x prior", "ot:unbalanced", PLUGIN,
-                                                         PLUGIN + " [rows shuffled]", "popularity prior")))
+                f"{k}={_auc(cases[k], y):.3f}" for k in ("lblkit_weak", "judge x prior", "relative similarity", "ot:unbalanced", PLUGIN,
+                                                         PLUGIN + " [no competition]", PLUGIN + " [rows shuffled]")))
 
 
 # ----------------------------------------------------------------------------- uncovered

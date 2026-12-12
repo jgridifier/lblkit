@@ -19,17 +19,19 @@ RESULTS = Path(os.environ.get("LBLKIT_OT_CSV") or Path(__file__).resolve().paren
 NAMES = {
     "lblkit_weak": "lblkit weak-link score", "mapping_context": "lblkit + mapping context",
     "1-sim:tfidf_word": "1 − similarity", "popularity prior": "popularity prior",
-    "judge x prior": "similarity × popularity", "lblkit_conformal": "lblkit uncovered check",
+    "judge x prior": "similarity × popularity", "relative similarity": "similarity ÷ source's best",
+    "ot:unbalanced+breadth [no competition]": "control: plug-in, no competition", "lblkit_conformal": "lblkit uncovered check",
     "1-max_sim:tfidf_word": "1 − best similarity", "tfidf_word": "similarity ranking",
     "ot:balanced": "balanced OT", "ot:partial": "partial OT", "ot:unbalanced": "unbalanced OT (default)",
     "ot:unbalanced+breadth": "+ breadth marginals (plug-in)", "ot:unbalanced+cocluster": "+ co-cluster mask",
     "ot:unbalanced+fgw0.3": "+ structure (FGW 0.3)", "ot:unbalanced+top10": "+ top-10 sparse",
 }
 BASELINES = ["lblkit weak-link score", "lblkit + mapping context", "lblkit uncovered check", "1 − similarity",
-             "1 − best similarity", "similarity ranking", "popularity prior", "similarity × popularity"]
+             "1 − best similarity", "similarity ranking", "popularity prior", "similarity × popularity",
+             "similarity ÷ source's best"]
 OT_ROWS = ["balanced OT", "partial OT", "unbalanced OT (default)", "+ breadth marginals (plug-in)",
            "+ co-cluster mask", "+ structure (FGW 0.3)", "+ top-10 sparse"]
-ROWS = BASELINES + OT_ROWS
+ROWS = BASELINES + OT_ROWS + ["control: plug-in, no competition"]
 TIER_NAME = {"T0": "as is", "T1": "scanned (OCR noise)", "T2": "targets reworded", "T3": "wrong target from the same family",
              "T4": "most similar wrong target", "T4p": "most similar wrong target, reworded",
              "T4b": "most similar wrong target among the mapping's neighbours"}
@@ -55,7 +57,9 @@ def _fmt(v, metric):
 
 def onum(check, metric, method, dataset, tier, ci="yes", variant=None) -> str:
     """One number from the OT eval, e.g. [[onum "flag wrong links" auc ot:unbalanced nist T4]].
-    variant= keeps rows whose variant contains that text (natural gaps: "full mapping" / "no mapping")."""
+    variant= keeps rows whose variant contains that text (natural gaps: "full mapping" / "no mapping").
+    Directives cannot hold "]", so write a control as "ot:unbalanced+breadth (no competition)"."""
+    method = method.replace("(", "[").replace(")", "]")
     d = results()
     if d is None:
         return '<span class="num">n/a</span>'
@@ -190,10 +194,11 @@ def _dots(d, pick_field, pick, x_title, domain=(0, 1), rule_at=0.5, height=270):
     """Methods down the side, one panel per corpus pair, a dropdown for the tier."""
     shown = [r for r in ROWS if r in set(d["name"])]
     enc = dict(y=alt.Y("name:N", sort=shown, title=None, axis=alt.Axis(labelLimit=260)),
-               color=alt.Color("is_ot:N", scale=alt.Scale(domain=[False, True], range=[MUTED, AMBER]), legend=None))
+               color=alt.Color("is_ot:N", scale=alt.Scale(domain=[False, True], range=[MUTED, AMBER]), legend=None),
+               opacity=alt.condition(alt.datum.method == "ot:unbalanced+breadth [no competition]", alt.value(0.45), alt.value(1.0)))
     base = alt.Chart(d).transform_filter(alt.datum[pick_field] == pick)
     rule = base.mark_rule(strokeWidth=2.2).encode(x=alt.X("lo:Q", title=x_title, scale=alt.Scale(domain=list(domain))), x2="hi:Q", **enc)
-    dot = base.mark_point(filled=True, size=80, opacity=1).encode(
+    dot = base.mark_point(filled=True, size=80).encode(
         x="value:Q", tooltip=["name", "corpus pair", "variant", alt.Tooltip("value:Q", format=".3f"),
                               alt.Tooltip("lo:Q", format=".3f"), alt.Tooltip("hi:Q", format=".3f"), "n"], **enc)
     ref = base.mark_rule(strokeDash=[5, 4], color=MUTED).encode(x=alt.datum(rule_at))
@@ -205,7 +210,8 @@ def verify_chart():
     if d is None:
         return _empty()
     d = _named(d.filter((pl.col("check") == "flag wrong links") & (pl.col("metric") == "auc")
-                        & ~pl.col("method").str.contains("shuffled") & (pl.col("method") != "1-sim:tfidf_word")))
+                        & ~pl.col("method").str.contains("shuffled") & (pl.col("method") != "1-sim:tfidf_word")
+                        & (pl.col("method") != "ot:unbalanced [no competition]")))
     d = d.with_columns(pl.col("tier").replace(TIER_NAME).alias("case"))
     opts = [TIER_NAME[k] for k in TIER_NAME if k in set(d["tier"])]
     pick = alt.param(name="otv", value=TIER_NAME["T4"], bind=alt.binding_select(options=opts, name="Wrong links  "))
@@ -219,8 +225,11 @@ def kill_chart():
     if d is None:
         return _empty()
     d = _named(d.filter((pl.col("component") == "kill tests") & pl.col("method").is_in(["ot:unbalanced", "ot:unbalanced+breadth"])))
-    d = d.with_columns(pl.col("check").replace({"plan minus judge x prior": "plan − similarity × popularity",
-                                               "rows shuffled minus popularity": "shuffled plan − popularity"}).alias("test"))
+    tests = {"plan minus judge x prior": "plan − similarity × popularity",
+             "plan minus relative similarity": "plan − similarity ÷ source's best",
+             "plan minus no competition": "plan − same plan with no competition",
+             "rows shuffled minus popularity": "shuffled plan − popularity"}
+    d = d.with_columns(pl.col("check").replace(tests).alias("test"))
     base = alt.Chart(d).encode(x=alt.X("tier:N", sort=list(TIER_NAME), title=None,
                                        axis=alt.Axis(labelExpr="{'T0':'as is','T1':'OCR','T2':'reworded','T3':'family',"
                                                                "'T4':'look-alike','T4p':'look-alike, reworded',"
@@ -232,11 +241,11 @@ def kill_chart():
          + base.mark_point(filled=True, size=60, opacity=1).encode(
              y="value:Q", tooltip=["name", "test", "corpus pair", "variant", alt.Tooltip("value:Q", format="+.3f"),
                                    alt.Tooltip("lo:Q", format="+.3f"), alt.Tooltip("hi:Q", format="+.3f")]))
-    return c.properties(width=300, height=170).facet(
-        row=alt.Row("test:N", title=None, sort=["plan − similarity × popularity", "shuffled plan − popularity"],
+    return c.properties(width=300, height=130).facet(
+        row=alt.Row("test:N", title=None, sort=list(tests.values()),
                     header=alt.Header(labelAngle=0, labelAlign="left", labelAnchor="start", labelOrient="top")),
         column=alt.Column("corpus pair:N", title=None), spacing=10).resolve_scale(y="independent").properties(
-        title="Kill tests: above zero means the plan adds something (top) or leaks something it should not (bottom)")
+        title="Kill tests: above zero means the plan adds something (top three) or leaks the mapping's shape (bottom)")
 
 
 def gap_chart():

@@ -6,7 +6,7 @@ tool: lblkit.ot · unbalanced, partial and balanced transport
 answers: Which links does the overall picture not support, and which clauses have nothing to land on in the other corpus?
 status: tested
 color: teal
-dek: Treat each corpus as a pile of mass and move one onto the other as cheaply as possible, without overloading any one clause. A link the cheapest plan barely uses is doubtful, and mass that cannot find a home marks a gap. It is the best score we have for wrong links that look right on NIST, and it loses to a simple popularity count on the CFTC and EU margin rules.
+dek: Treat each corpus as a pile of mass and move one onto the other as cheaply as possible, without overloading any one clause. A link the cheapest plan barely uses is doubtful, and mass that cannot find a home marks a gap. On NIST it beats lblkit's weak-link score on wrong links that look right, but dividing each similarity by the source's best match does just as well. On the CFTC and EU margin rules it loses to a simple popularity count.
 ---
 
 ## The question
@@ -64,6 +64,8 @@ The same tests the rest of lblkit faces, on two corpus pairs: **NIST 800-171 →
 
 - **Popularity prior:** a link to a target the mapping rarely uses is suspect. It knows nothing about the text.
 - **Similarity × popularity:** the similarity of the link times its target's popularity. The scout card's drop rule was that transport is not worth keeping if it never beats this.
+- **Similarity ÷ source's best:** each link's similarity divided by the best similarity its source has to any target. Transport's cost is scaled in a similar way, so this asks whether the plan adds anything beyond that rescaling.
+- **The same plan with no competition:** targets may absorb any amount of mass, so sources stop crowding each other out. If competition is what helps, this should do worse.
 
 [[ref auc]]
 
@@ -73,16 +75,17 @@ Ten percent of the mapping's links are moved to a wrong target: a random one, on
 
 [[chart ot-verify]]
 
-- **On NIST, transport is the best score we have for wrong links that look right.** When the wrong target is the most similar one, the default plan scores [[onum "flag wrong links" auc ot:unbalanced nist T4]] and the plug-in [[onum "flag wrong links" auc ot:unbalanced+breadth nist T4]], against [[onum "flag wrong links" auc "judge x prior" nist T4]] for similarity × popularity and [[onum "flag wrong links" auc lblkit_weak nist T4]] for lblkit's weak-link score. The lead holds when the target is also reworded ([[onum "flag wrong links" auc ot:unbalanced+breadth nist T4p]]) and when the wrong target is drawn from the mapping's own neighbourhood ([[onum "flag wrong links" auc ot:unbalanced+breadth nist T4b]]). On the easier cases everything is near 1.
+- **On NIST, transport beats lblkit's weak-link score on wrong links that look right, but a simple rescaling does as well.** When the wrong target is the most similar one, the plug-in scores [[onum "flag wrong links" auc ot:unbalanced+breadth nist T4]], against [[onum "flag wrong links" auc lblkit_weak nist T4]] for lblkit's weak-link score and [[onum "flag wrong links" auc "judge x prior" nist T4]] for similarity × popularity. Dividing each similarity by the source's best match scores [[onum "flag wrong links" auc "relative similarity" nist T4]], and the plan with no competition [[onum "flag wrong links" auc "ot:unbalanced+breadth (no competition)" nist T4]]. Plans with more competition do worse here, not better: balanced transport scores [[onum "flag wrong links" auc ot:balanced nist T4]] and partial [[onum "flag wrong links" auc ot:partial nist T4]]. On the easier cases everything is near 1.
 - **On CFTC → EU, transport loses to a popularity count.** The EU articles map onto a few heavily used CFR sections, so a link to a rarely used section is already suspect: the popularity prior alone scores [[onum "flag wrong links" auc "popularity prior" cftc_units T0]] on random wrong links, the plug-in [[onum "flag wrong links" auc ot:unbalanced+breadth cftc_units T0]]. With look-alike wrong links, transport falls below chance ([[onum "flag wrong links" auc ot:unbalanced+breadth cftc_units T4]]), as does every score that reads only the text, while lblkit's mapping-context check holds at [[onum "flag wrong links" auc mapping_context cftc_units T4]].
-- **Of the switches, breadth marginals help most** (CFTC random wrong links: [[onum "flag wrong links" auc ot:unbalanced cftc_units T0]] without, [[onum "flag wrong links" auc ot:unbalanced+breadth cftc_units T0]] with). Top-10 sparse is level with the dense plan on NIST. Balanced, partial, the co-cluster mask and the structure term all lose some of the look-alike gain on NIST.
+- **Of the switches, breadth marginals help most** (CFTC random wrong links: [[onum "flag wrong links" auc ot:unbalanced cftc_units T0]] without, [[onum "flag wrong links" auc ot:unbalanced+breadth cftc_units T0]] with). Top-10 sparse is level with the dense plan on NIST. The co-cluster mask and the structure term both lose some of the look-alike result on NIST.
 
 ### The kill tests
 
 [[chart ot-kill]]
 
-- **Does the plan beat similarity × popularity?** On NIST, yes, where it matters: by [[onum "plan minus judge x prior" auc_gain ot:unbalanced+breadth nist T4]] on look-alike wrong links, and level on the easy cases. On CFTC → EU, no, at any tier: [[onum "plan minus judge x prior" auc_gain ot:unbalanced+breadth cftc_units T0]] on random wrong links. So the drop rule does not trigger, but the method earns its place on one corpus pair, not both.
-- **Does the plan's signal come from the text?** Each source is given another source's similarity row, so only the mapping's shape is left. The plan should then do no better than the popularity prior. Its estimate falls below the popularity prior on every tier and both pairs (for example [[onum "rows shuffled minus popularity" auc_gain ot:unbalanced+breadth nist T4]] on NIST look-alikes), so the test passes: the plan is not quietly reading popularity off the mapping.
+- **Does the plan beat similarity × popularity?** On NIST, yes, on the hard cases: by [[onum "plan minus judge x prior" auc_gain ot:unbalanced+breadth nist T4]] on look-alike wrong links. On CFTC → EU, no, at any tier: [[onum "plan minus judge x prior" auc_gain ot:unbalanced+breadth cftc_units T0]] on random wrong links. So the card's drop rule does not trigger.
+- **Does competition for targets do the work?** No. On NIST look-alikes the plan is level with the same plan without competition ([[onum "plan minus no competition" auc_gain ot:unbalanced+breadth nist T4]]) and with similarity ÷ source's best ([[onum "plan minus relative similarity" auc_gain ot:unbalanced+breadth nist T4]]). The gain over lblkit's weak-link score comes from comparing each link with its source's best match, which a one-line score can do. The only place competition might help is CFTC look-alikes ([[onum "plan minus no competition" auc_gain ot:unbalanced+breadth cftc_units T4]], an interval that includes zero), where every text score is below chance anyway. This kill test fails.
+- **Does the plan's signal come from the text?** Each source is given another source's similarity row, so only the mapping's shape is left. The plan should then do no better than the popularity prior. Its estimate falls below the popularity prior on every tier and both pairs (for example [[onum "rows shuffled minus popularity" auc_gain ot:unbalanced+breadth nist T4]] on NIST look-alikes), so this test passes: the plan is not quietly reading popularity off the mapping.
 
 ### A clause with no link: real gap or missing link?
 
@@ -111,8 +114,15 @@ With no mapping, ranking each source's targets by where the plan sends its mass 
 
 A solve on NIST (97 × 1,014 clauses) takes [[onum "seconds per solve" seconds ot:unbalanced nist -]] in NumPy, [[onum "seconds per solve" seconds ot:unbalanced+top10 nist -]] with top-10 sparsity and [[onum "seconds per solve" seconds ot:unbalanced+fgw0.3 nist -]] with the structure term. Every solve converged. The eval ran without the Rust core, which gives the same answers to 1e-15.
 
+At larger sizes the Rust core (PyO3) is what makes this practical. On a 4-core machine (`benchmarks/ot_speed`):
+
+- **Dense unbalanced:** 12 to 27 times faster than NumPy (8,000 × 8,000 in 4.5 s against 106 s). POT's scaling-domain solver is as fast at moderate ε; the log domain is what keeps the answer right at small ε.
+- **Partial transport:** about 90 times faster than POT's log-domain version at 1,000 × 1,000, and 140 times at 2,000.
+- **Top-k sparse:** a million clauses a side with 32 neighbours each solves in 13 s.
+
 ## Where it breaks
 
+- **When a rescaled similarity already says it.** As a weak-link check, the plan's advantage over lblkit's current score is matched by dividing each similarity by the source's best match. That rescaling is the cheaper fix for lblkit's weak-link score.
 - **When popularity already says it.** If a few targets carry most of the mapping, a count of how often each target is used beats the plan at spotting random wrong links. Check how concentrated your mapping is first.
 - **When the right link is not the most similar pair.** On the paraphrased CFTC texts every text-only score, transport included, ranks look-alike wrong links as right. Only the mapping's own context catches them.
 - **Transductive.** The plan depends on the whole batch. Adding or removing clauses changes other clauses' scores.
@@ -141,5 +151,7 @@ Each switch is one field of `OTConfig`:
 | `structure=0.3` | fused Gromov–Wasserstein weight; `structure_from="groups"` uses a clause hierarchy |
 | `topk=10` | keep each clause's k cheapest routes (sparse solve) |
 | `backend` | `"auto"` uses the Rust core when it is installed |
+
+On a cost matrix directly: `lblkit.ot.unbalanced(C, a, b, ...)`, `partial(C, a, b, mass, ...)` and `balanced(C, a, b, ...)` return the plan. The Rust core is used when `lblkit-ot-rs` is installed (`pip install ./rust/lblkit-ot-rs`).
 
 To rerun these numbers: `python -m eval.suite.ot --cards` (writes `eval/suite/results/ot.csv` and the plug-in's score card).
