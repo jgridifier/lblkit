@@ -106,9 +106,17 @@ The same plan can audit a mapping: a link the plan sends little mass along is do
 | Unbalanced transport, breadth marginals | 0.99 | 0.91 | 0.71 | 0.27 |
 | Same, no competition (control) | 0.99 | 0.92 | 0.76 | 0.22 |
 | Nearest neighbour (control) | 1.00 | 0.92 | 0.79 | 0.15 |
-| lblkit's current default | 1.00 | 0.78 | 0.80 | 0.15 |
+| lblkit's current default ([mapping context](../methods/mapping_context.html)) | 1.00 | 0.78 | 1.00 | 0.93 |
+| Transport with structure from the mapping | 0.99 | 0.92 | 0.96 | **0.97** |
+| Transport between concept clusters | 0.99 | 0.81 | 0.80 | 0.50 |
 
-Transport does no better than nearest neighbour, and the no-competition control matches it, so the kill test fails here too. On the CFTC → EU look-alikes every method scores below 0.5, which means worse than a coin: the wrong targets read more like the source than the right ones do. Transport is less wrong there, but not useful. Balanced and partial transport, the co-clustering mask and the fused Gromov–Wasserstein term all land within a few points of these rows.
+Plain transport does no better than nearest neighbour, and the no-competition control matches it, so the kill test fails here too. On the CFTC → EU look-alikes, every text-only method scores below 0.5, worse than a coin: the wrong targets read more like the source than the right ones do. Balanced and partial transport, the co-clustering mask and a fused Gromov–Wasserstein term built from text all land within a few points of the first rows.
+
+### Two follow-ups
+
+**Structure from the mapping** (`lblkit.ot.mapstruct`, plug-in `ot_mapping_structure`). The fused Gromov–Wasserstein term takes each corpus's geometry from the mapping graph instead of the text: two targets are close when the same sources cite them, two sources when they link the same targets. Each link is scored with that link left out. On CFTC → EU this is the best weak-link checker in lblkit on the look-alike tiers (0.97, against 0.93 for the default), and it passes its kill tests: rewiring the mapping at random drops it to about 0.6, text geometry to about 0.3, and dropping the leave-one-out to about 0.65. It is behind the default on random wrong targets (0.96 against 1.00). On NIST the mapping is close to one-to-one, so structure carries no weight and the method falls back to text. Honest caveat: co-link support alone scores about the same on CFTC, so most of the gain is the mapping's structure, with transport adding little on top.
+
+**Transport between concept clusters** (`lblkit.ot.hier`, plug-in `ot_concept_clusters`). Cluster each corpus, transport between clusters, then within matched pairs. It lifts CFTC → EU look-alikes from below chance to chance (0.50; random clusters 0.28), and it never beats nearest neighbour on gaps or on NIST.
 
 ## Speed
 
