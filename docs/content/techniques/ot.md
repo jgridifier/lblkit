@@ -94,9 +94,39 @@ To turn a score into decisions, each method's gap score is compared with the sco
 - **It does not beat a strong similarity.** When the similarity already separates gaps well (NIST), transport adds nothing. With noisy similarities it gains a few points, and even there the competition story is not what helps.
 - **The ontology has to be right.** A mask built from families that real links cross makes things worse. Check how often your existing links cross families before you turn it on.
 - **Partial transport needs the gap share.** The total to move should match the share of clauses that have a counterpart. A wrong guess moves the cut-off and hurts ranking.
-- **Results here use a stand-in solver until the Rust core lands.** The NumPy stand-in agrees with POT to 1e-10; the numbers will be rerun on lblkit's own solvers.
-- **Still to test:** learned structure costs (fused Gromov–Wasserstein with each corpus's hierarchy) and a permutation null for the gap threshold, both on the scout card.
+- **Structure terms did not help either.** A fused Gromov–Wasserstein term, which asks linked clauses' neighbourhoods to line up, lowered weak-link AUC on NIST look-alikes from 0.91 to 0.83 (next section).
+- **Still to test:** a permutation null for the gap threshold, and structure taken from the mapping graph instead of from text (the idea that made lblkit's [mapping context](../methods/mapping_context.html) check work).
+
+## Checking links that already exist
+
+The same plan can audit a mapping: a link the plan sends little mass along is doubtful. We scored this as a weak-link checker on lblkit's verify tiers (3 seeds, `benchmarks/ot_dev/link_controls.py`), with two controls: the same plan with no competition for targets, and plain nearest neighbour.
+
+| AUC, wrong links vs right links | NIST, random wrong target | NIST, look-alike wrong target | CFTC → EU, random | CFTC → EU, look-alike |
+|---|---|---|---|---|
+| Unbalanced transport, breadth marginals | 0.99 | 0.91 | 0.71 | 0.27 |
+| Same, no competition (control) | 0.99 | 0.92 | 0.76 | 0.22 |
+| Nearest neighbour (control) | 1.00 | 0.92 | 0.79 | 0.15 |
+| lblkit's current default | 1.00 | 0.78 | 0.80 | 0.15 |
+
+Transport does no better than nearest neighbour, and the no-competition control matches it, so the kill test fails here too. On the CFTC → EU look-alikes every method scores below 0.5, which means worse than a coin: the wrong targets read more like the source than the right ones do. Transport is less wrong there, but not useful. Balanced and partial transport, the co-clustering mask and the fused Gromov–Wasserstein term all land within a few points of these rows.
+
+## Speed
+
+The solvers have a Rust core (PyO3) with a NumPy fallback that gives the same answers to 1e-15. On a 4-core machine (`benchmarks/ot_speed`):
+
+- **Dense unbalanced Sinkhorn:** 12 to 27 times faster than NumPy (8,000 × 8,000 in 4.5 s against 106 s). POT's scaling-domain solver is as fast at moderate ε. The log domain is what keeps the answer right at small ε, where POT's stabilised solver drifts.
+- **Partial transport:** about 90 times faster than POT's log-domain version at 1,000 × 1,000, and 140 times at 2,000.
+- **Top-k sparse:** a million clauses a side with 32 neighbours each solves in 13 s.
 
 ## Use it
 
-<!-- API section: filled in once lblkit.ot's public names are fixed. -->
+```python
+from lblkit.ot import align, OTConfig
+
+res = align("eu.md", "us.md", "mapping.csv",
+            OTConfig(mode="unbalanced", marginals="breadth"))   # mask="cocluster", structure=0.3, topk=32
+res.alignment.source_gap        # unplaced share of each source clause's mass
+res.findings                    # uncovered / unmapped_target (with conformal p and BH call), weak_link
+```
+
+On a cost matrix directly: `lblkit.ot.unbalanced(C, a, b, eps, rho)`, `partial(C, a, b, mass, eps)` and `balanced(C, a, b, eps)` return the plan. The Rust core is used when `lblkit-ot-rs` is installed (`pip install ./rust/lblkit-ot-rs`).
