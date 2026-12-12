@@ -232,3 +232,7 @@ they can move to the planned Rust crates (lbl-lattice, lbl-sync) with Python bin
 without changing callers.
 
 Public documents only. No pandas, no matplotlib.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
