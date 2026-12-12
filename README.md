@@ -1,3 +1,5 @@
+<img src="docs/assets/icons/favicon.svg" alt="" width="72" align="right">
+
 # lblkit
 
 Line-by-line comparison tools for regulation, policy and code. One package, one clause
