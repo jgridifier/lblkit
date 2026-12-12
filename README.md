@@ -1,3 +1,5 @@
+<img src="docs/assets/icons/favicon.svg" alt="" width="72" align="right">
+
 # lblkit
 
 Line-by-line comparison tools for regulation, policy and code. One package, one clause
@@ -253,3 +255,7 @@ they can move to the planned Rust crates (lbl-lattice, lbl-sync) with Python bin
 without changing callers.
 
 Public documents only. No pandas, no matplotlib.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
