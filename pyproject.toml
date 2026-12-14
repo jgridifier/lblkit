@@ -41,7 +41,7 @@ embeddings = ["sentence-transformers>=3"]     # learned encoders for twosample/s
 rust = ["lblkit-ot-rs>=0.1,<0.2"]            # compiled OT kernels (prebuilt wheels); NumPy is the fallback
 all = ["lblkit[pdf,docx,charts,judges,embeddings]"]  # everything with a pure-pip install; add [rust] for the kernels
 docs = ["altair>=5", "markdown>=3.5"]
-dev = ["lblkit[pdf,docx,charts,docs]", "pytest>=7", "build>=1", "twine>=5", "maturin>=1.5,<2", "mypy>=1.10"]
+dev = ["lblkit[pdf,docx,charts,docs]", "pytest>=7", "build>=1", "twine>=5", "maturin>=1.5,<2", "mypy>=1.10", "tomli>=1.1; python_version < '3.11'"]
 
 [project.urls]
 Homepage = "https://github.com/jgridifier/lblkit"
