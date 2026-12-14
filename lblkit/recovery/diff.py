@@ -12,6 +12,7 @@ import polars as pl
 
 from .. import io as lio
 from ..schema import Finding
+from . import equivalence as E
 from . import extract as X
 from . import kernels as K
 from .align import Alignment
@@ -63,12 +64,10 @@ def _short(s: str, n: int = 160) -> str:
     return s if len(s) <= n else s[: n - 1].rstrip() + "…"
 
 
-def _fig_change(a: str, b: str) -> tuple[list[str], list[str]]:
-    fa = {f.key: f.raw for f in X.figures(a)}
-    fb = {f.key: f.raw for f in X.figures(b)}
-    old = [fa[k] for k in fa if k not in fb]
-    new = [fb[k] for k in fb if k not in fa]
-    return old, new
+def _same_figures(a: str, b: str) -> bool:
+    """Same quantities by value, however they are written (EUR 2 billion == EUR 2,000 million)."""
+    qa, qb = E.quantities(a), E.quantities(b)
+    return len(qa) == len(qb) and all(x.same_as(y) for x, y in zip(qa, qb))
 
 
 def text_differences(
@@ -92,6 +91,8 @@ def text_differences(
     aliases = X.defined_terms(" ".join(sec_a["text"].to_list()) + " " + " ".join(sec_b["text"].to_list()))
     if not sa and not sb:
         return []
+    vocab_a = E.plan_vocab(sec_a["text"].to_list(), aliases)
+    vocab_b = E.plan_vocab(sec_b["text"].to_list(), aliases)
     x, _ = K._kernel_tfidf([s.tokens for s in sa] + [s.tokens for s in sb])
     xa, xb = x[: len(sa)], x[len(sa):]
     glob = K._kernel_cosine(xa, xb) if sa and sb else np.zeros((len(sa), len(sb)))
@@ -192,13 +193,34 @@ def text_differences(
             s1, s2 = sa[ia[p]], sb[ib[q]]
             if _norm(s1.text) == _norm(s2.text):
                 continue
+            v = E.compare_sentences(s1.text, s2.text, aliases, vocab_a, vocab_b)
+            if v.kind == "identical":
+                continue
             lcs = K._kernel_lcs_ratio(s1.tokens, s2.tokens)
-            if lcs >= 0.97 and not _fig_change(s1.text, s2.text)[0]:
-                continue  # punctuation / casing only
-            old, new = _fig_change(s1.text, s2.text)
             cat = X.category(s1.text + " " + s2.text)
+            base_ev = {"category": cat, "a": s1.text, "b": s2.text, "a_section": sec_ids_a, "b_section": sec_ids_b,
+                       "similarity": float(sub[p, q]) if sub.size else 1.0,
+                       "paired_by": "label" if p in relabelled else "text", "equivalence": v.kind,
+                       "restated_figures": [list(x) for x in v.restated], "swaps": [list(x) for x in v.swaps]}
+            if v.same_substance:
+                bits = []
+                if v.restated:
+                    bits.append("figures written another way (" + "; ".join(f"{x} = {y}" for x, y in v.restated[:3]) + ")")
+                if v.swaps:
+                    bits.append("words swapped (" + "; ".join(f"{x} -> {y}" for x, y in v.swaps[:3]) + ")")
+                what = ", ".join(bits) or "figures, dates, names or layout written another way"
+                out.append(Finding(kind="text_reworded" if v.kind == "reworded" else "text_restated", score=0.1,
+                                   severity="info", method="sentence_align+equivalence", label=cat,
+                                   reason=f"Sentence about {_about(cat)} says the same thing another way: {what}.",
+                                   source=[s1.clause_id], target=[s2.clause_id],
+                                   evidence={**base_ev, "old_figures": [], "new_figures": []}))
+                continue
+            old, new = v.old_figures, v.new_figures
             mag = 1.0 - lcs
             score = 0.2 + 0.6 * mag * _weight(cat) + (0.25 if (old or new) else 0.0)
+            what = "; ".join(v.changes[:4])
+            if any(c.startswith("negation") or "(obligation or tense)" in c for c in v.changes):
+                score = max(score, 0.6)  # a must / may / not change is never minor
             ra, rb = X.roles(s1.text), X.roles(s2.text)
             if ra != rb and (ra - rb) and (rb - ra):
                 kind = "responsibility_changed"
@@ -211,16 +233,14 @@ def text_differences(
                 reason = f"Figures changed from {', '.join(old) or 'none'} to {', '.join(new) or 'none'} in a sentence about {_about(cat)}."
             else:
                 kind = "text_modified"
-                reason = f"Sentence about {_about(cat)} was reworded ({round(100 * lcs)}% of words kept in order)."
+                reason = f"Sentence about {_about(cat)} changed: {what}." if what else \
+                    f"Sentence about {_about(cat)} was reworded ({round(100 * lcs)}% of words kept in order)."
                 if p in relabelled and lcs < 0.5:
                     reason = f"The entry for \"{_short(X.bullet_label(s2.text, aliases) or '', 60)}\" was rewritten ({round(100 * lcs)}% of words kept in order)."
                     score = max(score, 0.55)
-            out.append(Finding(kind=kind, score=score, reason=reason, method="sentence_align",
+            out.append(Finding(kind=kind, score=min(score, 1.0), reason=reason, method="sentence_align+equivalence",
                                source=[s1.clause_id], target=[s2.clause_id], label=cat,
-                               evidence={"category": cat, "a": s1.text, "b": s2.text, "a_section": sec_ids_a,
-                                         "b_section": sec_ids_b, "similarity": float(sub[p, q]) if sub.size else 1.0,
-                                         "paired_by": "label" if p in relabelled else "text",
-                                         "old_figures": old, "new_figures": new}))
+                               evidence={**base_ev, "changes": v.changes, "old_figures": old, "new_figures": new}))
         for p, n in enumerate(ia):
             if p in matched_a:
                 continue
@@ -257,12 +277,15 @@ def text_differences(
     return out
 
 
+_CUR_TAIL = re.compile(r"\s+(?:usd|eur|gbp|chf|jpy|cad|us\$)$", re.I)
+
+
 def _table_finding(sa: list[Sent], sb: list[Sent], rows_a: list[int], rows_b: list[int], sec_ids_a, sec_ids_b) -> Finding | None:
     """One finding for all table line items of a matched section group."""
     def keyed(idx, ss):
         out, seen = {}, {}
         for n in idx:
-            lab = X.row_label(ss[n].text)
+            lab = _CUR_TAIL.sub("", X.row_label(ss[n].text))
             if not lab:
                 continue
             k = seen.get(lab, 0)
@@ -274,11 +297,20 @@ def _table_finding(sa: list[Sent], sb: list[Sent], rows_a: list[int], rows_b: li
     for key in ka.keys() & kb.keys():
         fa = [f.raw for f in X.figures(sa[ka[key]].text)]
         fb = [f.raw for f in X.figures(sb[kb[key]].text)]
-        if fa != fb:
+        if fa != fb and not _same_figures(sa[ka[key]].text, sb[kb[key]].text):
             changed.append({"row": key[0], "a": ", ".join(fa), "b": ", ".join(fb),
                             "a_text": sa[ka[key]].text, "b_text": sb[kb[key]].text})
-    removed = [sa[ka[k]].text for k in sorted(ka.keys() - kb.keys(), key=lambda k: ka[k])]
-    added = [sb[kb[k]].text for k in sorted(kb.keys() - ka.keys(), key=lambda k: kb[k])]
+    # rows whose labels differ only in wording and whose figures are the same value are the same row
+    left_a = sorted(ka.keys() - kb.keys(), key=lambda k: ka[k])
+    left_b = sorted(kb.keys() - ka.keys(), key=lambda k: kb[k])
+    for k in list(left_a):
+        for k2 in left_b:
+            if E.compare_sentences(sa[ka[k]].text, sb[kb[k2]].text).same_substance:
+                left_a.remove(k)
+                left_b.remove(k2)
+                break
+    removed = [sa[ka[k]].text for k in left_a]
+    added = [sb[kb[k]].text for k in left_b]
     if not (changed or removed or added):
         return None
     changed.sort(key=lambda c: c["row"])
@@ -367,10 +399,10 @@ def item_differences(cl_a: pl.DataFrame, cl_b: pl.DataFrame) -> list[Finding]:
     mb = _threshold_values(cl_b)
     for ind in sorted(set(ma) & set(mb)):
         va, vb = ma[ind], mb[ind]
-        ka, kb = {f.key for f, _, _ in va}, {f.key for f, _, _ in vb}
+        ka, kb = {E.figure_key(f) for f, _, _ in va}, {E.figure_key(f) for f, _, _ in vb}
         if ka and kb and ka != kb:
-            old = sorted({f.raw for f, _, _ in va if f.key not in kb})
-            new = sorted({f.raw for f, _, _ in vb if f.key not in ka})
+            old = sorted({f.raw for f, _, _ in va if E.figure_key(f) not in kb})
+            new = sorted({f.raw for f, _, _ in vb if E.figure_key(f) not in ka})
             out.append(Finding(kind="threshold_changed", score=0.8, method="lexicon+figures", label="indicators_thresholds",
                                reason=f"Threshold figures for {ind.replace('_', ' ')} differ: plan A has {', '.join(old) or '-'}, plan B has {', '.join(new) or '-'}.",
                                source=sorted({c for _, c, _ in va})[:10], target=sorted({c for _, c, _ in vb})[:10],

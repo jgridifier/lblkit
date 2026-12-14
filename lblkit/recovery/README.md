@@ -48,6 +48,7 @@ res.to_json("out.json")
 |---|---|
 | `section_matched` / `_added` / `_removed` / `_split` / `_merged` | section alignment |
 | `text_modified` / `_added` / `_removed` | sentence-level changes inside matched sections; a removed or added sentence carries `closest_in_a` / `closest_in_b` when a similar sentence exists, so you can spot a rewrite |
+| `text_restated` / `text_reworded` | (info) a matched sentence that says the same thing another way: the same figures written differently ($4.5 billion / USD 4,500 million, 150 bps / 1.5%, two weeks / 14 days), dates in another format, or a few plain words swapped. The evidence lists what was restated and swapped, so you can still check it |
 | `table_changed` | one finding per section for table line items that changed value, appeared or went |
 | `threshold_changed` | a recovery indicator's trigger level moved (only figures introduced as a threshold, trigger, minimum, buffer, etc.; reported ratios are ignored) |
 | `option_added` / `_removed`, `indicator_*`, `scenario_*`, `strategy_*` | items from the recovery vocabulary (sale, bridge bank, SPOE/MPOE, rights issue, CET1, LCR, idiosyncratic scenario, ...) |
@@ -96,6 +97,42 @@ The real pair was used both to find problems and to check the fixes, so its afte
 numbers are in-sample and will be a little optimistic on new plans. The labels were frozen
 before any tuning. Rerun with `python3 eval/recovery/run_eval.py`.
 
+## Same meaning written differently (added 14 December 2026)
+
+Before a matched sentence pair is reported as changed, `equivalence.compare_sentences` reduces
+both sentences to what carries the meaning, and only reports a change if that differs:
+
+* **Quantities by value:** currency symbols and codes, scale words ($4.5 billion = USD 4,500
+  million), %/per cent, basis points to percent, number words, weeks to days, years to months.
+  Business days, percentage points and calendar days stay separate. Rounding counts as the same
+  value only when the shorter form keeps at least 3 significant figures.
+* **Dates** in any common format, regulation citations, and renumbered exhibits/tables.
+* **Function phrases** (prior to/before, pursuant to/under, in the event that/if, ...).
+* **Protected words** that never count as a swap: modals and negation (must, should, may, will,
+  not), bounds (at least, no more than, about), frequency, quantifiers (all, any, only), and/or,
+  conditions (if, unless), and opposite pairs (increase/decrease, accept/decline, ...).
+* **Roles, entities and their order:** a different role (CRO to CFO) or reversed parties ("the CRO
+  reports to the board" / "the board reports to the CRO") is a change; a passive rewrite is not.
+* **Small swaps** of up to 3 plain words are allowed as rewording, unless both words are recovery
+  terms (liquidity/capital) or both plans use both words elsewhere.
+
+No thesaurus and no rule written for one plan: every setting is a general one, and the defaults
+were checked on sentence pairs written and frozen before the build.
+
+Results (before = main, after = this change):
+
+| test | before | after |
+|---|---|---|
+| reworded copy of the invented plan, false alarms per 10k words | 315 | 26 |
+| figures restated, false alarms per 10k words | 157 | 0 |
+| OCR-noise copy, false alarms per 10k words | 61 | 17 |
+| real Capital One pair, labelled changes found | 22 of 22 | 22 of 22 |
+| held-out sentence pairs (run once): same meaning wrongly flagged | 19 of 20 | 2 of 20 |
+| held-out sentence pairs (run once): real changes caught | 14 of 20 | 18 of 20 |
+
+Charts: `python3 eval/recovery/charts.py`. Held-out runs: `python3 eval/recovery/heldout.py
+--pairs heldout_pairs_2.json`; numbers in `eval/recovery/heldout_results.json`.
+
 ## Known limits
 
 * Rewritten sentences with little shared wording show up as one removed + one added.
@@ -106,6 +143,12 @@ before any tuning. Rerun with `python3 eval/recovery/run_eval.py`.
 * PDF plans without numbered headings are aligned as one section; differences still work
   at sentence level.
 * Scores are rankings, not probabilities (`calibrated=False`).
+* Same-meaning checks: an opposite word outside the built-in list (monitors/ignores) reads as
+  rewording; so does a one-word swap where only one side is a known recovery term and neither
+  plan uses the other word elsewhere (mortgage/trading portfolio). "Would" to "is expected to"
+  is kept as a change on purpose, since "is expected to" can be a supervisory expectation.
+  A changed quarter written in words ("third quarter" / "fourth quarter") was missed on the
+  held-out set. These show up as info findings, not hidden.
 
 ## For a later Rust port
 

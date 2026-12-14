@@ -6,6 +6,14 @@ change the API.
 
 ## [Unreleased]
 
+### Changed
+- `recovery`: sentences that say the same thing another way (figures restated in other units or
+  formats, dates reformatted, a few plain words swapped, passive voice) are now reported as info
+  (`text_restated`, `text_reworded`) instead of changes. Negation, modal, bound, frequency,
+  condition, quantifier, role and party-order changes are still caught. False alarms on the
+  reworded test copy fell from 315 to 26 per 10,000 words and on restated figures from 157 to 0;
+  all 22 labelled real changes are still found.
+
 ## [0.1.0] - not yet released
 
 First release as a standalone package (until now the code lived in a research repository).
