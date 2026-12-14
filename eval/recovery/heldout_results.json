@@ -1,0 +1,106 @@
+{
+ "_note": "Before = main at 8dd27d7, after = branch recovery-false-alarms. Set 1 (heldout_pairs.json) was frozen before the build but then used twice for debugging, so its after numbers are in-sample. Set 2 (heldout_pairs_2.json) was frozen before the build and run once, at the end, with no changes made after it.",
+ "set1_contaminated": {
+  "before": {
+   "same_n": 30,
+   "same_flagged": 27,
+   "changed_n": 30,
+   "changed_caught": 27,
+   "false_alarms": [
+    "verb synonym",
+    "plain-language phrase",
+    "prior to / before",
+    "pursuant to / under",
+    "scale words",
+    "symbol vs code",
+    "per cent spelling",
+    "bps vs percent",
+    "number word",
+    "date format",
+    "ISO date",
+    "quarter format",
+    "approx synonyms",
+    "upper-bound synonyms",
+    "lower-bound synonyms",
+    "frequency synonyms",
+    "defined term alias",
+    "exhibit renumbered",
+    "passive voice",
+    "utilize / use",
+    "in the event of / if",
+    "weeks to days",
+    "years to months",
+    "rounding with scale change",
+    "commence / begin",
+    "two swaps",
+    "percent with trailing zeros and per cent"
+   ],
+   "missed": [
+    "negation added",
+    "modal weakened",
+    "modal to permission"
+   ]
+  },
+  "after": {
+   "same_n": 30,
+   "same_flagged": 1,
+   "changed_n": 30,
+   "changed_caught": 30,
+   "false_alarms": [
+    "defined term alias"
+   ],
+   "missed": []
+  }
+ },
+ "set2_run_once": {
+  "before": {
+   "same_n": 20,
+   "same_flagged": 19,
+   "changed_n": 20,
+   "changed_caught": 14,
+   "false_alarms": [
+    "verb synonym",
+    "verb synonym 2",
+    "scale words GBP",
+    "euro sign vs EUR",
+    "bn abbreviation",
+    "percent word",
+    "word number months",
+    "quarter spelled out",
+    "per annum",
+    "monthly basis",
+    "with respect to",
+    "as well as",
+    "is able to",
+    "must vs is required to",
+    "approximately vs around",
+    "no fewer than / at least",
+    "table restated to billions with rounding",
+    "rise / increase",
+    "possessive alias"
+   ],
+   "missed": [
+    "must to should",
+    "may to must",
+    "would to will",
+    "quarter changed",
+    "and to or",
+    "only removed"
+   ]
+  },
+  "after": {
+   "same_n": 20,
+   "same_flagged": 2,
+   "changed_n": 20,
+   "changed_caught": 18,
+   "false_alarms": [
+    "quarter spelled out",
+    "possessive alias"
+   ],
+   "missed": [
+    "quarter changed",
+    "domain noun swapped"
+   ]
+  }
+ }
+}

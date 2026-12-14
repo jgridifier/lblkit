@@ -29,7 +29,7 @@
  },
  "real": {
   "pair": "Capital One public section, Oct 2025 interim -> Jul 2026 full plan",
-  "seconds": 0.92,
+  "seconds": 1.68,
   "words": [
    3386,
    6892
@@ -62,8 +62,8 @@
    "scenario_added:combined",
    "scenario_added:severely_adverse"
   ],
-  "text_findings": 159,
-  "findings_total": 224,
+  "text_findings": 156,
+  "findings_total": 225,
   "by_kind": {
    "entity_added": 13,
    "entity_removed": 2,
@@ -79,8 +79,9 @@
    "strategy_added": 1,
    "table_changed": 4,
    "text_added": 66,
-   "text_modified": 33,
-   "text_removed": 56
+   "text_modified": 30,
+   "text_removed": 56,
+   "text_restated": 4
   },
   "checklist": {
    "strict": 18,

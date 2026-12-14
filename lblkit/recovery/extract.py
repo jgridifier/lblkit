@@ -592,6 +592,10 @@ _DEFINED = re.compile(
 )
 
 
+_LOWER_SUFFIX = {"plc", "p.l.c", "inc", "ltd", "llc", "l.l.c", "lp", "l.p", "llp", "gmbh", "ag", "sa", "s.a", "nv", "n.v",
+                 "bv", "b.v", "spa", "s.p.a", "se", "n.a", "co", "corp"}
+
+
 def defined_terms(text: str) -> dict[str, str]:
     """Abbreviations a document defines: 'Capital One Financial Corporation ("COFC")' -> {"COFC": ...}."""
     out: dict[str, str] = {}
@@ -600,7 +604,8 @@ def defined_terms(text: str) -> dict[str, str]:
         words = full.split()
         # keep the capitalised tail of the phrase as the full name
         k = len(words)
-        while k > 0 and (words[k - 1][:1].isupper() or words[k - 1] in ("of", "&", "and", "for", "the") or words[k - 1].endswith(",")):
+        while k > 0 and (words[k - 1][:1].isupper() or words[k - 1] in ("of", "&", "and", "for", "the")
+                         or words[k - 1].endswith(",") or words[k - 1].lower().strip(".,") in _LOWER_SUFFIX):
             k -= 1
         while k < len(words) and words[k] in ("of", "&", "and", "for", "the", "The"):
             k += 1
