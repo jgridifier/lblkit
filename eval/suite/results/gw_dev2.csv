@@ -1,0 +1,21 @@
+method,metric,value
+"reference: tfidf_word, shared coordinates",hit@1,0.9884391334366872
+"structure + pin, w=0.25",hit@1,0.12903408561432045
+"structure + pin + partial, w=0.5, mass=0.7",hit@1,0.1117641328013148
+"structure + pin, w=0.5",hit@1,0.10741447886751214
+"structure + pin + partial, w=0.5, mass=0.9",hit@1,0.09718842393744546
+relative representations,hit@1,0.08519576884302911
+"structure + pin, w=0.75",hit@1,0.061771439584551134
+ridge map,hit@1,0.028567669284401184
+"reference: structure anchor profile, no GW",hit@1,0.014381126049423506
+"pure GW, no anchors",hit@1,0.005681818181818182
+"reference: tfidf_word, shared coordinates",hit@3,1.0
+"structure + pin, w=0.25",hit@3,0.23309379791767268
+"structure + pin + partial, w=0.5, mass=0.7",hit@3,0.2095103608068383
+"structure + pin + partial, w=0.5, mass=0.9",hit@3,0.20873202954905498
+"structure + pin, w=0.5",hit@3,0.2065368177158784
+relative representations,hit@3,0.17657503536906669
+"structure + pin, w=0.75",hit@3,0.15258760727204954
+ridge map,hit@3,0.1380952910429427
+"reference: structure anchor profile, no GW",hit@3,0.02919536432256589
+"pure GW, no anchors",hit@3,0.008522727272727272

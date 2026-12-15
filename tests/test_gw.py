@@ -78,3 +78,82 @@ def test_readout_follows_the_anchors():
     for how in ("plan", "cost"):
         S = res.similarity(how)
         assert S.shape == (12, 8) and np.allclose(S.sum(1), 1)
+
+
+# ----------------------------------------------------------------------------- round 2: structure, pins, partial, distortion
+
+
+def test_id_paths_and_refs_parse_common_numbering():
+    assert GW.id_path("us:§ 23.152(b)(1)") == ("23", "152", "b", "1")
+    assert GW.id_path("eu:Article 11(2)") == ("11", "2")
+    assert GW.id_path("53:ac-2.3") == ("ac", "2", "3")
+    assert GW.id_path("171:03.01.04") == ("3", "1", "4")
+    refs = GW.find_refs("as in Article 11(2), paragraph 1 and § 23.152(b); see AC-16.")
+    assert ("11", "2") in refs and ("1",) in refs and ("23", "152", "b") in refs and ("ac", "16") in refs
+
+
+def test_structural_distance_follows_tree_and_citations():
+    ids = ["Article 1(1)", "Article 1(2)", "Article 2(1)", "Article 3(1)"]
+    D0 = GW.structural_distance(ids)
+    assert D0[0, 1] < D0[0, 2]  # siblings closer than cousins
+    assert np.isclose(D0[0, 2], D0[0, 3])
+    texts = ["", "", "", "as referred to in Article 1(1)"]
+    D = GW.structural_distance(ids, texts)
+    assert D[3, 0] < D[2, 0]  # the citation pulls Article 3(1) next to Article 1(1)
+    assert np.allclose(D, D.T) and (np.diag(D) == 0).all()
+
+
+def test_relative_reference_resolves_inside_its_own_article():
+    ids = ["Article 1(1)", "Article 2(1)", "Article 2(2)", "Article 2(3)"]
+    texts = ["", "", "", "subject to paragraph 1"]
+    D = GW.structural_distance(ids, texts)
+    assert D[3, 1] < D[3, 2]  # 'paragraph 1' in Article 2 means Article 2(1), not Article 1(1)
+
+
+def test_pinned_rows_stay_fixed_and_others_sum_to_their_mass():
+    X, Y, truth = _two_views(seed=4)
+    anchors = [(i, int(truth[i])) for i in range(0, 60, 6)]
+    res = GW.align_spaces(X, Y, anchors, GW.GWConfig(pin=True, readout="plan"))
+    for i, j in anchors:
+        assert res.plan[i].argmax() == j and np.isclose(res.plan[i].sum(), 1 / 60)
+    free = [i for i in range(60) if i not in dict(anchors)]
+    assert np.allclose(res.plan[free].sum(1), 1 / 60, atol=1e-3)
+
+
+def test_partial_moves_only_the_asked_mass():
+    X, Y, truth = _two_views(seed=5)
+    anchors = [(i, int(truth[i])) for i in range(0, 60, 6)]
+    res = GW.align_spaces(X, Y, anchors, GW.GWConfig(mass=0.7, readout="plan"))
+    assert abs(res.plan.sum() - 0.7) < 1e-3
+
+
+def test_structure_option_needs_ids():
+    X, Y, _ = _two_views(seed=6)
+    try:
+        GW.align_spaces(X, Y, [(0, 0)], GW.GWConfig(structure="tree"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError without ids")
+
+
+def test_distortion_flags_a_point_with_no_counterpart():
+    rng = np.random.default_rng(7)
+    # target: the source shape exactly; the source gets one extra far-away point
+    C = rng.random((20, 2))
+    Xs = np.vstack([C, [[6.0, 6.0]]])
+    C1 = np.linalg.norm(Xs[:, None] - Xs[None], axis=2)
+    C2 = np.linalg.norm(C[:, None] - C[None], axis=2)
+    res = GW.fused_gw(C1 / C1.mean(), C2 / C2.mean(), cfg=GW.GWConfig(tau=0.5))
+    d = res.distortion()
+    assert d.argmax() == 20
+
+
+def test_mirror_score_sees_isometry_and_its_absence():
+    rng = np.random.default_rng(8)
+    P = rng.random((30, 2))
+    C = np.linalg.norm(P[:, None] - P[None], axis=2)
+    links = [(i, i) for i in range(30)]
+    assert GW.mirror_score(C, C, links) > 0.99
+    q = rng.permutation(30)
+    assert abs(GW.mirror_score(C, C[np.ix_(q, q)], links)) < 0.3

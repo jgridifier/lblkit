@@ -1,0 +1,45 @@
+dataset,anchors,method,value
+cftc_clause,0.1,"pure GW, no anchors",0.004
+cftc_clause,0.1,"reference: structure anchor profile, no GW",0.031
+cftc_clause,0.25,"reference: structure anchor profile, no GW",0.026
+cftc_clause,0.5,"reference: structure anchor profile, no GW",0.021
+cftc_clause,0.1,"reference: tfidf_word, shared coordinates",0.379
+cftc_clause,0.25,"reference: tfidf_word, shared coordinates",0.364
+cftc_clause,0.5,"reference: tfidf_word, shared coordinates",0.385
+cftc_clause,0.1,relative representations,0.105
+cftc_clause,0.25,relative representations,0.22
+cftc_clause,0.5,relative representations,0.308
+cftc_clause,0.1,ridge map,0.173
+cftc_clause,0.25,ridge map,0.273
+cftc_clause,0.5,ridge map,0.409
+cftc_clause,0.1,"structure + pin, w=0.5",0.121
+cftc_clause,0.25,"structure + pin, w=0.5",0.185
+cftc_clause,0.5,"structure + pin, w=0.5",0.269
+cftc_clause,0.1,"structure + pin, w=0.75",0.093
+cftc_clause,0.25,"structure + pin, w=0.75",0.199
+cftc_clause,0.5,"structure + pin, w=0.75",0.273
+cftc_clause,0.1,"structure + pin, w=1.0",0.089
+cftc_clause,0.25,"structure + pin, w=1.0",0.203
+cftc_clause,0.5,"structure + pin, w=1.0",0.273
+cftc_units,0.1,"pure GW, no anchors",0.097
+cftc_units,0.1,"reference: structure anchor profile, no GW",0.081
+cftc_units,0.25,"reference: structure anchor profile, no GW",0.135
+cftc_units,0.5,"reference: structure anchor profile, no GW",0.059
+cftc_units,0.1,"reference: tfidf_word, shared coordinates",0.629
+cftc_units,0.25,"reference: tfidf_word, shared coordinates",0.596
+cftc_units,0.5,"reference: tfidf_word, shared coordinates",0.618
+cftc_units,0.1,relative representations,0.161
+cftc_units,0.25,relative representations,0.135
+cftc_units,0.5,relative representations,0.118
+cftc_units,0.1,ridge map,0.226
+cftc_units,0.25,ridge map,0.192
+cftc_units,0.5,ridge map,0.206
+cftc_units,0.1,"structure + pin, w=0.5",0.21
+cftc_units,0.25,"structure + pin, w=0.5",0.173
+cftc_units,0.5,"structure + pin, w=0.5",0.235
+cftc_units,0.1,"structure + pin, w=0.75",0.242
+cftc_units,0.25,"structure + pin, w=0.75",0.25
+cftc_units,0.5,"structure + pin, w=0.75",0.206
+cftc_units,0.1,"structure + pin, w=1.0",0.21
+cftc_units,0.25,"structure + pin, w=1.0",0.231
+cftc_units,0.5,"structure + pin, w=1.0",0.353
