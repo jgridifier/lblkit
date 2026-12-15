@@ -1,0 +1,17 @@
+dataset,method,metric,value,lo,hi,n
+cftc_units,nearest neighbour,hit1,0.2857,0.1429,0.4293,35
+cftc_units,sheaf,hit1,0.3143,0.1714,0.4857,35
+cftc_units,sheaf order=1,hit1,0.3429,0.2,0.5143,35
+cftc_units,text channel only,hit1,0.2857,0.1429,0.4293,35
+cftc_units,nearest neighbour,hit3,0.4,0.2286,0.5714,35
+cftc_units,sheaf,hit3,0.5429,0.3714,0.6857,35
+cftc_units,sheaf order=1,hit3,0.5429,0.3714,0.6857,35
+cftc_units,text channel only,hit3,0.4,0.2286,0.5714,35
+nist,nearest neighbour,hit1,0.9579,0.9158,0.9895,95
+nist,sheaf,hit1,0.9579,0.9158,0.9895,95
+nist,sheaf order=1,hit1,0.9579,0.9158,0.9895,95
+nist,text channel only,hit1,0.9579,0.9158,0.9895,95
+nist,nearest neighbour,hit3,1.0,1.0,1.0,95
+nist,sheaf,hit3,1.0,1.0,1.0,95
+nist,sheaf order=1,hit3,1.0,1.0,1.0,95
+nist,text channel only,hit3,1.0,1.0,1.0,95
