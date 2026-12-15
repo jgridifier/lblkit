@@ -16,6 +16,7 @@ outvote the judges who actually checked.
     decoy_rates(votes)       how often each judge approves planted decoys
     plant_decoys(...)        known-wrong links to mix into a review queue
     simulate(spec)           panels with known dependence (tests, eval)
+    estimate(detections)     capture-recapture: how many gaps did every finder miss (recapture.py)
 
 Votes: a table item_id, judge_id, vote (1 approve / 0 reject), optional is_decoy, truth.
 """
@@ -24,8 +25,10 @@ from .baselines import crowdkit_aggregate, have_crowdkit, majority
 from .data import Panel, as_panel, plant_decoys, to_votes
 from .detect import DETECTORS, bvr, copy_detect, decoy_coaccept, decoy_rates, detect, groups, structure
 from .fuse import STRATEGIES, FuseResult, dawid_skene, fuse
+from .recapture import Estimate, estimate, estimate_missed
 from .simulate import SCENARIOS, SimPanel, simulate
 
 __all__ = ["Panel", "as_panel", "to_votes", "plant_decoys", "detect", "decoy_coaccept", "bvr", "copy_detect",
            "structure", "decoy_rates", "groups", "DETECTORS", "fuse", "dawid_skene", "FuseResult", "STRATEGIES",
-           "majority", "crowdkit_aggregate", "have_crowdkit", "simulate", "SimPanel", "SCENARIOS"]
+           "majority", "crowdkit_aggregate", "have_crowdkit", "simulate", "SimPanel", "SCENARIOS",
+           "estimate", "estimate_missed", "Estimate"]
