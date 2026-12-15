@@ -259,6 +259,8 @@ def cr_error_chart():
 
 
 def _gw(d):
+    d = d.filter(~pl.col("method").str.contains(" \\+ ") & ~pl.col("method").str.starts_with("distortion")
+                 & (pl.col("method") != "reference: structure anchor profile, no GW"))  # round-2 rows have their own charts
     return d.with_columns(pl.col("method").replace(GW_NAMES).alias("name"), pl.col("dataset").replace(DATASET).alias("corpus pair"),
                           (pl.col("method") == "gromov_wasserstein").alias("ours"),
                           pl.col("method").str.starts_with("reference").alias("ref"))
@@ -329,3 +331,186 @@ def gw_kill_chart():
 
 CHARTS = {"cr-coverage": cr_coverage_chart, "cr-error": cr_error_chart, "gw-retrieve": gw_retrieve_chart,
           "gw-checks": gw_checks_chart, "gw-kill": gw_kill_chart}
+
+
+# ----------------------------------------------------------------------------- round 2: structure, pins, partial, distortion
+
+R2_NAMES = {"ridge map": "ridge map from anchors (baseline to beat)",
+            "gromov_wasserstein": "GW, embedding distances (round 1)",
+            "gromov_wasserstein + pin": "GW + pinned anchors",
+            "gromov_wasserstein + structure": "GW + section tree & citations",
+            "gromov_wasserstein + structure + pin": "GW + tree & citations + pinned",
+            "gromov_wasserstein + structure + pin + partial": "GW + tree & citations + pinned + partial",
+            "reference: structure anchor profile, no GW": "tree & citations + anchors, no GW (ablation)"}
+R2_ROWS = list(R2_NAMES.values())
+R2_COLORS = [BLUE, MUTED, "#c9a46a", TEAL, AMBER, GREEN, RED]
+
+
+def _round2(d):
+    return d.filter(pl.col("method").is_in(list(R2_NAMES))).with_columns(
+        pl.col("method").replace(R2_NAMES).alias("name"), pl.col("dataset").replace(DATASET).alias("corpus pair"))
+
+
+def structure_pic():
+    b = tx(10, 18, "Same organisation, different words: compare where clauses sit, not what they say.", "tl")
+
+    def tree(x0, root, kids, cite):
+        out = box(x0 + 95, 34, 90, 24, "nb") + tx(x0 + 140, 50, root, "sm", "middle")
+        pos = []
+        for i, (k, leaves) in enumerate(kids):
+            kx = x0 + 10 + i * 130
+            out += ln(x0 + 140, 58, kx + 55, 82, "ln") + box(kx, 82, 110, 24, "nb") + tx(kx + 55, 98, k, "sm", "middle")
+            for j, leaf in enumerate(leaves):
+                lx = kx + j * 58
+                out += ln(kx + 55, 106, lx + 25, 132, "ln") + box(lx, 132, 50, 22, "nb") + tx(lx + 25, 147, leaf, "sm", "middle")
+                pos.append((lx + 25, 154))
+        (a, c) = cite
+        out += f'<path d="M{pos[a][0]},{pos[a][1]} Q{(pos[a][0] + pos[c][0]) / 2},{pos[a][1] + 40} {pos[c][0]},{pos[c][1]}" ' \
+               f'style="fill:none;stroke:{RED};stroke-width:1.8;stroke-dasharray:5 3"/>'
+        return out
+
+    b += tree(20, "EU Article 7", [("7(1)", ["(a)", "(b)"]), ("7(2)", ["(a)", "(b)"])], (3, 0))
+    b += tree(470, "§ 23.152", [("(a)", ["(1)", "(2)"]), ("(b)", ["(1)", "(2)"])], (3, 0))
+    b += tx(20, 208, "tree edges: one step per level", "sm") + tx(250, 208, "red: a citation (\"subject to paragraph 1(a)\") is a shortcut", "sm")
+    b += tx(450, 30, "⇔", "th", "middle")
+    return fig(svg(900, 220, b, "two section trees with a citation shortcut"),
+               "Rulebooks written by different drafters rarely share wording, but they often share organisation: obligations grouped "
+               "under the same kind of heading, exceptions cross-referencing the rule they qualify. lblkit reads each clause's id as a "
+               "path in its document's tree and each citation in its text as a shortcut, and measures distance as the shortest walk.")
+
+
+def pin_pic():
+    b = tx(10, 18, "Pinned anchors: place a clause by its distances to the links you already trust.", "tl")
+    A = [(80, 70), (220, 60), (150, 150)]
+    B = [(560, 80), (700, 60), (640, 160)]
+    q, t1, t2 = (160, 95), (650, 105), (760, 150)
+    for (x, y), (u, v), c in zip(A, B, [AMBER, TEAL, GREEN]):
+        b += f'<circle cx="{x}" cy="{y}" r="9" style="fill:{c};stroke:var(--ink)"/>'
+        b += f'<circle cx="{u}" cy="{v}" r="9" style="fill:{c};stroke:var(--ink)"/>'
+        b += ln(q[0], q[1], x, y, "ln") + ln(t1[0], t1[1], u, v, "ln")
+    b += f'<circle cx="{q[0]}" cy="{q[1]}" r="8" style="fill:#fff;stroke:var(--ink);stroke-width:2"/>' + tx(q[0], q[1] + 26, "new clause", "sm", "middle")
+    b += f'<circle cx="{t1[0]}" cy="{t1[1]}" r="8" style="fill:#fff;stroke:var(--ink);stroke-width:2"/>' + tx(t1[0] + 14, t1[1] + 4, "fits", "sm")
+    b += f'<circle cx="{t2[0]}" cy="{t2[1]}" r="8" style="fill:#fff;stroke:{RED};stroke-width:2;stroke-dasharray:3 2"/>' + tx(t2[0] + 14, t2[1] + 4, "too far from all three", "sm")
+    b += tx(380, 100, "same three", "sm", "middle") + tx(380, 116, "distances?", "sm", "middle")
+    return fig(svg(900, 200, b, "pinned anchors"),
+               "Round 1 used anchors only as a starting cost. Pinning them makes them fixed points of the plan, so the shape term "
+               "asks a sharper question for every other clause: are my distances to the pinned clauses the same as the candidate's "
+               "distances to their counterparts?")
+
+
+def distortion_pic():
+    b = tx(10, 18, "Distortion: how badly a clause's neighbourhood survives the trip.", "tl")
+    pts = [(80, 80), (130, 60), (120, 120), (180, 100)]
+    tps = [(560, 80), (610, 60), (600, 120)]
+    for (x, y) in pts[:3]:
+        b += f'<circle cx="{x}" cy="{y}" r="8" style="fill:{TEAL};stroke:var(--ink)"/>'
+    for (x, y) in tps:
+        b += f'<circle cx="{x}" cy="{y}" r="8" style="fill:{TEAL};stroke:var(--ink)"/>'
+    for (x, y), (u, v) in zip(pts[:3], tps):
+        b += ln(x + 10, y, u - 10, v, "ln", True)
+    b += f'<circle cx="{pts[3][0]}" cy="{pts[3][1]}" r="8" style="fill:{RED};stroke:var(--ink)"/>'
+    b += ln(pts[3][0] + 10, pts[3][1], 595, 135, "ln", True)
+    b += tx(300, 150, "red has no counterpart: wherever its mass goes, its distances to its", "sm", "middle")
+    b += tx(300, 166, "neighbours stop matching. High distortion = candidate gap.", "sm", "middle")
+    return fig(svg(900, 180, b, "per-clause distortion"),
+               "Gromov–Wasserstein's loss splits over clauses: each clause's share is how far its distances to everyone else move "
+               "when it is carried across. A clause whose place in its rulebook has no counterpart pays the most.")
+
+
+FIGURES.update({"gw-structure": structure_pic, "gw-pin": pin_pic, "gw-distortion-pic": distortion_pic})
+
+
+def gw_round2_chart():
+    d = _read(GW_CSV)
+    if d is None or "gromov_wasserstein + structure" not in set(d["method"]):
+        return _empty("python -m eval.suite.gw")
+    d = _round2(d.filter((pl.col("component") == "retrieve") & (pl.col("metric") == "hit@3")
+                         & (pl.col("kill").fill_null("") == "")))
+    opts = [t for t in ("T0", "T2") if t in set(d["tier"])]
+    pick = alt.param(name="gw2", value=opts[0], bind=alt.binding_select(options=opts, name="Tier (T2 = reworded)  "))
+    shown = [r for r in R2_ROWS if r in set(d["name"])]
+    base = alt.Chart(d).transform_filter(alt.datum.tier == pick).encode(
+        x=alt.X("anchors:Q", title="share of links given as anchors", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 0.55])),
+        color=alt.Color("name:N", sort=shown, scale=alt.Scale(domain=R2_ROWS, range=R2_COLORS), title=None,
+                        legend=alt.Legend(orient="bottom", columns=2, labelLimit=320)))
+    c = (base.mark_area(opacity=0.10).encode(y="lo:Q", y2="hi:Q")
+         + base.mark_line(point=True).encode(y=alt.Y("value:Q", title="right target in the top 3"),
+                                             tooltip=["name", "corpus pair", "anchors", alt.Tooltip("value:Q", format=".3f"),
+                                                      alt.Tooltip("lo:Q", format=".3f"), alt.Tooltip("hi:Q", format=".3f")]))
+    return c.properties(width=270, height=230).facet(column=alt.Column("corpus pair:N", title=None), spacing=12).add_params(
+        pick).properties(title="Round 2: does structure, pinning or partial transport catch the ridge map?")
+
+
+def gw_round2_kill_chart():
+    d = _read(GW_CSV)
+    if d is None or "gromov_wasserstein + structure" not in set(d["method"]):
+        return _empty("python -m eval.suite.gw")
+    d = _round2(d.filter((pl.col("component") == "retrieve") & (pl.col("metric") == "hit@3") & (pl.col("tier") == "T0")
+                         & (pl.col("anchors") == 0.25) & (pl.col("kill").fill_null("") != "random source space")
+                         & pl.col("method").str.starts_with("gromov_wasserstein"))).with_columns(
+        pl.col("kill").fill_null("").replace({"": "real geometry"}).alias("run"))
+    shown = [r for r in R2_ROWS if r in set(d["name"])]
+    enc_y = alt.Y("name:N", sort=shown, title=None, axis=alt.Axis(labelLimit=280))
+    base = alt.Chart(d)
+    rule = base.mark_rule(color=MUTED, strokeWidth=2).encode(
+        y=enc_y, x=alt.X("min(value):Q", title="right target in the top 3 (25% anchors)"), x2="max(value):Q")
+    pts = base.mark_point(filled=True, size=80, opacity=1).encode(
+        y=enc_y, x="value:Q", color=alt.Color("run:N", scale=alt.Scale(domain=["real geometry", "shuffled geometry"], range=[AMBER, RED]),
+                                              title=None, legend=alt.Legend(orient="bottom")),
+        tooltip=["name", "corpus pair", "run", alt.Tooltip("value:Q", format=".3f")])
+    return (rule + pts).properties(width=240, height=150).facet(column=alt.Column("corpus pair:N", title=None), spacing=12).properties(
+        title="Kill test for every variant: shuffle the target's geometry (structure included); a gap between the dots = the shape matters")
+
+
+def gw_distortion_chart():
+    d = _read(GW_CSV)
+    if d is None or "gromov_wasserstein + structure" not in set(d["method"]):
+        return _empty("python -m eval.suite.gw")
+    names = {"ridge map": "ridge map: 1 − best score", "distortion: gromov_wasserstein": "distortion, GW round 1",
+             "distortion: gromov_wasserstein + structure + pin": "distortion, GW + tree & citations + pinned",
+             "distortion: gromov_wasserstein + structure + pin + partial": "distortion, + partial",
+             "ridge map + distortion (rank mean)": "ridge map + distortion (rank mean)",
+             "reference: 1 - max tfidf_word, shared coordinates": "reference: one shared space"}
+    d = d.filter((pl.col("component") == "uncovered") & pl.col("method").is_in(list(names))).with_columns(
+        pl.col("method").replace(names).alias("name"), pl.col("dataset").replace(DATASET).alias("corpus pair"),
+        pl.col("tier").replace({"T0": "deleted targets", "T4": "deleted targets come back as decoys"}).alias("case"))
+    shown = [n for n in names.values() if n in set(d["name"])]
+    enc = dict(y=alt.Y("name:N", sort=shown, title=None, axis=alt.Axis(labelLimit=280)),
+               color=alt.Color("name:N", sort=shown, scale=alt.Scale(domain=shown, range=[BLUE, MUTED, AMBER, GREEN, TEAL, "#b8a98c"][:len(shown)]),
+                               legend=None))
+    base = alt.Chart(d)
+    c = (base.mark_rule(strokeDash=[5, 4], color=MUTED).encode(x=alt.datum(0.5))
+         + base.mark_rule(strokeWidth=2.2).encode(x=alt.X("lo:Q", title="AUC, real gap over missing link (0.5 = chance)",
+                                                          scale=alt.Scale(domain=[0.2, 1])), x2="hi:Q", **enc)
+         + base.mark_point(filled=True, size=70, opacity=1).encode(
+             x="value:Q", tooltip=["name", "corpus pair", "case", alt.Tooltip("value:Q", format=".3f"), "n"], **enc))
+    return c.properties(width=220, height=130).facet(row=alt.Row("case:N", title=None, header=alt.Header(labelAngle=0, labelAlign="left",
+                                                                                                         labelAnchor="start", labelOrient="top")),
+                                                     column=alt.Column("corpus pair:N", title=None), spacing=10).properties(
+        title="Distortion as a gap signal: can it tell a real gap from a link nobody made?")
+
+
+CHARTS.update({"gw-round2": gw_round2_chart, "gw-round2-kill": gw_round2_kill_chart, "gw-distortion": gw_distortion_chart})
+
+
+def gw_mirror_chart():
+    d = _read(GW_CSV)
+    if d is None or "isometry" not in set(d["component"].drop_nulls()):
+        return _empty("python -m eval.suite.gw")
+    geos = ["embedding distances", "section tree", "section tree + citations"]
+    d = d.filter((pl.col("component") == "isometry") & pl.col("value").is_not_nan()).with_columns(
+        pl.col("dataset").replace(DATASET).alias("corpus pair"))
+    enc = dict(y=alt.Y("method:N", sort=geos, title=None, axis=alt.Axis(labelLimit=220)),
+               color=alt.Color("method:N", sort=geos, scale=alt.Scale(domain=geos, range=[MUTED, TEAL, AMBER]), legend=None))
+    base = alt.Chart(d)
+    c = (base.mark_rule(strokeDash=[5, 4], color=MUTED).encode(x=alt.datum(0))
+         + base.mark_rule(strokeWidth=2.2).encode(x=alt.X("lo:Q", title="mirror score: correlation of distances across known links",
+                                                          scale=alt.Scale(domain=[-0.1, 0.7])), x2="hi:Q", **enc)
+         + base.mark_point(filled=True, size=80, opacity=1).encode(
+             x="value:Q", tooltip=["method", "corpus pair", alt.Tooltip("value:Q", format=".2f"),
+                                   alt.Tooltip("lo:Q", format=".2f"), alt.Tooltip("hi:Q", format=".2f")], **enc))
+    return c.properties(width=230, height=90).facet(column=alt.Column("corpus pair:N", title=None), spacing=12).properties(
+        title="Does one rulebook's geometry mirror the other's? (0 = no; the CFTC units have no section tree)")
+
+
+CHARTS.update({"gw-mirror": gw_mirror_chart})

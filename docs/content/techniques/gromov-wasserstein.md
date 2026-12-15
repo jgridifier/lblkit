@@ -7,7 +7,7 @@ answers: When the two corpora were embedded by different models, so their vector
 status: experimental
 color: teal
 plugins: gromov_wasserstein
-dek: Gromov–Wasserstein matches two point clouds by their shapes, comparing distances inside each space and never across them. A few known links pin the shape down. On NIST it beats the standard cross-space baselines at every anchor share. On the CFTC → EU pairs it does not, and a kill test shows why: there the shape carries no signal.
+dek: Gromov–Wasserstein matches two point clouds by their shapes, comparing distances inside each space and never across them. A few known links pin the shape down. On NIST it beats the standard cross-space baselines at every anchor share. On the CFTC → EU pairs it does not, and a kill test shows why: there the shape carries no signal. A second round compared the rulebooks' organisation instead of their wording, pinned the anchors and let mass stay home. Section trees mirror better than wording does, but only down to the section, and none of it catches the ridge map on the CFTC clauses.
 ---
 
 ## The question
@@ -100,11 +100,68 @@ If the gain comes from the shape, breaking the shape should remove it. Two ways:
 
 - **NIST: the shape is doing the work.** Shuffle the target side's distances and hit@3 at 25% anchors falls from [[gwnum retrieve hit@3 gromov_wasserstein nist T0 anchors=0.25]] to [[gwnum retrieve hit@3 gromov_wasserstein nist T0 anchors=0.25 kill="shuffled geometry"]], below the anchor-only baselines. Random source vectors give [[gwnum retrieve hit@3 gromov_wasserstein nist T0 anchors=0.25 kill="random source space"]].
 - **CFTC → EU: the shape adds nothing.** With shuffled geometry the clauses score [[gwnum retrieve hit@3 gromov_wasserstein cftc_clause T0 anchors=0.25 kill="shuffled geometry"]], against [[gwnum retrieve hit@3 gromov_wasserstein cftc_clause T0 anchors=0.25]] with the real one. Whatever GW gets there comes from the anchors, and a ridge map uses anchors better. This is the honest reason it loses: the two clause clouds are not close to isometric once one side is reworded by different drafters, so matching distances has nothing to hold on to.
-- Runtime: about [[gwnum runtime seconds gromov_wasserstein nist T0 anchors=0.25]] per solve on NIST (97 × 1,014) in NumPy; the Rust core was not built for this run.
+- Runtime: about [[gwnum runtime seconds gromov_wasserstein nist T0 anchors=0.25]] per solve on NIST (97 × 1,014) with the Rust core, single-threaded.
+
+## Round 2: compare organisation, not wording
+
+The kill test above says the CFTC and EU clause clouds do not mirror each other in embedding space. So the second round changed what gets compared, with four options on the same plug-in. Each is off by default.
+
+### Four ideas
+
+[[fig gw-structure]]
+
+- **Structure.** Each clause id is read as a path in its document's tree ("§ 23.152(b)(1)" is 23 → 152 → b → 1, "Article 11(2)" is 11 → 2). Every citation found in a clause's text ("Article 11(2)", "paragraph (b) of this section", "AC-16") is a shortcut to the node it cites, resolved inside the citing clause's own article first. Distance is the shortest walk. It is blended with the embedding distance: `GWConfig(structure="tree+xref", structure_weight=0.25)`.
+
+[[fig gw-pin]]
+
+- **Pinned anchors.** `GWConfig(pin=True)` holds the known links fixed in the plan, so every other clause is placed by how its distances to the pinned clauses carry over.
+- **Partial transport.** `GWConfig(mass=0.7)` moves only 70% of the mass, so clauses with no counterpart can stay home instead of pulling everyone else out of place.
+
+[[fig gw-distortion-pic]]
+
+- **Distortion as a gap signal.** `GWResult.distortion()` gives each clause its share of the GW loss. A clause whose neighbourhood has no counterpart should pay the most.
+
+The structure weight (0.25 out of 0.25, 0.5, 0.75) and the partial mass (0.7 out of 0.7, 0.9) were picked on NIST tuning seeds 100–101, before any CFTC run (`python -m eval.suite.gw --dev2`, table in `eval/suite/results/gw_dev2.csv`). Nothing in the parser or the options names a corpus.
+
+### First, ask whether the geometries mirror at all
+
+GW bets that if clauses i and k are close, their counterparts j and l are close too. That can be measured directly on links you already trust: the correlation between C<sub>1</sub>[i, k] and C<sub>2</sub>[j, l] over pairs of known links. `lblkit.ot.gw.mirror_score(C1, C2, links)` computes it; run it on your own pair before trusting GW.
+
+[[chart gw-mirror]]
+
+- **Structure mirrors better than wording.** On the CFTC clauses the section tree with citations scores [[gwnum isometry pearson "section tree + citations" cftc_clause]] against [[gwnum isometry pearson "embedding distances" cftc_clause]] for embedding distances. On NIST, [[gwnum isometry pearson "section tree" nist]] against [[gwnum isometry pearson "embedding distances" nist]].
+- **The CFTC units have no tree to read.** Their ids are bare article numbers and CFR sections, so only citations are left, and they score [[gwnum isometry pearson "section tree + citations" cftc_units]].
+
+### What it did to proposing links
+
+[[chart gw-round2]]
+
+- **CFTC → EU clauses: no variant catches the ridge map.** With half the links as anchors the ridge map finds a right target in the top three for [[gwnum retrieve hit@3 "ridge map" cftc_clause T0 anchors=0.5]] of sources. Round-1 GW scores [[gwnum retrieve hit@3 gromov_wasserstein cftc_clause T0 anchors=0.5]], with structure [[gwnum retrieve hit@3 "gromov_wasserstein + structure" cftc_clause T0 anchors=0.5]], with structure and pins [[gwnum retrieve hit@3 "gromov_wasserstein + structure + pin" cftc_clause T0 anchors=0.5]]. The gap is the same at 10% and 25% anchors.
+- **Why structure does not help more.** It locates the right section, not the right clause. Structure and anchors with no transport at all (the ablation) score [[gwnum retrieve hit@3 "reference: structure anchor profile, no GW" cftc_clause T0 anchors=0.5]]: barely above chance, because every paragraph of a section sits at the same tree distance from every anchor. A heavier structure weight, tried after the fact and not used to pick anything, lifts GW to 0.27 at 50% anchors, still far below the ridge map's 0.41 (`eval/suite/results/gw_structure_weight_posthoc.csv`).
+- **CFTC → EU units: a hint, not a win.** Structure with pins scores [[gwnum retrieve hit@3 "gromov_wasserstein + structure + pin" cftc_units T0 anchors=0.5]] against [[gwnum retrieve hit@3 "ridge map" cftc_units T0 anchors=0.5]] for the ridge map at 50% anchors, but loses at 10% and the intervals overlap at every share: 44 sources is too few to call it.
+- **NIST: structure adds a little.** At 25% anchors, [[gwnum retrieve hit@3 "gromov_wasserstein + structure" nist T0 anchors=0.25]] against [[gwnum retrieve hit@3 gromov_wasserstein nist T0 anchors=0.25]] for round 1, and both well above the ridge map's [[gwnum retrieve hit@3 "ridge map" nist T0 anchors=0.25]].
+- **Pins and partial transport do not help.** Pinning changes little on NIST and the CFTC clauses; on the 44 CFTC units it nudges every share up a few points, inside the noise. Partial transport costs on NIST ([[gwnum retrieve hit@3 "gromov_wasserstein + structure + pin + partial" nist T0 anchors=0.25]] at 25% anchors) and gains nothing elsewhere.
+
+### Kill test for every variant
+
+[[chart gw-round2-kill]]
+
+On NIST, shuffling the target's geometry (structure included) knocks every variant down to about 0.08, so the shape is doing the work there. On the CFTC clauses the shuffle changes almost nothing for any variant: whatever they score comes from the anchors.
+
+### Distortion as a gap signal
+
+[[chart gw-distortion]]
+
+**It does not work.** Telling a real gap from a link nobody made, distortion scores [[gwnum uncovered auc "distortion: gromov_wasserstein + structure + pin" cftc_clause T0]] on the CFTC clauses and [[gwnum uncovered auc "distortion: gromov_wasserstein + structure + pin" nist T0]] on NIST, both at chance. Adding it to the ridge map's score ([[gwnum uncovered auc "ridge map + distortion (rank mean)" cftc_clause T0]]) does not improve on the ridge map alone ([[gwnum uncovered auc "ridge map" cftc_clause T0]]). A clause with no counterpart still gets placed somewhere that fits its neighbours well enough.
+
+### The verdict
+
+GW stays experimental and recommended for NIST-like pairs only: two documents where one was drafted from the other. Use `structure="tree+xref"` when your clause ids are numbered, since it helps where the shape is real and costs little where it is not. For pairs drafted separately, use the ridge map, or better, one shared embedding space.
 
 ## Where it breaks
 
 - **When the two sides are not drafted alike.** GW assumes distances inside one space mirror distances inside the other. NIST 800-171 was written from 800-53, so they do. The CFTC and EU rules were drafted separately, and the kill test shows the shape signal vanishes. Run the shuffled-geometry check on your own pair before trusting it.
+- **When the section tree is flat.** Structure needs numbered ids with depth. Bare article numbers give it nothing but citations.
 - **It needs anchors.** Shape alone found almost nothing on these corpora. Budget for at least a tenth of the links as known pairs.
 - **A ridge map is the baseline to beat.** It is cheaper and, where the shapes do not match, better. lblkit keeps GW as experimental until it beats a ridge map on a pair it was not tuned on.
 - **It is not a substitute for a shared space.** If you can embed both sides with the same model, do: the reference line is well above every cross-space method.
@@ -123,11 +180,25 @@ res.plan, res.gw_cost        # the raw plan and its objective
 res.converged, res.backend   # "rust" or "numpy"
 ```
 
-`fused_gw(C1, C2, M)` takes your own intra-space costs if you have a better geometry, such as a citation graph.
+`fused_gw(C1, C2, M)` takes your own intra-space costs if you have a better geometry.
+
+Round-2 options, with the clause ids (and texts, for citations) of each side:
+
+```python
+from lblkit.ot.gw import mirror_score, space_distance
+
+cfg = GWConfig(structure="tree+xref", structure_weight=0.25, pin=True)
+res = align_spaces(X, Y, anchors, cfg, src_ids=src_ids, tgt_ids=tgt_ids, src_texts=src_texts, tgt_texts=tgt_texts)
+res.distortion()             # per source clause: how badly its neighbourhood carries over
+
+# before trusting GW on a new pair: do the geometries mirror on the links you trust?
+mirror_score(space_distance(X, cfg, src_ids, src_texts), space_distance(Y, cfg, tgt_ids, tgt_texts), anchors)
+```
 
 ## Reproduce
 
 ```bash
 python -m eval.suite.gw            # test seeds 0-4; writes eval/scores/gromov_wasserstein.json
 python -m eval.suite.gw --dev      # tuning seeds, NIST only
+python -m eval.suite.gw --dev2     # round 2: structure weight and partial mass, NIST tuning seeds only
 ```

@@ -3,6 +3,9 @@
     python -m eval.suite.gw              # seeds 0-4, writes results/gw.csv and the card
     python -m eval.suite.gw --quick      # one seed
     python -m eval.suite.gw --dev        # the tuning seeds (100, 101; NIST retrieve only)
+    python -m eval.suite.gw --dev2       # round 2: structure weight and partial mass, NIST seeds 100-101
+    python -m eval.suite.gw --names nist --seeds 1 --out shard.parquet   # one shard of a parallel run
+    python -m eval.suite.gw --merge shards/                               # summarise shards
 
 The setting: the two sides were embedded by different models, so their vectors share no
 coordinates. Here the source side is word TF-IDF reduced by SVD (LSA, 64 dims) and the target side
@@ -24,6 +27,11 @@ Methods, all with no shared coordinates:
                               2023); the anchor cost GW starts from
   ridge map                   least-squares map from source space to target space fitted on the anchors
   pure GW, no anchors         shape only
+Round 2 variants (options of the same plug-in, see VARIANTS): pinned anchors, section-tree plus
+cross-reference distances blended into each side's geometry, partial transport, and per-clause
+distortion as a gap score (uncovered component). The shuffled-geometry kill test relabels the whole
+target geometry, structure included. "reference: structure anchor profile, no GW" is an ablation:
+structure and anchors with no transport at all.
 References, with shared coordinates (not competitors, an upper line): tfidf_word nearest
 neighbour on the raw texts, and for verify ot_mapping_structure and 1 - similarity.
 
@@ -99,20 +107,75 @@ def ridge_map(X, Y, anchors, lam: float = 1.0) -> np.ndarray:
     return GW._unit(X @ W) @ GW._unit(Y).T
 
 
-def _scores(X, Y, anchors, cfg, kill: str | None = None, rng=None) -> dict[str, np.ndarray]:
+# Round 2 variants (options on the same plug-in). STRUCT_W and MASS were picked on NIST seeds 100-101
+# (python -m eval.suite.gw --dev2), before any CFTC run; see the docs page for the dev table.
+STRUCT_W = 0.25
+MASS = 0.7
+VARIANTS = {
+    "gromov_wasserstein": {},
+    "gromov_wasserstein + pin": dict(pin=True),
+    "gromov_wasserstein + structure": dict(structure="tree+xref"),
+    "gromov_wasserstein + structure + pin": dict(structure="tree+xref", pin=True),
+    "gromov_wasserstein + structure + pin + partial": dict(structure="tree+xref", pin=True, mass=MASS),
+}
+COMBO = "gromov_wasserstein + structure + pin"   # the variant whose distortion is tried as a gap feature
+
+
+def variants(cfg, w=None, mass=None):
+    w = STRUCT_W if w is None else w
+    mass = MASS if mass is None else mass
+    out = {}
+    for k, kw in VARIANTS.items():
+        kw = dict(kw)
+        if "structure" in kw:
+            kw["structure_weight"] = w
+        if "mass" in kw:
+            kw["mass"] = mass
+        out[k] = replace(cfg, **kw)
+    return out
+
+
+def geometry(X, Y, cfg, src, tgt):
+    """Distances computed once per case: embedding (C1e, C2e) and structural (S1, S2)."""
+    s_ids, t_ids = src["clause_id"].to_list(), tgt["clause_id"].to_list()
+    return dict(C1e=GW.intra_distance(X, cfg.knn, cfg.geometry), C2e=GW.intra_distance(Y, cfg.knn, cfg.geometry),
+                S1=GW.structural_distance(s_ids, src["text"].to_list()),
+                S2=GW.structural_distance(t_ids, tgt["text"].to_list()))
+
+
+def structure_profile(S1, S2, anchors):
+    """Ablation, no GW: score target j for source i by how well i's structural distances to the anchored
+    sources match j's distances to their anchored targets (one linearisation step of pinned GW)."""
+    ai = np.array([i for i, _ in anchors])
+    bj = np.array([j for _, j in anchors])
+    A, B = S1[:, ai], S2[:, bj]
+    return -((A**2).mean(1)[:, None] + (B**2).mean(1)[None, :] - 2 * A @ B.T / len(ai))
+
+
+def _scores(X, Y, anchors, cfg, kill: str | None = None, rng=None, geo=None, vcfgs=None,
+            distortion=False) -> dict[str, np.ndarray]:
     """Source x target scores (higher = more alike) for every cross-space method."""
     out = {"relative representations": -GW.relative_cost(X, Y, anchors), "ridge map": ridge_map(X, Y, anchors)}
-    C1, C2 = GW.intra_distance(X, cfg.knn, cfg.geometry), GW.intra_distance(Y, cfg.knn, cfg.geometry)
-    if kill == "shuffled geometry":
-        p = rng.permutation(len(C2))
-        C2 = C2[np.ix_(p, p)]
-    t = time.time()
-    if cfg.readout == "auto":
-        cfg = replace(cfg, readout=GW.choose_readout(anchors))
-    res = GW.fused_gw(C1, C2, GW._anchor_cost(X, Y, anchors), cfg=cfg)
-    out["gromov_wasserstein"] = res.similarity()
-    out["_seconds"] = time.time() - t
-    out["_backend"] = res.backend
+    p = rng.permutation(len(Y)) if kill == "shuffled geometry" else None
+    M = GW._anchor_cost(X, Y, anchors)
+    for name, vc in (vcfgs or {"gromov_wasserstein": cfg}).items():
+        C1, C2 = geo["C1e"], geo["C2e"]
+        if vc.structure != "none":
+            C1 = vc.structure_weight * geo["S1"] + (1 - vc.structure_weight) * C1
+            C2 = vc.structure_weight * geo["S2"] + (1 - vc.structure_weight) * C2
+        if p is not None:  # kill test: the target's whole geometry (structure included) relabelled at random
+            C2 = C2[np.ix_(p, p)]
+        if vc.readout == "auto":
+            vc = replace(vc, readout=GW.choose_readout(anchors))
+        t = time.time()
+        res = GW.fused_gw(C1, C2, M, cfg=vc, pinned=anchors if vc.pin else None)
+        out[name] = res.similarity()
+        out["_seconds:" + name] = time.time() - t
+        out["_backend"] = res.backend
+        if distortion:
+            out["_distortion:" + name] = res.distortion()
+    S2 = geo["S2"] if p is None else geo["S2"][np.ix_(p, p)]
+    out["reference: structure anchor profile, no GW"] = structure_profile(geo["S1"], S2, anchors)
     return out
 
 
@@ -145,7 +208,7 @@ def _recall(S, rows, gold, k=10):
     return [len(set(np.argsort(-S[i])[:k].tolist()) & gold[i]) / len(gold[i]) for i in rows]
 
 
-def retrieve(d: D.LinkData, tier: str, seed: int, cfg, kill=None) -> list[dict]:
+def retrieve(d: D.LinkData, tier: str, seed: int, cfg, kill=None, vcfgs=None) -> list[dict]:
     src, tgt = L.surface(d, tier, seed)
     sid, tid, si, tj = _ids(d)
     gold = _gold(d.gold, si, tj)
@@ -155,17 +218,18 @@ def retrieve(d: D.LinkData, tier: str, seed: int, cfg, kill=None) -> list[dict]:
         X = rng.normal(size=X.shape)
     srcs = sorted(gold)
     rng.shuffle(srcs)
+    geo = geometry(X, Y, cfg, src, tgt)
     rows = []
     for frac in FRACS:
         na = max(2, int(frac * len(srcs)))
         A, H = srcs[:na], srcs[na:]
         anchors = [(i, j) for i in A for j in sorted(gold[i])]
-        sc = _scores(X, Y, anchors, cfg, kill, rng)
+        sc = _scores(X, Y, anchors, cfg, kill, rng, geo, vcfgs)
         if kill is None:
             sc["reference: tfidf_word, shared coordinates"] = similarity("tfidf_word", src["text"].to_list(),
                                                                          tgt["text"].to_list())
             if frac == FRACS[0]:
-                pure = GW.fused_gw(GW.intra_distance(X, cfg.knn), GW.intra_distance(Y, cfg.knn), None, cfg=cfg)
+                pure = GW.fused_gw(geo["C1e"], geo["C2e"], None, cfg=cfg)
                 sc["pure GW, no anchors"] = pure.similarity()
         ch1 = np.mean([stats.chance_hit_at_k(len(tid), len(gold[i]), 1) for i in H])
         ch3 = np.mean([stats.chance_hit_at_k(len(tid), len(gold[i]), 3) for i in H])
@@ -179,9 +243,11 @@ def retrieve(d: D.LinkData, tier: str, seed: int, cfg, kill=None) -> list[dict]:
                              chance=ch3, n=len(H)))
             rows.append(dict(base, component="retrieve", metric="recall@10", value=float(np.mean(_recall(S, H, gold))),
                              chance=10 / len(tid), n=len(H)))
-        rows.append(dict(dataset=d.name, tier=tier, anchors=frac, seed=seed, method="gromov_wasserstein", kill=kill or "",
-                         component="runtime", metric="seconds", value=sc["_seconds"], chance=None, n=1,
-                         note=sc["_backend"]))
+        for k, v in sc.items():
+            if k.startswith("_seconds:"):
+                rows.append(dict(dataset=d.name, tier=tier, anchors=frac, seed=seed, method=k.split(":", 1)[1],
+                                 kill=kill or "", component="runtime", metric="seconds", value=v, chance=None, n=1,
+                                 note=sc["_backend"]))
     return rows
 
 
@@ -195,7 +261,7 @@ def _link_scores(S, si_list, tj_list):
     return np.array(out)
 
 
-def verify(d: D.LinkData, tier: str, seed: int, cfg) -> list[dict]:
+def verify(d: D.LinkData, tier: str, seed: int, cfg, vcfgs=None) -> list[dict]:
     mode = {"T0": "random", "T4": "lookalike"}[tier]
     sid, tid, si, tj = _ids(d)
     texts_s, texts_t = d.src["text"].to_list(), d.tgt["text"].to_list()
@@ -210,16 +276,17 @@ def verify(d: D.LinkData, tier: str, seed: int, cfg) -> list[dict]:
     L_s = np.array([si[s] for s in mc["source_id"]])
     L_t = np.array([tj[t] for t in mc["target_id"]])
     wrong = ~mc["correct"].to_numpy()
+    geo = geometry(X, Y, cfg, d.src, d.tgt)
     scores: dict[str, np.ndarray] = {}
     for f in range(5):
         test = np.array([fold[i] == f for i in L_s])
         anchors = [(int(i), int(j)) for i, j, t in zip(L_s, L_t, test) if not t]
-        sc = _scores(X, Y, anchors, cfg)
+        sc = _scores(X, Y, anchors, cfg, None, rng, geo, vcfgs)
         for m, S in sc.items():
             if m.startswith("_"):
                 continue
             v = scores.setdefault(m, np.zeros(len(L_s)))
-            if m == "gromov_wasserstein":  # plan share against the source's fair share, as Alignment.link_score
+            if m.startswith("gromov_wasserstein"):  # plan share against the source's fair share, as Alignment.link_score
                 k = np.bincount(L_s[test], minlength=len(sid))[L_s[test]]
                 v[test] = 1 - np.clip(S[L_s[test], L_t[test]] * k, 0, 1)
             else:
@@ -241,7 +308,7 @@ def verify(d: D.LinkData, tier: str, seed: int, cfg) -> list[dict]:
     return rows
 
 
-def uncovered(d: D.LinkData, tier: str, seed: int, cfg) -> list[dict]:
+def uncovered(d: D.LinkData, tier: str, seed: int, cfg, vcfgs=None) -> list[dict]:
     n = len(set(d.gold["source_id"]))
     src, tgt, m, truth = L.uncovered_setup(d, tier, seed, max(4, n // 8), max(4, n // 8))
     sid, tid = src["clause_id"].to_list(), tgt["clause_id"].to_list()
@@ -251,38 +318,77 @@ def uncovered(d: D.LinkData, tier: str, seed: int, cfg) -> list[dict]:
     linked = {s for s, _ in anchors}
     probe = [i for i, c in enumerate(sid) if i not in linked and c in truth]
     is_gap = np.array([not truth[sid[i]] for i in probe])
-    sc = _scores(X, Y, anchors, cfg)
+    geo = geometry(X, Y, cfg, src, tgt)
+    sc = _scores(X, Y, anchors, cfg, None, np.random.default_rng(seed), geo, vcfgs, distortion=True)
     S_ref = similarity("tfidf_word", src["text"].to_list(), tgt["text"].to_list())
     sc["reference: 1 - max tfidf_word, shared coordinates"] = S_ref
-    rows = []
+    vals = {}
     for meth, S in sc.items():
-        if meth.startswith("_"):
-            continue
-        v = 1 - S[probe].max(1)  # GW: a real gap spreads its mass thinly; a missing link concentrates it
+        if meth.startswith("_distortion:"):
+            vals["distortion: " + meth.split(":", 1)[1]] = np.asarray(S)[probe]
+        elif not meth.startswith("_"):
+            vals[meth] = 1 - S[probe].max(1)  # GW: a real gap spreads its mass thinly; a missing link concentrates it
+    if "distortion: " + COMBO in vals:  # distortion as one more feature next to the best plain gap score
+        vals["ridge map + distortion (rank mean)"] = (_rank(vals["ridge map"]) + _rank(vals["distortion: " + COMBO])) / 2
+    rows = []
+    for meth, v in vals.items():
         rows.append(dict(dataset=d.name, tier=tier, anchors=0.75, seed=seed, method=meth, kill="", component="uncovered",
                          metric="auc", value=float(auc(v, is_gap)), chance=0.5, n=int(is_gap.sum()), scores=v.tolist(),
                          labels=is_gap.tolist()))
     return rows
 
 
+def isometry(d: D.LinkData, cfg) -> list[dict]:
+    """The question GW bets on, asked directly: across pairs of gold links (i -> j, k -> l), does the
+    source distance C1[i, k] track the target distance C2[j, l]? Pearson correlation, per geometry.
+    Near 0 means the two documents' geometries do not mirror each other and no GW variant can use it.
+    Bootstrap 95% interval over gold links. A user can run this on their own pair before trusting GW."""
+    src, tgt = d.src, d.tgt
+    sid, tid, si, tj = _ids(d)
+    links = [(si[s], tj[t]) for s, t in zip(d.gold["source_id"].to_list(), d.gold["target_id"].to_list()) if s in si and t in tj]
+    X, Y = word_space(src["text"].to_list()), char_space(tgt["text"].to_list())
+    s_ids, t_ids = src["clause_id"].to_list(), tgt["clause_id"].to_list()
+    geos = {"embedding distances": (GW.intra_distance(X, cfg.knn, cfg.geometry), GW.intra_distance(Y, cfg.knn, cfg.geometry)),
+            "section tree": (GW.structural_distance(s_ids), GW.structural_distance(t_ids)),
+            "section tree + citations": (GW.structural_distance(s_ids, src["text"].to_list()),
+                                         GW.structural_distance(t_ids, tgt["text"].to_list()))}
+    rows = []
+    rng = np.random.default_rng(0)
+    for name, (C1, C2) in geos.items():
+        v = GW.mirror_score(C1, C2, links)
+        boot = [GW.mirror_score(C1, C2, [links[t] for t in rng.integers(0, len(links), len(links))]) for _ in range(200)]
+        lo, hi = (float(np.nanpercentile(boot, 2.5)), float(np.nanpercentile(boot, 97.5))) if np.isfinite(v) else (np.nan, np.nan)
+        rows.append(dict(dataset=d.name, tier="T0", anchors=None, seed=0, method=name, kill="", component="isometry",
+                         metric="pearson", value=v, lo=lo, hi=hi, chance=0.0, n=len(links)))
+    return rows
+
+
 # ----------------------------------------------------------------------------- run, summary, card
 
 
-def run(seeds, names=("nist", "cftc_units", "cftc_clause"), dev=False, cfg=None) -> pl.DataFrame:
+def _rank(v):
+    v = np.asarray(v, float)
+    return np.argsort(np.argsort(v)) / max(len(v) - 1, 1)
+
+
+def run(seeds, names=("nist", "cftc_units", "cftc_clause"), dev=False, cfg=None, vcfgs=None) -> pl.DataFrame:
     cfg = cfg or GW.GWConfig()
+    vcfgs = vcfgs or variants(cfg)
     rows = []
     for d in D.link_datasets(names):
+        if not dev and 0 in seeds:
+            rows += isometry(d, cfg)
         for seed in seeds:
             for tier in ("T0", "T2"):
-                rows += retrieve(d, tier, seed, cfg)
+                rows += retrieve(d, tier, seed, cfg, None, vcfgs)
             if dev:
                 continue
             for kill in ("shuffled geometry", "random source space"):
-                rows += retrieve(d, "T0", seed, cfg, kill)
+                rows += retrieve(d, "T0", seed, cfg, kill, vcfgs)
             for tier in ("T0", "T4"):
-                rows += verify(d, tier, seed, cfg)
+                rows += verify(d, tier, seed, cfg, vcfgs)
             for tier in ("T0", "T4"):
-                rows += uncovered(d, tier, seed, cfg)
+                rows += uncovered(d, tier, seed, cfg, vcfgs)
             print(f"  {d.name} seed {seed} done", flush=True)
     return pl.DataFrame(rows, infer_schema_length=None)
 
@@ -292,7 +398,9 @@ def summarise(raw: pl.DataFrame) -> pl.DataFrame:
     keys = ["component", "dataset", "tier", "anchors", "kill", "method", "metric"]
     for k, g in raw.group_by(keys, maintain_order=True):
         r = dict(zip(keys, k))
-        if r["metric"] == "auc" and "scores" in g.columns:
+        if r["component"] == "isometry":
+            v, lo, hi = float(g["value"][0]), float(g["lo"][0]), float(g["hi"][0])
+        elif r["metric"] == "auc" and "scores" in g.columns:
             s = np.concatenate([np.asarray(x, float) for x in g["scores"].to_list()])
             y = np.concatenate([np.asarray(x, bool) for x in g["labels"].to_list()])
             v, lo, hi = stats.auc_ci(s, y)  # pooled over seeds
@@ -318,7 +426,7 @@ def write_card(summ: pl.DataFrame, seeds: int) -> Path:
                          dataset=r["dataset"], tier=tier, variant="held out" if r["held_out"] else "tuning pair",
                          method=r["method"], metric=r["metric"], value=r["value"], lo=r["lo"], hi=r["hi"],
                          chance=r["chance"], n=r["n"], gate=None, passed=None, note="",
-                         is_method=r["method"] == "gromov_wasserstein"))
+                         is_method=r["method"].startswith("gromov_wasserstein")))
     card = {"schema": "lblkit.method-score/v1", "method": m.name, "kind": m.kind, "status": m.status,
             "summary": m.summary, "reference": m.reference, "lblkit_version": __version__, "seeds": seeds,
             "datasets": sorted({r["dataset"] for r in rows}),
@@ -331,12 +439,48 @@ def write_card(summ: pl.DataFrame, seeds: int) -> Path:
     return path
 
 
+def dev2(seeds=(100, 101)) -> pl.DataFrame:
+    """The round-2 choices, on NIST tuning seeds only: structure weight and partial mass."""
+    cfg = GW.GWConfig()
+    v = {}
+    for w in (0.25, 0.5, 0.75):
+        v[f"structure + pin, w={w}"] = replace(cfg, structure="tree+xref", structure_weight=w, pin=True)
+    for m in (0.7, 0.9):
+        v[f"structure + pin + partial, w=0.5, mass={m}"] = replace(cfg, structure="tree+xref", structure_weight=0.5,
+                                                                    pin=True, mass=m)
+    raw = run(list(seeds), ("nist",), dev=True, vcfgs=v)
+    summ = (raw.filter(pl.col("metric").is_in(["hit@1", "hit@3"]))
+            .group_by("method", "metric").agg(pl.col("value").mean()).sort("metric", "value", descending=[False, True]))
+    OUT.mkdir(parents=True, exist_ok=True)
+    summ.write_csv(OUT / "gw_dev2.csv")
+    with pl.Config(tbl_rows=50, fmt_str_lengths=60):
+        print(summ)
+    return summ
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--dev", action="store_true")
+    ap.add_argument("--dev2", action="store_true", help="pick STRUCT_W and MASS on NIST seeds 100-101")
+    ap.add_argument("--names", default="nist,cftc_units,cftc_clause")
+    ap.add_argument("--merge", default=None, help="summarise a folder of shard parquet files into gw.csv and the card")
+    ap.add_argument("--out", default=None, help="write the raw rows here (parquet) instead of summarising")
     a = ap.parse_args(argv)
+    if a.dev2:
+        return dev2()
+    if a.merge:
+        raw = pl.concat([pl.read_parquet(f) for f in sorted(Path(a.merge).glob("*.parquet"))], how="diagonal_relaxed")
+        summ = summarise(raw)
+        OUT.mkdir(parents=True, exist_ok=True)
+        summ.write_csv(OUT / "gw.csv")
+        print("wrote", OUT / "gw.csv", "and", write_card(summ, int(raw["seed"].n_unique())))
+        return summ
+    if a.out:  # one shard of a parallel run; merge with --merge
+        raw = run(list(range(1 if a.quick else a.seeds)), tuple(a.names.split(",")))
+        raw.write_parquet(a.out)
+        return raw
     if a.dev:
         raw = run([100, 101], ("nist",), dev=True)
     else:
