@@ -25,6 +25,8 @@ Directives (each on its own line, or inline for [[num]]):
                           one number from the judges eval (eval/suite/results/judges.csv)
   [[onum check metric method dataset tier]]
                           one number from the OT eval (eval/suite/results/ot.csv)
+  [[crnum metric method scenario setting kind=simulated]]  [[gwnum component metric method dataset tier anchors=0.25]]
+                          one number from the capture-recapture or Gromov-Wasserstein eval
   [[card METHOD]]         the score-card chart of a registered method
   [[picture METHOD]]      the live picture of a registered method on the toy example
   [[passmap]] [[methods-grid]] [[techniques-grid]] [[ticker]]
@@ -59,6 +61,7 @@ from lblkit.methods import KINDS, Method, methods  # noqa: E402
 import figures  # noqa: E402
 import judges_figs  # noqa: E402
 import ot_figs  # noqa: E402
+import cr_gw_figs  # noqa: E402
 import visuals  # noqa: E402
 
 CONTENT = DOCS / "content"
@@ -534,10 +537,10 @@ class Renderer:
     def __call__(self, name: str, args: list[str], kw: dict) -> str:
         up = "../" * self.depth
         if name == "fig":
-            f = figures.FIGURES.get(args[0]) or VISUAL_FIGS.get(args[0]) or judges_figs.FIGURES.get(args[0]) or ot_figs.FIGURES.get(args[0])
+            f = figures.FIGURES.get(args[0]) or VISUAL_FIGS.get(args[0]) or judges_figs.FIGURES.get(args[0]) or ot_figs.FIGURES.get(args[0]) or cr_gw_figs.FIGURES.get(args[0])
             return f() if f else f"<p>[missing figure {esc(args[0])}]</p>"
         if name == "chart":
-            return chart({**figures.CHARTS, **judges_figs.CHARTS, **ot_figs.CHARTS}[args[0]]())
+            return chart({**figures.CHARTS, **judges_figs.CHARTS, **ot_figs.CHARTS, **cr_gw_figs.CHARTS}[args[0]]())
         if name == "ref":
             return self.refs.get(args[0], f"<p>[missing refresher {esc(args[0])}]</p>")
         if name == "evidence":
@@ -548,6 +551,10 @@ class Renderer:
             return judges_figs.jnum(*args, **kw)
         if name == "onum":
             return ot_figs.onum(*args, **kw)
+        if name == "crnum":
+            return cr_gw_figs.crnum(*args, **kw)
+        if name == "gwnum":
+            return cr_gw_figs.gwnum(*args, **kw)
         if name == "card":
             card = self.cards.get(args[0])
             return score_chart(card).replace('href="../scoreboard.html', f'href="{up}scoreboard.html') if card else "<p class='meta'>No score card yet.</p>"
