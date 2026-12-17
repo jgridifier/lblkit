@@ -64,16 +64,34 @@ def _opposed(a: PairView, b: PairView, idf: dict[str, float] | None = None) -> b
     return False
 
 
-def compare(src: PairView, tgt: PairView, idf: dict[str, float],
+def compare(src, tgt, idf: dict[str, float] | None = None,
             src_vocab: set[str] | frozenset[str] | None = None,
-            tgt_vocab: set[str] | frozenset[str] | None = None) -> dict:
-    """Return {label, score, reasons, missing, extra, conflicts}.
+            tgt_vocab: set[str] | frozenset[str] | None = None, *,
+            background=None, synonyms: dict[str, str] | None = None, output: str = "full") -> dict:
+    """Compare one linked pair.
+
+    Plain text (one pair at a time, no corpus needed):
+
+        compare("The firm must collect margin within 2 business days.",
+                "The firm may collect margin within 3 business days.")
+        -> {"verdict": "conflict", "reasons": [...], ...}
+
+    `background` tells the comparison which words are common in your domain (a list of
+    clause texts, a clause table, or a `lblkit.lexicon.Background`); without it every
+    content word counts. `output="reasons"` drops every number that is a score or weight.
+
+    Corpus mode (what `gaps.audit` uses): `src`, `tgt` are `PairView`s and `idf` is the
+    corpus idf. Returns {label, score, reasons, missing, extra, conflicts}.
 
     src_vocab / tgt_vocab: every term used anywhere in each corpus. When given, a source
     term the target corpus never uses is not counted as missing (and vice versa): across
     rulebooks written in different vocabularies ('competent authority' vs 'Commission'),
     such terms say nothing about scope, only about drafting style.
     """
+    if isinstance(src, str) or isinstance(tgt, str):
+        return compare_text(str(src), str(tgt), background=background, synonyms=synonyms, output=output)
+    if idf is None:
+        raise TypeError("compare(PairView, PairView) needs the corpus idf; pass plain strings for pair mode")
     reasons: list[str] = []
     conflicts: list[str] = []
 
@@ -178,6 +196,31 @@ def compare(src: PairView, tgt: PairView, idf: dict[str, float],
         "missing_weight": round(miss_w, 4),
         "extra_weight": round(extra_w, 4),
     }
+
+
+REASON_KEYS = ("verdict", "olir", "reasons", "conflicts", "missing", "extra")
+
+
+def compare_text(source_text: str, target_text: str, *, background=None, synonyms: dict[str, str] | None = None,
+                 k_terms: int = 6, output: str = "full") -> dict:
+    """One pair of plain-text clauses -> verdict and reasons. See `compare`."""
+    from ..lexicon import Background
+    from .text import apply_synonyms, key_terms
+
+    if output not in ("full", "reasons"):
+        raise ValueError("output must be 'full' or 'reasons'")
+    a, b = apply_synonyms(source_text, synonyms), apply_synonyms(target_text, synonyms)
+    bg = Background.resolve(background)
+    ta, tb = terms(a), terms(b)
+    idf = bg.idf_for(ta + tb)
+    r = compare(PairView.of(a, key_terms(a, idf, k_terms)), PairView.of(b, key_terms(b, idf, k_terms)), idf)
+    r["verdict"] = r["label"]
+    r["olir"] = OLIR.get(r["label"])
+    r["missing"] = [surface(t) for t in r["missing"]]
+    r["extra"] = [surface(t) for t in r["extra"]]
+    if output == "reasons":
+        return {k: r[k] for k in REASON_KEYS}
+    return r
 
 
 # Mapping from our labels to NIST OLIR relationship types, for agents that speak OLIR.

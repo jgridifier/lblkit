@@ -25,13 +25,17 @@ here measure the method on paraphrased text and may move on the official text.
   determination's own granularity: EU article (or annex) vs top-level CFR paragraph
   (23.15N(x), or one definition in 23.151).
 
-    python benchmarks/cftc_eu_margin/run.py [--seeds 20]
+    python benchmarks/cftc_eu_margin/run.py [--seeds 20] [--text paraphrase|official]
+
+--text official runs the same tests on the official wording, fetched by fetch_official.py into
+data/*_official.md (provenance in data/official_provenance.json), and writes results_official.json.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import re
 import time
@@ -84,9 +88,23 @@ def section_of(local: str) -> str:
     return m.group(0) if m else local
 
 
-def load():
-    eu = load_corpus(DATA / "eu_paraphrase.md", doc_id="eu")
-    us = load_corpus(DATA / "us_paraphrase.md", doc_id="us")
+TEXTS = ("paraphrase", "official")
+
+
+def text_choice(text: str | None = None) -> str:
+    """Which wording to use: the argument, else $LBLKIT_MARGIN_TEXT, else the paraphrase."""
+    t = text or os.environ.get("LBLKIT_MARGIN_TEXT") or "paraphrase"
+    if t not in TEXTS:
+        raise ValueError(f"text must be one of {TEXTS}, not {t!r}")
+    if not (DATA / f"eu_{t}.md").exists():
+        raise FileNotFoundError(f"data/eu_{t}.md is missing; run benchmarks/cftc_eu_margin/fetch_official.py first")
+    return t
+
+
+def load(text: str | None = None):
+    t = text_choice(text)
+    eu = load_corpus(DATA / f"eu_{t}.md", doc_id="eu")
+    us = load_corpus(DATA / f"us_{t}.md", doc_id="us")
     cw = json.loads((HERE / "crosswalk.json").read_text())["elements"]
     return eu, us, cw
 
@@ -439,12 +457,41 @@ def u3_u4(eu_u, us_u, cw, ug):
             "summary": res.summary}
 
 
+def checks(text: str | None = None) -> dict:
+    """The conflict and direction checks alone (R3), on one wording; compared across wordings by --checks."""
+    t = text_choice(text)
+    eu, us, cw = load(t)
+    eu_el, us_el = membership(eu, us, cw)
+    gold = gold_mapping(eu, us, cw, eu_el, us_el, sim_matrix(eu, us))
+    r = r3_r4(eu, us, cw, gold, eu_el)
+    links = sum(p["links"] for p in r["per_element"])
+    flags = sum(p["conflicts"] for p in r["per_element"])
+    return {"text": t, "eu_clauses": eu.height, "us_clauses": us.height, "links": links,
+            "conflict_flags_on_comparable_links": flags, "conflict_false_alarm_rate": flags / max(links, 1),
+            "direction_labels": r["summary"]["direction_labels"],
+            "flag_rate_elements_with_noted_differences": r["flag_rate_elements_with_noted_differences"],
+            "flag_rate_elements_without": r["flag_rate_elements_without"],
+            "conflicts": r["conflicts"]}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=20)
+    ap.add_argument("--text", choices=TEXTS, help="wording to test (default: $LBLKIT_MARGIN_TEXT or paraphrase)")
+    ap.add_argument("--checks", action="store_true",
+                    help="run only the conflict and direction checks on every wording present; write checks.json")
     a = ap.parse_args(argv)
+    if a.checks:
+        got = {t: checks(t) for t in TEXTS if (DATA / f"eu_{t}.md").exists()}
+        (HERE / "checks.json").write_text(json.dumps(got, indent=2, ensure_ascii=False))
+        keys = ("links", "conflict_flags_on_comparable_links", "flag_rate_elements_with_noted_differences",
+                "flag_rate_elements_without", "direction_labels")
+        for k in keys:
+            print(f"{k:<45}", "  ".join(f"{t}: {got[t][k] if not isinstance(got[t][k], float) else round(got[t][k], 3)}" for t in got))
+        return
     t0 = time.time()
-    eu, us, cw = load()
+    text = text_choice(a.text)
+    eu, us, cw = load(text)
     eu_el, us_el = membership(eu, us, cw)
     out = {
         "corpora": {"eu_clauses": eu.height, "us_clauses": us.height,
@@ -469,10 +516,12 @@ def main(argv=None):
         runs = [u2_weak(eu_u, us_u, ug, Su, s, hard) for s in range(a.seeds)]
         out[f"U2_weak_{'hard' if hard else 'random'}"] = summarize(runs)
     out["U3_U4"] = u3_u4(eu_u, us_u, cw, ug)
-    ug.write_csv(HERE / "gold_mapping_units.csv")
+    sfx = "" if text == "paraphrase" else f"_{text}"  # the paraphrase files keep their old names
+    ug.write_csv(HERE / f"gold_mapping_units{sfx}.csv")
     out["seconds"] = round(time.time() - t0, 1)
-    (HERE / "results.json").write_text(json.dumps(out, indent=2, default=str))
-    gold.write_csv(HERE / "gold_mapping.csv")
+    out["text"] = text
+    (HERE / f"results{sfx}.json").write_text(json.dumps(out, indent=2, default=str))
+    gold.write_csv(HERE / f"gold_mapping{sfx}.csv")
     brief = lambda d: {k: (round(v["mean"], 3) if isinstance(v, dict) and "mean" in v else v) for k, v in d.items()}  # noqa: E731
     for k, v in out.items():
         if k not in ("R3_R4", "U3_U4"):

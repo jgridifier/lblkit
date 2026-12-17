@@ -13,6 +13,15 @@ subcommand that writes the same Result as JSON:
     recovery    lblkit.recovery.compare(old, new) / check(plan)  lblkit recovery
     judges      lblkit.judges.detect(votes) / fuse(votes)        lblkit judges
 
+One pair at a time, plain text in, no documents to load:
+
+    lblkit.natlog.compare(source_text, quote_text)           lblkit pair natlog
+    lblkit.redline.compare([old clauses], [new clauses])     lblkit pair redline
+    lblkit.quotes.locate(quote, corpus) / resolve(links, corpus)  lblkit quotes
+
+Any result in reasons-only form (verdicts and plain reasons, no scores):
+    result.to_json(output="reasons"), natlog.compare(..., output="reasons"), CLI --reasons-only
+
 Subpackages load on first use (`import lblkit; lblkit.gaps.audit(...)`), so the base
 import stays light. Optional extras are listed by `lblkit doctor`.
 """
@@ -29,15 +38,17 @@ from .io import load_corpus, load_mapping, split_text  # noqa: E402
 from .schema import Finding, Result, validate  # noqa: E402
 
 TOOLS = ("gaps", "calib", "ot", "twosample", "redline", "recovery", "judges")
-_LAZY = set(TOOLS) | {"methods", "io", "schema"}
+_LAZY = set(TOOLS) | {"methods", "io", "schema", "quotes", "lexicon", "natlog"}
+_ALIAS = {"natlog": ".gaps.natlog"}
 
 if TYPE_CHECKING:  # pragma: no cover
-    from . import calib, gaps, judges, methods, ot, recovery, redline, twosample  # noqa: F401
+    from . import calib, gaps, judges, lexicon, methods, ot, quotes, recovery, redline, twosample  # noqa: F401
+    from .gaps import natlog  # noqa: F401
 
 
 def __getattr__(name: str) -> Any:
     if name in _LAZY:
-        mod = importlib.import_module(f".{name}", __name__)
+        mod = importlib.import_module(_ALIAS.get(name, f".{name}"), __name__)
         globals()[name] = mod
         return mod
     raise AttributeError(f"module 'lblkit' has no attribute {name!r}")

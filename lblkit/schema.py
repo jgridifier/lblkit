@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -91,6 +92,51 @@ KINDS: dict[str, set[str]] = {
 }
 
 
+# ----------------------------------------------------------------------------- reasons-only output
+# output="reasons" gives verdicts and plain-language reasons with no scores, probabilities,
+# intervals or similarity numbers, for reviewers and agents that must not show confidence
+# figures. Numbers that are facts of the text ("10 days", "EUR 50 million") are kept.
+OUTPUT_MODES = ("full", "reasons")
+DEFAULT_OUTPUT = "full"  # the CLI's --reasons-only sets this
+_STAT = r"(?:similarity|similar|overlap|score|confidence|probability|p\s*=|q\s*=|chance)"
+_STAT_PAREN = re.compile(r"\s*\((?=[^()]*" + _STAT + r")[^()]*\)", re.I)
+_STAT_INLINE = (
+    (re.compile(r"\b(similarity|overlap|score|confidence|probability)\s+(?:of\s+)?-?\d*\.\d+", re.I), r"\1"),
+    (re.compile(r"[;,]?\s*\b[pq]\s*=\s*\d*\.?\d+(?:e-?\d+)?", re.I), ""),
+    (re.compile(r"\bno higher than \d+% of random pairs", re.I), "no higher than for many unrelated pairs"),
+)
+REASON_EVIDENCE = ("summary", "reasons", "conflicts", "categories", "missing", "extra", "missing_terms", "olir",
+                   "direction_reasons", "related_path", "old_path", "new_path", "old_text", "new_text")
+
+
+def plain_reason(text: str) -> str:
+    """A reason with its statistics taken out: "(similarity 0.12; p=0.031)" -> ""."""
+    out = _STAT_PAREN.sub("", text)
+    for rx, rep in _STAT_INLINE:
+        out = rx.sub(rep, out)
+    return re.sub(r"\s+([.;,])", r"\1", re.sub(r"\s{2,}", " ", out)).strip()
+
+
+def _words_only(x: Any) -> Any:
+    """Keep text and lists of text; drop numbers (scores, weights) at any depth."""
+    if isinstance(x, str):
+        return plain_reason(x)
+    if isinstance(x, (list, tuple)):
+        items = [_words_only(v) for v in x if not isinstance(v, (int, float)) or isinstance(v, bool)]
+        return [v for v in items if v not in (None, "", [], {})]
+    if isinstance(x, dict):
+        fields = {k: _words_only(v) for k, v in x.items() if not isinstance(v, float)}
+        return {k: v for k, v in fields.items() if v not in (None, "", [], {})}
+    return x
+
+
+def _resolve_output(output: str | None) -> str:
+    out = output or DEFAULT_OUTPUT
+    if out not in OUTPUT_MODES:
+        raise ValueError(f"output must be one of {OUTPUT_MODES}")
+    return out
+
+
 def _clean(x: Any) -> Any:
     """Make numpy/polars scalars and NaN JSON-safe."""
     if isinstance(x, dict):
@@ -132,7 +178,22 @@ class Finding:
         if self.severity not in SEVERITIES:
             raise ValueError(f"severity must be one of {SEVERITIES}")
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_reasons(self) -> dict[str, Any]:
+        """Verdict and plain-language reasons, no scores (see OUTPUT_MODES)."""
+        d: dict[str, Any] = {"id": self.id, "kind": self.kind}
+        if self.label is not None:
+            d["label"] = self.label
+        d.update(severity=self.severity, source=list(self.source), target=list(self.target), method=self.method,
+                 reason=plain_reason(self.reason))
+        details = {k: _words_only(_clean(self.evidence[k])) for k in REASON_EVIDENCE if k in self.evidence}
+        details = {k: v for k, v in details.items() if v not in (None, "", [], {})}
+        if details:
+            d["details"] = details
+        return d
+
+    def to_dict(self, output: str | None = "full") -> dict[str, Any]:
+        if _resolve_output(output) == "reasons":
+            return self.to_reasons()
         d = _clean(asdict(self))
         if d.get("interval") is None:
             d.pop("interval", None)
@@ -178,9 +239,25 @@ class Result:
         self.summary.setdefault("by_severity", sev)
         return self
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self, output: str | None = None) -> dict[str, Any]:
+        """The result as JSON-ready data. output="reasons" (or the CLI's --reasons-only):
+        verdicts and plain reasons only, with no scores, intervals, metrics or other figures
+        that read as confidence; counts stay."""
         from . import __version__
 
+        if _resolve_output(output) == "reasons":
+            return {
+                "schema": SCHEMA_ID,
+                "tool": self.tool,
+                "output": "reasons",
+                "lblkit_version": __version__,
+                "created": self.created,
+                "inputs": _clean(self.inputs),
+                "params": _clean(self.params),
+                "summary": _words_only(_clean(self.summary)),
+                "findings": [f.to_reasons() for f in self.findings],
+                "warnings": [plain_reason(w) for w in self.warnings],
+            }
         return {
             "schema": SCHEMA_ID,
             "tool": self.tool,
@@ -194,14 +271,15 @@ class Result:
             "warnings": list(self.warnings),
         }
 
-    def to_json(self, indent: int | None = 2) -> str:
-        return json.dumps(self.to_dict(), indent=indent, ensure_ascii=False)
+    def to_json(self, indent: int | None = 2, output: str | None = None) -> str:
+        return json.dumps(self.to_dict(output), indent=indent, ensure_ascii=False)
 
-    def write(self, path: str | Path) -> None:
-        Path(path).write_text(self.to_json(), encoding="utf-8")
+    def write(self, path: str | Path, output: str | None = None) -> None:
+        Path(path).write_text(self.to_json(output=output), encoding="utf-8")
 
-    def to_frame(self):
-        """Findings as a Polars table (one row per finding, lists joined with '; ')."""
+    def to_frame(self, output: str | None = None):
+        """Findings as a Polars table (one row per finding, lists joined with '; ').
+        output="reasons" drops the score and calibration columns and plain-words the reasons."""
         import polars as pl
 
         rows = []
@@ -225,7 +303,10 @@ class Result:
             "calibrated": pl.Boolean, "source": pl.String, "target": pl.String, "label": pl.String,
             "method": pl.String, "reason": pl.String,
         }
-        return pl.DataFrame(rows, schema=schema)
+        df = pl.DataFrame(rows, schema=schema)
+        if _resolve_output(output) == "reasons":
+            df = df.drop("score", "calibrated").with_columns(pl.col("reason").map_elements(plain_reason, return_dtype=pl.String))
+        return df
 
 
 def validate(doc: dict[str, Any]) -> list[str]:
@@ -237,13 +318,19 @@ def validate(doc: dict[str, Any]) -> list[str]:
         if key not in doc:
             problems.append(f"missing {key}")
     known = KINDS.get(doc.get("tool", ""), set())
+    reasons_only = doc.get("output") == "reasons"
+    need = ("id", "kind", "severity", "reason", "method", "source", "target") + (() if reasons_only else ("score", "calibrated"))
     for i, f in enumerate(doc.get("findings", [])):
-        for key in ("id", "kind", "severity", "score", "reason", "method", "source", "target", "calibrated"):
+        for key in need:
             if key not in f:
                 problems.append(f"finding {i}: missing {key}")
-        s = f.get("score")
-        if not isinstance(s, (int, float)) or not 0 <= s <= 1:
-            problems.append(f"finding {i}: score must be in [0, 1]")
+        if reasons_only:
+            if "score" in f or "interval" in f:
+                problems.append(f"finding {i}: reasons-only output must not carry a score")
+        else:
+            s = f.get("score")
+            if not isinstance(s, (int, float)) or not 0 <= s <= 1:
+                problems.append(f"finding {i}: score must be in [0, 1]")
         if f.get("severity") not in SEVERITIES:
             problems.append(f"finding {i}: bad severity")
         if known and f.get("kind") not in known:

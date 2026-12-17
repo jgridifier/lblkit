@@ -1,6 +1,7 @@
 """`lblkit` command line.
 
-Built-in subcommands: `split`, `schema`, `methods`, `validate`, `doctor`.
+Built-in subcommands: `split`, `schema`, `methods`, `validate`, `doctor`, `pair natlog`,
+`pair redline`, `quotes`. Every command takes `--reasons-only` (no scores in the output).
 Tool subcommands are plugged in by modules: any module listed in TOOL_MODULES (or
 registered under the "lblkit.commands" entry-point group) that exposes
 
@@ -105,6 +106,56 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     return 1 if errs else 0
 
 
+def _text_arg(x: str) -> str:
+    """A literal string, or @path to read it from a file."""
+    return Path(x[1:]).read_text(encoding="utf-8") if x.startswith("@") else x
+
+
+def _clauses_arg(x: str) -> list[str] | dict[str, str]:
+    """Clauses from a JSON list / {id: text} object, or a text file with one clause per line."""
+    p = Path(x)
+    raw = p.read_text(encoding="utf-8") if p.exists() else x
+    try:
+        val = json.loads(raw)
+        if isinstance(val, (list, dict)):
+            return val
+    except json.JSONDecodeError:
+        pass
+    return [ln.strip() for ln in raw.splitlines() if ln.strip()]
+
+
+def _cmd_pair_natlog(args: argparse.Namespace) -> int:
+    from .gaps.natlog import compare
+
+    out = "reasons" if args.reasons_only else "full"
+    r = compare(_text_arg(args.source), _text_arg(args.target), background=args.background, output=out)
+    print(json.dumps(r, indent=2, ensure_ascii=False))
+    return 0
+
+
+def _cmd_pair_redline(args: argparse.Namespace) -> int:
+    from .redline import compare
+
+    res = compare(_clauses_arg(args.old), _clauses_arg(args.new), threshold=args.threshold)
+    print(res.to_json())
+    return 0
+
+
+def _cmd_quotes(args: argparse.Namespace) -> int:
+    from .quotes import resolve, to_mapping
+
+    out = "reasons" if args.reasons_only else "full"
+    rq = resolve(args.links, args.target, min_confidence=args.min_confidence, fuzzy=not args.no_fuzzy, output=out)
+    tbl = to_mapping(rq) if args.mapping else rq
+    if args.output:
+        (tbl.write_parquet if args.output.endswith(".parquet") else tbl.write_csv)(args.output)
+        found = rq["target_id"].is_not_null().sum()
+        print(f"{found} of {rq.height} quotes found -> {args.output}", file=sys.stderr)
+    else:
+        print(tbl.write_csv(), end="")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="lblkit", description="Line-by-line comparison tools.")
     parser.add_argument("--version", action="version", version=f"lblkit {__version__}")
@@ -131,6 +182,30 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("doctor", help="show the version, which optional extras are installed and the OT backend")
     p.set_defaults(func=_cmd_doctor)
 
+    p = sub.add_parser("pair", help="compare one pair of clauses given as plain text (no documents needed)")
+    psub = p.add_subparsers(dest="pair_command", metavar="<check>")
+    q = psub.add_parser("natlog", help="direction and conflict verdict for one linked pair: SOURCE TARGET (text or @file)")
+    q.add_argument("source", help="source clause text, or @file")
+    q.add_argument("target", help="target clause or quoted passage, or @file")
+    q.add_argument("--background", help="clauses of your domain (document, clause table or saved background .json) "
+                                         "so common words count for less")
+    q.set_defaults(func=_cmd_pair_natlog)
+    q = psub.add_parser("redline", help="material changes between two clause lists: OLD NEW "
+                                        "(JSON list or {id: text}, or a file with one clause per line)")
+    q.add_argument("old")
+    q.add_argument("new")
+    q.add_argument("--threshold", type=float, default=0.42)
+    q.set_defaults(func=_cmd_pair_redline)
+
+    p = sub.add_parser("quotes", help="find the clause each quoted passage comes from: LINKS TARGET")
+    p.add_argument("links", help="CSV/JSON/Parquet with a source column and a quote column")
+    p.add_argument("target", help="target corpus the quotes were taken from")
+    p.add_argument("-o", "--output", help="write CSV or Parquet here (default: CSV to stdout)")
+    p.add_argument("--mapping", action="store_true", help="write plain source_id,target_id links (found quotes only)")
+    p.add_argument("--min-confidence", type=float, default=0.7, help="lowest fuzzy-match score to accept (default 0.7)")
+    p.add_argument("--no-fuzzy", action="store_true", help="exact and punctuation-insensitive matches only")
+    p.set_defaults(func=_cmd_quotes)
+
     skipped: list[str] = []
     for name in TOOL_MODULES:
         try:
@@ -155,6 +230,17 @@ def build_parser() -> argparse.ArgumentParser:
                 skipped.append(f"{ep.name}: {e}")
     except Exception:  # noqa: BLE001
         pass
+    # every command takes --reasons-only: verdicts and plain reasons, no scores
+    def _add_reasons(sp: argparse._SubParsersAction) -> None:
+        for name, cmd in sp.choices.items():
+            nested = [a for a in cmd._actions if isinstance(a, argparse._SubParsersAction)]
+            for n in nested:
+                _add_reasons(n)
+            if not nested and not any(o == "--reasons-only" for a in cmd._actions for o in a.option_strings):
+                cmd.add_argument("--reasons-only", action="store_true",
+                                 help="verdicts and plain-language reasons only; no scores, probabilities or similarity numbers")
+
+    _add_reasons(sub)
     if skipped:
         parser.epilog = "Tools not loaded: " + "; ".join(skipped)
     return parser
@@ -166,13 +252,19 @@ def main(argv: list[str] | None = None) -> int:
     if not getattr(args, "func", None):
         parser.print_help()
         return 2
+    from . import schema
     from ._optional import MissingExtra
 
+    before = schema.DEFAULT_OUTPUT
+    if getattr(args, "reasons_only", False):
+        schema.DEFAULT_OUTPUT = "reasons"
     try:
         return int(args.func(args) or 0)
     except MissingExtra as e:  # a clear one-line fix, not a traceback
         print(f"lblkit: {e}", file=sys.stderr)
         return 3
+    finally:
+        schema.DEFAULT_OUTPUT = before
 
 
 if __name__ == "__main__":  # pragma: no cover

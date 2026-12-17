@@ -112,7 +112,21 @@ def _is_text(s: str) -> bool:
         return True
 
 
+def _clause_list(src, did: str) -> pl.DataFrame:
+    """A list of clause strings, or a dict {clause id: text}, as a clause table."""
+    if isinstance(src, dict):
+        ids, texts = [str(k) for k in src], [str(v) for v in src.values()]
+    else:
+        texts = [str(t) for t in src]
+        ids = [f"{did}:{i + 1}" for i in range(len(texts))]
+    return pl.DataFrame({"clause_id": ids, "text": texts})
+
+
 def _load(src, doc_id: str | None, default_id: str) -> tuple[pl.DataFrame, dict]:
+    if isinstance(src, (list, tuple, dict)):
+        did = doc_id or default_id
+        df = load_corpus(_clause_list(src, did), doc_id=did)
+        return df, {"doc_id": did, "kind": "clauses", "rows": df.height}
     if isinstance(src, pl.DataFrame):
         df = load_corpus(src, doc_id=doc_id or default_id)
         return df, {"doc_id": doc_id or default_id, "kind": "table", "rows": src.height}
@@ -147,7 +161,10 @@ def compare(
     """Compare two versions of a document clause by clause.
 
     old, new: a path (PDF, DOCX, HTML, Markdown/text), a clause table (Polars DataFrame
-        with id + text columns), or the document text itself as a string.
+        with id + text columns), the document text itself as a string, or a list of clause
+        strings (a dict {clause id: text} keeps your ids). Lists need no splitting, so one
+        clause per side is a cheap pair-at-a-time call:
+            compare(["Each firm must report within 10 days."], ["Each firm may report within 15 days."])
     threshold: minimum similarity for two non-identical clauses to count as the same
         clause (lower pairs more aggressively; added/deleted otherwise).
     Returns a RedlineResult (a lblkit Result): `.findings` are the material changes,
@@ -238,7 +255,7 @@ def compare(
                 confidence=_confidence(a.get("certainty", a["score"]), facts.rule_conf),
                 diff=[[t, x] for t, x in ops] if sum(len(x) for _, x in ops) <= max_diff_chars else None,
             )
-            where = nc["path"] or oc["path"] or f"clause {nc['idx']}"
+            where = nc["path"] or oc["path"] or nc['clause_id']
             moved_note = f" (was {oc['path']})" if (oc["path"] and oc["path"] != nc["path"]) else ""
             findings.append(Finding(
                 kind=kind, score=facts.score, method=METHOD,
@@ -273,7 +290,7 @@ def compare(
         conf = _confidence(1.0 - 0.5 * float(a["score"] or 0.0), facts.rule_conf)
         ev.update(categories=facts.categories, triggers=facts.triggers, summary=summary, confidence=conf,
                   changed_fraction=1.0, diff=[["insert" if added else "delete", c["body"]]])
-        where = c["path"] or f"clause {c['idx']}"
+        where = c["path"] or c['clause_id']
         findings.append(Finding(
             kind=kind, score=score, method=METHOD,
             reason=f"{where}: {summary}.",
