@@ -1,0 +1,20 @@
+{
+  "paraphrase": {
+    "text": "paraphrase",
+    "eu_clauses": 375,
+    "us_clauses": 404,
+    "links": 296,
+    "conflict_flags_on_comparable_links": 0,
+    "conflict_false_alarm_rate": 0.0,
+    "direction_labels": {
+      "undetermined": 37,
+      "broader": 26,
+      "equivalent": 15,
+      "narrower": 39,
+      "overlap": 179
+    },
+    "flag_rate_elements_with_noted_differences": 0.6756756756756757,
+    "flag_rate_elements_without": 0.8108108108108109,
+    "conflicts": []
+  }
+}

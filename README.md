@@ -110,6 +110,17 @@ lblkit.redline.compare("rule_2019.pdf", "rule_2024.pdf")     # material changes 
 lblkit.judges.fuse(votes)                                    # verdicts, dependent judges counted once
 ```
 
+One pair at a time, on plain text, with reasons and no scores (for agents that hold a pair of
+passages or a quote rather than whole documents; see the "Using lblkit inside an agent" docs page):
+
+```python
+lblkit.natlog.compare("Margin must be posted within 2 days.",
+                      "Margin must be posted within 10 days.", output="reasons")  # verdict: conflict
+lblkit.redline.compare(["old clause 1", "old clause 2"], ["new clause 1", "new clause 2"])
+lblkit.quotes.locate("posted within two days", "us.md")   # clause id, span, confidence
+result.to_dict(output="reasons")                          # any result; CLI: --reasons-only
+```
+
 The toy example finds the planted problems: a link from portfolio reconciliation to trade
 reporting (weak link, with the right US clause suggested), "shall not reuse" linked to "may
 reuse" (conflict), and two EU clauses with no US counterpart.
@@ -218,7 +229,11 @@ predict. Reproduce with `python benchmarks/cftc_eu_margin/run.py` (about 40 seco
 **Text caveat:** `data/eu_paraphrase.md` and `data/us_paraphrase.md` are close paraphrases fetched through a
 summarising web reader, not the official wording; structure, paragraph numbers, figures and
 cross-references are kept (see `data/*_provenance.md`). Rerun on the official text before
-quoting these numbers.
+quoting these numbers: `python benchmarks/cftc_eu_margin/fetch_official.py` downloads 17 CFR
+23.150-23.161 from the eCFR and Regulation 2016/2251 from EUR-Lex (URLs, retrieval times and
+hashes go in `data/official_provenance.json`), then `run.py --text official` repeats every test
+and `run.py --checks` puts the conflict and direction checks for both wordings side by side
+(`checks.json`).
 
 | Test (20 seeds where random) | Result | Chance |
 |---|---|---|

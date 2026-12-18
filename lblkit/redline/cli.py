@@ -54,6 +54,8 @@ def run(args: argparse.Namespace) -> int:
     if args.table:
         df = res.changes()
         df = df.filter(df["severity"].is_in(list(keep)))
+        if getattr(args, "reasons_only", False):
+            df = df.drop("score", "confidence")
         if args.table.endswith(".parquet"):
             df.write_parquet(args.table)
         else:

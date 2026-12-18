@@ -63,7 +63,36 @@ def _as_corpus(x, doc_id: str) -> pl.DataFrame:
 
 
 def _as_mapping(x) -> pl.DataFrame:
+    """Links as MAPPING_SCHEMA."""
     return load_mapping(x)
+
+
+def _as_mapping_quoted(x, tgt: pl.DataFrame | None = None, warnings: list[str] | None = None):
+    """Links as MAPPING_SCHEMA plus the quote table (or None). A mapping whose target side is a
+    quoted passage (a quote column, no target column) is resolved against the target corpus first
+    (lblkit.quotes)."""
+    try:
+        return load_mapping(x), None
+    except ValueError:
+        from ..io import _TABLE_SUFFIXES, _read_table
+        from ..quotes import quote_column, resolve, to_mapping
+
+        if isinstance(x, pl.DataFrame):
+            df = x
+        else:
+            path = Path(x)
+            df = _read_table(path) if path.suffix.lower() in _TABLE_SUFFIXES else pl.read_csv(path, infer_schema_length=0)
+        if tgt is None or quote_column(df) is None:
+            raise
+        rq = resolve(df, tgt)
+        if warnings is not None:
+            miss = rq.filter(pl.col("target_id").is_null()).height
+            amb = rq.filter(pl.col("ambiguous")).height
+            if miss:
+                warnings.append(f"{miss} quoted passage(s) matched no target clause and were left out (see quote_table)")
+            if amb:
+                warnings.append(f"{amb} quoted passage(s) match more than one target clause equally; the first was used (see quote_table)")
+        return load_mapping(to_mapping(rq)), rq
 
 
 def _describe(x, df: pl.DataFrame) -> dict:
@@ -217,7 +246,11 @@ def audit(
     """Audit `mapping` (source -> target links) and return a Result of findings.
 
     source, target   path (PDF/DOCX/HTML/text/clause table) or clause DataFrame
-    mapping          path or DataFrame with source/target columns (+ optional score, label)
+    mapping          path or DataFrame with source/target columns (+ optional score, label).
+                     The target side may be a quoted passage instead of a clause id (a
+                     quote / quote_text / evidence_text column): each quote is looked up in
+                     the target corpus (lblkit.quotes) and `result.quote_table` shows where
+                     each landed and how.
     labelled         optional links with a known verdict: columns source_id, target_id,
                      correct (bool). Calibrates the weak-link score with Venn-Abers.
     reverse          optional target -> source mapping for the round-trip check
@@ -245,8 +278,8 @@ def audit(
         raise ValueError(f"unknown checks {sorted(unknown)}; choose from {ALL_CHECKS}")
     src = _as_corpus(source, "source")
     tgt = _as_corpus(target, "target")
-    links = _as_mapping(mapping)
     warnings: list[str] = []
+    links, quote_table = _as_mapping_quoted(mapping, tgt, warnings)
 
     sset, tset = set(src["clause_id"]), set(tgt["clause_id"])
     bad = links.filter(~pl.col("source_id").is_in(list(sset)) | ~pl.col("target_id").is_in(list(tset)))
@@ -567,7 +600,10 @@ def audit(
     res = Result(
         tool="gaps",
         findings=findings,
-        inputs={"source": _describe(source, src), "target": _describe(target, tgt), "mapping": {"links": links.height}},
+        inputs={"source": _describe(source, src), "target": _describe(target, tgt), "mapping": {"links": links.height,
+                **({"quotes": quote_table.height, "quotes_found": int(quote_table["target_id"].is_not_null().sum()),
+                    "quote_methods": dict(sorted(quote_table["method"].value_counts().iter_rows()))}
+                   if quote_table is not None else {})}},
         params={
             "checks": sorted(checks), "similarity": ctx.similarity_name, "alpha": alpha, "weak_threshold": weak_threshold,
             "partial_threshold": partial_threshold, "rough_delta": rough_delta, "k_terms": k_terms, "direction": direction,
@@ -585,6 +621,7 @@ def audit(
         warnings=warnings,
     )
     res.link_table = lt  # type: ignore[attr-defined]
+    res.quote_table = quote_table  # type: ignore[attr-defined]
     return res.finalize()
 
 

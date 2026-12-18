@@ -19,6 +19,8 @@ Any line-by-line comparison goes through the same six steps, whether a person, a
 | 5. Review | A person reads the findings, worst first, and accepts or fixes them | your tool of choice; lblkit writes CSV, JSON and Markdown |
 | 6. Keep current | When either document changes, find what moved so only those links are rechecked | `lblkit redline`, `lblkit recovery` |
 
+Working inside an agent that holds one pair of passages or a quote, not whole documents? See [Using lblkit inside an agent](drop-in.html) for the pair calls, quote lookup and reasons-only output.
+
 ## Why a toolkit and not another agent
 
 An agent that reads both documents can draft links well. What it cannot do on its own is tell you which of its links to doubt, or prove that it did not skip anything. lblkit is built to sit next to an agent and do exactly that, with methods whose error rates we measure.

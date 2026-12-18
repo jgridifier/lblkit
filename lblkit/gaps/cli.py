@@ -64,7 +64,8 @@ def run(args: argparse.Namespace) -> int:
         import polars as pl
 
         with pl.Config(tbl_rows=60, fmt_str_lengths=90, tbl_width_chars=200):
-            print(res.to_frame().select("severity", "kind", "score", "source", "target", "reason"))
+            tf = res.to_frame(output="reasons" if args.reasons_only else None)
+            print(tf.select(*[c for c in ("severity", "kind", "score", "source", "target", "reason") if c in tf.columns]))
     elif args.output:
         res.write(args.output)
         print(f"{len(res.findings)} findings -> {args.output}", file=sys.stderr)

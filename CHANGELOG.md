@@ -6,6 +6,20 @@ change the API.
 
 ## [Unreleased]
 
+### Added
+- Pair calls on plain text: `lblkit.natlog.compare(source_text, target_text)` and
+  `redline.compare` on two lists (or dicts) of clauses, plus `lblkit pair natlog|redline`.
+  An optional `lexicon.Background` (document frequencies only, shareable as JSON) sets the
+  rare-word weights a single pair cannot supply.
+- `lblkit.quotes`: find the clause a quoted passage came from (exact, normalized, ellipsis,
+  fuzzy), with span, confidence and an ambiguity flag; `resolve`/`to_mapping` for tables and
+  `lblkit quotes`. `audit()` accepts a mapping whose target side is a quote column.
+- Reasons-only output: `output="reasons"` on results and `--reasons-only` on every command
+  give findings with plain reasons and no scores, intervals or probabilities.
+- Official-text option for the EU/CFTC margin benchmark: `fetch_official.py` downloads the
+  eCFR and EUR-Lex texts with provenance, `run.py --text official` and `--checks` compare
+  the conflict and direction checks across wordings.
+
 ### Changed
 - `recovery`: sentences that say the same thing another way (figures restated in other units or
   formats, dates reformatted, a few plain words swapped, passive voice) are now reported as info

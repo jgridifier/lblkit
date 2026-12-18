@@ -63,8 +63,12 @@ def _cftc():
     return _module(BENCH / "cftc_eu_margin" / "run.py", "lbl_eval_cftc_run")
 
 
+def _margin_text() -> str:
+    return os.environ.get("LBLKIT_MARGIN_TEXT") or "paraphrase"
+
+
 def cftc_units() -> LinkData | None:
-    if not (BENCH / "cftc_eu_margin" / "data" / "eu_paraphrase.md").exists():
+    if not (BENCH / "cftc_eu_margin" / "data" / f"eu_{_margin_text()}.md").exists():
         return None
     m = _cftc()
     eu, us, cw = m.load()
@@ -72,15 +76,22 @@ def cftc_units() -> LinkData | None:
     ug = m.unit_gold(eu_u, us_u, cw)
     fam = lambda c: m.section_of(c)  # noqa: E731  same CFR section, other paragraph
     return LinkData("cftc_units", "cftc", eu_u, us_u, ug.select("source_id", "target_id", "element", "tier"), fam,
-                    {"truth": "CFTC 2017 determination, element level", "same_drafter": False, "paraphrased_text": True})
+                    {"truth": "CFTC 2017 determination, element level", "same_drafter": False,
+                     "paraphrased_text": _margin_text() == "paraphrase"})
 
 
 def cftc_clause() -> LinkData | None:
     if not (BENCH / "cftc_eu_margin" / "gold_mapping.csv").exists():
         return None
+    if not (BENCH / "cftc_eu_margin" / "data" / f"eu_{_margin_text()}.md").exists():
+        return None
     m = _cftc()
-    eu, us, _ = m.load()
-    gold = pl.read_csv(BENCH / "cftc_eu_margin" / "gold_mapping.csv")
+    eu, us, cw = m.load()
+    if _margin_text() == "paraphrase":
+        gold = pl.read_csv(BENCH / "cftc_eu_margin" / "gold_mapping.csv")
+    else:  # clause ids follow the wording, so rebuild the clause-level links the same way
+        eu_el, us_el = m.membership(eu, us, cw)
+        gold = m.gold_mapping(eu, us, cw, eu_el, us_el, m.sim_matrix(eu, us))
     fam = lambda c: m.section_of(c.split(":", 1)[1])  # noqa: E731
     return LinkData("cftc_clause", "cftc", eu.select("clause_id", "text"), us.select("clause_id", "text"),
                     gold.select("source_id", "target_id", "element"), fam,
