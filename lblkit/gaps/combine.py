@@ -88,7 +88,7 @@ def _text_evidence(ctx, pairs: list[tuple[str, str]]) -> np.ndarray:
 
 
 def swap_decoys(ctx, pairs: list[tuple[str, str]], rng: np.random.Generator, frac: float = 0.1,
-                near_k: int = 3) -> np.ndarray:
+                near_k: int = 3, kinds: tuple[str, ...] = ("random", "near", "next")) -> np.ndarray:
     """Evidence rows for decoy links: about `frac` of the mapping's links swapped to a wrong
     target (in turn random, look-alike and neighbouring), measured inside the swapped mapping."""
     linked: dict[str, set[str]] = {}
@@ -100,10 +100,11 @@ def swap_decoys(ctx, pairs: list[tuple[str, str]], rng: np.random.Generator, fra
     dec_pos = []
     for k, p in enumerate(idx):
         s, t0 = pairs[p]
-        if k % 3 == 1:  # look-alike: one of the source's most similar unlinked targets
+        kind = kinds[k % len(kinds)]
+        if kind == "near":  # look-alike: one of the source's most similar unlinked targets
             order = np.argsort(-ctx.S[ctx.s_index[s]], kind="stable")[: near_k + len(linked[s])]
             pool = [ctx.tid[j] for j in order if ctx.tid[j] not in linked[s]][:near_k]
-        elif k % 3 == 2:  # neighbour: a target a few clauses from the right one (same section)
+        elif kind == "next":  # neighbour: a target a few clauses from the right one (same section)
             j0 = ctx.t_index[t0]
             pool = [ctx.tid[j] for j in range(max(0, j0 - near_k), min(len(ctx.tid), j0 + near_k + 1))
                     if ctx.tid[j] not in linked[s]]
