@@ -85,8 +85,8 @@ verify,auc,lblkit_weak+context,cftc_units,T1,random wrong target,0.9972424979724
 verify,auc,lblkit_weak+context,cftc_units,T2,random wrong target,0.993728034603947,0.986154366044877,0.9982184374155177,0.5,456,true
 verify,auc,lblkit_weak+context,cftc_units,T3,wrong target from the same family/section,0.9835766423357665,0.9604056071665561,0.9972378898473788,0.5,455,true
 verify,auc,lblkit_weak+context,cftc_units,T4,most similar wrong target,0.9329619669611986,0.9094586374695864,0.9540466128825714,0.5,449,true
-verify,auc,lblkit_weak+context,attack_nist,R2,"retracted one by one (CA-8, SR-6 bulk removals left out)",0.7451073532205966,0.6533379044849607,0.8234630191079645,0.5,23,false
 verify,auc,lblkit_weak+context,attack_nist,R2,all retracted links,0.8385149079224852,0.8083940661784209,0.8684488480198961,0.5,101,false
+verify,auc,lblkit_weak+context,attack_nist,R2,"retracted one by one (CA-8, SR-6 bulk removals left out)",0.7451073532205966,0.6533379044849607,0.8234630191079645,0.5,23,false
 verify,auc,lblkit_weak+context,attack_nist,T0,random wrong target,0.9222332736680438,0.9158828723780646,0.9283002290671444,0.5,15785,false
 verify,auc,lblkit_weak+context,attack_nist,T1,random wrong target,0.922012378871102,0.915717272810752,0.9277709544488194,0.5,15785,false
 verify,auc,lblkit_weak+context,attack_nist,T2,random wrong target,0.9253593306972595,0.9193717930353896,0.9316417311714345,0.5,15785,false

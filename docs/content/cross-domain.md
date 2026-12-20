@@ -78,6 +78,8 @@ A probability that a link is wrong is only useful if it means the same thing on 
 
 - The defaults lean on wording. Where the right target is worded like the source (NIST, DFARS with titles), they look excellent; where it is not (ATT&CK, CVE titles, contract clauses), they drop.
 - The look-alike failure is general, not an EU–CFTC quirk. Inside today's default, one ingredient does hold up: the mapping-neighbourhood score on its own (personalised PageRank over the mapping) beats the default on every look-alike cell we ran. How the default combines it with wording is what fails, which makes the combination the first thing to fix.
+- On 16 of the 24 look-alike cells, a random score does better than today's default, with intervals that do not overlap. The default is not just weak there, it points the wrong way.
+- Two experimental checkers do not scale yet. The sheaf check and OT on the mapping graph ran past the time budget on the larger pairs (over an hour each on ATT&CK → 800-53, the CVE pair and DFARS), so the leaderboard scores them on the pairs they finished and lists the rest as over budget.
 - Real gaps are the weakest spot. The conformal gap test makes few or no "likely gap" calls on most new pairs, so its false-discovery control holds by saying very little.
 - **Caveat on T4.** The look-alike is chosen as the most similar wrong target under word TF-IDF, the default's own similarity. A checker built on a different similarity (BM25, character n-grams) gets an edge here that it would not get against a look-alike chosen its way. The real retracted links (R2) have no such bias.
 
@@ -86,7 +88,7 @@ A probability that a link is wrong is only useful if it means the same thing on 
 One command fetches the pinned sources, runs every pair in parallel and writes the leaderboard (`benchmarks/cross_domain/results/leaderboard.html`): each method's mean score per tier group, with a 95% interval, cells won and lost against today's default, and how long each method took.
 
 ```bash
-python benchmarks/cross_domain/suite.py --quick    # 1 seed, shared tiers only
+python benchmarks/cross_domain/suite.py --quick    # 1 seed, shared tiers only: about 15 minutes on 4 cores
 python benchmarks/cross_domain/suite.py            # 3 seeds, every registered method
 ```
 

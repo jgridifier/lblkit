@@ -1,6 +1,6 @@
 """One command for the whole cross-domain eval: build, score, leaderboard.
 
-    python benchmarks/cross_domain/suite.py --quick     # 1 seed, shared tiers only, every pair
+    python benchmarks/cross_domain/suite.py --quick     # 1 seed, shared tiers only, every pair (~15 min on 4 cores)
     python benchmarks/cross_domain/suite.py             # 3 seeds, shared tiers + every method, every pair
     python benchmarks/cross_domain/suite.py --board     # rebuild the leaderboard from saved results
 
@@ -35,10 +35,10 @@ PAIRS = list(D.XDOMAIN)
 SLOW_FIRST = ["attack_nist", "dfars_far_hard", "dfars_far", "kev_attack", "cuad", "ics_mitigation"]
 
 
-def jobs(quick: bool, pairs: list[str], methods: list[str] | None) -> list[tuple[str, str, str]]:
+def jobs(quick: bool, pairs: list[str], methods: list[str] | None, core: bool = True) -> list[tuple[str, str, str]]:
     from lblkit.methods import methods as registry
 
-    out = [("core", "", p) for p in pairs]
+    out = [("core", "", p) for p in pairs] if core else []
     if not quick:
         names = methods or [m.name for m in registry() if m.kind in ("link_scorer", "calibrator")]
         out += [("methods", m, p) for m in names for p in pairs if p != "dfars_far"]  # the published copy only in core
@@ -72,6 +72,7 @@ def main(argv=None):
     ap.add_argument("--budget", type=float, default=90, help="minutes per job before it is stopped")
     ap.add_argument("--board", action="store_true", help="only rebuild the leaderboard")
     ap.add_argument("--skip-build", action="store_true")
+    ap.add_argument("--no-core", action="store_true", help="only the method jobs (e.g. to add one method)")
     a = ap.parse_args(argv)
     out = HERE / ("results_quick" if a.quick else "results")
     parts = out / "parts"
@@ -82,7 +83,7 @@ def main(argv=None):
         logs = out / "logs"
         logs.mkdir(exist_ok=True)
         seeds = a.seeds or (1 if a.quick else 3)
-        todo = jobs(a.quick, a.pairs, a.methods)
+        todo = jobs(a.quick, a.pairs, a.methods, core=not a.no_core)
         print(f"{len(todo)} jobs, {a.jobs} at a time, {seeds} seed(s), budget {a.budget:.0f} min each", flush=True)
         with ThreadPoolExecutor(a.jobs) as ex:
             rows = list(ex.map(lambda j: run_job(j, seeds, parts, a.budget, logs), todo))

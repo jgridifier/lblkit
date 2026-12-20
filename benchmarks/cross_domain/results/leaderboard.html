@@ -3,15 +3,15 @@
 <h1>lblkit cross-domain leaderboard</h1><p>Mean over the held-out pairs' cells in each tier group, with a 95% bootstrap interval over cells. Amber is today's default. Better and worse count cells where the two 95% intervals are apart. A method is scored only on the cells it ran on.</p>
 <h2>find the right target (hit@3)</h2>
 <h3>base</h3><table><tr><th>method</th><th>score</th><th>cells</th><th>pairs</th><th>vs default</th></tr>
-<tr class=""><td>tfidf_char</td><td><b>0.51</b> <span class="ci">[0.35, 0.65]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">0 worse</span></td></tr>
-<tr class="def"><td>tfidf_word</td><td><b>0.49</b> <span class="ci">[0.31, 0.64]</span></td><td>6</td><td>6</td><td></td></tr>
+<tr class=""><td>tfidf_char</td><td><b>0.51</b> <span class="ci">[0.35, 0.64]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">0 worse</span></td></tr>
+<tr class="def"><td>tfidf_word</td><td><b>0.49</b> <span class="ci">[0.32, 0.64]</span></td><td>6</td><td>6</td><td></td></tr>
 <tr class=""><td>bm25</td><td><b>0.49</b> <span class="ci">[0.33, 0.60]</span></td><td>6</td><td>6</td><td><span class="w">1 better</span> · <span class="l">1 worse</span></td></tr>
-<tr class=""><td>tfidf_word+conflict_filter</td><td><b>0.45</b> <span class="ci">[0.28, 0.58]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">2 worse</span></td></tr>
+<tr class=""><td>tfidf_word+conflict_filter</td><td><b>0.45</b> <span class="ci">[0.29, 0.58]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">2 worse</span></td></tr>
 <tr class=""><td>ncd</td><td><b>0.39</b> <span class="ci">[0.38, 0.39]</span></td><td>2</td><td>2</td><td><span class="w">0 better</span> · <span class="l">1 worse</span></td></tr>
 <tr class=""><td>random</td><td><b>0.08</b> <span class="ci">[0.02, 0.17]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">6 worse</span></td></tr>
 </table>
 <h3>meaning kept</h3><table><tr><th>method</th><th>score</th><th>cells</th><th>pairs</th><th>vs default</th></tr>
-<tr class=""><td>tfidf_char</td><td><b>0.50</b> <span class="ci">[0.41, 0.58]</span></td><td>18</td><td>6</td><td><span class="w">3 better</span> · <span class="l">1 worse</span></td></tr>
+<tr class=""><td>tfidf_char</td><td><b>0.50</b> <span class="ci">[0.40, 0.58]</span></td><td>18</td><td>6</td><td><span class="w">3 better</span> · <span class="l">1 worse</span></td></tr>
 <tr class="def"><td>tfidf_word</td><td><b>0.49</b> <span class="ci">[0.38, 0.58]</span></td><td>18</td><td>6</td><td></td></tr>
 <tr class=""><td>bm25</td><td><b>0.47</b> <span class="ci">[0.39, 0.54]</span></td><td>18</td><td>6</td><td><span class="w">3 better</span> · <span class="l">6 worse</span></td></tr>
 <tr class=""><td>tfidf_word+conflict_filter</td><td><b>0.44</b> <span class="ci">[0.35, 0.52]</span></td><td>18</td><td>6</td><td><span class="w">0 better</span> · <span class="l">6 worse</span></td></tr>
@@ -19,10 +19,10 @@
 <tr class=""><td>random</td><td><b>0.08</b> <span class="ci">[0.04, 0.12]</span></td><td>18</td><td>6</td><td><span class="w">0 better</span> · <span class="l">18 worse</span></td></tr>
 </table>
 <h3>adversarial</h3><table><tr><th>method</th><th>score</th><th>cells</th><th>pairs</th><th>vs default</th></tr>
-<tr class=""><td>tfidf_char</td><td><b>0.46</b> <span class="ci">[0.31, 0.60]</span></td><td>6</td><td>6</td><td><span class="w">1 better</span> · <span class="l">0 worse</span></td></tr>
-<tr class="def"><td>tfidf_word</td><td><b>0.45</b> <span class="ci">[0.27, 0.59]</span></td><td>6</td><td>6</td><td></td></tr>
+<tr class=""><td>tfidf_char</td><td><b>0.46</b> <span class="ci">[0.30, 0.59]</span></td><td>6</td><td>6</td><td><span class="w">1 better</span> · <span class="l">0 worse</span></td></tr>
+<tr class="def"><td>tfidf_word</td><td><b>0.45</b> <span class="ci">[0.28, 0.60]</span></td><td>6</td><td>6</td><td></td></tr>
 <tr class=""><td>bm25</td><td><b>0.44</b> <span class="ci">[0.30, 0.56]</span></td><td>6</td><td>6</td><td><span class="w">1 better</span> · <span class="l">2 worse</span></td></tr>
-<tr class=""><td>tfidf_word+conflict_filter</td><td><b>0.41</b> <span class="ci">[0.27, 0.55]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">2 worse</span></td></tr>
+<tr class=""><td>tfidf_word+conflict_filter</td><td><b>0.41</b> <span class="ci">[0.26, 0.55]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">2 worse</span></td></tr>
 <tr class=""><td>ncd</td><td><b>0.33</b> <span class="ci">[0.30, 0.37]</span></td><td>2</td><td>2</td><td><span class="w">0 better</span> · <span class="l">2 worse</span></td></tr>
 <tr class=""><td>random</td><td><b>0.05</b> <span class="ci">[0.02, 0.09]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">6 worse</span></td></tr>
 </table>
@@ -33,15 +33,15 @@
 <tr class="def"><td>lblkit_weak+context</td><td><b>0.89</b> <span class="ci">[0.83, 0.95]</span></td><td>6</td><td>6</td><td></td></tr>
 <tr class=""><td>lblkit_weak[char]+context</td><td><b>0.88</b> <span class="ci">[0.82, 0.94]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">2 worse</span></td></tr>
 <tr class=""><td>ot_mapping_structure</td><td><b>0.87</b> <span class="ci">[0.79, 0.96]</span></td><td>2</td><td>2</td><td><span class="w">0 better</span> · <span class="l">1 worse</span></td></tr>
-<tr class=""><td>1-sim:bm25</td><td><b>0.79</b> <span class="ci">[0.69, 0.90]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">3 worse</span></td></tr>
+<tr class=""><td>unbalanced_ot</td><td><b>0.80</b> <span class="ci">[0.72, 0.89]</span></td><td>5</td><td>5</td><td><span class="w">0 better</span> · <span class="l">2 worse</span></td></tr>
+<tr class=""><td>1-sim:bm25</td><td><b>0.79</b> <span class="ci">[0.69, 0.91]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">3 worse</span></td></tr>
 <tr class=""><td>lblkit_weak</td><td><b>0.79</b> <span class="ci">[0.68, 0.91]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">3 worse</span></td></tr>
 <tr class=""><td>lblkit_weak[char]</td><td><b>0.79</b> <span class="ci">[0.69, 0.90]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">5 worse</span></td></tr>
 <tr class=""><td>1-sim:tfidf_word</td><td><b>0.79</b> <span class="ci">[0.68, 0.91]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">3 worse</span></td></tr>
-<tr class=""><td>1-sim:tfidf_char</td><td><b>0.78</b> <span class="ci">[0.68, 0.88]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">5 worse</span></td></tr>
-<tr class=""><td>ot_concept_clusters</td><td><b>0.76</b> <span class="ci">[0.67, 0.91]</span></td><td>3</td><td>3</td><td><span class="w">0 better</span> · <span class="l">3 worse</span></td></tr>
-<tr class=""><td>round_trip_rank</td><td><b>0.76</b> <span class="ci">[0.62, 0.90]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">3 worse</span></td></tr>
+<tr class=""><td>1-sim:tfidf_char</td><td><b>0.78</b> <span class="ci">[0.68, 0.87]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">5 worse</span></td></tr>
+<tr class=""><td>ot_concept_clusters</td><td><b>0.77</b> <span class="ci">[0.70, 0.85]</span></td><td>5</td><td>5</td><td><span class="w">0 better</span> · <span class="l">4 worse</span></td></tr>
+<tr class=""><td>round_trip_rank</td><td><b>0.76</b> <span class="ci">[0.63, 0.90]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">3 worse</span></td></tr>
 <tr class=""><td>context:ppr</td><td><b>0.74</b> <span class="ci">[0.59, 0.89]</span></td><td>6</td><td>6</td><td><span class="w">2 better</span> · <span class="l">3 worse</span></td></tr>
-<tr class=""><td>unbalanced_ot</td><td><b>0.74</b> <span class="ci">[0.65, 0.82]</span></td><td>2</td><td>2</td><td><span class="w">0 better</span> · <span class="l">2 worse</span></td></tr>
 <tr class=""><td>natlog_mismatch</td><td><b>0.73</b> <span class="ci">[0.60, 0.87]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">5 worse</span></td></tr>
 <tr class=""><td>context:colink</td><td><b>0.72</b> <span class="ci">[0.58, 0.86]</span></td><td>6</td><td>6</td><td><span class="w">2 better</span> · <span class="l">3 worse</span></td></tr>
 <tr class=""><td>1-sim:ncd</td><td><b>0.58</b></td><td>1</td><td>1</td><td><span class="w">0 better</span> · <span class="l">1 worse</span></td></tr>
@@ -50,20 +50,20 @@
 <h3>meaning kept</h3><table><tr><th>method</th><th>score</th><th>cells</th><th>pairs</th><th>vs default</th></tr>
 <tr class=""><td>mapping_context</td><td><b>0.91</b> <span class="ci">[0.81, 0.96]</span></td><td>3</td><td>1</td><td><span class="w">0 better</span> · <span class="l">0 worse</span></td></tr>
 <tr class=""><td>sheaf_consistency</td><td><b>0.91</b> <span class="ci">[0.91, 0.91]</span></td><td>3</td><td>1</td><td><span class="w">0 better</span> · <span class="l">0 worse</span></td></tr>
-<tr class="def"><td>lblkit_weak+context</td><td><b>0.86</b> <span class="ci">[0.82, 0.89]</span></td><td>24</td><td>6</td><td></td></tr>
+<tr class="def"><td>lblkit_weak+context</td><td><b>0.86</b> <span class="ci">[0.83, 0.89]</span></td><td>24</td><td>6</td><td></td></tr>
 <tr class=""><td>lblkit_weak[char]+context</td><td><b>0.85</b> <span class="ci">[0.82, 0.89]</span></td><td>24</td><td>6</td><td><span class="w">0 better</span> · <span class="l">4 worse</span></td></tr>
 <tr class=""><td>ot_mapping_structure</td><td><b>0.85</b> <span class="ci">[0.79, 0.91]</span></td><td>6</td><td>2</td><td><span class="w">0 better</span> · <span class="l">2 worse</span></td></tr>
 <tr class=""><td>1-sim:bm25</td><td><b>0.78</b> <span class="ci">[0.72, 0.83]</span></td><td>24</td><td>6</td><td><span class="w">0 better</span> · <span class="l">10 worse</span></td></tr>
+<tr class=""><td>unbalanced_ot</td><td><b>0.78</b> <span class="ci">[0.73, 0.82]</span></td><td>15</td><td>5</td><td><span class="w">0 better</span> · <span class="l">7 worse</span></td></tr>
 <tr class=""><td>lblkit_weak[char]</td><td><b>0.77</b> <span class="ci">[0.72, 0.83]</span></td><td>24</td><td>6</td><td><span class="w">0 better</span> · <span class="l">14 worse</span></td></tr>
 <tr class=""><td>lblkit_weak</td><td><b>0.77</b> <span class="ci">[0.72, 0.83]</span></td><td>24</td><td>6</td><td><span class="w">0 better</span> · <span class="l">10 worse</span></td></tr>
-<tr class=""><td>1-sim:tfidf_word</td><td><b>0.77</b> <span class="ci">[0.71, 0.82]</span></td><td>24</td><td>6</td><td><span class="w">0 better</span> · <span class="l">10 worse</span></td></tr>
-<tr class=""><td>1-sim:tfidf_char</td><td><b>0.76</b> <span class="ci">[0.71, 0.80]</span></td><td>24</td><td>6</td><td><span class="w">0 better</span> · <span class="l">16 worse</span></td></tr>
+<tr class=""><td>1-sim:tfidf_word</td><td><b>0.77</b> <span class="ci">[0.72, 0.82]</span></td><td>24</td><td>6</td><td><span class="w">0 better</span> · <span class="l">10 worse</span></td></tr>
+<tr class=""><td>1-sim:tfidf_char</td><td><b>0.76</b> <span class="ci">[0.71, 0.81]</span></td><td>24</td><td>6</td><td><span class="w">0 better</span> · <span class="l">16 worse</span></td></tr>
+<tr class=""><td>ot_concept_clusters</td><td><b>0.75</b> <span class="ci">[0.70, 0.80]</span></td><td>15</td><td>5</td><td><span class="w">2 better</span> · <span class="l">11 worse</span></td></tr>
 <tr class=""><td>round_trip_rank</td><td><b>0.74</b> <span class="ci">[0.67, 0.80]</span></td><td>24</td><td>6</td><td><span class="w">0 better</span> · <span class="l">11 worse</span></td></tr>
-<tr class=""><td>ot_concept_clusters</td><td><b>0.73</b> <span class="ci">[0.67, 0.81]</span></td><td>9</td><td>3</td><td><span class="w">0 better</span> · <span class="l">8 worse</span></td></tr>
-<tr class=""><td>unbalanced_ot</td><td><b>0.72</b> <span class="ci">[0.67, 0.78]</span></td><td>6</td><td>2</td><td><span class="w">0 better</span> · <span class="l">6 worse</span></td></tr>
-<tr class=""><td>context:ppr</td><td><b>0.72</b> <span class="ci">[0.64, 0.80]</span></td><td>24</td><td>6</td><td><span class="w">8 better</span> · <span class="l">12 worse</span></td></tr>
+<tr class=""><td>context:ppr</td><td><b>0.72</b> <span class="ci">[0.64, 0.79]</span></td><td>24</td><td>6</td><td><span class="w">8 better</span> · <span class="l">12 worse</span></td></tr>
 <tr class=""><td>natlog_mismatch</td><td><b>0.72</b> <span class="ci">[0.65, 0.78]</span></td><td>24</td><td>6</td><td><span class="w">0 better</span> · <span class="l">18 worse</span></td></tr>
-<tr class=""><td>context:colink</td><td><b>0.69</b> <span class="ci">[0.62, 0.76]</span></td><td>24</td><td>6</td><td><span class="w">7 better</span> · <span class="l">14 worse</span></td></tr>
+<tr class=""><td>context:colink</td><td><b>0.69</b> <span class="ci">[0.62, 0.77]</span></td><td>24</td><td>6</td><td><span class="w">7 better</span> · <span class="l">14 worse</span></td></tr>
 <tr class=""><td>1-sim:ncd</td><td><b>0.59</b> <span class="ci">[0.57, 0.63]</span></td><td>4</td><td>1</td><td><span class="w">0 better</span> · <span class="l">4 worse</span></td></tr>
 <tr class=""><td>random</td><td><b>0.48</b> <span class="ci">[0.47, 0.49]</span></td><td>24</td><td>6</td><td><span class="w">0 better</span> · <span class="l">24 worse</span></td></tr>
 </table>
@@ -71,21 +71,21 @@
 <tr class=""><td>context:ppr</td><td><b>0.66</b> <span class="ci">[0.60, 0.73]</span></td><td>24</td><td>6</td><td><span class="w">24 better</span> · <span class="l">0 worse</span></td></tr>
 <tr class=""><td>context:colink</td><td><b>0.65</b> <span class="ci">[0.59, 0.72]</span></td><td>24</td><td>6</td><td><span class="w">24 better</span> · <span class="l">0 worse</span></td></tr>
 <tr class=""><td>sheaf_consistency</td><td><b>0.54</b> <span class="ci">[0.49, 0.59]</span></td><td>3</td><td>1</td><td><span class="w">1 better</span> · <span class="l">0 worse</span></td></tr>
-<tr class=""><td>ot_mapping_structure</td><td><b>0.53</b> <span class="ci">[0.43, 0.65]</span></td><td>6</td><td>2</td><td><span class="w">3 better</span> · <span class="l">0 worse</span></td></tr>
+<tr class=""><td>ot_mapping_structure</td><td><b>0.53</b> <span class="ci">[0.43, 0.64]</span></td><td>6</td><td>2</td><td><span class="w">3 better</span> · <span class="l">0 worse</span></td></tr>
 <tr class=""><td>random</td><td><b>0.48</b> <span class="ci">[0.47, 0.49]</span></td><td>24</td><td>6</td><td><span class="w">16 better</span> · <span class="l">0 worse</span></td></tr>
 <tr class=""><td>lblkit_weak[char]+context</td><td><b>0.48</b> <span class="ci">[0.40, 0.54]</span></td><td>24</td><td>6</td><td><span class="w">22 better</span> · <span class="l">0 worse</span></td></tr>
 <tr class=""><td>1-sim:ncd</td><td><b>0.46</b> <span class="ci">[0.45, 0.50]</span></td><td>4</td><td>1</td><td><span class="w">1 better</span> · <span class="l">0 worse</span></td></tr>
-<tr class=""><td>ot_concept_clusters</td><td><b>0.43</b> <span class="ci">[0.33, 0.53]</span></td><td>9</td><td>3</td><td><span class="w">3 better</span> · <span class="l">2 worse</span></td></tr>
+<tr class=""><td>ot_concept_clusters</td><td><b>0.38</b> <span class="ci">[0.32, 0.45]</span></td><td>15</td><td>5</td><td><span class="w">6 better</span> · <span class="l">5 worse</span></td></tr>
 <tr class=""><td>1-sim:tfidf_char</td><td><b>0.37</b> <span class="ci">[0.31, 0.44]</span></td><td>24</td><td>6</td><td><span class="w">17 better</span> · <span class="l">6 worse</span></td></tr>
 <tr class=""><td>1-sim:bm25</td><td><b>0.36</b> <span class="ci">[0.26, 0.46]</span></td><td>24</td><td>6</td><td><span class="w">13 better</span> · <span class="l">6 worse</span></td></tr>
-<tr class=""><td>lblkit_weak[char]</td><td><b>0.36</b> <span class="ci">[0.28, 0.43]</span></td><td>24</td><td>6</td><td><span class="w">16 better</span> · <span class="l">6 worse</span></td></tr>
+<tr class=""><td>lblkit_weak[char]</td><td><b>0.36</b> <span class="ci">[0.28, 0.44]</span></td><td>24</td><td>6</td><td><span class="w">16 better</span> · <span class="l">6 worse</span></td></tr>
 <tr class=""><td>mapping_context</td><td><b>0.35</b> <span class="ci">[0.34, 0.35]</span></td><td>3</td><td>1</td><td><span class="w">0 better</span> · <span class="l">0 worse</span></td></tr>
 <tr class=""><td>natlog_mismatch</td><td><b>0.34</b> <span class="ci">[0.26, 0.42]</span></td><td>24</td><td>6</td><td><span class="w">16 better</span> · <span class="l">6 worse</span></td></tr>
 <tr class="def"><td>lblkit_weak+context</td><td><b>0.33</b> <span class="ci">[0.26, 0.38]</span></td><td>24</td><td>6</td><td></td></tr>
-<tr class=""><td>round_trip_rank</td><td><b>0.27</b> <span class="ci">[0.20, 0.33]</span></td><td>24</td><td>6</td><td><span class="w">4 better</span> · <span class="l">7 worse</span></td></tr>
+<tr class=""><td>unbalanced_ot</td><td><b>0.28</b> <span class="ci">[0.22, 0.36]</span></td><td>15</td><td>5</td><td><span class="w">6 better</span> · <span class="l">6 worse</span></td></tr>
+<tr class=""><td>round_trip_rank</td><td><b>0.27</b> <span class="ci">[0.20, 0.34]</span></td><td>24</td><td>6</td><td><span class="w">4 better</span> · <span class="l">7 worse</span></td></tr>
 <tr class=""><td>1-sim:tfidf_word</td><td><b>0.24</b> <span class="ci">[0.18, 0.31]</span></td><td>24</td><td>6</td><td><span class="w">2 better</span> · <span class="l">8 worse</span></td></tr>
-<tr class=""><td>lblkit_weak</td><td><b>0.23</b> <span class="ci">[0.16, 0.30]</span></td><td>24</td><td>6</td><td><span class="w">0 better</span> · <span class="l">11 worse</span></td></tr>
-<tr class=""><td>unbalanced_ot</td><td><b>0.19</b> <span class="ci">[0.18, 0.22]</span></td><td>6</td><td>2</td><td><span class="w">0 better</span> · <span class="l">6 worse</span></td></tr>
+<tr class=""><td>lblkit_weak</td><td><b>0.23</b> <span class="ci">[0.15, 0.29]</span></td><td>24</td><td>6</td><td><span class="w">0 better</span> · <span class="l">11 worse</span></td></tr>
 </table>
 <h3>real hard cases</h3><table><tr><th>method</th><th>score</th><th>cells</th><th>pairs</th><th>vs default</th></tr>
 <tr class=""><td>context:ppr</td><td><b>0.85</b> <span class="ci">[0.79, 0.90]</span></td><td>2</td><td>1</td><td><span class="w">1 better</span> · <span class="l">0 worse</span></td></tr>
@@ -109,7 +109,7 @@
 <h2>tell real gaps from missing links (AUC)</h2>
 <h3>base</h3><table><tr><th>method</th><th>score</th><th>cells</th><th>pairs</th><th>vs default</th></tr>
 <tr class=""><td>1-max_sim:tfidf_word</td><td><b>0.59</b> <span class="ci">[0.54, 0.64]</span></td><td>6</td><td>6</td><td><span class="w">0 better</span> · <span class="l">0 worse</span></td></tr>
-<tr class="def"><td>lblkit_conformal</td><td><b>0.59</b> <span class="ci">[0.55, 0.63]</span></td><td>6</td><td>6</td><td></td></tr>
+<tr class="def"><td>lblkit_conformal</td><td><b>0.59</b> <span class="ci">[0.54, 0.63]</span></td><td>6</td><td>6</td><td></td></tr>
 </table>
 <h3>meaning kept</h3><table><tr><th>method</th><th>score</th><th>cells</th><th>pairs</th><th>vs default</th></tr>
 <tr class="def"><td>lblkit_conformal</td><td><b>0.60</b> <span class="ci">[0.57, 0.63]</span></td><td>12</td><td>6</td><td></td></tr>
@@ -125,10 +125,21 @@
 </table>
 <h2>calibrated probability (ECE, lower is better)</h2>
 <h3>other corpus</h3><table><tr><th>method</th><th>score</th><th>cells</th><th>pairs</th><th>vs default</th></tr>
-<tr class=""><td>decoy_two_groups</td><td><b>0.15</b> <span class="ci">[0.02, 0.23]</span></td><td>3</td><td>3</td><td></td></tr>
-<tr class=""><td>venn_abers(fit on nist)</td><td><b>0.34</b> <span class="ci">[0.16, 0.52]</span></td><td>6</td><td>6</td><td><span class="w">4 better</span> · <span class="l">0 worse</span></td></tr>
-<tr class=""><td>venn_abers</td><td><b>0.37</b> <span class="ci">[0.11, 0.68]</span></td><td>3</td><td>3</td><td></td></tr>
-<tr class=""><td>raw weak score</td><td><b>0.37</b> <span class="ci">[0.23, 0.54]</span></td><td>6</td><td>6</td><td></td></tr>
-<tr class="def"><td>venn_abers(fit on nist) +context</td><td><b>0.45</b> <span class="ci">[0.20, 0.68]</span></td><td>6</td><td>6</td><td></td></tr>
-<tr class=""><td>raw weak score +context</td><td><b>0.47</b> <span class="ci">[0.29, 0.66]</span></td><td>6</td><td>6</td><td></td></tr>
+<tr class=""><td>decoy_two_groups</td><td><b>0.20</b> <span class="ci">[0.10, 0.29]</span></td><td>5</td><td>5</td><td></td></tr>
+<tr class=""><td>venn_abers(fit on nist)</td><td><b>0.34</b> <span class="ci">[0.16, 0.54]</span></td><td>6</td><td>6</td><td><span class="w">4 better</span> · <span class="l">0 worse</span></td></tr>
+<tr class=""><td>raw weak score</td><td><b>0.37</b> <span class="ci">[0.23, 0.53]</span></td><td>6</td><td>6</td><td></td></tr>
+<tr class="def"><td>venn_abers(fit on nist) +context</td><td><b>0.45</b> <span class="ci">[0.21, 0.67]</span></td><td>6</td><td>6</td><td></td></tr>
+<tr class=""><td>raw weak score +context</td><td><b>0.47</b> <span class="ci">[0.29, 0.65]</span></td><td>6</td><td>6</td><td></td></tr>
+<tr class=""><td>venn_abers</td><td><b>0.54</b> <span class="ci">[0.29, 0.78]</span></td><td>5</td><td>5</td><td></td></tr>
+</table>
+<h2>Run time</h2><table><tr><th>job</th><th>pair</th><th>minutes</th><th>status</th></tr>
+<tr><td>sheaf_consistency</td><td>dfars_far_hard</td><td>160.0</td><td>over budget</td></tr>
+<tr><td>sheaf_consistency</td><td>kev_attack</td><td>114.0</td><td>over budget</td></tr>
+<tr><td>ot_mapping_structure</td><td>attack_nist</td><td>64.0</td><td>over budget</td></tr>
+<tr><td>ot_mapping_structure</td><td>cuad</td><td>43.0</td><td>over budget</td></tr>
+<tr><td>unbalanced_ot</td><td>dfars_far_hard</td><td>7.4</td><td>ok</td></tr>
+<tr><td>ot_concept_clusters</td><td>attack_nist</td><td>6.5</td><td>ok</td></tr>
+<tr><td>ot_concept_clusters</td><td>kev_attack</td><td>3.0</td><td>ok</td></tr>
+<tr><td>unbalanced_ot</td><td>kev_attack</td><td>2.4</td><td>ok</td></tr>
+<tr><td>unbalanced_ot</td><td>cuad</td><td>1.4</td><td>ok</td></tr>
 </table>

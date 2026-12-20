@@ -1,0 +1,10 @@
+part,method,pair,seconds,status,seeds
+methods,ot_mapping_structure,attack_nist,3840.0,over budget,3
+methods,ot_mapping_structure,cuad,2580.0,over budget,3
+methods,sheaf_consistency,dfars_far_hard,9600.0,over budget,3
+methods,sheaf_consistency,kev_attack,6840.0,over budget,3
+methods,unbalanced_ot,dfars_far_hard,445.7,ok,3
+methods,unbalanced_ot,kev_attack,142.2,ok,3
+methods,unbalanced_ot,cuad,87.0,ok,3
+methods,ot_concept_clusters,attack_nist,392.4,ok,3
+methods,ot_concept_clusters,kev_attack,180.8,ok,3

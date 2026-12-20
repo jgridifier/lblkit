@@ -1,104 +1,104 @@
-task,group,method,score,lo,hi,cells,pairs,is_default,beats_default,loses_to_default,higher_is_better
-find the right target (hit@3),base,tfidf_char,0.5110221696865137,0.35008067512070234,0.6465976696276121,6,6,false,0,0,true
-find the right target (hit@3),base,tfidf_word,0.49330121477019456,0.30674353125359616,0.6373046200706067,6,6,true,,,true
-find the right target (hit@3),base,bm25,0.488430550490944,0.3288035398963006,0.5986259709567819,6,6,false,1,1,true
-find the right target (hit@3),base,tfidf_word+conflict_filter,0.4452887367934257,0.2848351647087203,0.5764482620804793,6,6,false,0,2,true
-find the right target (hit@3),base,ncd,0.38976092380897115,0.38478500551267913,0.39473684210526316,2,2,false,0,1,true
-find the right target (hit@3),base,random,0.08201675859353344,0.01727306137449467,0.17213315938070425,6,6,false,0,6,true
-find the right target (hit@3),meaning kept,tfidf_char,0.49646665547091323,0.4106329367895033,0.5796985187333038,18,6,false,3,1,true
-find the right target (hit@3),meaning kept,tfidf_word,0.48518592846402975,0.382523676792699,0.5783550729517992,18,6,true,,,true
-find the right target (hit@3),meaning kept,bm25,0.4673628826951487,0.38692465135188464,0.5413843079128726,18,6,false,3,6,true
-find the right target (hit@3),meaning kept,tfidf_word+conflict_filter,0.44034254620119767,0.35058100807871007,0.5220299421495813,18,6,false,0,6,true
-find the right target (hit@3),meaning kept,ncd,0.4096984467784677,0.37329606633268214,0.442985196360987,6,2,false,0,6,true
-find the right target (hit@3),meaning kept,random,0.07850232323758417,0.039887247611607,0.11953487797243309,18,6,false,0,18,true
-find the right target (hit@3),adversarial,tfidf_char,0.4573807873207818,0.30912415577059416,0.5975898796086722,6,6,false,1,0,true
-find the right target (hit@3),adversarial,tfidf_word,0.4498293293268573,0.27481093706648513,0.5943565494427213,6,6,true,,,true
-find the right target (hit@3),adversarial,bm25,0.44102865402343155,0.30175234371460563,0.5602664320308185,6,6,false,1,2,true
-find the right target (hit@3),adversarial,tfidf_word+conflict_filter,0.41083252145118027,0.2651725984714743,0.5475199684420365,6,6,false,0,2,true
-find the right target (hit@3),adversarial,ncd,0.33434882686318884,0.2982456140350877,0.37045203969129,2,2,false,0,2,true
-find the right target (hit@3),adversarial,random,0.05379803414670318,0.017828458536612277,0.09434048283203973,6,6,false,0,6,true
-flag wrong links (AUC),base,mapping_context,0.9619739409141583,NaN,NaN,1,1,false,0,0,true
-flag wrong links (AUC),base,sheaf_consistency,0.9094904496736722,NaN,NaN,1,1,false,0,0,true
-flag wrong links (AUC),base,lblkit_weak+context,0.8923333398016177,0.8309840251590294,0.9466693616398546,6,6,true,,,true
-flag wrong links (AUC),base,lblkit_weak[char]+context,0.8834518202525193,0.8170300271029878,0.9415467644386271,6,6,false,0,2,true
-flag wrong links (AUC),base,ot_mapping_structure,0.8743497851991786,0.789419795221843,0.9592797751765143,2,2,false,0,1,true
-flag wrong links (AUC),base,1-sim:bm25,0.7942994630016732,0.6857595223541977,0.9049173959545636,6,6,false,0,3,true
-flag wrong links (AUC),base,lblkit_weak,0.7930963145540902,0.6760374287407066,0.9112285731542876,6,6,false,0,3,true
-flag wrong links (AUC),base,lblkit_weak[char],0.7915198874462887,0.6866957860601256,0.8980784218198189,6,6,false,0,5,true
-flag wrong links (AUC),base,1-sim:tfidf_word,0.7907738827163519,0.6773172015903074,0.9131263347230615,6,6,false,0,3,true
-flag wrong links (AUC),base,1-sim:tfidf_char,0.7773656059873714,0.6831285411910716,0.8802859458614258,6,6,false,0,5,true
-flag wrong links (AUC),base,ot_concept_clusters,0.7593322989366648,0.6659002454942817,0.9109764028242289,3,3,false,0,3,true
-flag wrong links (AUC),base,round_trip_rank,0.756786819551652,0.6208699470439324,0.8982018231114414,6,6,false,0,3,true
-flag wrong links (AUC),base,context:ppr,0.744406922420517,0.5920736005142134,0.8911530841994525,6,6,false,2,3,true
-flag wrong links (AUC),base,unbalanced_ot,0.7364838370269795,0.6523381833423149,0.8206294907116443,2,2,false,0,2,true
-flag wrong links (AUC),base,natlog_mismatch,0.7340111119042304,0.5982816961771724,0.8734924243859026,6,6,false,0,5,true
-flag wrong links (AUC),base,context:colink,0.7201666541527274,0.5794753564530891,0.8594292229554078,6,6,false,2,3,true
-flag wrong links (AUC),base,1-sim:ncd,0.5805580504161427,NaN,NaN,1,1,false,0,1,true
-flag wrong links (AUC),base,random,0.48330915351152054,0.4602591733092039,0.5063591337138372,6,6,false,0,6,true
-flag wrong links (AUC),meaning kept,mapping_context,0.909764802427846,0.8081161742846525,0.9615849126718693,3,1,false,0,0,true
-flag wrong links (AUC),meaning kept,sheaf_consistency,0.9078977306748098,0.9055385905035628,0.9094904496736721,3,1,false,0,0,true
-flag wrong links (AUC),meaning kept,lblkit_weak+context,0.8590177499702573,0.8235609768534912,0.8945592536519407,24,6,true,,,true
-flag wrong links (AUC),meaning kept,lblkit_weak[char]+context,0.8530139146559694,0.8178227800462958,0.8868285499731722,24,6,false,0,4,true
-flag wrong links (AUC),meaning kept,ot_mapping_structure,0.8506301606552821,0.7943847782403255,0.9069031611769387,6,2,false,0,2,true
-flag wrong links (AUC),meaning kept,1-sim:bm25,0.776251738976371,0.7242676468874258,0.8319665824817606,24,6,false,0,10,true
-flag wrong links (AUC),meaning kept,lblkit_weak[char],0.7740988810266035,0.7210748458215963,0.8277682400847525,24,6,false,0,14,true
-flag wrong links (AUC),meaning kept,lblkit_weak,0.7740533432257024,0.7193156304707384,0.834688689526303,24,6,false,0,10,true
-flag wrong links (AUC),meaning kept,1-sim:tfidf_word,0.7687699426915374,0.7140616740659436,0.8248301505285681,24,6,false,0,10,true
-flag wrong links (AUC),meaning kept,1-sim:tfidf_char,0.7571859606654923,0.7109446810495507,0.8034553264796942,24,6,false,0,16,true
-flag wrong links (AUC),meaning kept,round_trip_rank,0.7368457701373908,0.671070792986297,0.8020415961516453,24,6,false,0,11,true
-flag wrong links (AUC),meaning kept,ot_concept_clusters,0.73331767895427,0.6677365030065888,0.8145130141569652,9,3,false,0,8,true
-flag wrong links (AUC),meaning kept,unbalanced_ot,0.7206245685519971,0.6661358846294724,0.7770756524299678,6,2,false,0,6,true
-flag wrong links (AUC),meaning kept,context:ppr,0.7178235861758496,0.6422631369144002,0.7957469362322996,24,6,false,8,12,true
-flag wrong links (AUC),meaning kept,natlog_mismatch,0.7151857226380383,0.6533438607401748,0.7782582306329704,24,6,false,0,18,true
-flag wrong links (AUC),meaning kept,context:colink,0.6910027688313738,0.6184942827142883,0.7640335240546162,24,6,false,7,14,true
-flag wrong links (AUC),meaning kept,1-sim:ncd,0.5941561550310146,0.5743024369798216,0.6276079776970793,4,1,false,0,4,true
-flag wrong links (AUC),meaning kept,random,0.4805270928935433,0.46971886141744135,0.4910463224168985,24,6,false,0,24,true
-flag wrong links (AUC),adversarial,context:ppr,0.6636698505415773,0.5994121228510787,0.7301011516145903,24,6,false,24,0,true
-flag wrong links (AUC),adversarial,context:colink,0.6489468056074932,0.5866456977958746,0.7176108131935777,24,6,false,24,0,true
-flag wrong links (AUC),adversarial,sheaf_consistency,0.5442709887761082,0.49420090717019044,0.589290860826697,3,1,false,1,0,true
-flag wrong links (AUC),adversarial,ot_mapping_structure,0.534181775297065,0.42586327202643487,0.645594666851705,6,2,false,3,0,true
-flag wrong links (AUC),adversarial,random,0.4795199982587269,0.4678867096165131,0.4909746834533633,24,6,false,16,0,true
-flag wrong links (AUC),adversarial,lblkit_weak[char]+context,0.47573213743026294,0.4034086323597236,0.5382381345668187,24,6,false,22,0,true
-flag wrong links (AUC),adversarial,1-sim:ncd,0.4637539047744882,0.4468600682593857,0.4968374866739809,4,1,false,1,0,true
-flag wrong links (AUC),adversarial,ot_concept_clusters,0.42676349741337855,0.32880026634795945,0.5333539531282848,9,3,false,3,2,true
-flag wrong links (AUC),adversarial,1-sim:tfidf_char,0.37313344328650694,0.3052218441974671,0.4394776492622258,24,6,false,17,6,true
-flag wrong links (AUC),adversarial,1-sim:bm25,0.36038454530884995,0.2621385282564829,0.46429538800843934,24,6,false,13,6,true
-flag wrong links (AUC),adversarial,lblkit_weak[char],0.3597979882337661,0.28300585732582795,0.43213445854235555,24,6,false,16,6,true
-flag wrong links (AUC),adversarial,mapping_context,0.3485615632354763,0.34083519137866963,0.3524247491638796,3,1,false,0,0,true
-flag wrong links (AUC),adversarial,natlog_mismatch,0.34103794960150474,0.26028066068203237,0.41885311063346453,24,6,false,16,6,true
-flag wrong links (AUC),adversarial,lblkit_weak+context,0.3256763512362795,0.26058544813244533,0.3809368135619583,24,6,true,,,true
-flag wrong links (AUC),adversarial,round_trip_rank,0.26560095809118117,0.19545586449474228,0.33391156410772027,24,6,false,4,7,true
-flag wrong links (AUC),adversarial,1-sim:tfidf_word,0.24359910218287917,0.175909623440998,0.3118855713442454,24,6,false,2,8,true
-flag wrong links (AUC),adversarial,lblkit_weak,0.22601551839854397,0.1571134586022524,0.29610334891446105,24,6,false,0,11,true
-flag wrong links (AUC),adversarial,unbalanced_ot,0.19382438478358743,0.17521902234166742,0.22375267323371184,6,2,false,0,6,true
-flag wrong links (AUC),real hard cases,context:ppr,0.8472287304650133,0.7936321753018927,0.900825285628134,2,1,false,1,0,true
-flag wrong links (AUC),real hard cases,unbalanced_ot,0.8084139317119677,0.8011879486819388,0.8156399147419967,2,1,false,0,0,true
-flag wrong links (AUC),real hard cases,lblkit_weak[char]+context,0.7984162211047994,0.7331906913729151,0.8636417508366835,2,1,false,0,0,true
-flag wrong links (AUC),real hard cases,mapping_context,0.7918526406416385,0.7451734421597865,0.8385318391234905,2,1,false,0,0,true
-flag wrong links (AUC),real hard cases,lblkit_weak+context,0.791811130571541,0.7451073532205966,0.8385149079224852,2,1,true,,,true
-flag wrong links (AUC),real hard cases,ot_concept_clusters,0.777637281981137,0.677935635098756,0.877338928863518,2,1,false,1,1,true
-flag wrong links (AUC),real hard cases,context:colink,0.7692987881758708,0.7684367487546365,0.7701608275971051,2,1,false,0,1,true
-flag wrong links (AUC),real hard cases,sheaf_consistency,0.7582799093959904,0.7395145767416501,0.7770452420503308,2,1,false,0,1,true
-flag wrong links (AUC),real hard cases,ot_mapping_structure,0.7206163709663765,0.585067056962204,0.8561656849705491,2,1,false,0,1,true
-flag wrong links (AUC),real hard cases,1-sim:bm25,0.6661708428523627,0.5872663136415832,0.7450753720631421,2,1,false,0,1,true
-flag wrong links (AUC),real hard cases,lblkit_weak[char],0.664419649550313,0.5243165990631893,0.8045227000374368,2,1,false,0,1,true
-flag wrong links (AUC),real hard cases,1-sim:tfidf_char,0.6302945889926418,0.4720072036943717,0.7885819742909119,2,1,false,0,1,true
-flag wrong links (AUC),real hard cases,random,0.628810982280394,0.5788307312585714,0.6787912333022165,2,1,false,0,1,true
-flag wrong links (AUC),real hard cases,lblkit_weak,0.6160564509143626,0.5201116903072309,0.7120012115214942,2,1,false,0,2,true
-flag wrong links (AUC),real hard cases,1-sim:tfidf_word,0.592702926374059,0.49212302456030205,0.693282828187816,2,1,false,0,2,true
-flag wrong links (AUC),real hard cases,natlog_mismatch,0.5621041564953362,0.5300745978901106,0.5941337151005619,2,1,false,0,2,true
-flag wrong links (AUC),real hard cases,round_trip_rank,0.4919946500676553,0.4421391337392296,0.541850166396081,2,1,false,0,2,true
-tell real gaps from missing links (AUC),base,1-max_sim:tfidf_word,0.5921516926702466,0.5394023280511693,0.6407720199666849,6,6,false,0,0,true
-tell real gaps from missing links (AUC),base,lblkit_conformal,0.5892535110180147,0.5456053227415815,0.6292258353060306,6,6,true,,,true
-tell real gaps from missing links (AUC),meaning kept,lblkit_conformal,0.5991991592578764,0.5716701358363314,0.6254719928772553,12,6,true,,,true
-tell real gaps from missing links (AUC),meaning kept,1-max_sim:tfidf_word,0.5988409952708428,0.5672650536172615,0.6280072507329013,12,6,false,0,0,true
-tell real gaps from missing links (AUC),adversarial,lblkit_conformal,0.5546527789936707,0.5187051948113662,0.5886735475193788,6,6,true,,,true
-tell real gaps from missing links (AUC),adversarial,1-max_sim:tfidf_word,0.5504374585748465,0.510500351308088,0.5862686777545687,6,6,false,0,0,true
-tell real gaps from missing links (AUC),real hard cases,lblkit_conformal,0.6107137345679013,0.5460918209876543,0.6633641975308642,4,4,true,,,true
-tell real gaps from missing links (AUC),real hard cases,1-max_sim:tfidf_word,0.6089043209876543,0.5459567901234568,0.6615740740740741,4,4,false,0,0,true
-"calibrated probability (ECE, lower is better)",other corpus,decoy_two_groups,0.14613032313756805,0.019900825355224114,0.23335320303139728,3,3,false,,,false
-"calibrated probability (ECE, lower is better)",other corpus,venn_abers(fit on nist),0.3367787528627033,0.16233591814864937,0.5158309717077318,6,6,false,4,0,false
-"calibrated probability (ECE, lower is better)",other corpus,venn_abers,0.3675447298311532,0.1149206929794926,0.6832125733647506,3,3,false,,,false
-"calibrated probability (ECE, lower is better)",other corpus,raw weak score,0.372315044676258,0.2275836186964507,0.5356353429252215,6,6,false,,,false
-"calibrated probability (ECE, lower is better)",other corpus,venn_abers(fit on nist) +context,0.44756097242251797,0.2000576521912888,0.680595073294387,6,6,true,,,false
-"calibrated probability (ECE, lower is better)",other corpus,raw weak score +context,0.4690896352569478,0.28981444902902004,0.6583010675406041,6,6,false,,,false
+task,group,method,score,lo,hi,cells,pairs,is_default,beats_default,loses_to_default,higher_is_better,seconds,over_budget
+find the right target (hit@3),base,tfidf_char,0.5110221696865137,0.34987431311339884,0.6408750268160629,6,6,false,0,0,true,,
+find the right target (hit@3),base,tfidf_word,0.49330121477019456,0.32139673713866096,0.6447928816059728,6,6,true,,,true,,
+find the right target (hit@3),base,bm25,0.488430550490944,0.3288035398963006,0.5986259709567819,6,6,false,1,1,true,,
+find the right target (hit@3),base,tfidf_word+conflict_filter,0.4452887367934257,0.29115932139455636,0.5808295587788422,6,6,false,0,2,true,,
+find the right target (hit@3),base,ncd,0.38976092380897115,0.38478500551267913,0.39473684210526316,2,2,false,0,1,true,,
+find the right target (hit@3),base,random,0.08201675859353344,0.016702203269367447,0.17157657272820515,6,6,false,0,6,true,,
+find the right target (hit@3),meaning kept,tfidf_char,0.49646665547091323,0.40222226065618016,0.5783188652067813,18,6,false,3,1,true,,
+find the right target (hit@3),meaning kept,tfidf_word,0.48518592846402975,0.38236093667485677,0.5768772801948002,18,6,true,,,true,,
+find the right target (hit@3),meaning kept,bm25,0.4673628826951487,0.38692465135188464,0.5413843079128726,18,6,false,3,6,true,,
+find the right target (hit@3),meaning kept,tfidf_word+conflict_filter,0.44034254620119767,0.34875600217013203,0.520392013190629,18,6,false,0,6,true,,
+find the right target (hit@3),meaning kept,ncd,0.4096984467784677,0.37375630250746306,0.441630076661702,6,2,false,0,6,true,,
+find the right target (hit@3),meaning kept,random,0.07850232323758417,0.03940807610697673,0.12153396349694011,18,6,false,0,18,true,,
+find the right target (hit@3),adversarial,tfidf_char,0.4573807873207818,0.3030651510242197,0.5919803553582702,6,6,false,1,0,true,,
+find the right target (hit@3),adversarial,tfidf_word,0.4498293293268573,0.2827519527252516,0.5999640024185954,6,6,true,,,true,,
+find the right target (hit@3),adversarial,bm25,0.44102865402343155,0.30175234371460563,0.5602664320308185,6,6,false,1,2,true,,
+find the right target (hit@3),adversarial,tfidf_word+conflict_filter,0.41083252145118027,0.26105425897543555,0.5451360253339015,6,6,false,0,2,true,,
+find the right target (hit@3),adversarial,ncd,0.33434882686318884,0.2982456140350877,0.37045203969129,2,2,false,0,2,true,,
+find the right target (hit@3),adversarial,random,0.05379803414670318,0.01779410324530287,0.0933033782306178,6,6,false,0,6,true,,
+flag wrong links (AUC),base,mapping_context,0.9619739409141583,NaN,NaN,1,1,false,0,0,true,,
+flag wrong links (AUC),base,sheaf_consistency,0.9094904496736722,NaN,NaN,1,1,false,0,0,true,16440.0,2
+flag wrong links (AUC),base,lblkit_weak+context,0.8923333398016177,0.8309840251590294,0.950675986562531,6,6,true,,,true,,
+flag wrong links (AUC),base,lblkit_weak[char]+context,0.8834518202525193,0.8165402512674431,0.9422192997480003,6,6,false,0,2,true,,
+flag wrong links (AUC),base,ot_mapping_structure,0.8743497851991786,0.789419795221843,0.9592797751765143,2,2,false,0,1,true,6420.0,2
+flag wrong links (AUC),base,unbalanced_ot,0.7998773478416906,0.7175063953220812,0.8900214184109625,5,5,false,0,2,true,674.9,0
+flag wrong links (AUC),base,1-sim:bm25,0.7942994630016732,0.6901731180812355,0.9102500825659938,6,6,false,0,3,true,,
+flag wrong links (AUC),base,lblkit_weak,0.7930963145540902,0.6760148740917721,0.9109868186259068,6,6,false,0,3,true,,
+flag wrong links (AUC),base,lblkit_weak[char],0.7915198874462887,0.6866957860601256,0.8996595304555589,6,6,false,0,5,true,,
+flag wrong links (AUC),base,1-sim:tfidf_word,0.7907738827163519,0.6773172015903074,0.909370124635009,6,6,false,0,3,true,,
+flag wrong links (AUC),base,1-sim:tfidf_char,0.7773656059873714,0.6801195830544523,0.87461162892029,6,6,false,0,5,true,,
+flag wrong links (AUC),base,ot_concept_clusters,0.7652871152644465,0.6958431042059161,0.8474627206836718,5,5,false,0,4,true,573.2,0
+flag wrong links (AUC),base,round_trip_rank,0.756786819551652,0.6251520771300884,0.8960209992926677,6,6,false,0,3,true,,
+flag wrong links (AUC),base,context:ppr,0.744406922420517,0.5920736005142134,0.8903674425667897,6,6,false,2,3,true,,
+flag wrong links (AUC),base,natlog_mismatch,0.7340111119042304,0.5982816961771724,0.8734924243859026,6,6,false,0,5,true,,
+flag wrong links (AUC),base,context:colink,0.7201666541527274,0.580868367127623,0.859444575678973,6,6,false,2,3,true,,
+flag wrong links (AUC),base,1-sim:ncd,0.5805580504161427,NaN,NaN,1,1,false,0,1,true,,
+flag wrong links (AUC),base,random,0.48330915351152054,0.4602591733092039,0.5063596389766064,6,6,false,0,6,true,,
+flag wrong links (AUC),meaning kept,mapping_context,0.909764802427846,0.8081161742846525,0.9615849126718693,3,1,false,0,0,true,,
+flag wrong links (AUC),meaning kept,sheaf_consistency,0.9078977306748098,0.9055385905035628,0.9094904496736721,3,1,false,0,0,true,16440.0,2
+flag wrong links (AUC),meaning kept,lblkit_weak+context,0.8590177499702573,0.8259307712974283,0.8946465658325616,24,6,true,,,true,,
+flag wrong links (AUC),meaning kept,lblkit_weak[char]+context,0.8530139146559694,0.817072442977426,0.8866160619742512,24,6,false,0,4,true,,
+flag wrong links (AUC),meaning kept,ot_mapping_structure,0.8506301606552821,0.7943431889143371,0.9118105877616746,6,2,false,0,2,true,6420.0,2
+flag wrong links (AUC),meaning kept,1-sim:bm25,0.776251738976371,0.7226619307217929,0.8294828852407315,24,6,false,0,10,true,,
+flag wrong links (AUC),meaning kept,unbalanced_ot,0.7756344747917849,0.7316901819267699,0.8228324631255614,15,5,false,0,7,true,674.9,0
+flag wrong links (AUC),meaning kept,lblkit_weak[char],0.7740988810266035,0.7241098484913085,0.8278869806379193,24,6,false,0,14,true,,
+flag wrong links (AUC),meaning kept,lblkit_weak,0.7740533432257024,0.7168928853785743,0.83161733441649,24,6,false,0,10,true,,
+flag wrong links (AUC),meaning kept,1-sim:tfidf_word,0.7687699426915374,0.7171602196193603,0.823101158625008,24,6,false,0,10,true,,
+flag wrong links (AUC),meaning kept,1-sim:tfidf_char,0.7571859606654923,0.7097606287942486,0.8062149526993929,24,6,false,0,16,true,,
+flag wrong links (AUC),meaning kept,ot_concept_clusters,0.7499842155323865,0.703687766099277,0.8014184097246898,15,5,false,2,11,true,573.2,0
+flag wrong links (AUC),meaning kept,round_trip_rank,0.7368457701373908,0.670838437053951,0.8015495194020089,24,6,false,0,11,true,,
+flag wrong links (AUC),meaning kept,context:ppr,0.7178235861758496,0.6391219229031898,0.7921413682623071,24,6,false,8,12,true,,
+flag wrong links (AUC),meaning kept,natlog_mismatch,0.7151857226380383,0.6531556813333496,0.7816803000657558,24,6,false,0,18,true,,
+flag wrong links (AUC),meaning kept,context:colink,0.6910027688313738,0.6172084995339792,0.7697559381136241,24,6,false,7,14,true,,
+flag wrong links (AUC),meaning kept,1-sim:ncd,0.5941561550310146,0.5743024369798216,0.6276079776970793,4,1,false,0,4,true,,
+flag wrong links (AUC),meaning kept,random,0.4805270928935433,0.47026937542200326,0.49094981415269295,24,6,false,0,24,true,,
+flag wrong links (AUC),adversarial,context:ppr,0.6636698505415773,0.6018254011664493,0.7332058933314483,24,6,false,24,0,true,,
+flag wrong links (AUC),adversarial,context:colink,0.6489468056074932,0.5907903889250815,0.7151370437537246,24,6,false,24,0,true,,
+flag wrong links (AUC),adversarial,sheaf_consistency,0.5442709887761082,0.49420090717019044,0.589290860826697,3,1,false,1,0,true,16440.0,2
+flag wrong links (AUC),adversarial,ot_mapping_structure,0.534181775297065,0.4258802315287884,0.6448799819398202,6,2,false,3,0,true,6420.0,2
+flag wrong links (AUC),adversarial,random,0.4795199982587269,0.46825578228018816,0.4912186802260012,24,6,false,16,0,true,,
+flag wrong links (AUC),adversarial,lblkit_weak[char]+context,0.47573213743026294,0.3989474001260197,0.5419170060528254,24,6,false,22,0,true,,
+flag wrong links (AUC),adversarial,1-sim:ncd,0.4637539047744882,0.4466624558604081,0.4968374866739809,4,1,false,1,0,true,,
+flag wrong links (AUC),adversarial,ot_concept_clusters,0.3784048640056136,0.31691517448484896,0.44646889834383546,15,5,false,6,5,true,573.2,0
+flag wrong links (AUC),adversarial,1-sim:tfidf_char,0.37313344328650694,0.30518608391081475,0.43691782482738056,24,6,false,17,6,true,,
+flag wrong links (AUC),adversarial,1-sim:bm25,0.36038454530884995,0.2649665891817646,0.45757827402339113,24,6,false,13,6,true,,
+flag wrong links (AUC),adversarial,lblkit_weak[char],0.3597979882337661,0.2832149159214648,0.43710913413638575,24,6,false,16,6,true,,
+flag wrong links (AUC),adversarial,mapping_context,0.3485615632354763,0.34083519137866963,0.3524247491638796,3,1,false,0,0,true,,
+flag wrong links (AUC),adversarial,natlog_mismatch,0.34103794960150474,0.26191260620272805,0.41610888046396294,24,6,false,16,6,true,,
+flag wrong links (AUC),adversarial,lblkit_weak+context,0.3256763512362795,0.26381766543501334,0.38330102902343205,24,6,true,,,true,,
+flag wrong links (AUC),adversarial,unbalanced_ot,0.28390847026570953,0.21638378078975523,0.35510241640911194,15,5,false,6,6,true,674.9,0
+flag wrong links (AUC),adversarial,round_trip_rank,0.26560095809118117,0.19517492469761716,0.335567340445408,24,6,false,4,7,true,,
+flag wrong links (AUC),adversarial,1-sim:tfidf_word,0.24359910218287917,0.17601741367104046,0.3112253315036836,24,6,false,2,8,true,,
+flag wrong links (AUC),adversarial,lblkit_weak,0.22601551839854397,0.15434126972429119,0.2918593270499294,24,6,false,0,11,true,,
+flag wrong links (AUC),real hard cases,context:ppr,0.8472287304650133,0.7936321753018927,0.900825285628134,2,1,false,1,0,true,,
+flag wrong links (AUC),real hard cases,unbalanced_ot,0.8084139317119677,0.8011879486819388,0.8156399147419967,2,1,false,0,0,true,674.9,0
+flag wrong links (AUC),real hard cases,lblkit_weak[char]+context,0.7984162211047994,0.7331906913729151,0.8636417508366835,2,1,false,0,0,true,,
+flag wrong links (AUC),real hard cases,mapping_context,0.7918526406416385,0.7451734421597865,0.8385318391234905,2,1,false,0,0,true,,
+flag wrong links (AUC),real hard cases,lblkit_weak+context,0.791811130571541,0.7451073532205966,0.8385149079224852,2,1,true,,,true,,
+flag wrong links (AUC),real hard cases,ot_concept_clusters,0.777637281981137,0.677935635098756,0.877338928863518,2,1,false,1,1,true,573.2,0
+flag wrong links (AUC),real hard cases,context:colink,0.7692987881758708,0.7684367487546365,0.7701608275971051,2,1,false,0,1,true,,
+flag wrong links (AUC),real hard cases,sheaf_consistency,0.7582799093959904,0.7395145767416501,0.7770452420503308,2,1,false,0,1,true,16440.0,2
+flag wrong links (AUC),real hard cases,ot_mapping_structure,0.7206163709663765,0.585067056962204,0.8561656849705491,2,1,false,0,1,true,6420.0,2
+flag wrong links (AUC),real hard cases,1-sim:bm25,0.6661708428523627,0.5872663136415832,0.7450753720631421,2,1,false,0,1,true,,
+flag wrong links (AUC),real hard cases,lblkit_weak[char],0.664419649550313,0.5243165990631893,0.8045227000374368,2,1,false,0,1,true,,
+flag wrong links (AUC),real hard cases,1-sim:tfidf_char,0.6302945889926418,0.4720072036943717,0.7885819742909119,2,1,false,0,1,true,,
+flag wrong links (AUC),real hard cases,random,0.628810982280394,0.5788307312585714,0.6787912333022165,2,1,false,0,1,true,,
+flag wrong links (AUC),real hard cases,lblkit_weak,0.6160564509143626,0.5201116903072309,0.7120012115214942,2,1,false,0,2,true,,
+flag wrong links (AUC),real hard cases,1-sim:tfidf_word,0.592702926374059,0.49212302456030205,0.693282828187816,2,1,false,0,2,true,,
+flag wrong links (AUC),real hard cases,natlog_mismatch,0.5621041564953362,0.5300745978901106,0.5941337151005619,2,1,false,0,2,true,,
+flag wrong links (AUC),real hard cases,round_trip_rank,0.4919946500676553,0.4421391337392296,0.541850166396081,2,1,false,0,2,true,,
+tell real gaps from missing links (AUC),base,1-max_sim:tfidf_word,0.5921516926702466,0.5428794771290921,0.639152869073468,6,6,false,0,0,true,,
+tell real gaps from missing links (AUC),base,lblkit_conformal,0.5892535110180147,0.5449079818712977,0.626720699936646,6,6,true,,,true,,
+tell real gaps from missing links (AUC),meaning kept,lblkit_conformal,0.5991991592578764,0.5692580382669273,0.6261799067119619,12,6,true,,,true,,
+tell real gaps from missing links (AUC),meaning kept,1-max_sim:tfidf_word,0.5988409952708428,0.5673683286612943,0.6280938605667069,12,6,false,0,0,true,,
+tell real gaps from missing links (AUC),adversarial,lblkit_conformal,0.5546527789936707,0.5190903959035099,0.5890587486115225,6,6,true,,,true,,
+tell real gaps from missing links (AUC),adversarial,1-max_sim:tfidf_word,0.5504374585748465,0.5115281459694468,0.5888690101582591,6,6,false,0,0,true,,
+tell real gaps from missing links (AUC),real hard cases,lblkit_conformal,0.6107137345679013,0.5460918209876543,0.6633641975308642,4,4,true,,,true,,
+tell real gaps from missing links (AUC),real hard cases,1-max_sim:tfidf_word,0.6089043209876543,0.5459567901234568,0.6615740740740741,4,4,false,0,0,true,,
+"calibrated probability (ECE, lower is better)",other corpus,decoy_two_groups,0.19851933867289095,0.09563852402463048,0.29117142588118305,5,5,false,,,false,,
+"calibrated probability (ECE, lower is better)",other corpus,venn_abers(fit on nist),0.3367787528627033,0.1577265340176747,0.5426854165805738,6,6,false,4,0,false,,
+"calibrated probability (ECE, lower is better)",other corpus,raw weak score,0.372315044676258,0.2275836186964507,0.5251199957924779,6,6,false,,,false,,
+"calibrated probability (ECE, lower is better)",other corpus,venn_abers(fit on nist) +context,0.44756097242251797,0.2122169030920126,0.6657960170773021,6,6,true,,,false,,
+"calibrated probability (ECE, lower is better)",other corpus,raw weak score +context,0.4690896352569478,0.28502830625988773,0.6476612149490181,6,6,false,,,false,,
+"calibrated probability (ECE, lower is better)",other corpus,venn_abers,0.5403673649682187,0.28947662947444786,0.7763235688120037,5,5,false,,,false,,
