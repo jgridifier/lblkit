@@ -45,9 +45,33 @@ What the chart says:
 - **Fitted on another pair, it is badly off.** Fitted on NIST and used on EU–US, the error is [[num verify cftc_units T5 "venn_abers(fit on nist)" ece variant="calibrated on nist"]], several times the 0.10 gate and close to using no calibration at all ([[num verify cftc_units T5 "raw weak score" ece variant="no calibration"]]). The two pairs have different score distributions, so "a 0.8 on NIST" and "a 0.8 on EU–US" mean different things.
 - **Mapping context does not fix this.** The rows marked "+context" are no better across pairs.
 
+## Without labels: decoys from your own mapping
+
+`lblkit.calib.calibrate` needs no checked links. It makes known-wrong decoy links inside the pair you are auditing, scores them the way it scores your links, and reads P(wrong) from how decoy-like each link looks (a two-groups model). Since the probability is built on the pair itself, nothing has to carry over from another pair.
+
+By default it now uses the same learned combiner as the wrong-link score (`combine="auto"`): where the combiner tells decoys from your links clearly better than the fixed weights, links and decoys are scored with it. Calibration error (ECE, lower is better; the gate is 0.10), with 10% of links made wrong at random (T0) or swapped for look-alikes (T4), held-out seeds:
+
+| pair | T0 before → now | T4 before → now |
+|---|---|---|
+| ATT&CK → 800-53 | 0.040 → **0.016** | 0.062 → **0.032** |
+| CVE (KEV) → ATT&CK | 0.208 → **0.095** | 0.254 → **0.069** |
+| contract clauses → CUAD | 0.185 → **0.104** | 0.210 → **0.178** |
+| ICS attacks → mitigations | 0.182 → 0.260 (worse) | 0.173 → **0.069** |
+| DFARS → FAR (no titles) | 0.018 → **0.010** | 0.100 → 0.100 |
+| NIST, EU–US | unchanged (the fixed weights are kept) | unchanged |
+
+The ICS random-error cell gets worse: it overestimates the share of wrong links there (38% against a true 10%). Look-alike probabilities on DFARS and NIST stay poor because neither score separates those look-alikes well. Rows: `benchmarks/explain/calib_results.csv`.
+
+```python
+from lblkit.calib import calibrate
+
+res = calibrate("eu.md", "us.md", "mapping.csv")     # P(wrong) per link, no labels
+res.summary["estimated_wrong_share"], res.params["combine_used"]
+```
+
 ## What this means for you
 
-Fit on 30 to 50 checked links from the pair you are auditing. Do not reuse a fit from another pair. We are working on methods that carry over between pairs; they will appear as new rows on this chart.
+If you can, fit on 30 to 50 checked links from the pair you are auditing. Do not reuse a fit from another pair. Without checked links, use `calibrate`, and treat its estimated share of wrong links as a rough figure.
 
 ## Use it
 

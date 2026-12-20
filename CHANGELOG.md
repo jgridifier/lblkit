@@ -31,6 +31,10 @@ change the API.
   learned only when it separates held-out decoys clearly better). `benchmarks/explain/` has
   the held-out before/after scores on seven corpus pairs.
 
+- `calib.calibrate(combine=)`, default "auto": label-free probabilities from the learned
+  combiner, with decoys of `kind` swapped into the mapping and scored by the same model.
+  Calibration error falls on four of the five new cross-domain pairs (ATT&CK -> 800-53
+  0.040 -> 0.016) and rises on ICS random errors; `benchmarks/explain/calib_results.csv`.
 - `lblkit.gaps.suggest`: ranks targets for unlinked clauses with a word bridge learned from
   the mapping's own links (positive PMI over linked pairs), blended with tf-idf at a weight
   chosen by cross-validation on the mapping; `why()` lists the word pairs behind each

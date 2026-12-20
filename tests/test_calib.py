@@ -124,3 +124,12 @@ def test_auc_counts_ties_half_like_the_pairwise_definition():
         pos, neg = s[y], s[~y]
         ref = ((pos[:, None] > neg[None, :]) + 0.5 * (pos[:, None] == neg[None, :])).mean()
         assert abs(auc(s, y) - ref) < 1e-12
+def test_calibrate_with_the_learned_combiner():
+    rng = np.random.default_rng(6)
+    src, tgt, mp, wrong = _toy(rng)
+    res = calibrate(src, tgt, mp, rounds=10, seed=0, combine="learned")
+    assert res.params["combine_used"] == "learned" and len(res.findings) == mp.height
+    p = {f.source[0]: f.score for f in res.findings}
+    assert np.mean([p[f"s{i}"] for i in wrong]) > np.mean([v for k, v in p.items() if int(k[1:]) not in wrong])
+    fixed = calibrate(src, tgt, mp, rounds=10, seed=0, combine="fixed")
+    assert fixed.params["combine_used"] == "fixed"
