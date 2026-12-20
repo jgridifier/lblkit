@@ -51,3 +51,19 @@ def test_bridge_stays_out_when_words_already_match():
     assert sg.weight == 0.0
     c = sg.candidates.filter(pl.col("rank") == 1)
     assert all(s[1:] == t[1:] for s, t in zip(c["source_id"], c["target_id"]))
+
+
+def test_audit_suggests_bridged_targets_for_unlinked_clauses():
+    from lblkit.gaps import audit
+
+    rng = np.random.default_rng(2)
+    src, tgt = _two_vocabularies(rng)
+    mp = pl.DataFrame({"source_id": [f"s{k:02d}" for k in range(60)], "target_id": [f"t{k:02d}" for k in range(60)]})
+    res = audit(src, tgt, mp, checks=("weak", "uncovered"))
+    unc = [f for f in res.findings if f.kind == "uncovered"]
+    assert unc and all(f.evidence["suggested"] for f in unc)
+    f = unc[0]
+    g = int(f.source[0][1:]) % 20
+    assert int(f.evidence["suggested"][0]["target_id"][1:]) % 20 == g
+    off = audit(src, tgt, mp, checks=("weak", "uncovered"), bridge=False)
+    assert all(not x.evidence["suggested"] for x in off.findings if x.kind == "uncovered")

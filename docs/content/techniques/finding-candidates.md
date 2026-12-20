@@ -40,6 +40,8 @@ sug.weight, sug.cv                                       # the blend it chose, a
 sug.why("T1566.001", "AT-2")                             # word pairs behind the suggestion
 ```
 
+`audit()` uses it too: every unlinked clause's finding carries the bridge's suggestions in `evidence["suggested"]` with the word pairs behind each, and its reason names the suggestion when it differs from the closest target by plain similarity (`bridge=False` turns this off).
+
 **Held out:** for each pair, a fifth of the linked clauses lose their links; the bridge learns from the rest and ranks targets for them. Five seeds that no choice was made on.
 
 [[chart bridge-results]]
