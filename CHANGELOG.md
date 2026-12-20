@@ -6,6 +6,12 @@ change the API.
 
 ## [Unreleased]
 
+### Changed
+- Sheaf consistency is about 15x faster on large mappings (CVE -> ATT&CK: 61 s -> 4.5 s), same
+  scores to 1e-14: the co-link graph between sources is built once instead of per source, and
+  the harmonic extension is solved for the one landing vector each link needs instead of for
+  every target.
+
 ### Added
 - `lblkit.explain`: glass-box explanations for wrong-link verdicts. Every score splits exactly
   into a typical link's score plus one push per clue (Shapley values against the average
