@@ -163,22 +163,31 @@ def link_features(S: np.ndarray, sids: Sequence[str], tids: Sequence[str], a: np
     F = np.zeros((len(a), K, nt))
     cand = np.ones((len(a), nt), bool)
 
+    # co-link cosine between sources: removing source s from the graph only deletes its row and
+    # column, so it is computed once (was recomputed per source)
+    Wco_full = _kernel_cosine_rows(M)
+    np.fill_diagonal(Wco_full, 0.0)
+    W_full = Ks_tree + Wco_full
+    has_full = M.sum(1) > 0
+
     def per_source(s: int, links: list[int]):
-        Ms = M.copy()
-        Ms[s] = 0.0
         ds = d - M[s]
         rs = np.where(ds > 0, 1.0 / np.sqrt(np.maximum(ds, 1e-12)), 0.0)
         others = np.array([i for i in range(ns) if i != s], dtype=int)
-        Mo = Ms[others]
-        # Y = Mo @ (Kt_tree + Kco_s) / 2 ; Kco_s = diag(rs) (C - M_s M_s^T) diag(rs)
+        Mo = M[others]
         Xo = Mo * rs
-        XoC = (Xo @ M.T) @ M - np.outer(Xo @ M[s], M[s])
-        Y = 0.5 * (P_tree[others] + XoC * rs)
-        Wco = _kernel_cosine_rows(Mo)
-        np.fill_diagonal(Wco, 0.0)
-        W = Ks_tree[np.ix_(others, others)] + Wco
-        has = Mo.sum(1) > 0
-        Z = _kernel_harmonic(W, Y, has, cfg.lam) if cfg.harmonic else Y
+        W = W_full[np.ix_(others, others)]
+        Dh = has_full[others].astype(float) + 1e-6
+        A = np.diag(Dh) + cfg.lam * (np.diag(W.sum(1)) - W)  # harmonic system, symmetric positive definite
+
+        def landing(ws: np.ndarray) -> np.ndarray:
+            """ws @ Z with Z = A^-1 D Y and Y = (P_tree + co-citation) / 2 on the other sources, without
+            forming Z: one solve with ws, then vector products (A is symmetric)."""
+            v = (np.linalg.solve(A, ws) if cfg.harmonic else ws) * (Dh if cfg.harmonic else 1.0)
+            q = v @ Xo
+            yco = ((q @ M.T) @ M - (q @ M[s]) * M[s]) * rs
+            return 0.5 * (v @ P_tree[others] + yco)
+
         out = []
         for e in links:
             own = M[s].copy() if e != -2 else np.zeros(nt)  # -2: as if s were unmapped
@@ -187,7 +196,7 @@ def link_features(S: np.ndarray, sids: Sequence[str], tids: Sequence[str], a: np
             n_own = own.sum()
             col = (Mo @ own) / max(n_own, 1.0)
             ws = Ks_tree[s, others] + col
-            nb = ws @ Z / ws.sum() if ws.sum() > 0 else np.zeros(nt)
+            nb = landing(ws) / ws.sum() if ws.sum() > 0 else np.zeros(nt)
             f = []
             for ch in chans:
                 if ch == "text":

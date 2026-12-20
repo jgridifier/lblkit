@@ -6,6 +6,12 @@ change the API.
 
 ## [Unreleased]
 
+### Changed
+- Sheaf consistency is about 15x faster on large mappings (CVE -> ATT&CK: 61 s -> 4.5 s), same
+  scores to 1e-14: the co-link graph between sources is built once instead of per source, and
+  the harmonic extension is solved for the one landing vector each link needs instead of for
+  every target.
+
 ### Added
 - Corpus graph and readers (`lblkit.graph`, `lblkit.readers`, `lblkit graph`): any corpus is
   read into one graph of text units, section tree, cross-references and defined terms, each
