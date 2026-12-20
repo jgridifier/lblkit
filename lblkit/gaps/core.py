@@ -36,7 +36,7 @@ from ..io import load_corpus, load_mapping
 from ..schema import Finding, Result, severity_for
 from . import natlog
 from .calibrate import VennAbers, benjamini_hochberg, conformal_pvalues
-from .context import colink_support, context_weak, ppr_support, redundancy
+from .context import colink_support, context_weak, order_coherence, order_gap, ppr_support, redundancy, with_order
 from .cycles import round_trip, triangle
 from .lattice import combination_gap, jsm_hypotheses, rough_neighbourhoods
 from .text import Vectorizer, _kernel_cosine, _kernel_rank_desc, apply_synonyms, key_terms, surface, terms, unigram_idf
@@ -106,6 +106,8 @@ class _Context:
     def __init__(self, src: pl.DataFrame, tgt: pl.DataFrame, links: pl.DataFrame, similarity, k_terms: int, seed: int,
                  synonyms: dict[str, str] | None = None):
         self.src, self.tgt = src, tgt
+        self.vec = self.A = self.B = None
+        self.simfn = similarity if callable(similarity) else None
         self.sid = src["clause_id"].to_list()
         self.tid = tgt["clause_id"].to_list()
         self.s_index = {c: i for i, c in enumerate(self.sid)}
@@ -116,6 +118,7 @@ class _Context:
         if similarity is None or (isinstance(similarity, str) and similarity == "tfidf"):
             vec = Vectorizer().fit(stext + ttext)
             A, B = vec.transform(stext), vec.transform(ttext)
+            self.vec, self.A, self.B = vec, A, B  # kept for exact term attribution (lblkit.explain)
             self.S = _kernel_cosine(A, B)
             self.SS = _kernel_cosine(A, A)
             self.similarity_name = "tfidf"
@@ -155,20 +158,35 @@ class _Context:
         return (1.0 + ge) / (len(self.null) + 1.0)
 
 
-def add_context(lt: pl.DataFrame, use: bool = True) -> pl.DataFrame:
-    """Mapping-context columns (lblkit.gaps.context) and weak_score, the score the weak check uses."""
+def add_context(lt: pl.DataFrame, use: bool = True, ctx: "_Context | None" = None, *,
+                lam: float | None = None, mu: float | None = None) -> pl.DataFrame:
+    """Mapping-context columns (lblkit.gaps.context) and weak_score, the score the weak check uses.
+
+    With `ctx` (positions of the clauses), the order evidence is added too: order_gap per link,
+    order_mu for the mapping, and weak_score = with_order(weak_ctx, order_gap, order_mu).
+    `lam` / `mu` fix the redundancy and order coherence (used when decoys are scored among the
+    real links, so the decoys do not change how much each evidence counts)."""
+    cols = ("colink", "ppr", "context_lambda", "weak_ctx", "order_gap", "order_mu", "weak_score")
     if lt.height == 0:
-        return lt.with_columns(*(pl.lit(None, dtype=pl.Float64).alias(c) for c in ("colink", "ppr", "context_lambda", "weak_ctx", "weak_score")))
+        return lt.with_columns(*(pl.lit(None, dtype=pl.Float64).alias(c) for c in cols))
     pairs = list(zip(lt["source_id"], lt["target_id"]))
     col, _ = colink_support(pairs)
-    lam = redundancy(pairs)
+    lam = redundancy(pairs) if lam is None else lam
     wc = context_weak(lt["weak_raw"].to_numpy(), col, lam)
+    if ctx is not None:
+        og = order_gap(pairs, ctx.s_index, ctx.t_index)
+        mu = order_coherence(og, pairs=pairs, src_pos=ctx.s_index, tgt_pos=ctx.t_index) if mu is None else mu
+    else:
+        og, mu = np.full(len(pairs), np.nan), 0.0
+    final = with_order(wc, np.nan_to_num(og, nan=0.0), mu) if use else lt["weak_raw"].to_numpy()
     return lt.with_columns(
         pl.Series("colink", col, dtype=pl.Float64),
         pl.Series("ppr", ppr_support(pairs), dtype=pl.Float64),
         pl.lit(lam, dtype=pl.Float64).alias("context_lambda"),
         pl.Series("weak_ctx", wc, dtype=pl.Float64),
-        pl.Series("weak_score", wc if use else lt["weak_raw"].to_numpy(), dtype=pl.Float64),
+        pl.Series("order_gap", og, dtype=pl.Float64),
+        pl.lit(mu, dtype=pl.Float64).alias("order_mu"),
+        pl.Series("weak_score", final, dtype=pl.Float64),
     )
 
 
@@ -241,6 +259,7 @@ def audit(
     synonyms: dict[str, str] | None = None,
     vocabulary: str = "shared",
     context: bool = True,
+    combine: str = "auto",
     seed: int = 0,
 ) -> Result:
     """Audit `mapping` (source -> target links) and return a Result of findings.
@@ -264,6 +283,16 @@ def audit(
     context          True (default): the weak check blends the text score with mapping
                      context (lblkit.gaps.context), which catches look-alike wrong links in
                      many-to-many mappings; one-to-one mappings are unaffected. False: text only.
+    combine          how the weak check adds up its evidence. "fixed": the documented weights
+                     (WEAK_WEIGHTS, then mapping context and reading order). "learned": a
+                     non-negative additive model fitted on this pair alone, to tell the mapping's
+                     links from decoy links swapped into it (random, look-alike and next-door
+                     targets); no labels needed (lblkit.gaps.combine.DecoyGAM); its weights are
+                     in summary["combiner"]. "auto" (default): fit the learned model, measure on
+                     held-out decoys how well each score separates them from the mapping's links,
+                     and use the learned one only if it is clearly better (summary["combine_auto"]
+                     says which and why). Needs >= 20 links; context=False means "fixed".
+                     lblkit.explain splits every score by evidence, whichever is used.
     vocabulary       "shared" (default): direction and partial-coverage checks only count
                      key terms the other corpus uses somewhere, so drafting-style words
                      ('competent authority' vs 'Commission') do not read as missing scope.
@@ -272,6 +301,8 @@ def audit(
     """
     if vocabulary not in ("shared", "all"):
         raise ValueError("vocabulary must be 'shared' or 'all'")
+    if combine not in ("fixed", "learned", "auto"):
+        raise ValueError("combine must be 'fixed', 'learned' or 'auto'")
     checks = set(checks)
     unknown = checks - set(ALL_CHECKS)
     if unknown:
@@ -290,9 +321,27 @@ def audit(
     ctx = _Context(src, tgt, links, similarity, k_terms, seed, synonyms)
     if vocabulary == "all":
         ctx.svocab = ctx.tvocab = None
-    lt = add_context(annotate_links(ctx), use=context)
+    lt = add_context(annotate_links(ctx), use=context, ctx=ctx)
     findings: list[Finding] = []
     metrics: dict = {}
+    combiner = None
+    combine_used, combine_why = "fixed", None
+    if combine in ("learned", "auto") and context:
+        if lt.height >= 20 and len(ctx.tid) >= 5:
+            from .combine import AUTO_MARGIN, DecoyGAM, fixed_from_evidence
+
+            fx = fixed_from_evidence(float(lt["context_lambda"][0]), float(lt["order_mu"][0])) if combine == "auto" else None
+            gam = DecoyGAM(seed=seed).fit(ctx, lt, fixed_score=fx)
+            if combine == "learned" or gam.decoy_auc.get("learned", 0) >= gam.decoy_auc.get("fixed", 1) + AUTO_MARGIN:
+                combiner = gam
+                lt = lt.with_columns(pl.Series("comb_logit", gam.logit(lt), dtype=pl.Float64),
+                                     pl.Series("weak_score", gam.prob(lt), dtype=pl.Float64))
+                combine_used = "learned"
+            if combine == "auto":
+                combine_why = {"decoy_auc": {k: round(v, 4) for k, v in gam.decoy_auc.items()}, "chose": combine_used,
+                               "weights": {k: round(v, 4) for k, v in gam.weights.items()}}
+        else:
+            warnings.append(f"combine={combine!r} needs at least 20 links and 5 target clauses; used the fixed weights")
 
     # ---------------------------------------------------------------- weak links (+ calibration)
     weak_prob = None
@@ -343,7 +392,7 @@ def audit(
                 bits.append(f"target never mentions {r['missing_terms']}")
             if better:
                 bits.append(f"{better['target_id']} looks closer (similarity {better['sim']:.2f})")
-            if context and r["context_lambda"] >= 0.3 and r["weak_score"] > r["weak_raw"]:
+            if context and r["context_lambda"] >= 0.3 and r["weak_ctx"] > r["weak_raw"]:
                 sib = sorted(linked_targets.get(r["source_id"], set()) - {r["target_id"]})
                 if not sib:
                     bits.append("it is this source's only link in a mapping where sources usually share several targets")
@@ -351,6 +400,10 @@ def audit(
                     bits.append(f"no other source that links to {', '.join(sib[:3])}{' and others' if len(sib) > 3 else ''} also links here")
                 else:
                     bits.append(f"few sources that link to this source's other targets also link here (overlap {r['colink']:.2f})")
+            og = r.get("order_gap")
+            if context and (r.get("order_mu") or 0) >= 0.3 and og is not None and not math.isnan(og) and og >= 0.5:
+                d = int(round(math.expm1(og * math.log1p(max(2, len(ctx.tid))))))
+                bits.append(f"its target sits about {d} clauses away from the targets of the neighbouring source clauses, in a mapping that mostly follows reading order")
             reason = "Weak link: " + ("; ".join(bits) if bits else "low overall support") + "."
             findings.append(
                 Finding(
@@ -361,7 +414,7 @@ def audit(
                         "sim": r["sim"], "chance": r["chance"], "rank_target": r["rank_target"],
                         "missing_weight": r["missing_weight"], "raw": r["weak_raw"],
                         "colink": r["colink"], "ppr": r["ppr"], "context_lambda": r["context_lambda"],
-                        "with_context": r["weak_ctx"],
+                        "with_context": r["weak_ctx"], "order_gap": r.get("order_gap"), "order_mu": r.get("order_mu"),
                         "conformal_q": float(qvals[k]), "better_candidate": better,
                     },
                 )
@@ -607,7 +660,7 @@ def audit(
         params={
             "checks": sorted(checks), "similarity": ctx.similarity_name, "alpha": alpha, "weak_threshold": weak_threshold,
             "partial_threshold": partial_threshold, "rough_delta": rough_delta, "k_terms": k_terms, "direction": direction,
-            "weak_weights": WEAK_WEIGHTS, "seed": seed,
+            "weak_weights": WEAK_WEIGHTS, "combine": combine, "combine_used": combine_used, "seed": seed,
         },
         summary={
             "source_clauses": len(ctx.sid),
@@ -616,12 +669,19 @@ def audit(
             "sources_covered": int(covered.sum()),
             "coverage": round(float(covered.mean()) if len(covered) else 0.0, 4),
             "direction_labels": dict(lt.group_by("direction").len().iter_rows()) if lt.height else {},
+            **({"combiner": {"weights": {k: round(v, 4) for k, v in combiner.weights.items()},
+                             "intercept": round(combiner.intercept, 4), "decoys": combiner.n_decoys}}
+               if combiner is not None else {}),
+            **({"combine_auto": combine_why} if combine_why is not None else {}),
         },
         metrics=metrics,
         warnings=warnings,
     )
     res.link_table = lt  # type: ignore[attr-defined]
     res.quote_table = quote_table  # type: ignore[attr-defined]
+    res._gaps_ctx = ctx  # type: ignore[attr-defined]  # texts and vectors, read by lblkit.explain
+    res._gaps_flag = {"weak_threshold": weak_threshold, "alpha": alpha, "context": context,  # type: ignore[attr-defined]
+                      "calibrated": weak_prob is not None, "weak_keys": weak_keys, "combiner": combiner}
     return res.finalize()
 
 

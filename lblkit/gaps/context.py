@@ -19,8 +19,23 @@ source's other targets is out of place, however similar it reads.
     context_weak      weak-link score with context, (1 - lam) * weak + lam * (w_text * weak +
                       (1 - w_text) * (1 - support)), lam = redundancy. With no redundancy it is
                       the text-only score; with full redundancy context carries 70% of it.
+    order_gap         per link: how far, in target positions, the target sits from the nearest
+                      target of the neighbouring source clauses (and of the source's own other
+                      targets), on a log scale from 0 (next door) to 1 (the far end of the
+                      document). Rulebooks are mostly mapped in reading order, so a link that
+                      jumps out of the run is suspect even in a one-to-one mapping, where
+                      co-links say nothing. The monotone-alignment idea behind Gale-Church
+                      sentence alignment and dynamic time warping, used as evidence.
+    order_coherence   mu: share of links with order_gap < ORDER_NEAR, corrected for chance the
+                      way Cohen's kappa is: (observed - shuffled) / (1 - shuffled), where
+                      "shuffled" is the same share after the targets are shuffled among the
+                      links. Near 1 when the mapping runs in reading order, 0 when it is no
+                      more ordered than chance (a short target list makes every target look
+                      near); the order evidence is weighted by mu, so it switches itself off
+                      where it says nothing.
+    with_order        (1 - W_ORDER * mu) * weak + W_ORDER * mu * order_gap.
 
-Nothing here reads labels or the text: inputs are (source_id, target_id) pairs.
+Nothing here reads labels or the text: inputs are (source_id, target_id) pairs and positions.
 """
 
 from __future__ import annotations
@@ -30,6 +45,9 @@ from typing import Iterable, Sequence
 
 import numpy as np
 
+W_ORDER = 0.4     # weight of the order evidence at full order coherence (chosen on the dev split, see docs/content/techniques/explain.md)
+ORDER_WINDOW = 3  # neighbouring source clauses looked at on each side
+ORDER_NEAR = 0.25  # an order_gap below this counts as "in the run" for order_coherence
 W_TEXT = 0.3  # share of the text-only weak score kept when context is fully informative (fit on a dev half, see eval/suite/lookalike.py)
 
 
@@ -74,10 +92,13 @@ def colink_support(pairs: Iterable[tuple[str, str]]) -> tuple[np.ndarray, list[d
     return np.array(out, dtype=float), why
 
 
-def ppr_support(pairs: Iterable[tuple[str, str]], alpha: float = 0.5, iters: int = 30) -> np.ndarray:
+def ppr_support(pairs: Iterable[tuple[str, str]], alpha: float = 0.5, iters: int = 30,
+                which: Iterable[int] | None = None) -> np.ndarray:
     """Per link: share of the source's unlinked targets that t out-scores under a random walk
-    with restart from s on the link graph without the edge (s, t). 0.5 = no information."""
+    with restart from s on the link graph without the edge (s, t). 0.5 = no information.
+    `which`: only these link positions (the rest of the mapping is still the graph)."""
     pairs = list(pairs)
+    sel = list(range(len(pairs))) if which is None else list(which)
     uniq = list(dict.fromkeys(pairs))
     sids = sorted({s for s, _ in uniq})
     tids = sorted({t for _, t in uniq})
@@ -87,7 +108,7 @@ def ppr_support(pairs: Iterable[tuple[str, str]], alpha: float = 0.5, iters: int
     for s, t in uniq:
         A[si[s], ti[t]] = 1.0
     out = []
-    for s, t in pairs:
+    for s, t in (pairs[k] for k in sel):
         i, j = si[s], ti[t]
         B = A.copy()
         B[i, j] = 0.0
@@ -117,3 +138,52 @@ def context_weak(weak: np.ndarray, support: np.ndarray, lam: float, w_text: floa
     weak = np.asarray(weak, dtype=float)
     sup = np.nan_to_num(np.asarray(support, dtype=float), nan=0.0)
     return (1 - lam) * weak + lam * (w_text * weak + (1 - w_text) * (1 - sup))
+
+
+def order_gap(pairs: Sequence[tuple[str, str]], src_pos: dict[str, int], tgt_pos: dict[str, int],
+              window: int = ORDER_WINDOW) -> np.ndarray:
+    """Per link (s, t): log(1 + d) / log(1 + n_targets), d = distance in target positions from t
+    to the nearest target of the `window` source clauses on each side of s (by position) or of
+    s's own other targets. 0.5 when there is nothing to compare with."""
+    pairs = list(pairs)
+    nt = max(2, len(tgt_pos))
+    by_s: dict[int, list[int]] = defaultdict(list)
+    for s, t in dict.fromkeys(pairs):
+        by_s[src_pos[s]].append(tgt_pos[t])
+    keys = np.array(sorted(by_s))
+    scale = np.log1p(nt)
+    out = []
+    for s, t in pairs:
+        i, j = src_pos[s], tgt_pos[t]
+        k = int(np.searchsorted(keys, i))
+        cand = [c for x in keys[max(0, k - window): k + window + 1] if x != i for c in by_s[int(x)]]
+        cand += [c for c in by_s[i] if c != j]
+        out.append(float(np.log1p(min(abs(j - c) for c in cand)) / scale) if cand else 0.5)
+    return np.array(out, dtype=float)
+
+
+def order_coherence(gaps: np.ndarray, near: float = ORDER_NEAR, *, pairs=None, src_pos=None, tgt_pos=None,
+                    shuffles: int = 3, seed: int = 0) -> float:
+    """Share of links with order_gap < near; with `pairs` and positions, chance-corrected against
+    the same mapping with its targets shuffled among the links (kappa-style, floored at 0)."""
+    gaps = np.asarray(gaps, dtype=float)
+    if not gaps.size:
+        return 0.0
+    obs = float(np.mean(gaps < near))
+    if pairs is None:
+        return obs
+    pairs = list(pairs)
+    rng = np.random.default_rng(seed)
+    tg = [t for _, t in pairs]
+    exp = []
+    for _ in range(shuffles):
+        perm = rng.permutation(len(tg))
+        sh = [(s, tg[k]) for (s, _), k in zip(pairs, perm)]
+        exp.append(float(np.mean(order_gap(sh, src_pos, tgt_pos) < near)))
+    e = float(np.mean(exp))
+    return float(max(0.0, (obs - e) / (1.0 - e))) if e < 1 else 0.0
+
+
+def with_order(weak: np.ndarray, gaps: np.ndarray, mu: float, w: float = W_ORDER) -> np.ndarray:
+    """Blend a weak-link score with the order evidence, weighted by the mapping's order coherence."""
+    return (1 - w * mu) * np.asarray(weak, dtype=float) + w * mu * np.asarray(gaps, dtype=float)
