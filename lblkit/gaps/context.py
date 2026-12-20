@@ -93,10 +93,14 @@ def colink_support(pairs: Iterable[tuple[str, str]]) -> tuple[np.ndarray, list[d
 
 
 def ppr_support(pairs: Iterable[tuple[str, str]], alpha: float = 0.5, iters: int = 30,
-                which: Iterable[int] | None = None) -> np.ndarray:
+                which: Iterable[int] | None = None, batch: int = 1024) -> np.ndarray:
     """Per link: share of the source's unlinked targets that t out-scores under a random walk
     with restart from s on the link graph without the edge (s, t). 0.5 = no information.
-    `which`: only these link positions (the rest of the mapping is still the graph)."""
+    `which`: only these link positions (the rest of the mapping is still the graph).
+
+    Removing one edge changes one row of each transition matrix, so every link's walk is the
+    full graph's walk plus two rank-one corrections per step; links are walked together in
+    batches as matrix products (same result as one walk per link, to 1e-12; tested against it)."""
     pairs = list(pairs)
     sel = list(range(len(pairs))) if which is None else list(which)
     uniq = list(dict.fromkeys(pairs))
@@ -107,29 +111,44 @@ def ppr_support(pairs: Iterable[tuple[str, str]], alpha: float = 0.5, iters: int
     A = np.zeros((len(sids), len(tids)))
     for s, t in uniq:
         A[si[s], ti[t]] = 1.0
-    out = []
-    for s, t in (pairs[k] for k in sel):
-        i, j = si[s], ti[t]
-        B = A.copy()
-        B[i, j] = 0.0
-        ds, dt = B.sum(1, keepdims=True), B.sum(0, keepdims=True)
-        Ps = np.divide(B, ds, out=np.zeros_like(B), where=ds > 0)
-        Pt = np.divide(B, dt, out=np.zeros_like(B), where=dt > 0).T
-        e = np.zeros(len(sids))
-        e[i] = 1.0
-        xs, acc = e.copy(), np.zeros(len(tids))
+    if not sel:
+        return np.array([], dtype=float)
+    ds, dt = A.sum(1), A.sum(0)
+    PsA = np.divide(A, ds[:, None], out=np.zeros_like(A), where=ds[:, None] > 0)       # S x T
+    PtA = np.divide(A, dt[None, :], out=np.zeros_like(A), where=dt[None, :] > 0).T     # T x S
+    I = np.array([si[pairs[k][0]] for k in sel])
+    J = np.array([ti[pairs[k][1]] for k in sel])
+    out = np.empty(len(sel))
+    tol = 1e-12
+    for lo in range(0, len(sel), batch):
+        i, j = I[lo:lo + batch], J[lo:lo + batch]
+        n = len(i)
+        r = np.arange(n)
+        # row i of Ps without (i, j), and row j of Pt without (i, j), minus the full-graph rows
+        rs = A[i].copy()
+        rs[r, j] = 0.0
+        d1 = ds[i] - 1.0
+        rs = np.divide(rs, d1[:, None], out=np.zeros_like(rs), where=d1[:, None] > 0) - PsA[i]
+        rt = A[:, j].T.copy()
+        rt[r, i] = 0.0
+        d2 = dt[j] - 1.0
+        rt = np.divide(rt, d2[:, None], out=np.zeros_like(rt), where=d2[:, None] > 0) - PtA[j]
+        E = np.zeros((n, len(sids)))
+        E[r, i] = 1.0
+        xs, acc = E.copy(), np.zeros((n, len(tids)))
         for _ in range(iters):
-            xt = xs @ Ps
+            xt = xs @ PsA + xs[r, i][:, None] * rs
             acc += xt
-            xs = (1 - alpha) * (xt @ Pt) + alpha * e
-        others = np.flatnonzero(B[i] == 0)
-        others = others[others != j]
-        if others.size == 0 or acc.sum() == 0:
-            out.append(0.5)
-            continue
-        o = acc[others]
-        out.append(float(np.mean(acc[j] > o) + 0.5 * np.mean(acc[j] == o)))
-    return np.array(out, dtype=float)
+            xs = (1 - alpha) * (xt @ PtA + xt[r, j][:, None] * rt) + alpha * E
+        others = A[i] == 0  # targets s does not link (j is linked, so it is not among them)
+        aj = acc[r, j][:, None]
+        gt = ((aj - acc) > tol) & others
+        eq = (np.abs(aj - acc) <= tol) & others
+        cnt = others.sum(1)
+        tot = acc.sum(1)
+        val = np.divide(gt.sum(1) + 0.5 * eq.sum(1), cnt, out=np.full(n, 0.5), where=cnt > 0)
+        out[lo:lo + n] = np.where((cnt == 0) | (tot <= tol), 0.5, val)
+    return out
 
 
 def context_weak(weak: np.ndarray, support: np.ndarray, lam: float, w_text: float = W_TEXT) -> np.ndarray:

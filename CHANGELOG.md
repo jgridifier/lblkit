@@ -19,6 +19,10 @@ change the API.
   additive model trained on decoys swapped into the mapping, no labels) and "auto" (default:
   learned only when it separates held-out decoys clearly better). `benchmarks/explain/` has
   the held-out before/after scores on seven corpus pairs.
+
+### Changed
+- `gaps.context.ppr_support` walks all links at once (rank-one corrections per removed
+  link, batched matrix products): same values, about 2x faster audits on large mappings.
 - Corpus graph and readers (`lblkit.graph`, `lblkit.readers`, `lblkit graph`): any corpus is
   read into one graph of text units, section tree, cross-references and defined terms, each
   edge marked `markup` or `inferred`, with a role per unit. Readers for USLM, Akoma Ntoso,
