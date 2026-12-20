@@ -17,11 +17,12 @@ def decoy_scores(ctx, links: pl.DataFrame, *, rounds: int = 20, frac: float = 0.
     """Score decoy links with the same pipeline as the mapping's links. Each round adds about
     `frac` of the mapping's size in decoys to the real mapping (so mapping context sees them
     among real links), scores everything and keeps the decoys' scores."""
-    from ..gaps.context import context_weak, redundancy
+    from ..gaps.context import order_coherence, order_gap, redundancy
 
     rng = np.random.default_rng(seed)
     pairs = list(zip(links["source_id"].to_list(), links["target_id"].to_list()))
     lam_real = redundancy(pairs)  # decoys must not change how much context counts
+    mu_real = order_coherence(order_gap(pairs, ctx.s_index, ctx.t_index), pairs=pairs, src_pos=ctx.s_index, tgt_pos=ctx.t_index)
     n = max(5, int(round(frac * len(pairs))))
     out = []
     base = links.select("source_id", "target_id", "score", "label")
@@ -32,12 +33,12 @@ def decoy_scores(ctx, links: pl.DataFrame, *, rounds: int = 20, frac: float = 0.
         ddf = pl.DataFrame({"source_id": [s for s, _ in dec], "target_id": [t for _, t in dec]}).with_columns(
             pl.lit(None, dtype=base["score"].dtype).alias("score"), pl.lit(None, dtype=base["label"].dtype).alias("label"))
         ctx.links = pl.concat([base, ddf]).unique(["source_id", "target_id"], keep="first", maintain_order=True)
-        lt = G.add_context(G.annotate_links(ctx), use=context)
+        lt = G.add_context(G.annotate_links(ctx), use=context, ctx=ctx, lam=lam_real, mu=mu_real)
         got = lt.join(ddf.select("source_id", "target_id"), on=["source_id", "target_id"], how="semi")
         if column == "weak_raw" or (column == "weak_score" and not context):
             out.append(got["weak_raw"].to_numpy())
         else:
-            out.append(context_weak(got["weak_raw"].to_numpy(), got["colink"].to_numpy(), lam_real))
+            out.append(got[column].to_numpy())
     ctx.links = links
     return np.concatenate(out) if out else np.array([])
 
@@ -54,7 +55,7 @@ def scores_and_decoys(source, target, mapping, *, kind: str = "random", rounds: 
     tgt = G._as_corpus(target, "target")
     links = G._as_mapping(mapping).unique(["source_id", "target_id"], keep="first", maintain_order=True)
     ctx = G._Context(src, tgt, links, similarity, 6, seed)
-    lt = G.add_context(G.annotate_links(ctx), use=context)
+    lt = G.add_context(G.annotate_links(ctx), use=context, ctx=ctx)
     d = decoy_scores(ctx, links, rounds=rounds, frac=frac, kind=kind, context=context, seed=seed, column=column)
     return lt, lt[column].to_numpy(), d
 
@@ -84,7 +85,7 @@ def calibrate(source, target, mapping, *, labelled=None, kind: str = "random", r
         links = links.filter(pl.col("source_id").is_in(list(sset)) & pl.col("target_id").is_in(list(tset)))
     links = links.unique(["source_id", "target_id"], keep="first", maintain_order=True)
     ctx = G._Context(src, tgt, links, similarity, 6, seed)
-    lt = G.add_context(G.annotate_links(ctx), use=context)
+    lt = G.add_context(G.annotate_links(ctx), use=context, ctx=ctx)
     x = lt[column].to_numpy()
     d = decoy_scores(ctx, links, rounds=rounds, kind=kind, context=context, seed=seed, column=column)
     tg = TwoGroups().fit(x, d)

@@ -86,7 +86,12 @@ def _toy(rng, n=60):
     for j in range(n, n + 40):
         tgt.append({"clause_id": f"t{j}", "text": " ".join(rng.choice(words, 12))})
     wrong = set(rng.choice(n, 8, replace=False).tolist())
-    links = [(f"s{i}", f"t{(i + 17) % n}" if i in wrong else f"t{i}") for i in range(n)]
+    # wrong links go to random other targets, the error the random decoys model. (A fixed shift
+    # of 17 places, used before the order evidence, is a systematic error that decoys do not
+    # imitate: the order evidence makes such links look less wrong than decoys, and the
+    # label-free probability then underestimates them. See lblkit.gaps.combine's docstring.)
+    shift = {i: int(rng.integers(1, n)) for i in wrong}
+    links = [(f"s{i}", f"t{(i + shift[i]) % n}" if i in wrong else f"t{i}") for i in range(n)]
     return (pl.DataFrame(src), pl.DataFrame(tgt),
             pl.DataFrame({"source_id": [s for s, _ in links], "target_id": [t for _, t in links]}), wrong)
 

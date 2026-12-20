@@ -65,6 +65,7 @@ import ot_figs  # noqa: E402
 import cr_gw_figs  # noqa: E402
 import sheaf_figs  # noqa: E402
 import graph_figs  # noqa: E402
+import explain_figs  # noqa: E402
 import visuals  # noqa: E402
 
 CONTENT = DOCS / "content"
@@ -544,7 +545,7 @@ class Renderer:
             f = figures.FIGURES.get(args[0]) or VISUAL_FIGS.get(args[0]) or judges_figs.FIGURES.get(args[0]) or ot_figs.FIGURES.get(args[0]) or cr_gw_figs.FIGURES.get(args[0]) or sheaf_figs.FIGURES.get(args[0]) or graph_figs.FIGURES.get(args[0])
             return f() if f else f"<p>[missing figure {esc(args[0])}]</p>"
         if name == "chart":
-            return chart({**figures.CHARTS, **judges_figs.CHARTS, **ot_figs.CHARTS, **cr_gw_figs.CHARTS, **sheaf_figs.CHARTS}[args[0]]())
+            return chart({**figures.CHARTS, **judges_figs.CHARTS, **ot_figs.CHARTS, **cr_gw_figs.CHARTS, **sheaf_figs.CHARTS, **explain_figs.CHARTS}[args[0]]())
         if name == "ref":
             return self.refs.get(args[0], f"<p>[missing refresher {esc(args[0])}]</p>")
         if name == "evidence":

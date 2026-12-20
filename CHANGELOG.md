@@ -14,6 +14,22 @@ change the API.
   `explain=True`.
 
 ### Added
+- `lblkit.explain`: glass-box explanations for wrong-link verdicts. Every score splits exactly
+  into a typical link's score plus one push per clue (Shapley values against the average
+  link), global importance and shape curves per clue, exact word-level attribution of the
+  tf-idf similarity (with a deletion test of faithfulness), and counterfactuals: what would make
+  a flagged link pass, one clue at a time; `gap()` shows why an unlinked clause reads as a
+  real gap or a missing link (the uncovered check's own p-value). Altair charts with the `charts` extra.
+- Reading-order evidence in `gaps.audit` (on with `context=True`): `order_gap` per link and a
+  chance-corrected order coherence `order_mu` per mapping. Changes default scores.
+- `audit(combine=)`: "fixed", "learned" (`lblkit.gaps.combine.DecoyGAM`, a non-negative
+  additive model trained on decoys swapped into the mapping, no labels) and "auto" (default:
+  learned only when it separates held-out decoys clearly better). `benchmarks/explain/` has
+  the held-out before/after scores on seven corpus pairs.
+
+### Changed
+- `gaps.context.ppr_support` walks all links at once (rank-one corrections per removed
+  link, batched matrix products): same values, about 2x faster audits on large mappings.
 - Corpus graph and readers (`lblkit.graph`, `lblkit.readers`, `lblkit graph`): any corpus is
   read into one graph of text units, section tree, cross-references and defined terms, each
   edge marked `markup` or `inferred`, with a role per unit. Readers for USLM, Akoma Ntoso,
