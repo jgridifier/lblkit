@@ -105,3 +105,17 @@ def test_calibrate_end_to_end_flags_planted_wrong_links():
     res2 = calibrate(src, tgt, mp, labelled=lab, rounds=10, seed=0)
     lo, hi = res2.metrics["error_rate_ppi"]["ci95"]
     assert lo <= len(wrong) / mp.height <= hi
+
+
+def test_auc_counts_ties_half_like_the_pairwise_definition():
+    from lblkit.gaps.calibrate import auc
+
+    rng = np.random.default_rng(3)
+    for _ in range(50):
+        s = np.round(rng.normal(size=int(rng.integers(5, 60))), 1)
+        y = rng.random(s.size) < 0.4
+        if y.all() or not y.any():
+            continue
+        pos, neg = s[y], s[~y]
+        ref = ((pos[:, None] > neg[None, :]) + 0.5 * (pos[:, None] == neg[None, :])).mean()
+        assert abs(auc(s, y) - ref) < 1e-12
