@@ -20,6 +20,11 @@ change the API.
   learned only when it separates held-out decoys clearly better). `benchmarks/explain/` has
   the held-out before/after scores on seven corpus pairs.
 
+- `lblkit.gaps.suggest`: ranks targets for unlinked clauses with a word bridge learned from
+  the mapping's own links (positive PMI over linked pairs), blended with tf-idf at a weight
+  chosen by cross-validation on the mapping; `why()` lists the word pairs behind each
+  suggestion. `benchmarks/bridge/` has held-out results on seven pairs.
+
 ### Changed
 - `gaps.context.ppr_support` walks all links at once (rank-one corrections per removed
   link, batched matrix products): same values, about 2x faster audits on large mappings.
