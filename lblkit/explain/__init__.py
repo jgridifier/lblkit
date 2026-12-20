@@ -197,9 +197,14 @@ class Explanation:
         return float(self.table["score"].mean()) if self.table.height else float("nan")
 
     def weights(self) -> pl.DataFrame:
-        """The weight in front of each evidence (the mapping's average, for the fixed score)."""
-        return pl.DataFrame([{"feature": f, "label": LABEL[f], "weight": float(self.table[f"k_{f}"].mean())}
-                             for f in FEATURES]).sort("weight", descending=True)
+        """The weight in front of each evidence (the mapping's average, for the fixed score). For a
+        learned combiner, lo / hi give a 90% bootstrap interval (links and decoys resampled and the
+        model refitted): a clue whose interval starts at 0 may not matter on this pair."""
+        ci = getattr(self.combiner, "weights_ci", {}) if self.combiner is not None else {}
+        return pl.DataFrame([{"feature": f, "label": LABEL[f], "weight": float(self.table[f"k_{f}"].mean()),
+                              "lo": ci.get(f, (None, None))[0], "hi": ci.get(f, (None, None))[1]}
+                             for f in FEATURES], schema={"feature": pl.String, "label": pl.String, "weight": pl.Float64,
+                                                         "lo": pl.Float64, "hi": pl.Float64}).sort("weight", descending=True)
 
     def global_importance(self) -> pl.DataFrame:
         """Mean absolute push of each evidence away from the typical link (EBM's global term

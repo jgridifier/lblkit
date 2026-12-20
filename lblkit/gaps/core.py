@@ -348,6 +348,17 @@ def audit(
         else:
             warnings.append(f"combine={combine!r} needs at least 20 links and 5 target clauses; used the fixed weights")
 
+    # per-clue pushes for every link (lblkit.explain): typical score + pushes = the link's score
+    pushes: list[dict] = [{} for _ in range(lt.height)]
+    typical = None
+    if "weak" in checks and lt.height:
+        from ..explain import FEATURES, contributions
+
+        ct = contributions(lt, context, combiner)
+        typical = float(ct["score"].mean())
+        cols = {f: ct[f"c_{f}"].to_numpy() - float(ct[f"c_{f}"].mean()) for f in FEATURES}
+        pushes = [{f: round(float(cols[f][k]), 4) for f in FEATURES if abs(cols[f][k]) >= 0.005} for k in range(lt.height)]
+
     # ---------------------------------------------------------------- weak links (+ calibration)
     weak_prob = None
     if labelled is not None and lt.height:
@@ -421,6 +432,7 @@ def audit(
                         "colink": r["colink"], "ppr": r["ppr"], "context_lambda": r["context_lambda"],
                         "with_context": r["weak_ctx"], "order_gap": r.get("order_gap"), "order_mu": r.get("order_mu"),
                         "conformal_q": float(qvals[k]), "better_candidate": better,
+                        "pushes": pushes[k], "typical": typical, "push_scale": "log-odds" if combiner is not None else "score",
                     },
                 )
             )
@@ -696,6 +708,7 @@ def audit(
             "coverage": round(float(covered.mean()) if len(covered) else 0.0, 4),
             "direction_labels": dict(lt.group_by("direction").len().iter_rows()) if lt.height else {},
             **({"combiner": {"weights": {k: round(v, 4) for k, v in combiner.weights.items()},
+                             "weights_90ci": {k: [round(a, 4), round(c, 4)] for k, (a, c) in combiner.weights_ci.items()},
                              "intercept": round(combiner.intercept, 4), "decoys": combiner.n_decoys}}
                if combiner is not None else {}),
             **({"combine_auto": combine_why} if combine_why is not None else {}),

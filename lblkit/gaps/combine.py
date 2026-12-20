@@ -159,6 +159,8 @@ class DecoyGAM:
     n_decoys: int = 0
 
     decoy_auc: dict[str, float] = field(default_factory=dict)
+    weights_ci: dict[str, tuple[float, float]] = field(default_factory=dict)
+    boot: int = 40  # bootstrap refits for the weights' 90% intervals (0: none)
 
     def fit(self, ctx, lt: pl.DataFrame, fixed_score=None) -> "DecoyGAM":
         """Fit on the mapping's links and decoys swapped into it. With `fixed_score` (a function
@@ -176,6 +178,18 @@ class DecoyGAM:
         self.weights = dict(zip(EVIDENCE, map(float, w)))
         self.intercept = b
         self.n_decoys = len(Xd)
+        if self.boot:
+            # resample links and decoys (each group on its own) and refit: how much would each
+            # weight move with another draw of the same mapping and decoys?
+            nr, nd = len(Xr), len(Xd)
+            W = []
+            brng = np.random.default_rng(self.seed + 104729)  # own stream: the auto choice below must not move
+            for _ in range(self.boot):
+                ir, idd = brng.integers(0, nr, nr), brng.integers(0, nd, nd)
+                wb, _ = fit_nonneg_logistic(np.vstack([Xr[ir], Xd[idd]]), y, self.l2, iters=800)
+                W.append(wb)
+            lo, hi = np.percentile(np.array(W), [5, 95], axis=0)
+            self.weights_ci = {e: (float(a), float(c)) for e, a, c in zip(EVIDENCE, lo, hi)}
         if fixed_score is not None:
             self.decoy_auc = self._crossfit(Xr, parts, fixed_score, rng)
         return self

@@ -191,6 +191,11 @@ def test_learned_combiner_explains_exactly():
     res = audit(src, tgt, mp, checks=("weak",), combine="learned")
     assert res.params["combine_used"] == "learned" and set(res.summary["combiner"]["weights"]) >= {"chance", "context", "order"}
     assert all(v >= 0 for v in res.summary["combiner"]["weights"].values())
+    ci = res.summary["combiner"]["weights_90ci"]
+    assert set(ci) == set(res.summary["combiner"]["weights"]) and all(0 <= a <= c for a, c in ci.values())
+    w = explain(res).weights()
+    w = w.filter(pl.col("feature") != "given")  # the learned model does not use the mapping's own scores
+    assert w["lo"].null_count() == 0 and (w["lo"] <= w["hi"]).all()
     ex = explain(res)
     p = 1 / (1 + np.exp(-ex.table["score"].to_numpy()))
     assert np.allclose(p, res.link_table["weak_score"].to_numpy(), atol=1e-9)
@@ -232,3 +237,13 @@ def test_report_writes_one_page(setup, tmp_path):
     p = ex.report(tmp_path / "x.html", top=3)
     txt = p.read_text()
     assert txt.startswith("<!doctype html>") and "vegaEmbed" in txt and "It would pass if" in txt
+
+
+def test_weak_findings_carry_their_pushes(setup):
+    *_, res, ex = setup
+    weak = [f for f in res.findings if f.kind == "weak_link"]
+    assert weak
+    for f in weak:
+        e = f.evidence
+        lo = ex.local(f.source[0], f.target[0])
+        assert abs(e["typical"] + sum(e["pushes"].values()) - lo["score"]) < 0.005 * 7 + 1e-9

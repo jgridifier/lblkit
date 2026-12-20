@@ -47,7 +47,9 @@ def render(ex, top: int = 10) -> str:
         "push per clue, exactly.</p>",
     ]
     if ex.combiner is not None:
-        w = ", ".join(f"{e(k)} {v:.2f}" for k, v in sorted(ex.combiner.weights.items(), key=lambda kv: -kv[1]) if v > 0)
+        ci = getattr(ex.combiner, "weights_ci", {})
+        w = ", ".join(f"{e(k)} {v:.2f}" + (f" (90%: {ci[k][0]:.2f} to {ci[k][1]:.2f})" if k in ci else "")
+                      for k, v in sorted(ex.combiner.weights.items(), key=lambda kv: -kv[1]) if v > 0)
         head.append(f"<p class='muted'>Weights learned on this pair from {ex.combiner.n_decoys} decoy links: {w}.</p>")
     body = ["<h2>Which clues move scores in this mapping</h2>", _embed("gi", importance_chart(gi)),
             "<h2>How each clue bends the score</h2><p class='muted'>Curves: the clue's push at the mapping's typical weight. "
