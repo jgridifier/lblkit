@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Task//EN" "task.dtd">
+<task id="replace-teeth">
+  <title>Replace bucket teeth</title>
+  <shortdesc>Replace worn bucket teeth before the adapter wears.</shortdesc>
+  <taskbody>
+    <prereq><p>Read <xref href="wear-parts.dita#wear-parts/def-adapter">the adapter definition</xref> first.</p></prereq>
+    <steps>
+      <step><cmd>Rest the bucket flat on blocks.</cmd>
+        <info><note type="caution">Never work under a raised bucket.</note></info></step>
+      <step><cmd>Drive out the retaining pin and remove the worn tooth.</cmd></step>
+      <step><cmd>Fit the new tooth and a new pin.</cmd></step>
+    </steps>
+  </taskbody>
+</task>

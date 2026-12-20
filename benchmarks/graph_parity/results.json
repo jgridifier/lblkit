@@ -1,0 +1,255 @@
+{
+  "parity": [
+    {
+      "dataset": "nist",
+      "src": {
+        "clauses": 97,
+        "containers": 19,
+        "clauses_identical": true,
+        "structure_max_abs_diff": 0.0,
+        "edges": [
+          {
+            "type": "cites",
+            "provenance": "inferred",
+            "len": 3,
+            "unresolved": 3
+          },
+          {
+            "type": "contains",
+            "provenance": "inferred",
+            "len": 115,
+            "unresolved": 0
+          }
+        ]
+      },
+      "tgt": {
+        "clauses": 1014,
+        "containers": 21,
+        "clauses_identical": true,
+        "structure_max_abs_diff": 0.0,
+        "edges": [
+          {
+            "type": "cites",
+            "provenance": "inferred",
+            "len": 22,
+            "unresolved": 18
+          },
+          {
+            "type": "contains",
+            "provenance": "inferred",
+            "len": 1034,
+            "unresolved": 0
+          }
+        ]
+      },
+      "methods": {
+        "bm25": 0.0,
+        "ncd": 0.0,
+        "tfidf_char": 0.0,
+        "tfidf_word": 0.0
+      }
+    },
+    {
+      "dataset": "cftc_units",
+      "src": {
+        "clauses": 44,
+        "containers": 1,
+        "clauses_identical": true,
+        "structure_max_abs_diff": 0.0,
+        "edges": [
+          {
+            "type": "cites",
+            "provenance": "inferred",
+            "len": 274,
+            "unresolved": 154
+          },
+          {
+            "type": "contains",
+            "provenance": "inferred",
+            "len": 44,
+            "unresolved": 0
+          }
+        ]
+      },
+      "tgt": {
+        "clauses": 79,
+        "containers": 14,
+        "clauses_identical": true,
+        "structure_max_abs_diff": 0.0,
+        "edges": [
+          {
+            "type": "cites",
+            "provenance": "inferred",
+            "len": 229,
+            "unresolved": 112
+          },
+          {
+            "type": "contains",
+            "provenance": "inferred",
+            "len": 92,
+            "unresolved": 0
+          },
+          {
+            "type": "defines",
+            "provenance": "inferred",
+            "len": 42,
+            "unresolved": 0
+          },
+          {
+            "type": "uses_term",
+            "provenance": "inferred",
+            "len": 323,
+            "unresolved": 0
+          }
+        ]
+      },
+      "methods": {
+        "bm25": 0.0,
+        "ncd": 0.0,
+        "tfidf_char": 0.0,
+        "tfidf_word": 0.0
+      },
+      "gw_plan_max_abs_diff": 0.0
+    },
+    {
+      "dataset": "cftc_clause",
+      "src": {
+        "clauses": 375,
+        "containers": 45,
+        "clauses_identical": true,
+        "structure_max_abs_diff": 0.0,
+        "edges": [
+          {
+            "type": "cites",
+            "provenance": "inferred",
+            "len": 274,
+            "unresolved": 62
+          },
+          {
+            "type": "contains",
+            "provenance": "inferred",
+            "len": 419,
+            "unresolved": 0
+          }
+        ]
+      },
+      "tgt": {
+        "clauses": 404,
+        "containers": 18,
+        "clauses_identical": true,
+        "structure_max_abs_diff": 0.0,
+        "edges": [
+          {
+            "type": "cites",
+            "provenance": "inferred",
+            "len": 229,
+            "unresolved": 57
+          },
+          {
+            "type": "contains",
+            "provenance": "inferred",
+            "len": 421,
+            "unresolved": 0
+          },
+          {
+            "type": "defines",
+            "provenance": "inferred",
+            "len": 42,
+            "unresolved": 0
+          },
+          {
+            "type": "uses_term",
+            "provenance": "inferred",
+            "len": 717,
+            "unresolved": 0
+          }
+        ]
+      },
+      "methods": {
+        "bm25": 0.0,
+        "ncd": 0.0,
+        "tfidf_char": 0.0,
+        "tfidf_word": 0.0
+      }
+    }
+  ],
+  "markup_vs_inferred": [
+    {
+      "file": "113publ44-uslm.xml",
+      "format": "uslm",
+      "units": 16,
+      "tree_rank_agreement": 0.743,
+      "references_in_markup": 8,
+      "resolved_inside_read_set": 0,
+      "inference_recovers": 0,
+      "inference_links_not_in_markup": 1,
+      "defined_terms_markup": 0,
+      "roles": {
+        "info": 11,
+        "requirement": 5
+      }
+    },
+    {
+      "file": "DMC-S1KDTOOLS-A-00-00-00-00A-040A-D_EN-CA.XML",
+      "format": "s1000d",
+      "units": 8,
+      "tree_rank_agreement": "flat: no numbering to infer a tree from",
+      "references_in_markup": 0,
+      "resolved_inside_read_set": 0,
+      "inference_recovers": 0,
+      "inference_links_not_in_markup": 0,
+      "defined_terms_markup": 0,
+      "roles": {
+        "info": 8
+      }
+    },
+    {
+      "file": "DMC-S1KDTOOLS-A-00-00-00-00A-130A-D_EN-CA.XML",
+      "format": "s1000d",
+      "units": 104,
+      "tree_rank_agreement": "flat: no numbering to infer a tree from",
+      "references_in_markup": 0,
+      "resolved_inside_read_set": 0,
+      "inference_recovers": 0,
+      "inference_links_not_in_markup": 0,
+      "defined_terms_markup": 0,
+      "roles": {
+        "info": 87,
+        "note": 14,
+        "requirement": 3
+      }
+    },
+    {
+      "file": "eu_COM(2013)0619_EN-8.xml",
+      "format": "akn",
+      "units": 179,
+      "tree_rank_agreement": 0.266,
+      "references_in_markup": 115,
+      "resolved_inside_read_set": 24,
+      "inference_recovers": 22,
+      "inference_links_not_in_markup": 17,
+      "defined_terms_markup": 10,
+      "roles": {
+        "definition": 10,
+        "info": 116,
+        "requirement": 53
+      }
+    },
+    {
+      "file": "us_Title9-Chap3-eng.xml",
+      "format": "akn",
+      "units": 11,
+      "tree_rank_agreement": 1.0,
+      "references_in_markup": 30,
+      "resolved_inside_read_set": 4,
+      "inference_recovers": 2,
+      "inference_links_not_in_markup": 1,
+      "defined_terms_markup": 0,
+      "roles": {
+        "info": 2,
+        "requirement": 9
+      }
+    }
+  ],
+  "markup_vs_inferred_source": "public samples (see README)"
+}

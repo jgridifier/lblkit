@@ -19,6 +19,12 @@ One pair at a time, plain text in, no documents to load:
     lblkit.redline.compare([old clauses], [new clauses])     lblkit pair redline
     lblkit.quotes.locate(quote, corpus) / resolve(links, corpus)  lblkit quotes
 
+Any corpus as a graph (tree, cross-references, defined terms, roles), from markup where the
+format has it (USLM, Akoma Ntoso, S1000D, DITA, Markdown) and inferred otherwise:
+
+    g = lblkit.readers.read(path)  ->  CorpusGraph;  g.clauses() feeds every tool above
+    lblkit graph PATH [--out DIR]
+
 Any result in reasons-only form (verdicts and plain reasons, no scores):
     result.to_json(output="reasons"), natlog.compare(..., output="reasons"), CLI --reasons-only
 
@@ -38,11 +44,11 @@ from .io import load_corpus, load_mapping, split_text  # noqa: E402
 from .schema import Finding, Result, validate  # noqa: E402
 
 TOOLS = ("gaps", "calib", "ot", "twosample", "redline", "recovery", "judges")
-_LAZY = set(TOOLS) | {"methods", "io", "schema", "quotes", "lexicon", "natlog"}
+_LAZY = set(TOOLS) | {"methods", "io", "schema", "quotes", "lexicon", "natlog", "graph", "readers"}
 _ALIAS = {"natlog": ".gaps.natlog"}
 
 if TYPE_CHECKING:  # pragma: no cover
-    from . import calib, gaps, judges, lexicon, methods, ot, quotes, recovery, redline, twosample  # noqa: F401
+    from . import calib, gaps, graph, judges, lexicon, methods, ot, quotes, readers, recovery, redline, twosample  # noqa: F401
     from .gaps import natlog  # noqa: F401
 
 

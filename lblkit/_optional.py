@@ -15,6 +15,7 @@ from types import ModuleType
 # extra name -> (import names it provides, what it is for)
 EXTRAS: dict[str, tuple[tuple[str, ...], str]] = {
     "pdf": (("pypdf", "pdfplumber"), "PDF input (pdfplumber adds layout-aware paragraphs)"),
+    "xml": (("defusedxml",), "hardened XML parsing for the readers (stdlib ElementTree works without it)"),
     "docx": (("docx",), "Word input and Word redlines with tracked changes"),
     "charts": (("altair",), "charts in HTML reports"),
     "judges": (("crowdkit",), "crowd-kit baselines next to lblkit.judges fusion"),

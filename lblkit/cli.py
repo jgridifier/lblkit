@@ -1,6 +1,6 @@
 """`lblkit` command line.
 
-Built-in subcommands: `split`, `schema`, `methods`, `validate`, `doctor`, `pair natlog`,
+Built-in subcommands: `split`, `graph`, `schema`, `methods`, `validate`, `doctor`, `pair natlog`,
 `pair redline`, `quotes`. Every command takes `--reasons-only` (no scores in the output).
 Tool subcommands are plugged in by modules: any module listed in TOOL_MODULES (or
 registered under the "lblkit.commands" entry-point group) that exposes
@@ -44,6 +44,23 @@ def _cmd_split(args: argparse.Namespace) -> int:
     else:
         for row in df.iter_rows(named=True):
             print(json.dumps(row, ensure_ascii=False))
+    return 0
+
+
+def _cmd_graph(args: argparse.Namespace) -> int:
+    from .readers import formats, read
+
+    if args.formats:
+        print(json.dumps(formats(), indent=2))
+        return 0
+    if not args.input:
+        print("lblkit graph: give a file or folder (or --formats)", file=sys.stderr)
+        return 2
+    g = read(args.input if len(args.input) > 1 else args.input[0], format=args.format, doc_id=args.doc_id)
+    if args.output:
+        g.save(args.output)
+        print(f"graph -> {args.output}/ (units.parquet, edges.parquet, meta.json)", file=sys.stderr)
+    print(json.dumps(g.summary(), indent=2))
     return 0
 
 
@@ -166,6 +183,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--doc-id", help="document id (default: file stem)")
     p.add_argument("-o", "--output", help="output .jsonl/.csv/.parquet (default: JSONL to stdout)")
     p.set_defaults(func=_cmd_split)
+
+    p = sub.add_parser("graph", help="read documents into a corpus graph (tree, cross-references, terms, roles)")
+    p.add_argument("input", nargs="*", help="files or folders (USLM, Akoma Ntoso, S1000D, DITA, Markdown, PDF, ...)")
+    p.add_argument("--format", default=None, help="force a format (see --formats); default: detect")
+    p.add_argument("--doc-id", default=None, help="document id for a single file")
+    p.add_argument("-o", "--output", default=None, help="folder to save the graph in")
+    p.add_argument("--formats", action="store_true", help="list the formats and where their structure comes from")
+    p.set_defaults(func=_cmd_graph)
 
     p = sub.add_parser("schema", help="print the JSON Schema of tool results")
     p.set_defaults(func=_cmd_schema)

@@ -252,14 +252,20 @@ def structural_distance(ids: list[str], texts: list[str] | None = None, xref: bo
     return D / (m if m > 0 else 1.0)
 
 
-def space_distance(X: np.ndarray, cfg: "GWConfig", ids=None, texts=None) -> np.ndarray:
-    """C for one side: embedding distances, blended with structural ones when cfg.structure asks."""
+def space_distance(X: np.ndarray, cfg: "GWConfig", ids=None, texts=None, graph=None) -> np.ndarray:
+    """C for one side: embedding distances, blended with structural ones when cfg.structure asks.
+    With a CorpusGraph (lblkit.graph), the structure comes from the graph, which a reader may have
+    taken from the document's markup; without one, it is inferred from the ids and texts."""
     C = intra_distance(X, cfg.knn, cfg.geometry)
     if cfg.structure == "none":
         return C
     if ids is None:
         raise ValueError("GWConfig.structure needs the clause ids (src_ids / tgt_ids)")
-    S = structural_distance(list(ids), list(texts) if texts is not None else None, xref=cfg.structure == "tree+xref")
+    if graph is not None:
+        S = graph.structural_distance(list(ids), xref=cfg.structure == "tree+xref")
+    else:
+        S = structural_distance(list(ids), list(texts) if texts is not None else None,
+                                xref=cfg.structure == "tree+xref")
     w = float(cfg.structure_weight)
     return w * S + (1 - w) * C
 
@@ -432,7 +438,8 @@ def choose_readout(anchors, share: float = 1.2) -> str:
 
 def align_spaces(X: np.ndarray, Y: np.ndarray, anchors: list[tuple[int, int]] | None = None,
                  cfg: GWConfig | None = None, rounds: int = 0, grow: float = 0.25, share: float = 0.2,
-                 src_ids=None, tgt_ids=None, src_texts=None, tgt_texts=None) -> GWResult:
+                 src_ids=None, tgt_ids=None, src_texts=None, tgt_texts=None,
+                 src_graph=None, tgt_graph=None) -> GWResult:
     """Align two embedding spaces (rows = clauses) that share no coordinates.
 
     anchors   known (source row, target row) links; a source may appear with several targets.
@@ -444,12 +451,15 @@ def align_spaces(X: np.ndarray, Y: np.ndarray, anchors: list[tuple[int, int]] | 
               cost; the real anchors stay as given.
     src_ids, tgt_ids, src_texts, tgt_texts
               clause ids (and texts, for cross-references) of each side, row-aligned with X and Y;
-              needed when cfg.structure is not "none"."""
+              needed when cfg.structure is not "none".
+    src_graph, tgt_graph
+              optional CorpusGraph of each side (lblkit.readers.read); its tree and cross-references
+              replace the ones inferred from ids and texts."""
     cfg = cfg or GWConfig()
     if cfg.readout == "auto":
         cfg = replace(cfg, readout=choose_readout(anchors))
-    C1 = space_distance(X, cfg, src_ids, src_texts)
-    C2 = space_distance(Y, cfg, tgt_ids, tgt_texts)
+    C1 = space_distance(X, cfg, src_ids, src_texts, src_graph)
+    C2 = space_distance(Y, cfg, tgt_ids, tgt_texts, tgt_graph)
     anchors = list(anchors or [])
     if not anchors:
         return fused_gw(C1, C2, None, cfg=cfg)
