@@ -6,6 +6,12 @@ change the API.
 
 ## [Unreleased]
 
+### Changed
+- Sheaf consistency is about 15x faster on large mappings (CVE -> ATT&CK: 61 s -> 4.5 s), same
+  scores to 1e-14: the co-link graph between sources is built once instead of per source, and
+  the harmonic extension is solved for the one landing vector each link needs instead of for
+  every target.
+
 ### Added
 - `lblkit.explain`: glass-box explanations for wrong-link verdicts. Every score splits exactly
   into a typical link's score plus one push per clue (Shapley values against the average
@@ -24,6 +30,10 @@ change the API.
   combiner, with decoys of `kind` swapped into the mapping and scored by the same model.
   Calibration error falls on four of the five new cross-domain pairs (ATT&CK -> 800-53
   0.040 -> 0.016) and rises on ICS random errors; `benchmarks/explain/calib_results.csv`.
+- `lblkit.gaps.suggest`: ranks targets for unlinked clauses with a word bridge learned from
+  the mapping's own links (positive PMI over linked pairs), blended with tf-idf at a weight
+  chosen by cross-validation on the mapping; `why()` lists the word pairs behind each
+  suggestion. `benchmarks/bridge/` has held-out results on seven pairs.
 
 ### Changed
 - `gaps.context.ppr_support` walks all links at once (rank-one corrections per removed

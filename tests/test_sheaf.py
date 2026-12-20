@@ -111,3 +111,57 @@ def test_registered_plugin():
     tgt = tgt.with_columns(pl.Series("text", [f"rule {i} collateral" for i in range(tgt.height)]))
     out = m.fn(src, tgt, mp)
     assert out.columns == ["source_id", "target_id", "score"] and out.height == mp.height
+
+
+def test_landing_spots_match_the_full_harmonic_solve():
+    """The section channel solves (D + lam L) u = w once per link instead of forming the harmonic
+    extension Z for every target; check against Z formed the long way on a random mapping."""
+    import numpy as np
+
+    from lblkit.sheaf.core import SheafConfig, _kernel_cosine_rows, _kernel_harmonic, id_tree_kernel, link_features
+
+    rng = np.random.default_rng(3)
+    ns, nt = 30, 25
+    sids = [f"s{i // 5}.{i % 5}" for i in range(ns)]
+    tids = [f"t{j // 5}.{j % 5}" for j in range(nt)]
+    a = rng.integers(0, ns, 70)
+    b = rng.integers(0, nt, 70)
+    keep = np.unique(np.stack([a, b], 1), axis=0)
+    a, b = keep[:, 0], keep[:, 1]
+    S = rng.random((ns, nt))
+    cfg = SheafConfig()
+    F, _, _ = link_features(S, sids, tids, a, b, cfg)
+    sec = list(cfg.channels).index("section")
+    # long way for one link
+    e = 0
+    s = int(a[e])
+    M = np.zeros((ns, nt))
+    M[a, b] = 1.0
+    C = M.T @ M
+    d = np.diag(C).copy()
+    Kt = id_tree_kernel(tids)
+    Ks = id_tree_kernel(sids)
+    if cfg.order > 0:
+        i = np.arange(ns - 1)
+        Ks[i, i + 1] += cfg.order
+        Ks[i + 1, i] += cfg.order
+    np.fill_diagonal(Ks, 0.0)
+    Ms = M.copy()
+    Ms[s] = 0.0
+    ds = d - M[s]
+    rs = np.where(ds > 0, 1.0 / np.sqrt(np.maximum(ds, 1e-12)), 0.0)
+    others = np.array([i for i in range(ns) if i != s])
+    Mo = Ms[others]
+    Xo = Mo * rs
+    XoC = (Xo @ M.T) @ M - np.outer(Xo @ M[s], M[s])
+    Y = 0.5 * ((M @ Kt)[others] + XoC * rs)
+    Wco = _kernel_cosine_rows(Mo)
+    np.fill_diagonal(Wco, 0.0)
+    Z = _kernel_harmonic(Ks[np.ix_(others, others)] + Wco, Y, Mo.sum(1) > 0, cfg.lam)
+    own = M[s].copy()
+    own[b[e]] = 0.0
+    ws = Ks[s, others] + (Mo @ own) / max(own.sum(), 1.0)
+    nb = ws @ Z / ws.sum()
+    m = nb.max()
+    expect = np.log(cfg.eps + (nb / m if m > 0 else nb))
+    assert np.max(np.abs(F[e, sec] - expect)) < 1e-9

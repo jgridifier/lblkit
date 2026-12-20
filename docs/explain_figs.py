@@ -153,4 +153,23 @@ def gap():
                                      title=f"{s}: closer than {g['rank_share']:.0%} of real matches, so a missing link, not a gap")
 
 
-CHARTS = {"explain-gap": gap, "explain-waterfall": waterfall, "explain-terms": terms, "explain-results": results, "explain-weights": weights}
+def bridge_results():
+    p = ROOT / "benchmarks" / "bridge" / "results.csv"
+    if not p.exists():
+        return _empty("run python benchmarks/bridge/run.py")
+    df = pl.read_csv(p).group_by("dataset", "method", "metric").agg(pl.col("value").mean(), pl.col("value").std().alias("sd"))
+    df = df.with_columns(
+        pl.col("dataset").replace_strict({k: f"{i:02d}{v}" for i, (k, v) in enumerate(DATASET.items())}, default=None).alias("pair"),
+        pl.col("metric").replace_strict({"hit@1": "0right target ranked first", "hit@3": "1right target in the top 3",
+                                         "hit@10": "2right target in the top 10"}, default=None).alias("m"))
+    return alt.Chart(df).mark_circle(size=80, opacity=1).encode(
+        x=alt.X("value:Q", title="share of hidden clauses", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format="%")),
+        y=alt.Y("pair:N", title=None, axis=alt.Axis(labelExpr="slice(datum.label, 2)", labelLimit=240)),
+        color=alt.Color("method:N", scale=alt.Scale(domain=["tf-idf only", "suggest (bridge, weight by CV)"], range=[MUTED, TEAL]),
+                        title=None),
+        column=alt.Column("m:N", title=None, header=alt.Header(labelExpr="slice(datum.label, 1)")),
+        tooltip=["dataset", "method", "metric", alt.Tooltip("value:Q", format=".0%")],
+    ).properties(width=200, height=200)
+
+
+CHARTS = {"bridge-results": bridge_results, "explain-gap": gap, "explain-waterfall": waterfall, "explain-terms": terms, "explain-results": results, "explain-weights": weights}

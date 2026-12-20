@@ -260,6 +260,7 @@ def audit(
     vocabulary: str = "shared",
     context: bool = True,
     combine: str = "auto",
+    bridge: bool = True,
     seed: int = 0,
 ) -> Result:
     """Audit `mapping` (source -> target links) and return a Result of findings.
@@ -293,6 +294,10 @@ def audit(
                      and use the learned one only if it is clearly better (summary["combine_auto"]
                      says which and why). Needs >= 20 links; context=False means "fixed".
                      lblkit.explain splits every score by evidence, whichever is used.
+    bridge           True (default): for unlinked clauses, also suggest targets with a word bridge
+                     learned from the mapping's credible links (lblkit.gaps.suggest), in the
+                     finding's evidence["suggested"] with the word pairs behind each; used only
+                     where cross-validation on the mapping says the bridge helps.
     vocabulary       "shared" (default): direction and partial-coverage checks only count
                      key terms the other corpus uses somewhere, so drafting-style words
                      ('competent authority' vs 'Commission') do not read as missing scope.
@@ -470,6 +475,22 @@ def audit(
     # ---------------------------------------------------------------- uncovered (conformal + BH)
     uncovered_idx = [i for i, c in enumerate(ctx.sid) if not covered[i]]
     gap_q: dict[int, float] = {}
+    suggested: dict[str, list[dict]] = {}
+    if "uncovered" in checks and uncovered_idx and strong.height and bridge:
+        # targets suggested by the word bridge learned from the credible links (lblkit.gaps.bridge)
+        from .bridge import suggest as _suggest
+
+        try:
+            sg = _suggest(src, tgt, strong.select("source_id", "target_id"), sources=[ctx.sid[i] for i in uncovered_idx],
+                          k=3, seed=seed)
+        except ValueError:
+            sg = None
+        if sg is not None and sg.weight > 0:
+            for r in sg.candidates.iter_rows(named=True):
+                why = sg.why(r["source_id"], r["target_id"], top=3)
+                suggested.setdefault(r["source_id"], []).append(
+                    {"target_id": r["target_id"], "rank": r["rank"],
+                     "word_pairs": [f"{w['source_word']} -> {w['target_word']} ({w['links']} links)" for w in why]})
     if "uncovered" in checks and uncovered_idx:
         cal = np.array([max(ctx.S[ctx.s_index[s], ctx.t_index[t]] for t in ts) for s, ts in targets_of.items()])
         best = np.array([float(ctx.S[i].max()) for i in uncovered_idx])
@@ -498,6 +519,10 @@ def audit(
                     f"No credible link, but {cands[0]['target_id']} looks like a match "
                     f"(similarity {best[k]:.2f}, typical of real matches; p={p[k]:.2f}). Probably a missing link."
                 )
+            sug = suggested.get(ctx.sid[i], [])
+            if sug and sug[0]["target_id"] != cands[0]["target_id"] and sug[0]["word_pairs"]:
+                reason += (f" The mapping's own word pairs point to {sug[0]['target_id']} "
+                           f"({'; '.join(sug[0]['word_pairs'][:2])}).")
             if only_weak:
                 reason = "Only weak links. " + reason
             findings.append(
@@ -508,6 +533,7 @@ def audit(
                     source=[ctx.sid[i]], target=[c["target_id"] for c in cands[:1]] if not likely_gap else [],
                     method="conformal+bh", reason=reason,
                     evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "candidates": cands,
+                              "suggested": suggested.get(ctx.sid[i], []),
                               "only_weak_links": only_weak, "calibration_matches": int(len(cal))},
                 )
             )
