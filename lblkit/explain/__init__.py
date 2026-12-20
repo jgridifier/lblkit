@@ -15,6 +15,8 @@ verdict can be explained *exactly*, the way an EBM explains its predictions:
     ex.terms("eu:Art. 5", "us:23.152") # which shared words the similarity rests on
     ex.counterfactual("eu:Art. 5", "us:23.152")   # what would have to change to pass
     ex.shapes()                        # each evidence curve, for a chart
+    ex.gap("eu:Art. 9")                # an unlinked clause: real gap or missing link?
+    ex.report("explained.html")        # all of it on one page
 
 What is exact and what is not:
 
@@ -412,6 +414,13 @@ class Explanation:
         t = self.table
         return t.with_columns(pl.lit(self.typical).alias("typical"),
                               *((pl.col(f"c_{f}") - pl.col(f"c_{f}").mean()).alias(f"push_{f}") for f in FEATURES))
+
+    def report(self, path, top: int = 10):
+        """Write one HTML page explaining the audit: clue importance, shape curves, and for the
+        `top` highest flagged links a waterfall, shared and missing words, and what would make
+        each pass. Needs the `charts` extra; the page loads vega-embed from a CDN."""
+        from .report import write
+        return write(self, path, top)
 
     def chart(self, source_id: str | None = None, target_id: str | None = None):
         """Altair chart: a waterfall for one link, or global importance with no link given."""

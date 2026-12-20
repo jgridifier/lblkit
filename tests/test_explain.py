@@ -224,3 +224,11 @@ def test_gap_explanation_matches_the_uncovered_check():
     m = ex.gap("s55")
     assert m["verdict"].startswith("Reads as a missing link") and m["candidates"][0]["target_id"] == "t55"
     assert m["candidates"][0]["shared"]
+
+
+def test_report_writes_one_page(setup, tmp_path):
+    pytest.importorskip("altair")
+    *_, ex = setup
+    p = ex.report(tmp_path / "x.html", top=3)
+    txt = p.read_text()
+    assert txt.startswith("<!doctype html>") and "vegaEmbed" in txt and "It would pass if" in txt

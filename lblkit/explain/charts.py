@@ -47,12 +47,15 @@ def importance_chart(gi: pl.DataFrame):
 def shapes_chart(shapes: pl.DataFrame):
     """Each evidence curve with the mapping's links as dots (EBM's shape plots)."""
     alt = require("altair", "charts")
+    from . import LABEL
+    import polars as pl
+    shapes = shapes.with_columns(pl.col("feature").replace_strict(LABEL, default=None).alias("clue"))
     base = alt.Chart(alt.Data(values=shapes.to_dicts()))
     line = base.transform_filter("datum.kind == 'curve'").mark_line(color=BASE).encode(
         x=alt.X("x:Q", title=None), y=alt.Y("contribution:Q", title="push on the score"))
     dots = base.transform_filter("datum.kind == 'link'").mark_circle(size=18, opacity=0.5, color=UP).encode(x="x:Q", y="contribution:Q")
     return (line + dots).properties(width=200, height=140).facet(
-        facet=alt.Facet("feature:N", title=None), columns=2).resolve_scale(x="independent")
+        facet=alt.Facet("clue:N", title=None), columns=2).resolve_scale(x="independent")
 
 
 def gap_chart(ex, source_id: str):
