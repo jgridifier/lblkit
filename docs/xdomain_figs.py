@@ -58,8 +58,12 @@ FIGURES = {"xdomain-pairs": pairs_pic}
 # ----------------------------------------------------------------------------- charts
 
 
+def _empty():
+    return alt.Chart(pl.DataFrame({"x": [0]})).mark_text(text="run python benchmarks/cross_domain/suite.py").properties(width=400, height=60)
+
+
 def _dots(d: pl.DataFrame, x: str, y: str, color: str, title: str, domain=(0, 1), chance: str | None = None):
-    base = alt.Chart(d.to_pandas() if hasattr(d, "to_pandas") else d)
+    base = alt.Chart(d)
     enc_y = alt.Y(f"{y}:N", title=None, sort=None)
     rule = base.mark_rule(strokeWidth=2).encode(x=alt.X("lo:Q", scale=alt.Scale(domain=list(domain)), title=title),
                                                 x2="hi:Q", y=enc_y, color=alt.Color(f"{color}:N", title=None))
@@ -76,7 +80,7 @@ def drop_chart():
     """Today's default on the familiar pairs and on each new pair, base tier."""
     h = _read("headline.csv")
     if h is None:
-        return alt.Chart().mark_text(text="run summarize.py")
+        return _empty()
     h = h.filter(pl.col("tier") == "T0").filter(~pl.col("variant").str.contains("thinned", literal=True).fill_null(False))
     h = h.with_columns(pl.col("dataset").replace_strict(LABEL, default=pl.col("dataset")).alias("pair"),
                        pl.when(pl.col("familiar")).then(pl.lit("familiar pairs")).otherwise(pl.lit("new pairs")).alias("set"),
@@ -95,10 +99,10 @@ def tiers_chart(component="verify", metric="auc"):
     """Default method's score on each new pair across tiers T0-T4 and the real tiers."""
     h = _read("headline.csv")
     if h is None:
-        return alt.Chart().mark_text(text="run summarize.py")
+        return _empty()
     d = h.filter((pl.col("component") == component) & ~pl.col("familiar"))
     d = d.with_columns(pl.col("dataset").replace_strict(LABEL, default=pl.col("dataset")).alias("pair"))
-    return alt.Chart(d.to_pandas()).mark_line(point=True).encode(
+    return alt.Chart(d).mark_line(point=True).encode(
         x=alt.X("tier:N", sort=["T0", "T1", "T2", "T3", "T4", "R1", "R2"], title="tier"),
         y=alt.Y("value:Q", scale=alt.Scale(domain=[0, 1]), title=metric),
         color=alt.Color("pair:N", title=None), tooltip=["pair", "tier", "variant", alt.Tooltip("value:Q", format=".2f")],
@@ -110,7 +114,7 @@ def methods_chart():
     retracted links."""
     r = _read("results.csv")
     if r is None:
-        return alt.Chart().mark_text(text="run summarize.py")
+        return _empty()
     keep = ["lblkit_weak+context", "lblkit_weak", "1-sim:tfidf_word", "mapping_context", "ot_mapping_structure",
             "ot_concept_clusters", "sheaf_consistency", "unbalanced_ot", "random"]
     d = r.filter((pl.col("component") == "verify") & (pl.col("metric") == "auc") & pl.col("method").is_in(keep)
@@ -121,7 +125,7 @@ def methods_chart():
                        .otherwise(pl.lit("T4 look-alike")).alias("test"),
                        pl.col("method").replace({"lblkit_weak+context": "today's default"}).alias("method"))
     d = d.unique(["pair", "test", "method"], keep="first")
-    base = alt.Chart(d.to_pandas())
+    base = alt.Chart(d)
     y = alt.Y("method:N", title=None, sort=["today's default"] + keep[1:])
     rule = base.mark_rule().encode(x=alt.X("lo:Q", scale=alt.Scale(domain=[0, 1]), title="AUC, wrong links vs right links"), x2="hi:Q", y=y,
                                    color=alt.condition(alt.datum.method == "today's default", alt.value(AMBER), alt.value(BLUE)))
@@ -137,7 +141,7 @@ def calib_chart():
     """Calibration fitted on NIST and used on each new pair: expected calibration error."""
     r = _read("results.csv")
     if r is None:
-        return alt.Chart().mark_text(text="run summarize.py")
+        return _empty()
     d = r.filter((pl.col("tier") == "T5") & (pl.col("metric") == "ece") & ~pl.col("dataset").is_in(["nist", "cftc_units"])
                  & pl.col("variant").str.contains("fit on nist|no calibration|calibrated on nist"))
     d = d.with_columns(pl.col("dataset").replace_strict(LABEL, default=pl.col("dataset")).alias("pair"))
