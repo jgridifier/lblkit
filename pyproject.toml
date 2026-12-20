@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "jgridifier" }]
-keywords = ["regulation", "compliance", "crosswalk", "mapping", "redline", "conformal", "calibration"]
+keywords = ["regulation", "compliance", "crosswalk", "mapping", "redline", "conformal", "calibration", "s1000d", "akoma-ntoso", "uslm", "dita"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Science/Research",
@@ -35,13 +35,14 @@ dependencies = [
 # shows which are installed. A missing extra raises lblkit.MissingExtra naming the pip command.
 pdf = ["pypdf>=4", "pdfplumber>=0.10"]
 docx = ["python-docx>=1.1"]
+xml = ["defusedxml>=0.7"]                    # hardened parsing for USLM / Akoma Ntoso / S1000D / DITA readers
 charts = ["altair>=5"]
 judges = ["crowd-kit>=1.4"]
 embeddings = ["sentence-transformers>=3"]     # learned encoders for twosample/similarity; brings PyTorch
 rust = ["lblkit-ot-rs>=0.1,<0.2"]            # compiled OT kernels (prebuilt wheels); NumPy is the fallback
-all = ["lblkit[pdf,docx,charts,judges,embeddings]"]  # everything with a pure-pip install; add [rust] for the kernels
+all = ["lblkit[pdf,docx,xml,charts,judges,embeddings]"]  # everything with a pure-pip install; add [rust] for the kernels
 docs = ["altair>=5", "markdown>=3.5"]
-dev = ["lblkit[pdf,docx,charts,docs]", "pytest>=7", "build>=1", "twine>=5", "maturin>=1.5,<2", "mypy>=1.10", "tomli>=1.1; python_version < '3.11'"]
+dev = ["lblkit[pdf,docx,xml,charts,docs]", "pytest>=7", "build>=1", "twine>=5", "maturin>=1.5,<2", "mypy>=1.10", "tomli>=1.1; python_version < '3.11'"]
 
 [project.urls]
 Homepage = "https://github.com/jgridifier/lblkit"
@@ -51,8 +52,9 @@ Issues = "https://github.com/jgridifier/lblkit/issues"
 [project.scripts]
 lblkit = "lblkit.cli:main"
 
-# Third-party methods register here; see MODULES.md
+# Third-party methods and readers register here; see MODULES.md
 # [project.entry-points."lblkit.methods"]
+# [project.entry-points."lblkit.readers"]
 
 [tool.setuptools.dynamic]
 version = { attr = "lblkit.__version__" }

@@ -64,6 +64,51 @@ scorer. It is one module plus its eval score card. The tool code does not change
 
 `lblkit methods` lists what is registered; a module that fails to import is reported, not fatal.
 
+## Adding a reader (a new document format)
+
+A reader turns one document format into a `CorpusGraph` (`lblkit/graph.py`): text units, the
+section tree, cross-references, defined terms, a role per unit. Every edge records whether the
+markup stated it (`markup`) or lblkit guessed it from the words (`inferred`).
+
+**An XML vocabulary** is a description, not code. Ship a module that defines `PROFILE`:
+
+```python
+from lblkit.readers import XMLProfile
+
+PROFILE = XMLProfile(
+    name="reqspec",                          # format id: lblkit graph --format reqspec
+    roots=("spec",),                         # root element(s) that identify the format
+    namespaces=(),                           # or namespace substrings
+    containers=frozenset({"group", "req"}),  # elements that nest (each becomes a node)
+    units=frozenset(),                       # elements that are each their own text unit (S1000D <para>)
+    skip=frozenset({"meta"}),                # dropped with their content
+    num=("num",), heading=("name",),         # number / label and heading elements
+    id_attrs=("id",),                        # native id attributes, first found wins
+    refs=(("see", "to"),),                   # (element, attribute) cross-references
+    defs=("definition",), terms=("term",),   # definitions and the defined words
+    roles={"req@level=shall": "requirement", "hazard": "warning"},
+)
+```
+
+and register it:
+
+```toml
+[project.entry-points."lblkit.readers"]
+reqspec = "my_package.reqspec"
+```
+
+For computed ids and targets (S1000D data-module codes) a profile takes small functions:
+`native_id`, `target`, `doc_heading`, `aliases`. See `lblkit/readers/profiles.py`.
+
+**Anything else** (a JSON export, a code base, a database) defines
+`READER = Reader(name, suffixes, fn)` with `fn(paths) -> CorpusGraph`;
+`lblkit/readers/markdown.py` is the example.
+
+**Contract**: unit ids unique and stable (prefix them with the document id); every `parent_id`
+points at a node that exists; a reference that points outside what was read keeps its target in
+`raw` with `dst = None`, never a guess; `clauses()` returns `CLAUSE_SCHEMA`. Add a small invented
+fixture under `tests/data/readers/` and tests next to `tests/test_readers.py`.
+
 ## Adding a tool
 
 1. **Input.** Use `lblkit.io.load_corpus(path_or_df, doc_id=None)`. It returns one Polars

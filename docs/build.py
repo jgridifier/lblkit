@@ -64,6 +64,7 @@ import judges_figs  # noqa: E402
 import ot_figs  # noqa: E402
 import cr_gw_figs  # noqa: E402
 import sheaf_figs  # noqa: E402
+import graph_figs  # noqa: E402
 import visuals  # noqa: E402
 
 CONTENT = DOCS / "content"
@@ -141,6 +142,7 @@ details.math summary{color:var(--teal)}details.math p,details.math li{color:var(
 # ----------------------------------------------------------------------------- page shell
 
 NAV = [("index.html", "Home"), ("workflow.html", "Where it fits"), ("applications.html", "Applications"),
+       ("any-corpus.html", "Any corpus"),
        ("techniques/index.html", "Techniques"), ("testing.html", "How we test"), ("scoreboard.html", "Scoreboard"),
        ("methods/index.html", "Plug-ins")]
 
@@ -539,7 +541,7 @@ class Renderer:
     def __call__(self, name: str, args: list[str], kw: dict) -> str:
         up = "../" * self.depth
         if name == "fig":
-            f = figures.FIGURES.get(args[0]) or VISUAL_FIGS.get(args[0]) or judges_figs.FIGURES.get(args[0]) or ot_figs.FIGURES.get(args[0]) or cr_gw_figs.FIGURES.get(args[0]) or sheaf_figs.FIGURES.get(args[0])
+            f = figures.FIGURES.get(args[0]) or VISUAL_FIGS.get(args[0]) or judges_figs.FIGURES.get(args[0]) or ot_figs.FIGURES.get(args[0]) or cr_gw_figs.FIGURES.get(args[0]) or sheaf_figs.FIGURES.get(args[0]) or graph_figs.FIGURES.get(args[0])
             return f() if f else f"<p>[missing figure {esc(args[0])}]</p>"
         if name == "chart":
             return chart({**figures.CHARTS, **judges_figs.CHARTS, **ot_figs.CHARTS, **cr_gw_figs.CHARTS, **sheaf_figs.CHARTS}[args[0]]())

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lawDoc xmlns="http://xml.house.gov/schemas/uslm/1.0" identifier="/us/act/example">
+  <meta><dc:title xmlns:dc="http://purl.org/dc/elements/1.1/">Example Equipment Safety Act</dc:title></meta>
+  <main>
+    <section identifier="/us/act/example/s1"><num value="1">§ 1.</num><heading>Definitions</heading>
+      <chapeau>In this Act:</chapeau>
+      <paragraph identifier="/us/act/example/s1/1"><num value="1">(1)</num>
+        <content><def>The term <term>heavy equipment</term> means a self-propelled machine used for earthmoving.</def></content></paragraph>
+      <paragraph identifier="/us/act/example/s1/2"><num value="2">(2)</num>
+        <content><def>The term <term>operator</term> means the person who controls heavy equipment.</def></content></paragraph>
+    </section>
+    <section identifier="/us/act/example/s2"><num value="2">§ 2.</num><heading>Inspection</heading>
+      <subsection identifier="/us/act/example/s2/a"><num value="a">(a)</num>
+        <content>An operator shall inspect heavy equipment before each shift.</content></subsection>
+      <subsection identifier="/us/act/example/s2/b"><num value="b">(b)</num>
+        <content>A defect found under <ref href="/us/act/example/s2/a">subsection (a)</ref> shall be repaired before use, as defined in <ref href="/us/act/example/s1/1">section 1(1)</ref>, and reported under <ref href="/us/usc/t29/s654">29 U.S.C. 654</ref>.</content></subsection>
+    </section>
+  </main>
+</lawDoc>

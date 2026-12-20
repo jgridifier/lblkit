@@ -127,9 +127,14 @@ reuse" (conflict), and two EU clauses with no US counterpart.
 
 ## Inputs
 
-- **Corpora**: PDF, DOCX, HTML, Markdown/text, a folder of those, or a clause table
-  (CSV/TSV/JSONL/JSON/Parquet with an id column and a text column). `lblkit split` shows the
-  clause ids it assigns, such as `eu:Article 11(3)` or `us:§ 23.152(b)`.
+- **Corpora**: PDF, DOCX, HTML, Markdown/text, structured XML (USLM, Akoma Ntoso, S1000D,
+  DITA), a folder of those, or a clause table (CSV/TSV/JSONL/JSON/Parquet with an id column
+  and a text column). `lblkit split` shows the clause ids it assigns, such as
+  `eu:Article 11(3)` or `us:§ 23.152(b)`.
+- **Corpus graph**: `lblkit.readers.read(path)` (or `lblkit graph PATH`) gives the section tree,
+  cross-references, defined terms and a role per unit, each marked as stated by the markup or
+  guessed from the words. `graph.clauses()` feeds every tool; GW takes the graphs directly.
+  See the "Any corpus" docs page.
 - **Mapping**: CSV/JSON/Parquet with source and target columns (names matched loosely:
   `source_id/source/from`, `target_id/target/to`), optional `score` and `label`.
 - **Optional**: `labelled` links with a known verdict (`source_id, target_id, correct`),

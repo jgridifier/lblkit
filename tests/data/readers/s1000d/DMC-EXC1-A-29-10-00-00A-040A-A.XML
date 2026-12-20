@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dmodule [
+<!ENTITY ICN-EXC1-A-291000-A-00001-A-001-01 SYSTEM "ICN-EXC1-A-291000-A-00001-A-001-01.png" NDATA png>
+<!NOTATION png SYSTEM "png">
+]>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EXC1" systemDiffCode="A" systemCode="29" subSystemCode="1" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="A"/>
+      </dmIdent>
+      <dmAddressItems>
+        <dmTitle><techName>Hydraulic system</techName><infoName>Description</infoName></dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+  </identAndStatusSection>
+  <content>
+    <description>
+      <levelledPara id="par-0001">
+        <title>General</title>
+        <para>The hydraulic system supplies pressurized fluid to the boom, arm and bucket cylinders.</para>
+        <para>The main pump is driven by the engine and delivers a maximum pressure of 34.3 MPa.</para>
+        <figure><title>Hydraulic circuit</title><graphic infoEntityIdent="ICN-EXC1-A-291000-A-00001-A-001-01"/></figure>
+      </levelledPara>
+      <levelledPara id="par-0002">
+        <title>Relief valve</title>
+        <para>The main relief valve limits system pressure. Operating above the set pressure damages the pump seals.</para>
+        <note><notePara>The set pressure is stamped on the valve body.</notePara></note>
+      </levelledPara>
+    </description>
+  </content>
+</dmodule>

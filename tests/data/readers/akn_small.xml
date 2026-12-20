@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0">
+  <act name="example">
+    <meta><identification source="#x"><FRBRWork><FRBRthis value="/akn/eu/act/example/!main"/><FRBRuri value="/akn/eu/act/example"/></FRBRWork></identification></meta>
+    <body>
+      <article eId="art_1"><num>Article 1</num><heading>Definitions</heading>
+        <paragraph eId="art_1__para_1"><num>1.</num><content><p>‘<term eId="art_1__para_1__term_1" refersTo="#machinery">machinery</term>’ means <def refersTo="#machinery">an assembly of linked parts of which at least one moves</def>.</p></content></paragraph>
+      </article>
+      <article eId="art_2"><num>Article 2</num><heading>Obligations</heading>
+        <paragraph eId="art_2__para_1"><num>1.</num><content><p>The manufacturer shall carry out a risk assessment of the machinery.</p></content></paragraph>
+        <paragraph eId="art_2__para_2"><num>2.</num><content><p>The assessment referred to in <ref href="#art_2__para_1">paragraph 1</ref> shall be kept for ten years, and <ref href="/akn/eu/act/example#art_1">Article 1</ref> applies; see also <ref href="/akn/eu/act/other#art_1">Article 1 of another act</ref>.</p></content></paragraph>
+      </article>
+    </body>
+  </act>
+</akomaNtoso>

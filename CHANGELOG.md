@@ -7,6 +7,14 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- Corpus graph and readers (`lblkit.graph`, `lblkit.readers`, `lblkit graph`): any corpus is
+  read into one graph of text units, section tree, cross-references and defined terms, each
+  edge marked `markup` or `inferred`, with a role per unit. Readers for USLM, Akoma Ntoso,
+  S1000D, DITA and Markdown take structure from the markup and resolve references across the
+  files read together; everything else goes through the text path as before. `load_corpus`
+  reads the XML formats; `align_spaces(src_graph=, tgt_graph=)` uses a graph's structure.
+  New formats register as a short `XMLProfile` under the `lblkit.readers` entry point.
+  `benchmarks/graph_parity` shows no existing result changes (exact on all benchmark pairs).
 - Pair calls on plain text: `lblkit.natlog.compare(source_text, target_text)` and
   `redline.compare` on two lists (or dicts) of clauses, plus `lblkit pair natlog|redline`.
   An optional `lexicon.Background` (document frequencies only, shareable as JSON) sets the

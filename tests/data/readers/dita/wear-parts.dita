@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="wear-parts">
+  <title>Ground engaging wear parts</title>
+  <conbody>
+    <p>Wear parts protect the bucket from abrasion and are replaced on a schedule.</p>
+    <dl>
+      <dlentry id="def-adapter"><dt>Adapter</dt><dd>The part welded to the bucket lip that holds a tooth.</dd></dlentry>
+      <dlentry id="def-tooth"><dt>Tooth</dt><dd>The replaceable point that enters the ground.</dd></dlentry>
+    </dl>
+    <p>See <xref href="replace-teeth.dita">the replacement task</xref> for the procedure.</p>
+  </conbody>
+</concept>

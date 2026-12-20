@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EXC1" systemDiffCode="A" systemCode="29" subSystemCode="1" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="520" infoCodeVariant="A" itemLocationCode="A"/>
+      </dmIdent>
+      <dmAddressItems>
+        <dmTitle><techName>Main relief valve</techName><infoName>Remove procedure</infoName></dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+  </identAndStatusSection>
+  <content>
+    <procedure>
+      <preliminaryRqmts>
+        <reqSafety>
+          <safetyRqmts>
+            <warning><warningAndCautionPara>Release all hydraulic pressure before you loosen any fitting. Fluid under pressure can penetrate skin.</warningAndCautionPara></warning>
+          </safetyRqmts>
+        </reqSafety>
+      </preliminaryRqmts>
+      <mainProcedure>
+        <proceduralStep id="stp-0001">
+          <para>Lower the boom and bucket to the ground and stop the engine.</para>
+        </proceduralStep>
+        <proceduralStep id="stp-0002">
+          <para>Move the control levers through their full travel to release pressure. Refer to <dmRef><dmRefIdent><dmCode modelIdentCode="EXC1" systemDiffCode="A" systemCode="29" subSystemCode="1" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="A"/></dmRefIdent></dmRef>.</para>
+        </proceduralStep>
+        <proceduralStep id="stp-0003">
+          <caution><warningAndCautionPara>Cap open ports at once to keep dirt out of the system.</warningAndCautionPara></caution>
+          <para>Remove the relief valve from the control valve body. Do step <internalRef internalRefId="stp-0001"/> again if the boom drifts.</para>
+        </proceduralStep>
+      </mainProcedure>
+    </procedure>
+  </content>
+</dmodule>

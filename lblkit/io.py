@@ -1,5 +1,6 @@
-"""Shared input layer: load PDF, DOCX, HTML, Markdown/text or a clause table into
-one clause table with stable ids.
+"""Shared input layer: load PDF, DOCX, HTML, Markdown/text, structured XML (USLM, Akoma Ntoso,
+S1000D, DITA) or a clause table into one clause table with stable ids. For the document's
+structure as well (tree, cross-references, defined terms), use lblkit.readers.read -> CorpusGraph.
 
 Every lblkit module works on the same Polars schema (see CLAUSE_SCHEMA):
 
@@ -534,6 +535,14 @@ def load_corpus(
         return split_blocks(read_pdf(path), did)
     if suf == ".docx":
         return split_blocks(read_docx(path), did)
+    if suf in (".xml", ".dita", ".akn", ".sgm"):
+        # structured XML (USLM, Akoma Ntoso, S1000D, DITA, plug-ins): one unit per marked-up
+        # provision, ids from the markup. Unknown XML falls through to plain text below.
+        from .readers import read, sniff
+
+        if sniff(path) != "text":
+            return read(path, doc_id=doc_id).clauses()
+        return split_text(re.sub(r"<[^>]+>", " ", path.read_text(encoding="utf-8", errors="replace")), did)
     return split_text(path.read_text(encoding="utf-8", errors="replace"), did)
 
 
