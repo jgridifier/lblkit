@@ -286,4 +286,32 @@ def natural_chart():
         title="Clauses the real mapping never cites, with no mapping given to the methods")
 
 
-CHARTS = {"ot-verify": verify_chart, "ot-kill": kill_chart, "ot-gaps": gap_chart, "ot-natural": natural_chart}
+def explain_chart():
+    """Which clue the OT explanation blames for each planted wrong link it flags."""
+    f = Path(__file__).resolve().parents[1] / "benchmarks" / "ot_explain" / "planted_cause.csv"
+    if not f.exists():
+        return _empty()
+    d = pl.read_csv(f)
+    names = {"nist": "NIST 800-171 to 800-53", "cftc_units": "CFTC to EU margin", "attack_nist": "ATT&CK to NIST 800-53",
+             "kev_attack": "CISA KEV to ATT&CK", "cuad": "CUAD contracts", "ics_mitigation": "ICS ATT&CK mitigations"}
+    tier = {"T0": "random wrong target", "T4": "look-alike wrong target"}
+    clue = {"text": "the wording", "structure": "the mapping's structure", "demand": "competition for the target"}
+    order = sorted(set(d["dataset"]), key=lambda x: float(d.filter(pl.col("dataset") == x)["alpha"].mean()))
+    rows = [f"{names.get(n, n)} ({t}), structure weight {float(d.filter((pl.col('dataset') == n) & (pl.col('tier') == k))['alpha'].mean()):.2f}"
+            for n in order for k, t in tier.items()]
+    d = d.with_columns(
+        pl.struct("dataset", "tier", "alpha").map_elements(
+            lambda r: f"{names.get(r['dataset'], r['dataset'])} ({tier[r['tier']]}), structure weight {r['alpha']:.2f}",
+            return_dtype=pl.Utf8).alias("case"),
+        pl.col("clue").replace(clue).alias("clue name"))
+    return alt.Chart(d).mark_bar().encode(
+        y=alt.Y("case:N", sort=rows, title=None, axis=alt.Axis(labelLimit=420)),
+        x=alt.X("share:Q", stack="normalize", title="Share of flagged planted wrong links", axis=alt.Axis(format="%")),
+        color=alt.Color("clue name:N", title="Blamed clue",
+                        scale=alt.Scale(domain=list(clue.values()), range=["#6b8fb3", AMBER, MUTED])),
+        tooltip=["case", "clue name", alt.Tooltip("share:Q", format=".0%"), "planted_flagged"],
+    ).properties(width="container", height=330,
+                 title="What the plan's explanation blames, by how much weight the method gives the mapping's structure")
+
+
+CHARTS = {"ot-explain": explain_chart, "ot-verify": verify_chart, "ot-kill": kill_chart, "ot-gaps": gap_chart, "ot-natural": natural_chart}

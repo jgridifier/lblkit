@@ -6,6 +6,13 @@ change the API.
 
 ## [Unreleased]
 
+### Added
+- `lblkit.ot.explain_links`: for every link `ot_mapping_structure` scores, the plan's reason split
+  exactly into wording, mapping structure and competition for the target (the plan is a softmax
+  per source, so the log mass ratio against the strongest rival is a sum of three terms), plus
+  one-clue-dropped counterfactuals at fixed prices. `benchmarks/ot_explain` checks which clue it
+  blames for planted wrong links and how far the counterfactuals sit from a fresh solve.
+
 ### Changed
 - Faster with the same numbers: `ot_mapping_structure` (one diffusion per source for all its
   links, no n x n source operator; attack_nist 6.3 s to 3.8 s), co-link support (13x on
