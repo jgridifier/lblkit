@@ -6,6 +6,13 @@ change the API.
 
 ## [Unreleased]
 
+### Changed
+- Faster with the same numbers: `ot_mapping_structure` (one diffusion per source for all its
+  links, no n x n source operator; attack_nist 6.3 s to 3.8 s), co-link support (13x on
+  attack_nist), `calibrate.auc` (vectorised tie ranks, 11x) and cached stemming. Scores match
+  the previous code to 3e-14. `colink_support` builds its explanation dicts only with
+  `explain=True`.
+
 ### Added
 - Corpus graph and readers (`lblkit.graph`, `lblkit.readers`, `lblkit graph`): any corpus is
   read into one graph of text units, section tree, cross-references and defined terms, each
