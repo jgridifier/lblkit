@@ -356,6 +356,57 @@ class Explanation:
         return {"source_id": source_id, "target_id": target_id, "score": s, "threshold": T, "scale": self.scale,
                 "flagged": flagged, "options": opts, "note": note}
 
+    # ---------------------------------------------------------------- one source clause: gap or missing link
+
+    def _calibration(self) -> np.ndarray:
+        """Best similarity of each source clause to its credible (unflagged) targets: what real
+        matches look like in this pair. The uncovered check compares an unlinked clause with it."""
+        ctx = self.ctx
+        best: dict[str, float] = {}
+        for r in self.table.iter_rows(named=True):
+            if (r["source_id"], r["target_id"]) in self.flagged:
+                continue
+            v = float(ctx.S[ctx.s_index[r["source_id"]], ctx.t_index[r["target_id"]]])
+            best[r["source_id"]] = max(best.get(r["source_id"], -1.0), v)
+        return np.sort(np.array(list(best.values()), dtype=float))
+
+    def gap(self, source_id: str, top: int = 3) -> dict:
+        """Why a source clause reads as a real gap or as a missing link.
+
+        The uncovered check asks: is the clause's best candidate as similar as real matches
+        usually are? `rank` says where its best similarity falls among the best similarities of
+        the clauses that do have credible links (p is that share, as in the check's conformal
+        test, before the Benjamini-Hochberg step). `to_flip` is the similarity at which the
+        clause would stop being significant at alpha, read straight off the same sorted list.
+        `candidates` gives the closest targets with the words each shares and lacks."""
+        ctx = self.ctx
+        i = ctx.s_index[source_id]
+        cal = self._calibration()
+        n = len(cal)
+        order = np.argsort(-ctx.S[i])[:top]
+        best = float(ctx.S[i, order[0]]) if len(order) else 0.0
+        below = int(np.searchsorted(cal, best, side="right"))  # real matches no more similar than this
+        p = (1.0 + below) / (n + 1.0)
+        need = int(math.ceil(self.alpha * (n + 1) - 1))
+        flip = float(cal[need - 1]) if 0 < need <= n else float("nan")
+        cands = []
+        for j in order:
+            t = ctx.tid[int(j)]
+            sh, exact = _shared_terms(ctx, i, int(j))
+            sh.sort(key=lambda d: -d["contribution"])
+            cands.append({"target_id": t, "sim": float(ctx.S[i, j]), "shared": [d["term"] for d in sh[:5]],
+                          "lacks": [d["term"] for d in _missing_terms(ctx, i, int(j))][:5]})
+        if n == 0 or 1.0 / (n + 1.0) > self.alpha:
+            verdict = f"Undetermined: with {n} credible matches to compare with, no clause can be called a gap at alpha={self.alpha}."
+        elif p <= self.alpha:
+            verdict = (f"Reads as a real gap: its closest target is less similar than {1 - below / n:.0%} of the clauses that do have "
+                       f"credible links (p={p:.3f}). A target as similar as {flip:.2f} would make it read as a missing link.")
+        else:
+            verdict = (f"Reads as a missing link: its closest target, {cands[0]['target_id']}, is as similar as many real matches "
+                       f"(more similar than {below / n:.0%} of them, p={p:.2f}).")
+        return {"source_id": source_id, "best_sim": best, "p": p, "calibration": n, "rank_share": below / n if n else float("nan"),
+                "to_flip": flip, "candidates": cands, "verdict": verdict}
+
     def to_frame(self) -> pl.DataFrame:
         """The contribution table with the typical score and each link's push per evidence."""
         t = self.table

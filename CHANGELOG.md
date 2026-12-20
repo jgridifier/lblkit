@@ -11,7 +11,8 @@ change the API.
   into a typical link's score plus one push per clue (Shapley values against the average
   link), global importance and shape curves per clue, exact word-level attribution of the
   tf-idf similarity (with a deletion test of faithfulness), and counterfactuals: what would make
-  a flagged link pass, one clue at a time. Altair charts with the `charts` extra.
+  a flagged link pass, one clue at a time; `gap()` shows why an unlinked clause reads as a
+  real gap or a missing link (the uncovered check's own p-value). Altair charts with the `charts` extra.
 - Reading-order evidence in `gaps.audit` (on with `context=True`): `order_gap` per link and a
   chance-corrected order coherence `order_mu` per mapping. Changes default scores.
 - `audit(combine=)`: "fixed", "learned" (`lblkit.gaps.combine.DecoyGAM`, a non-negative

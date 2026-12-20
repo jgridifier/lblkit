@@ -124,4 +124,33 @@ def weights():
     ).properties(width="container", height=230, title="Which clues the learned combiner leans on, pair by pair")
 
 
-CHARTS = {"explain-waterfall": waterfall, "explain-terms": terms, "explain-results": results, "explain-weights": weights}
+def gap():
+    """EU margin RTS -> CFTC units with Article 11's links removed: does it read as a gap or a missing link?"""
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from eval.suite import data as D
+    from lblkit.explain import explain
+    from lblkit.gaps import audit
+
+    d = D.cftc_units()
+    if d is None:
+        return _empty("EU-US benchmark data missing")
+    s = "Article 11"
+    ex = explain(audit(d.src, d.tgt, d.gold.filter(pl.col("source_id") != s), checks=("weak", "uncovered"), combine="fixed"))
+    g = ex.gap(s)
+    cal = ex._calibration()
+    real, this = "best similarity of an article that has links", f"{s} (links removed): closest target"
+    df = pl.DataFrame({"sim": list(map(float, cal)) + [g["best_sim"]], "kind": [real] * len(cal) + [this],
+                       "w": [2.0] * len(cal) + [5.0]})
+    enc = dict(x=alt.X("sim:Q", title="similarity of the closest target"),
+               color=alt.Color("kind:N", scale=alt.Scale(domain=[real, this], range=[MUTED, RED]), title=None),
+               tooltip=["kind", alt.Tooltip("sim:Q", format=".3f")])
+    ticks = alt.Chart(df.filter(pl.col("kind") == real)).mark_tick(size=30, thickness=1.5).encode(**enc) + \
+        alt.Chart(df.filter(pl.col("kind") == this)).mark_tick(size=40, thickness=4).encode(**enc)
+    rule = alt.Chart(pl.DataFrame({"x": [g["to_flip"]], "what": ["below this line it would read as a real gap"]})).mark_rule(
+        strokeDash=[4, 3], color=INK).encode(x="x:Q", tooltip=["what"])
+    return (ticks + rule).properties(width="container", height=70,
+                                     title=f"{s}: closer than {g['rank_share']:.0%} of real matches, so a missing link, not a gap")
+
+
+CHARTS = {"explain-gap": gap, "explain-waterfall": waterfall, "explain-terms": terms, "explain-results": results, "explain-weights": weights}

@@ -53,3 +53,21 @@ def shapes_chart(shapes: pl.DataFrame):
     dots = base.transform_filter("datum.kind == 'link'").mark_circle(size=18, opacity=0.5, color=UP).encode(x="x:Q", y="contribution:Q")
     return (line + dots).properties(width=200, height=140).facet(
         facet=alt.Facet("feature:N", title=None), columns=2).resolve_scale(x="independent")
+
+
+def gap_chart(ex, source_id: str):
+    """Where an unlinked clause's best similarity falls among the best similarities of clauses that
+    do have credible links (the uncovered check's comparison), with the alpha cut-off."""
+    alt = require("altair", "charts")
+    g = ex.gap(source_id)
+    cal = ex._calibration()
+    pts = [{"sim": float(v), "kind": "clauses with credible links"} for v in cal]
+    pts.append({"sim": g["best_sim"], "kind": f"{source_id}: closest target"})
+    base = alt.Chart(alt.Data(values=pts))
+    dots = base.mark_tick(thickness=2, size=26).encode(
+        x=alt.X("sim:Q", title="best similarity to a target"),
+        color=alt.Color("kind:N", scale=alt.Scale(range=[BASE, UP]), title=None))
+    layers = [dots]
+    if g["to_flip"] == g["to_flip"]:
+        layers.append(alt.Chart(alt.Data(values=[{"x": g["to_flip"]}])).mark_rule(strokeDash=[4, 3]).encode(x="x:Q"))
+    return alt.layer(*layers).properties(width=420, height=60, title=g["verdict"][:90])

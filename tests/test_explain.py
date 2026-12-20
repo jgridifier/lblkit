@@ -207,3 +207,20 @@ def test_auto_picks_by_decoy_separation():
     ca = res.summary["combine_auto"]
     assert ca["chose"] in ("fixed", "learned") and set(ca["decoy_auc"]) == {"learned", "fixed"}
     assert res.params["combine_used"] == ca["chose"]
+
+
+def test_gap_explanation_matches_the_uncovered_check():
+    rng = np.random.default_rng(8)
+    src, tgt = _corpus(rng, n=60, extra=40)
+    # sources 50-59 get no link: half have a real counterpart (t50-t59 exist), so they are missing links
+    mp = pl.DataFrame({"source_id": [f"s{i:02d}" for i in range(50)], "target_id": [f"t{i:02d}" for i in range(50)]})
+    extra = pl.DataFrame({"clause_id": ["s99"], "text": ["zzq yyq xxq wwq vvq uuq"]})
+    res = audit(pl.concat([src, extra]), tgt, mp, checks=("weak", "uncovered"))
+    ex = explain(res)
+    found = {f.source[0]: f for f in res.findings if f.kind == "uncovered"}
+    g = ex.gap("s99")
+    assert g["p"] == pytest.approx(found["s99"].evidence["p"], abs=1e-9)
+    assert g["verdict"].startswith("Reads as a real gap") and g["to_flip"] > g["best_sim"]
+    m = ex.gap("s55")
+    assert m["verdict"].startswith("Reads as a missing link") and m["candidates"][0]["target_id"] == "t55"
+    assert m["candidates"][0]["shared"]

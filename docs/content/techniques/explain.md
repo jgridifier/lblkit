@@ -13,9 +13,10 @@ dek: Every wrong-link score splits exactly into one push per clue, the way an ex
 
 - **Exact explanations, not estimates.** The wrong-link score is already a sum of one curve per clue (a generalised additive model, the shape InterpretML's EBM learns). `lblkit.explain` writes that sum out: a typical link's score plus one push per clue equals the link's score to the last decimal. Those pushes are the link's Shapley values against the average link, with no sampling. Tested: the identity holds to 1e-12 on every link.
 - **Which words carry the match.** For the default tf-idf similarity the score splits exactly over shared words and phrases. A deletion test checks the split is faithful: removing the top three words lowers the similarity more than removing three others.
+- **Gaps explained too.** For an unlinked clause, `ex.gap()` shows where its closest target falls among real matches (the uncovered check's own p-value, tested equal), the similarity at which the verdict would flip, and the words each candidate shares and lacks.
 - **What would make it pass.** For every flagged link: the similarity, rank, missing words, co-link overlap or reading-order distance that would bring it under the threshold, one clue at a time.
 - **Reading order, a new clue (on by default).** Rulebooks are mostly mapped in reading order, so a link whose target jumps away from its neighbours' targets is suspect, even in a one-to-one mapping where co-links say nothing. It is weighted by how ordered the mapping is beyond chance, so it switches itself off on shuffled mappings. Held out, DFARS → FAR look-alikes (titles and numbers stripped) go from 0.35 to 0.62 AUC on this clue alone, NIST look-alikes from 0.78 to 0.82, and EU–US false alarms halve.
-- **A learned combiner, picked per pair (`combine="auto"`, the default).** lblkit swaps decoy targets into your own mapping (random, look-alike and next-door clauses), fits a non-negative additive model that tells them from your links, and keeps it only if it separates held-out decoys clearly better than the fixed weights. No labels. Where words mislead it switches on by itself: CVE → ATT&CK look-alikes go from 0.03 to 0.85 AUC, ICS attacks → mitigations from 0.47 to 0.73, and on both the share of right links flagged by mistake drops from 80–99% to 10–23%. Where words are reliable (NIST, EU–US) it stays off. It costs one to five points on same-section errors; the chart below shows every cell.
+- **A learned combiner, picked per pair (`combine="auto"`, the default).** lblkit swaps decoy targets into your own mapping (random, look-alike and next-door clauses), fits a non-negative additive model that tells them from your links, and keeps it only if it separates held-out decoys clearly better than the fixed weights. No labels. Where words mislead it switches on by itself: ATT&CK → 800-53 look-alikes go from 0.41 to 0.96 AUC, CVE → ATT&CK from 0.03 to 0.85, ICS attacks → mitigations from 0.47 to 0.73, and on both the share of right links flagged by mistake drops from 80–99% to 10–23%. Where words are reliable (NIST, EU–US) it stays off. It costs one to five points on same-section errors; the chart below shows every cell.
 
 ## The idea
 
@@ -48,7 +49,16 @@ ex.terms("eu:Art. 11(8)", "us:§ 45.3(a)")          # shared words and missing k
 ex.counterfactual("eu:Art. 11(8)", "us:§ 45.3(a)")  # what would make it pass
 ex.global_importance()                               # which clues move scores in this mapping
 ex.chart("eu:Art. 11(8)", "us:§ 45.3(a)")            # the waterfall above (Altair)
+ex.gap("eu:Article 11(6)")                           # an unlinked clause: real gap or missing link?
 ```
+
+## Why is this clause called a gap?
+
+An unlinked clause is either a real gap (nothing in the other document covers it) or a missing link (something does, nobody drew it). The [gaps check](gaps.html) decides by asking whether its closest target is as similar as real matches usually are. `ex.gap(clause)` shows that comparison: where the clause's closest target falls among the articles that do have credible links, the similarity at which the verdict would flip, and the words each candidate shares and lacks. Its p-value is the check's own, to the last digit (tested).
+
+[[chart explain-gap]]
+
+Here we removed Article 11's links from the EU–US mapping. Its closest target, § 23.154(a), is one of its real targets, and it is more similar than most real matches, so lblkit calls it a missing link and names the candidate.
 
 ## Reading order
 
@@ -87,7 +97,7 @@ What the chart says:
 
 - **Where words mislead, the default used to be worse than a coin.** On CVE → ATT&CK the old score put look-alike wrong links *above* right ones almost every time (AUC 0.03). `auto` picks the learned combiner on every CVE, ICS and CUAD run, and lifts that to 0.85 (ICS: 0.47 → 0.73; random errors on CVE: 0.74 → 0.93).
 - **It also stops flagging everything.** At the default threshold the old score flagged 99% of the right CVE → ATT&CK links and 80% of the ICS ones; with `auto`, 10% and 23%. It catches fewer wrong links there as a result (57% of CVE look-alikes against 100%), but a list that flags everything was telling the reviewer nothing.
-- **ATT&CK → 800-53 stops crying wolf.** Random errors go from 0.92 to 0.98, and the share of right links flagged by mistake from 92% to 6%.
+- **ATT&CK → 800-53 goes from below a coin to near the top.** Look-alikes go from 0.41 to 0.96 (and 0.43 to 0.93 among the neighbours' targets), same-section errors from 0.88 to 0.95, random ones from 0.92 to 0.98. The share of right links flagged by mistake falls from 92% to 5–6%.
 - **Reading order carries DFARS → FAR.** With titles and section numbers stripped, the old score put look-alikes above right links (0.35). Reading order alone lifts that to 0.62, and `auto` keeps the fixed weights there; the learned combiner would reach 0.72 but costs more on same-section errors, which is the trade `auto` weighs.
 - **Where words work, nothing breaks.** NIST random errors stay at 0.996; `auto` keeps the fixed weights there. Reading order lifts NIST look-alikes from 0.78 to 0.82 and EU–US thinned look-alikes from 0.35 to 0.69 (with the combiner).
 - **Same-section errors are the cost.** A wrong target in the same section as the right one is next door by construction, so the order clue and the next-door decoys partly vouch for it: NIST 0.994 → 0.984, EU–US 0.974 → 0.957, DFARS → FAR 0.82 → 0.76, CUAD 0.77 → 0.76.
