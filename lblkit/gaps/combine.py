@@ -183,8 +183,9 @@ class DecoyGAM:
             # weight move with another draw of the same mapping and decoys?
             nr, nd = len(Xr), len(Xd)
             W = []
+            brng = np.random.default_rng(self.seed + 104729)  # own stream: the auto choice below must not move
             for _ in range(self.boot):
-                ir, idd = rng.integers(0, nr, nr), rng.integers(0, nd, nd)
+                ir, idd = brng.integers(0, nr, nr), brng.integers(0, nd, nd)
                 wb, _ = fit_nonneg_logistic(np.vstack([Xr[ir], Xd[idd]]), y, self.l2, iters=800)
                 W.append(wb)
             lo, hi = np.percentile(np.array(W), [5, 95], axis=0)
