@@ -20,6 +20,11 @@ change the API.
   learned only when it separates held-out decoys clearly better). `benchmarks/explain/` has
   the held-out before/after scores on seven corpus pairs.
 
+- `calib.calibrate(combine=)`, default "auto": label-free probabilities from the learned
+  combiner, with decoys of `kind` swapped into the mapping and scored by the same model.
+  Calibration error falls on four of the five new cross-domain pairs (ATT&CK -> 800-53
+  0.040 -> 0.016) and rises on ICS random errors; `benchmarks/explain/calib_results.csv`.
+
 ### Changed
 - `gaps.context.ppr_support` walks all links at once (rank-one corrections per removed
   link, batched matrix products): same values, about 2x faster audits on large mappings.
