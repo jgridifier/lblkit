@@ -12,3 +12,7 @@ eval/suite/results/calib_transfer/
 eval/suite/results/judges_raw*.parquet
 eval/suite/results/judges_dev.csv
 eval/suite/results/ot_dev.csv
+benchmarks/cross_domain/data/
+benchmarks/cross_domain/results/parts/
+benchmarks/cross_domain/results_quick/parts/
+benchmarks/cross_domain/results*/logs/

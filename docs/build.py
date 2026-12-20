@@ -27,6 +27,8 @@ Directives (each on its own line, or inline for [[num]]):
                           one number from the OT eval (eval/suite/results/ot.csv)
   [[crnum metric method scenario setting kind=simulated]]  [[gwnum component metric method dataset tier anchors=0.25]]
   [[snum kind method dataset what]]  sheaf page numbers (see sheaf_figs.snum)
+  [[xnum component dataset tier method metric variant="..."]]  cross-domain benchmark numbers
+                          (benchmarks/cross_domain/results/results.csv)
                           one number from the capture-recapture or Gromov-Wasserstein eval
   [[card METHOD]]         the score-card chart of a registered method
   [[picture METHOD]]      the live picture of a registered method on the toy example
@@ -65,6 +67,7 @@ import ot_figs  # noqa: E402
 import cr_gw_figs  # noqa: E402
 import sheaf_figs  # noqa: E402
 import graph_figs  # noqa: E402
+import xdomain_figs  # noqa: E402
 import visuals  # noqa: E402
 
 CONTENT = DOCS / "content"
@@ -541,10 +544,10 @@ class Renderer:
     def __call__(self, name: str, args: list[str], kw: dict) -> str:
         up = "../" * self.depth
         if name == "fig":
-            f = figures.FIGURES.get(args[0]) or VISUAL_FIGS.get(args[0]) or judges_figs.FIGURES.get(args[0]) or ot_figs.FIGURES.get(args[0]) or cr_gw_figs.FIGURES.get(args[0]) or sheaf_figs.FIGURES.get(args[0]) or graph_figs.FIGURES.get(args[0])
+            f = figures.FIGURES.get(args[0]) or VISUAL_FIGS.get(args[0]) or judges_figs.FIGURES.get(args[0]) or ot_figs.FIGURES.get(args[0]) or cr_gw_figs.FIGURES.get(args[0]) or sheaf_figs.FIGURES.get(args[0]) or graph_figs.FIGURES.get(args[0]) or xdomain_figs.FIGURES.get(args[0])
             return f() if f else f"<p>[missing figure {esc(args[0])}]</p>"
         if name == "chart":
-            return chart({**figures.CHARTS, **judges_figs.CHARTS, **ot_figs.CHARTS, **cr_gw_figs.CHARTS, **sheaf_figs.CHARTS}[args[0]]())
+            return chart({**figures.CHARTS, **judges_figs.CHARTS, **ot_figs.CHARTS, **cr_gw_figs.CHARTS, **sheaf_figs.CHARTS, **xdomain_figs.CHARTS}[args[0]]())
         if name == "ref":
             return self.refs.get(args[0], f"<p>[missing refresher {esc(args[0])}]</p>")
         if name == "evidence":
@@ -561,6 +564,8 @@ class Renderer:
             return cr_gw_figs.gwnum(*args, **kw)
         if name == "snum":
             return sheaf_figs.snum(*args, **kw)
+        if name == "xnum":
+            return xdomain_figs.xnum(*args, **kw)
         if name == "card":
             card = self.cards.get(args[0])
             return score_chart(card).replace('href="../scoreboard.html', f'href="{up}scoreboard.html') if card else "<p class='meta'>No score card yet.</p>"

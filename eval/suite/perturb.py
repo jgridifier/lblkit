@@ -96,6 +96,18 @@ VOCAB = {
              ("collect", "call for"), ("post", "deliver"), ("haircut", "valuation discount"), ("threshold", "trigger level")],
     "cfpb": [("consumer", "retail customer"), ("financial institution", "provider"), ("Bureau", "supervisor"),
              ("account", "facility"), ("transfer", "payment"), ("disclosure", "notice"), ("creditor", "lender")],
+    # targets of the cross-domain pairs (benchmarks/cross_domain): ATT&CK, the FAR, the CUAD checklist
+    "attack": [("adversaries", "threat actors"), ("adversary", "threat actor"), ("malware", "malicious code"),
+               ("credentials", "secrets"), ("execute", "run"), ("command", "instruction"), ("victim", "target host"),
+               ("payload", "implant"), ("persistence", "foothold"), ("privileges", "rights")],
+    "ics": [("control system", "automation system"), ("devices", "field equipment"), ("device", "field unit"),
+            ("operators", "plant staff"), ("network", "plant network"), ("safety", "protective"), ("firmware", "embedded code"),
+            ("vendor", "equipment maker"), ("controller", "logic unit"), ("assets", "plant equipment")],
+    "far": [("contracting officer", "procurement official"), ("offerors", "bidders"), ("offeror", "bidder"),
+            ("contractors", "suppliers"), ("contractor", "supplier"), ("solicitation", "request for bids"),
+            ("Government", "agency"), ("acquisition", "purchase"), ("subcontract", "lower-tier agreement"), ("clause", "term")],
+    "cuad": [("contract", "agreement"), ("counterparty", "other side"), ("party", "signatory"), ("license", "usage right"),
+             ("terminate", "end"), ("intellectual property", "IP assets"), ("liability", "exposure"), ("clause", "provision")],
 }
 
 

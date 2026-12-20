@@ -62,6 +62,10 @@ A check *passes* only if the low end of its interval clears the gate. A score ab
 
 The full [scoreboard](scoreboard.html) has every component, dataset, tier and baseline.
 
+## Held-out pairs from other fields
+
+The [cross-domain benchmark](cross-domain.html) runs the same tiers on six corpus pairs from cyber security, industrial control systems and contracting, with answer keys someone else published, plus real gaps and real retracted links. It shows where the defaults stop working.
+
 ## What is not on the board yet
 
 Some techniques run in `audit` but have no eval rows: partial coverage, combination gaps, rough-set and JSM gap patterns, and the cycle checks. Their pages say so at the top. Treat their output as leads for a reviewer, not as tested claims.
