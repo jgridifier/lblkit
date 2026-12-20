@@ -12,6 +12,10 @@ change the API.
   attack_nist), `calibrate.auc` (vectorised tie ranks, 11x) and cached stemming. Scores match
   the previous code to 3e-14. `colink_support` builds its explanation dicts only with
   `explain=True`.
+- Sheaf consistency is about 15x faster on large mappings (CVE -> ATT&CK: 61 s -> 4.5 s), same
+  scores to 1e-14: the co-link graph between sources is built once instead of per source, and
+  the harmonic extension is solved for the one landing vector each link needs instead of for
+  every target.
 
 ### Added
 - `lblkit.explain`: glass-box explanations for wrong-link verdicts. Every score splits exactly
@@ -26,6 +30,11 @@ change the API.
   additive model trained on decoys swapped into the mapping, no labels) and "auto" (default:
   learned only when it separates held-out decoys clearly better). `benchmarks/explain/` has
   the held-out before/after scores on seven corpus pairs.
+
+- `lblkit.gaps.suggest`: ranks targets for unlinked clauses with a word bridge learned from
+  the mapping's own links (positive PMI over linked pairs), blended with tf-idf at a weight
+  chosen by cross-validation on the mapping; `why()` lists the word pairs behind each
+  suggestion. `benchmarks/bridge/` has held-out results on seven pairs.
 
 ### Changed
 - `gaps.context.ppr_support` walks all links at once (rank-one corrections per removed
