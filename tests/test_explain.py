@@ -191,6 +191,11 @@ def test_learned_combiner_explains_exactly():
     res = audit(src, tgt, mp, checks=("weak",), combine="learned")
     assert res.params["combine_used"] == "learned" and set(res.summary["combiner"]["weights"]) >= {"chance", "context", "order"}
     assert all(v >= 0 for v in res.summary["combiner"]["weights"].values())
+    ci = res.summary["combiner"]["weights_90ci"]
+    assert set(ci) == set(res.summary["combiner"]["weights"]) and all(0 <= a <= c for a, c in ci.values())
+    w = explain(res).weights()
+    w = w.filter(pl.col("feature") != "given")  # the learned model does not use the mapping's own scores
+    assert w["lo"].null_count() == 0 and (w["lo"] <= w["hi"]).all()
     ex = explain(res)
     p = 1 / (1 + np.exp(-ex.table["score"].to_numpy()))
     assert np.allclose(p, res.link_table["weak_score"].to_numpy(), atol=1e-9)

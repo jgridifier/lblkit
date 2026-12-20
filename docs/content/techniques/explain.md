@@ -83,7 +83,7 @@ Fixed weights cannot be right everywhere. On NIST 800-171 → 800-53 the words d
 
 1. **Decoys.** Copies of your mapping with a tenth of the links swapped to a wrong target: a third at random, a third to one of the source's three most similar unlinked targets (look-alikes), a third to a clause just next to the right target (same section). The swap happens inside the mapping, so a decoy's co-links, paths and order are measured as a real error's would be.
 2. **Fit.** Logistic regression of decoy against real link on the six clues, every weight held at zero or above (more evidence of an error never makes a link look safer), lightly penalised, classes balanced. Your real links include your real errors; this is positive-unlabelled learning, and it only needs the errors to be a minority.
-3. **Read it.** The weights are in `result.summary["combiner"]`. They are a finding in themselves: which clues this mapping supports.
+3. **Read it.** The weights are in `result.summary["combiner"]`, each with a 90% interval from refitting on resampled links and decoys (`ex.weights()`). They are a finding in themselves: which clues this mapping supports, and how sure the fit is. On NIST, for example, missing key terms weigh 4.1 (90%: 3.2 to 5.0), while the two-step path clue ranges from 0 to 40: it barely varies there, so the fit cannot pin it down.
 
 [[chart explain-weights]]
 

@@ -670,6 +670,7 @@ def audit(
             "coverage": round(float(covered.mean()) if len(covered) else 0.0, 4),
             "direction_labels": dict(lt.group_by("direction").len().iter_rows()) if lt.height else {},
             **({"combiner": {"weights": {k: round(v, 4) for k, v in combiner.weights.items()},
+                             "weights_90ci": {k: [round(a, 4), round(c, 4)] for k, (a, c) in combiner.weights_ci.items()},
                              "intercept": round(combiner.intercept, 4), "decoys": combiner.n_decoys}}
                if combiner is not None else {}),
             **({"combine_auto": combine_why} if combine_why is not None else {}),
