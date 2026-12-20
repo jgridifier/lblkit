@@ -154,7 +154,7 @@ An example from the CUAD pair, with a look-alike wrong target planted (seed 100)
 
 - **The explanation describes the method, not the world.** Where the mapping is redundant, the method gives structure almost all the weight: α is 0.85–0.99 on ATT&CK, KEV, ICS and CFTC. There, structure gets the blame for random swaps too, because it is what catches them. On NIST (α 0.03) the wording catches nearly everything.
 - **Where both clues carry weight, the blame follows the plant.** On CUAD (α 0.42), the wording is blamed for 52% of flagged random swaps but only 31% of look-alikes. Structure and competition take over for the look-alikes.
-- **A design question this surfaced:** at α near 0.99, `ot_mapping_structure` hardly reads the text at all.
+- **Should the structure weight be capped? No.** At α near 0.99, `ot_mapping_structure` hardly reads the text, so we tried capping α at 0.5, 0.7 and 0.85 (`benchmarks/ot_explain/structure_cap.py`, same seeds). It is a trade, not a fix. A cap of 0.5 helps random and same-section swaps a little (ATT&CK same-section 0.83 → 0.86, ICS 0.76 → 0.79), but it costs look-alikes much more (ATT&CK 0.88 → 0.61, ICS 0.67 → 0.51, CFTC 0.96 → 0.89). The redundancy weight stays.
 
 **Counterfactuals are approximate.** `score_without_structure` drops one clue but keeps the dual prices fixed. A fresh solve with the structure weight at 0 also moves the prices. Compared with a fresh solve, the two agree on the direction of the change for 55–92% of links (Spearman 0.51–0.73) on the five pairs where structure carries weight. On NIST the structure weight is near 0, so both changes are near 0 and the comparison means nothing. Use the counterfactual to see what a clue did inside this plan, not as a prediction of a rerun.
 
