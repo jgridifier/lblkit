@@ -237,3 +237,13 @@ def test_report_writes_one_page(setup, tmp_path):
     p = ex.report(tmp_path / "x.html", top=3)
     txt = p.read_text()
     assert txt.startswith("<!doctype html>") and "vegaEmbed" in txt and "It would pass if" in txt
+
+
+def test_weak_findings_carry_their_pushes(setup):
+    *_, res, ex = setup
+    weak = [f for f in res.findings if f.kind == "weak_link"]
+    assert weak
+    for f in weak:
+        e = f.evidence
+        lo = ex.local(f.source[0], f.target[0])
+        assert abs(e["typical"] + sum(e["pushes"].values()) - lo["score"]) < 0.005 * 7 + 1e-9
