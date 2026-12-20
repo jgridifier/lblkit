@@ -174,6 +174,19 @@ catches look-alike wrong links (a target swapped for one that reads like the sou
 held-out EU articles the AUC goes from 0.19 to 0.92. It needs a many-to-many mapping; on a
 one-target-per-clause mapping or a thinned one it does not help (see `eval/suite/README.md`).
 
+Reading order (also part of context): a link whose target sits far from the targets of the
+neighbouring source clauses is out of place, weighted by how much more ordered the mapping is
+than chance (μ), so it switches itself off on shuffled mappings: weak = (1 − 0.4 μ) × weak +
+0.4 μ × order gap.
+
+Learned combiner (`combine="auto"`, the default): lblkit swaps decoy targets into the mapping
+(random, look-alike and next-door clauses), fits a non-negative additive model that tells them
+from the real links, and uses it instead of the fixed weights only when it separates held-out
+decoys clearly better. `summary["combine_auto"]` says which was used and why;
+`combine="fixed"` or `"learned"` forces one. `lblkit.explain` splits any score exactly into one
+push per clue, finds the shared words a similarity rests on, and says what would make a flagged
+link pass (docs: "Why was this link flagged?").
+
 Calibration on a pair nobody labelled (`lblkit.calib.calibrate`, experimental): Venn-Abers
 fitted on one corpus pair does not carry over (ECE 0.35 on EU–CFTC when fitted on NIST),
 because right links look different in every pair while wrong links look alike. `calibrate`

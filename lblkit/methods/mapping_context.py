@@ -10,7 +10,7 @@ from lblkit.methods import Method
 def mapping_context(src: pl.DataFrame, tgt: pl.DataFrame, mapping: pl.DataFrame) -> pl.DataFrame:
     from lblkit.gaps import audit
 
-    res = audit(src, tgt, mapping.select("source_id", "target_id"), checks=("weak",), context=True)
+    res = audit(src, tgt, mapping.select("source_id", "target_id"), checks=("weak",), context=True, combine="fixed")
     return res.link_table.select("source_id", "target_id", pl.col("weak_score").alias("score"))
 
 
