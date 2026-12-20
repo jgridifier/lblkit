@@ -30,6 +30,8 @@ Those three clues all read text. They fail when a wrong target reads *more* like
 
 The fix uses a clue that does not read text at all. When two documents are mapped piece by piece, a source clause's targets come in groups that other source clauses also link to. A link whose target nobody else links alongside the source's other targets is out of place, however well it reads. That is the [[link mapping_context]] plug-in, and it is on by default.
 
+Two more clues that do not read text came later: **reading order** (a link whose target jumps away from where the neighbouring links point) and **two-step paths** through the mapping. By default lblkit also learns, from decoy links swapped into your own mapping, how much to trust each clue on your pair of documents. Both are explained on [Why was this link flagged?](explain.html), with held-out numbers on seven corpus pairs.
+
 It only helps when the mapping has that kind of structure. lblkit measures how much structure there is (the share of links whose source has other targets and whose target has other sources) and leans on the context clue only that much. On a one-to-one mapping the score is the text-only score.
 
 <details class="math" markdown="1">
