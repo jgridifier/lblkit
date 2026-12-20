@@ -18,6 +18,23 @@ change the API.
   every target.
 
 ### Added
+- Agent-ready output and errors. `output="compact"` (CLI `--compact`) drops `evidence` so a
+  result fits a model's context; `limit=N` (CLI `--limit N`) keeps at most N findings, an even
+  share per kind first, and says what it left out in `truncated` (the summary still counts all).
+  On the EU–US margin pair the audit goes from 668 KB of JSON to 8 KB with `--compact --limit 12`.
+- `lblkit.errors`: every deliberate error is an `LblkitError` (a `ValueError`) with a stable
+  `code`, a `hint` and `details`. The CLI no longer prints tracebacks: it prints one line and a
+  hint on stderr, `lblkit.error/v1` JSON on stdout when a program reads it (`LBLKIT_JSON_ERRORS`
+  forces it), and exits 2 for bad input, 3 for a missing extra, 1 for a bug. `LBLKIT_DEBUG=1`
+  shows the traceback.
+- `lblkit.io.reconcile_ids`, used by `gaps`, `calib` and `ot`: a mapping whose ids carry another
+  document prefix than the corpora (`eu:Article 5` against a file named `eu_paraphrase.md`) is
+  matched by the part after the prefix when exactly one clause fits, with a warning; unmatched
+  links are listed with the closest ids that exist; and when no link matches at all the tools
+  raise `IdMismatch` instead of auditing an empty mapping. Before this, the EU–US benchmark run
+  from the CLI ignored all 296 gold links and reported 0% coverage with exit code 0.
+- `SOURCE_DATE_EPOCH` fixes `created`, so repeated runs give byte-identical JSON.
+
 - `lblkit.explain`: glass-box explanations for wrong-link verdicts. Every score splits exactly
   into a typical link's score plus one push per clue (Shapley values against the average
   link), global importance and shape curves per clue, exact word-level attribution of the
