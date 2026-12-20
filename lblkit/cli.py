@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -266,6 +267,22 @@ def build_parser() -> argparse.ArgumentParser:
                                  help="verdicts and plain-language reasons only; no scores, probabilities or similarity numbers")
 
     _add_reasons(sub)
+
+    # and --compact / --limit: findings without evidence, at most N of them (for agents)
+    def _add_agent_flags(sp: argparse._SubParsersAction) -> None:
+        for name, cmd in sp.choices.items():
+            nested = [a for a in cmd._actions if isinstance(a, argparse._SubParsersAction)]
+            for n in nested:
+                _add_agent_flags(n)
+            opts = {o for a in cmd._actions for o in a.option_strings}
+            if not nested and "--compact" not in opts:
+                cmd.add_argument("--compact", action="store_true",
+                                 help="findings without evidence, sized for an AI agent's context")
+            if not nested and "--limit" not in opts:
+                cmd.add_argument("--limit", type=int, default=None, metavar="N",
+                                 help="at most N findings, an even share per kind first; the summary still counts all")
+
+    _add_agent_flags(sub)
     if skipped:
         parser.epilog = "Tools not loaded: " + "; ".join(skipped)
     return parser
@@ -280,16 +297,48 @@ def main(argv: list[str] | None = None) -> int:
     from . import schema
     from ._optional import MissingExtra
 
-    before = schema.DEFAULT_OUTPUT
+    from .errors import error_doc, exit_code
+
+    before, before_limit = schema.DEFAULT_OUTPUT, schema.DEFAULT_LIMIT
+    if getattr(args, "compact", False):
+        schema.DEFAULT_OUTPUT = "compact"
     if getattr(args, "reasons_only", False):
         schema.DEFAULT_OUTPUT = "reasons"
+    if getattr(args, "limit", None) is not None:
+        schema.DEFAULT_LIMIT = args.limit
     try:
         return int(args.func(args) or 0)
-    except MissingExtra as e:  # a clear one-line fix, not a traceback
-        print(f"lblkit: {e}", file=sys.stderr)
-        return 3
+    except BrokenPipeError:  # `lblkit split ... | head`: the reader stopped, that is fine
+        try:
+            sys.stdout = open(os.devnull, "w")  # noqa: SIM115
+        except OSError:
+            pass
+        return 0
+    except KeyboardInterrupt:
+        return 130
+    except Exception as e:  # noqa: BLE001  one clear error, never a traceback
+        if os.environ.get("LBLKIT_DEBUG"):
+            raise
+        doc = error_doc(e)
+        err = doc["error"]
+        print(f"lblkit: {err['message']}" + (f"\n  hint: {err['hint']}" if err.get("hint") else ""), file=sys.stderr)
+        if _json_errors():
+            print(json.dumps(doc, indent=2, ensure_ascii=False))
+        return exit_code(e) if not isinstance(e, MissingExtra) else 3
     finally:
-        schema.DEFAULT_OUTPUT = before
+        schema.DEFAULT_OUTPUT, schema.DEFAULT_LIMIT = before, before_limit
+
+
+def _json_errors() -> bool:
+    """Errors also go to stdout as lblkit.error/v1 JSON when a program reads the output
+    (stdout is not a terminal). LBLKIT_JSON_ERRORS=1/0 forces it on or off."""
+    flag = os.environ.get("LBLKIT_JSON_ERRORS")
+    if flag is not None:
+        return flag not in ("0", "", "false", "no")
+    try:
+        return not sys.stdout.isatty()
+    except (AttributeError, ValueError):
+        return True
 
 
 if __name__ == "__main__":  # pragma: no cover

@@ -77,12 +77,10 @@ def calibrate(source, target, mapping, *, labelled=None, kind: str = "random", r
     src = G._as_corpus(source, "source")
     tgt = G._as_corpus(target, "target")
     links = G._as_mapping(mapping)
-    sset, tset = set(src["clause_id"]), set(tgt["clause_id"])
     warnings = []
-    bad = links.filter(~pl.col("source_id").is_in(list(sset)) | ~pl.col("target_id").is_in(list(tset)))
-    if bad.height:
-        warnings.append(f"{bad.height} link(s) name clause ids not in the corpora and were ignored")
-        links = links.filter(pl.col("source_id").is_in(list(sset)) & pl.col("target_id").is_in(list(tset)))
+    from ..io import reconcile_ids
+
+    links = reconcile_ids(links, src["clause_id"].to_list(), tgt["clause_id"].to_list(), warnings)
     links = links.unique(["source_id", "target_id"], keep="first", maintain_order=True)
     ctx = G._Context(src, tgt, links, similarity, 6, seed)
     lt = G.add_context(G.annotate_links(ctx), use=context, ctx=ctx)
