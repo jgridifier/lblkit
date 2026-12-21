@@ -212,3 +212,23 @@ def test_explain_link_shows_how_the_transport_plan_treats_a_mapped_link(ws):
     # a proposed link has no plan share yet
     new = call("explain_link", {**TOY, "source_id": "eu:Article 11(8)", "target_id": "us:§ 23.502(a)"}, workspace=ws)
     assert "transport" not in new
+
+
+def test_redline_findings_carry_the_shared_clause_ids_and_text(ws, tmp_path):
+    old = ROOT / "examples/toy/us.md"
+    text = old.read_text()
+    assert "at least" in text or "shall" in text
+    new_text = text.replace("at least", "at most", 1) if "at least" in text else text.replace("shall", "may", 1)
+    new = tmp_path / "us_new.md"
+    new.write_text(new_text)
+    d = call("redline", {"old": str(old), "new": str(new), "with_text": True}, workspace=Workspace(ROOT))
+    f = d["findings"][0]
+    assert d["agent_tool"] == "redline"
+    assert f["old_clause_id"].startswith("us:") and f["new_text"] and f["reason"].startswith(f["old_clause_id"].split(":", 1)[1])
+    got = call("get_clauses", {"corpus": str(old), "ids": [f["old_clause_id"]]}, workspace=Workspace(ROOT))
+    assert got["clauses"] and not _is_error(got)
+
+
+def test_results_name_the_files_they_were_given(ws):
+    d = call("audit_mapping", {**TOY, "limit": 1}, workspace=ws)
+    assert d["inputs"]["source"] == TOY["source"] and d["agent_tool"] == "audit_mapping"

@@ -17,6 +17,18 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- From a third agent trial: `redline` findings carry `old_clause_id` / `new_clause_id`, the ids
+  `get_clauses` and the other tools use for the same text (redline reads each version its own way, so
+  its ids were `old:(c)(1)#2`), lead their reason with that id, and with `with_text` include the old and
+  new wording. Condition changes quote the text's own words ("at least" -> "at most", not "min" ->
+  "max"; the class is in `from_class` / `to_class`). Results name the files they were given and the
+  agent tool that made them (`agent_tool`). `inconsistent_coverage` findings suggest scoring the twin's
+  target for this clause and reading the clause next to its twin.
+
+### Fixed
+- `redline`: `definition_changed` only when a defined term is found; "the terms of the agreement"
+  or "refers to" alone no longer marks a clause as a changed definition (it was reported with
+  `term: null`). The planted-edit, held-out and CFPB results are unchanged.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a
