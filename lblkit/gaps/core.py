@@ -144,7 +144,16 @@ class _Context:
         # corpus vocabularies; None = count every key term (vocabulary="all")
         self.svocab: frozenset[str] | None = frozenset().union(*self.sterms) if self.sterms else frozenset()
         self.tvocab: frozenset[str] | None = frozenset().union(*self.tterms) if self.tterms else frozenset()
-        self.rank_t = _kernel_rank_desc(self.S)  # rank of each target within a source's row
+        # stub targets: a lead-in or bare heading whose content sits in its sub-clauses ('"Major
+        # currencies" means:', '(a) Initial margin.'), a list item with no topic ('(e) other.') or a
+        # skipped table. They stay linkable, but never count as a rival or a candidate.
+        self.t_stub = stub_targets(self.tid, ttext, self.tkey)
+        self.S_cand = self.S.astype(np.float32, copy=True)
+        if self.t_stub.any() and not self.t_stub.all():
+            self.S_cand[:, self.t_stub] = -np.inf
+        else:
+            self.t_stub = np.zeros(len(self.tid), bool)
+        self.rank_t = _rank_among_candidates(self.S, self.S_cand, self.t_stub)  # rank of each target within a source's row
         self.rank_s = _kernel_rank_desc(self.S.T)  # rank of each source within a target's row
         rng = np.random.default_rng(seed)
         n = self.S.size
@@ -244,6 +253,43 @@ def annotate_links(ctx: _Context) -> pl.DataFrame:
 
 
 MIN_TESTABLE_TERMS = 2  # fewer key terms than this (general words aside): too short to test alone
+HEADING_WORDS = 6        # a clause with sub-clauses and at most this many words (enumerator aside) is a heading
+LEADIN_WORDS = 12        # ... or a lead-in ending in ":" with at most this many words
+
+
+def stub_targets(ids: list[str], texts: list[str], keys: list[list[str]]) -> np.ndarray:
+    """True for target clauses with nothing of their own to match: placeholders, lead-ins and bare
+    headings that have sub-clauses (their content is in the children), and list items under a
+    parent with no key term of their own beyond general words. Structural on purpose: a corpus of
+    short titles with no sub-clauses (a checklist's categories) has no stubs."""
+    parent = _parents(ids)
+    has_child = set(parent.values())
+    out = np.zeros(len(ids), bool)
+    for j, (c, t) in enumerate(zip(ids, texts)):
+        if is_placeholder(t):
+            out[j] = True
+            continue
+        body = re.sub(r"^\s*(\([^()]{1,6}\)\s*)+", "", t).strip()
+        n_terms = len([k for k in keys[j] if not is_general(k)])
+        words = len(body.split())
+        # a bare title is one phrase: "Incident Monitoring. Track and document incidents." has a
+        # sentence of its own and is a real (short) clause, not a heading
+        title_only = len([x for x in re.split(r"[.;]\s+", body.rstrip(". ")) if x.strip()]) <= 1
+        if c in has_child and ((words <= HEADING_WORDS and title_only) or (body.endswith(":") and words <= LEADIN_WORDS)):
+            out[j] = True
+        elif c in parent and n_terms == 0:  # "(e) other.": no topic at all
+            out[j] = True
+    return out
+
+
+def _rank_among_candidates(S: np.ndarray, S_cand: np.ndarray, stub: np.ndarray) -> np.ndarray:
+    """Rank (0 = best) of each target in its source's row, counting only non-stub targets as rivals."""
+    R = _kernel_rank_desc(S_cand)
+    if stub.any():
+        Sc = np.where(np.isfinite(S_cand), S_cand, -np.inf)
+        for j in np.flatnonzero(stub):
+            R[:, j] = (Sc > S[:, j : j + 1]).sum(1)
+    return R
 
 
 def _parents(ids: list[str]) -> dict[str, str]:
@@ -288,6 +334,7 @@ def audit(
     shapes: str = "linear",
     bridge: bool = True,
     gap_fdr: str = "adaptive",
+    gap_statistic: str = "auto",
     seed: int = 0,
 ) -> Result:
     """Audit `mapping` (source -> target links) and return a Result of findings.
@@ -336,6 +383,11 @@ def audit(
                      share of unlinked clauses that are not gaps (summary metric
                      gap_null_share); still FDR <= alpha for these conformal p-values (Bates et
                      al. 2023, Theorem 3). "bh": plain Benjamini-Hochberg.
+    gap_statistic    what the uncovered check compares. "auto" (default): rehearse on the
+                     mapping (hide each credible clause's links in turn, as a forgotten link
+                     and as gaps) and use the look-alike clauses' votes (lblkit.gaps.gapstat)
+                     where they tell gaps from forgotten links clearly better than similarity
+                     does; summary metric gap_statistic says which. "similarity": best similarity.
     vocabulary       "shared" (default): direction and partial-coverage checks only count
                      key terms the other corpus uses somewhere, so drafting-style words
                      ('competent authority' vs 'Commission') do not read as missing scope.
@@ -346,6 +398,8 @@ def audit(
         raise ValueError("vocabulary must be 'shared' or 'all'")
     if combine not in ("fixed", "learned", "auto"):
         raise ValueError("combine must be 'fixed', 'learned' or 'auto'")
+    if gap_statistic not in ("auto", "similarity"):
+        raise ValueError("gap_statistic must be 'auto' or 'similarity'")
     if gap_fdr not in ("adaptive", "bh"):
         raise ValueError("gap_fdr must be 'adaptive' or 'bh'")
     checks = set(checks)
@@ -436,7 +490,9 @@ def audit(
                 continue
             weak_keys.add((r["source_id"], r["target_id"]))
             better = None
-            for j in np.argsort(-ctx.S[i])[:5]:
+            for j in np.argsort(-ctx.S_cand[i])[:5]:
+                if ctx.t_stub[j]:  # only stubs left: no rival
+                    break
                 if ctx.tid[j] in linked_targets.get(r["source_id"], set()):
                     continue
                 if ctx.S[i, j] > r["sim"] + 0.1:
@@ -444,9 +500,9 @@ def audit(
                 break
             bits = []
             if r["chance"] > 0.2:
-                bits.append(f"similarity {r['sim']:.2f} is no higher than {r['chance']:.0%} of random pairs")
+                bits.append(f"{r['chance']:.0%} of random clause pairs are at least this similar (similarity {r['sim']:.2f})")
             if r["rank_target"] >= 10:
-                bits.append(f"the target ranks #{r['rank_target'] + 1} of {len(ctx.tid)} for this source")
+                bits.append(f"the target ranks #{r['rank_target'] + 1} of {int((~ctx.t_stub).sum())} for this source")
             if r["missing_terms"]:
                 bits.append(f"target never mentions {r['missing_terms']}")
             if better:
@@ -552,7 +608,7 @@ def audit(
 
         try:
             sg = _suggest(src, tgt, strong.select("source_id", "target_id"), sources=[ctx.sid[i] for i in uncovered_idx],
-                          k=3, seed=seed)
+                          k=6, seed=seed)
         except ValueError:
             sg = None
         if sg is not None and sg.sets:
@@ -561,7 +617,11 @@ def audit(
             cand_sets = {k: [t for t in v if t not in drop] for k, v in sg.sets.items()}
             set_level = 1.0 - sg.set_alpha
         if sg is not None and (sg.weight > 0 or sg.neighbour_weight > 0):
-            for r in sg.candidates.iter_rows(named=True):
+            stub_ids = {ctx.tid[j] for j in np.flatnonzero(ctx.t_stub)}
+            cand = sg.candidates.filter(~pl.col("target_id").is_in(list(stub_ids)))
+            cand = (cand.sort(["source_id", "rank"]).with_columns((pl.int_range(pl.len()).over("source_id") + 1).alias("rank"))
+                    .filter(pl.col("rank") <= 3))  # re-ranked among non-stub targets
+            for r in cand.iter_rows(named=True):
                 why = sg.why(r["source_id"], r["target_id"], top=3) if sg.weight > 0 else []
                 nbs = sg.neighbours(r["source_id"], r["target_id"], top=3) if sg.neighbour_weight > 0 else []
                 suggested.setdefault(r["source_id"], []).append(
@@ -569,10 +629,22 @@ def audit(
                      "word_pairs": [f"{w['source_word']} -> {w['target_word']} ({w['links']} links)" for w in why],
                      "linked_lookalikes": [n["source_id"] for n in nbs]})
     if "uncovered" in checks and uncovered_idx:
-        cal = np.array([max(ctx.S[ctx.s_index[s], ctx.t_index[t]] for t in ts) for s, ts in targets_of.items()])
-        best = np.array([float(ctx.S[i].max()) for i in uncovered_idx])
-        # H0: the clause has a real match (its best similarity looks like real matches').
-        p = conformal_pvalues(best, cal, higher_is_stranger=False) if len(cal) else np.ones(len(best))
+        own = {ctx.s_index[s]: [ctx.t_index[t] for t in ts] for s, ts in targets_of.items()}
+        if gap_statistic == "auto":
+            from .gapstat import rehearse
+
+            gs = rehearse(ctx.S, ctx.SS, own, uncovered_idx, seed=seed, S_cand=getattr(ctx, "S_cand", None))
+        else:
+            gs = {"statistic": "similarity", "rehearsal_auc": {},
+                  "cal": np.array([max(ctx.S[i, j] for j in js) for i, js in own.items()], dtype=float),
+                  "best": np.array([float(ctx.S_cand[i].max()) for i in uncovered_idx], dtype=float)}
+        cal, stat_best = gs["cal"], gs["best"]
+        best = np.array([float(ctx.S_cand[i].max()) for i in uncovered_idx])  # stub targets are no match
+        best[~np.isfinite(best)] = 0.0
+        metrics["gap_statistic"] = {"used": gs["statistic"], "rehearsal_auc": {k: round(v, 4) for k, v in gs["rehearsal_auc"].items()}}
+        # H0: the clause has a real match: its statistic (best similarity, or the look-alikes' strongest
+        # vote when the rehearsal chose votes) looks like real matches'.
+        p = conformal_pvalues(stat_best, cal, higher_is_stranger=False) if len(cal) else np.ones(len(best))
         if gap_fdr == "adaptive":
             # Storey: if most unlinked clauses are real gaps, BH is needlessly strict; estimate the
             # share that are not and relax by it. Still FDR <= alpha for conformal p-values.
@@ -581,13 +653,15 @@ def audit(
             q, pi0 = benjamini_hochberg(p), 1.0
         metrics["gap_null_share"] = round(float(pi0), 4)
         # the similarity at which a clause stops testing as a gap (before the multiple-testing step):
-        # read off the sorted best similarities of the credibly linked clauses, as lblkit.explain's gap() does
+        # read off the sorted reference scores, as lblkit.explain's gap() does (NaN when they are votes)
         cal_sorted = np.sort(cal)
         need = int(math.ceil(alpha * (len(cal) + 1) - 1))
         flip = float(cal_sorted[need - 1]) if 0 < need <= len(cal) else float("nan")
+        if gs["statistic"] != "similarity":
+            flip = float("nan")  # the reference is votes, not similarities
         for k, i in enumerate(uncovered_idx):
             gap_q[i] = float(q[k])
-            top = np.argsort(-ctx.S[i])[:3]
+            top = [j for j in np.argsort(-ctx.S_cand[i])[:3] if not ctx.t_stub[j]]
             key_i = [t for t in ctx.skey[i] if not is_general(t)]
             cands = [{"target_id": ctx.tid[j], "sim": float(ctx.S[i, j]),
                       "shared": [surface(t) for t in key_i if t in ctx.tterms[j]][:5],
@@ -595,10 +669,34 @@ def audit(
             only_weak = ctx.sid[i] in linked_any
             likely_gap = q[k] <= alpha
             too_few = 1.0 / (len(cal) + 1.0) > alpha
+            vt = int(gs["top"][k]) if gs["statistic"] == "neighbours" else -1
+            voted = ctx.tid[vt] if vt >= 0 else None  # None: no look-alike votes anywhere
+            lead = voted if voted is not None else cands[0]["target_id"]
             if too_few:
                 reason = (
-                    f"No credible link. Best candidate {cands[0]['target_id']} (similarity {best[k]:.2f}); with only "
+                    f"No credible link. Best candidate {lead} (similarity {float(ctx.S[i, ctx.t_index[lead]]):.2f}); with only "
                     f"{len(cal)} known matches the tool cannot yet tell a real gap from a missing link."
+                )
+            elif gs["statistic"] == "neighbours" and likely_gap:
+                reason = (
+                    f"No credible link, and the clauses that read most like it do not point anywhere a real match "
+                    f"would: their strongest shared target gets a vote of {stat_best[k]:.2f}, lower than real matches "
+                    f"get (p={p[k]:.3f}, q={q[k]:.3f}). Best similarity {best[k]:.2f}."
+                )
+            elif gs["statistic"] == "neighbours" and p[k] >= 0.2:
+                reason = (
+                    f"No credible link, but the clauses that read most like it are linked to "
+                    f"{voted} (vote {stat_best[k]:.2f}, typical of real matches; p={p[k]:.2f}). "
+                    f"Probably a missing link."
+                )
+            elif gs["statistic"] == "neighbours":
+                reason = (
+                    (f"No credible link. The clauses that read most like it point to {voted} less "
+                     f"strongly than real matches usually are (vote {stat_best[k]:.2f}; p={p[k]:.2f}), but not unusually "
+                     f"enough to call a gap.") if voted is not None else
+                    (f"No credible link, and the clauses that read most like it are linked nowhere it could go "
+                     f"(no votes; p={p[k]:.2f}), but with all unlinked clauses tested at once that is not enough to "
+                     f"call a gap. Closest by wording: {lead}.")
                 )
             elif likely_gap:
                 sh = cands[0]["shared"]
@@ -611,7 +709,7 @@ def audit(
             elif p[k] >= 0.2:
                 reason = (
                     f"No credible link, but {cands[0]['target_id']} looks like a match "
-                    f"(similarity {best[k]:.2f}, typical of real matches; p={p[k]:.2f}). Probably a missing link."
+                    f"(similarity {best[k]:.2f}, as close as many real matches are on this pair; p={p[k]:.2f}). Probably a missing link."
                 )
             else:
                 reason = (
@@ -619,7 +717,7 @@ def audit(
                     f"matches (similarity {best[k]:.2f}; p={p[k]:.2f}), but not unusual enough to call a gap."
                 )
             sug = suggested.get(ctx.sid[i], [])
-            if sug and sug[0]["target_id"] != cands[0]["target_id"]:
+            if sug and sug[0]["target_id"] != lead:
                 if sug[0].get("linked_lookalikes"):
                     reason += (f" Look-alike clauses already link {sug[0]['target_id']} "
                                f"({', '.join(sug[0]['linked_lookalikes'][:2])}).")
@@ -637,9 +735,12 @@ def audit(
                     kind="uncovered", score=1 - q[k] if likely_gap else max(0.2, 1 - p[k]) * 0.6,
                     severity="high" if likely_gap else "medium",
                     label="undetermined" if too_few else ("likely_gap" if likely_gap else "missing_link"),
-                    source=[ctx.sid[i]], target=[c["target_id"] for c in cands[:1]] if not likely_gap else [],
+                    source=[ctx.sid[i]], target=[lead] if not likely_gap else [],
                     method="conformal+bh", reason=reason,
-                    evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "null_share": float(pi0), "candidates": cands,
+                    evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "null_share": float(pi0), "statistic": gs["statistic"],
+                              "statistic_value": float(stat_best[k]),
+                              **({"voted_target": voted} if voted is not None else {}),
+                              "candidates": cands,
                               "suggested": suggested.get(ctx.sid[i], []),
                               **({"candidate_set": cset[:10], "candidate_set_size": len(cset),
                                   "candidate_set_level": set_level} if cset else {}),
@@ -710,6 +811,8 @@ def audit(
             cand: dict[str, float] = {}
             for j in nb:
                 for t in targets_of.get(ctx.sid[j], []):
+                    if ctx.t_stub[ctx.t_index[t]]:  # a neighbour's link to a heading is no candidate
+                        continue
                     cand[t] = max(cand.get(t, 0.0), float(ctx.S[i, ctx.t_index[t]]))
             cands = sorted(cand.items(), key=lambda kv: -kv[1])[:3]
             names = ", ".join(ctx.sid[j] for j in nb[:3])
@@ -811,7 +914,7 @@ def audit(
         params={
             "checks": sorted(checks), "similarity": ctx.similarity_name, "alpha": alpha, "weak_threshold": weak_threshold,
             "partial_threshold": partial_threshold, "rough_delta": rough_delta, "k_terms": k_terms, "direction": direction,
-            "weak_weights": WEAK_WEIGHTS, "combine": combine, "shapes": shapes, "gap_fdr": gap_fdr, "combine_used": combine_used, "seed": seed,
+            "weak_weights": WEAK_WEIGHTS, "combine": combine, "shapes": shapes, "gap_fdr": gap_fdr, "gap_statistic": gap_statistic, "combine_used": combine_used, "seed": seed,
         },
         summary={
             "source_clauses": len(ctx.sid),
