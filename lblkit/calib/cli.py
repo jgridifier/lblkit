@@ -18,6 +18,8 @@ def register(subparsers) -> None:
     p.add_argument("mapping", help="CSV/JSON/Parquet links with source and target columns")
     p.add_argument("--labelled", help="optional checked links (source_id, target_id, correct)")
     p.add_argument("--decoys", default="random", choices=["random", "near", "mixed"], help="kind of decoy links")
+    p.add_argument("--confirm-against", default="near", choices=["random", "near", "mixed"],
+                   help="decoys the 'confirmed right' test compares each link with (default: look-alikes)")
     p.add_argument("--rounds", type=int, default=20)
     p.add_argument("--alpha", type=float, default=0.1, help="error rate for 'confirmed right' calls")
     p.add_argument("--no-context", action="store_true", help="turn off the mapping-context check")
@@ -30,7 +32,7 @@ def run(args: argparse.Namespace) -> int:
     from .api import calibrate
 
     res = calibrate(args.source, args.target, args.mapping, labelled=args.labelled, kind=args.decoys,
-                    rounds=args.rounds, alpha=args.alpha, context=not args.no_context, seed=args.seed)
+                    confirm_against=args.confirm_against, rounds=args.rounds, alpha=args.alpha, context=not args.no_context, seed=args.seed)
     if args.output:
         res.write(args.output)
         print(f"{len(res.findings)} links scored -> {args.output}", file=sys.stderr)

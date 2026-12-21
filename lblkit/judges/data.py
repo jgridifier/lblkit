@@ -125,7 +125,7 @@ def plant_decoys(source, target, mapping, n: int = 50, kind: str = "near", seed:
     links = G._as_mapping(mapping).unique(["source_id", "target_id"], keep="first", maintain_order=True)
     ctx = G._Context(src, tgt, links, similarity, 6, seed)
     pairs = list(zip(links["source_id"].to_list(), links["target_id"].to_list()))
-    dec = make_decoys(pairs, ctx.tid, np.random.default_rng(seed), n, kind, ctx.S, ctx.s_index)
+    dec = make_decoys(pairs, ctx.tid, np.random.default_rng(seed), n, kind, getattr(ctx, "S_cand", ctx.S), ctx.s_index)
     dec = list(dict.fromkeys(dec))
     return pl.DataFrame({"source_id": [s for s, _ in dec], "target_id": [t for _, t in dec]}).with_columns(
         (pl.col("source_id") + " -> " + pl.col("target_id")).alias("item_id"), pl.lit(True).alias("is_decoy"))
