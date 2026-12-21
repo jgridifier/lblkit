@@ -50,6 +50,82 @@ KIND_GUIDE: dict[str, tuple[str, str]] = {
                       "Use as a starting point for reading; not a finding by itself."),
 }
 
+_QUOTE = "Quote the old and new text from the evidence to a person."
+_INFO = "Informational; no action unless the reader cares about layout."
+KIND_GUIDE.update({
+    # redline
+    "deontic_shift": ("A duty word changed: shall to may (weakened), may to shall, shall to shall not.",
+                      _QUOTE + " This is usually the most important kind of change."),
+    "negation_change": ("A not, no or without was added or removed: the rule may now say the opposite.", _QUOTE),
+    "obligation_added": ("A whole clause with shall, must or required is new.", _QUOTE),
+    "obligation_removed": ("A whole clause with shall, must or required is gone.", _QUOTE),
+    "threshold_changed": ("A number next to a comparative changed (at least 4.5%, within 30 days).",
+                          "Report old and new values and the direction from the evidence."),
+    "condition_changed": ("A bound, time order, condition, quantifier or and/or flipped (at least to at most, "
+                          "before to after, if to unless, all to some).", _QUOTE + " Name the flipped pair."),
+    "party_changed": ("Two parties traded places: who must do what to whom changed.", _QUOTE),
+    "date_changed": ("A calendar date changed.", "Report old and new dates."),
+    "number_changed": ("A number changed outside a threshold.", "Check whether it is a value or a reference."),
+    "scope_changed": ("Narrowing (except, only, solely) or broadening (including, any) words were added or removed.",
+                      _QUOTE),
+    "definition_added": ("A defined term appeared.", "Check where the term is used."),
+    "definition_removed": ("A defined term disappeared.", "Check whether clauses still use it."),
+    "definition_changed": ("A defined term's meaning changed.", _QUOTE + " Every clause using the term changes too."),
+    "clause_added": ("A clause with no duty word is new.", "Read it; most are context or examples."),
+    "clause_deleted": ("A clause with no duty word is gone.", "Read it; most are context or examples."),
+    "cross_reference_changed": ("A reference like § 1005.18(b) or Article 5(2) changed.",
+                                "Check that the new reference points where it should."),
+    "text_modified": ("Other wording changed; the score grows with how much.", "Read high-scoring ones."),
+    "heading_changed": ("A heading changed.", _INFO),
+    "clause_moved": ("The same clause in a new position.", _INFO),
+    "content_split": ("A new clause is text that already existed elsewhere (split out).", _INFO),
+    "content_merged": ("Clauses were joined into one.", _INFO),
+    "renumbered": ("Clauses that only changed number.", _INFO),
+    "editorial": ("Punctuation, case or spacing only.", _INFO),
+    "resegmented": ("The same words, split into paragraphs differently.", _INFO),
+    # recovery and resolution plans
+    "requirement_missing": ("The plan has no evidence for a requirement of the catalog.",
+                            "Confirm with get_clauses or a text search before reporting it; then report it."),
+    "requirement_partial": ("The plan mentions a requirement but does not describe it fully.",
+                            "Quote the evidence sentence and say what is missing."),
+    "requirement_covered": ("The plan has evidence for a requirement.", "Informational; the evidence is quoted."),
+    "requirement_coverage_changed": ("A requirement's coverage changed between the two plans.",
+                                     "Report old and new status."),
+    "section_added": ("A section in plan B has no counterpart in plan A.", "Read its title; new sections often "
+                      "answer a requirement."),
+    "section_removed": ("A section of plan A has no counterpart in plan B.", "Check whether its content moved."),
+    "section_split": ("One section of plan A became several in plan B.", _INFO),
+    "section_merged": ("Several sections of plan A became one in plan B.", _INFO),
+    "section_matched": ("A section found in both plans.", _INFO),
+    "text_added": ("A sentence in plan B has no close match in plan A.",
+                   "Read high-scoring ones; much is restated boilerplate."),
+    "text_removed": ("A sentence of plan A has no close match in plan B.", "Check whether its point survives."),
+    "text_restated": ("A sentence reworded with the same meaning (same figures, names and modality).", _INFO),
+    "text_reworded": ("A sentence reworded; figures, names and duty words match but the wording differs more.",
+                      "Read it if the section matters; usually no change in substance."),
+    "text_moved": ("A sentence moved to another section.", _INFO),
+    "figure_changed": ("A number in a matched sentence changed (a ratio, an amount).", "Report old and new values."),
+    "table_changed": ("A table's rows differ between the plans.", "Read the table in both plans; row matching "
+                      "is by text, so a reformatted table can show as many changed rows."),
+    "scenario_added": ("A stress or failure scenario appears in plan B only.", "Report it."),
+    "scenario_removed": ("A scenario of plan A is gone.", "Report it."),
+    "strategy_added": ("A resolution or recovery strategy term appears in plan B and not in plan A.",
+                       "Keyword match: check plan A for the same strategy in other words before reporting."),
+    "strategy_removed": ("A strategy term of plan A is gone.", "Keyword match: check plan B in other words."),
+    "indicator_added": ("A recovery indicator appears in plan B only.", "Report it with its threshold."),
+    "indicator_removed": ("A recovery indicator of plan A is gone.", "Report it."),
+    "option_added": ("A recovery option appears in plan B only.", "Report it."),
+    "option_removed": ("A recovery option of plan A is gone.", "Report it."),
+    "entity_added": ("A legal entity is named in plan B only.", "Keyword match: check for a renamed entity."),
+    "entity_removed": ("A legal entity named in plan A is gone.", "Keyword match: check for a renamed entity."),
+    "responsibility_changed": ("Who is responsible for something changed.", _QUOTE),
+})
+
+# agent tool names, as an agent knows them, to the internal tool that makes their findings
+TOOL_ALIASES = {"audit_mapping": ["gaps"], "explain_link": ["gaps"], "explain_gap": ["gaps"],
+                "suggest_targets": ["gaps"], "compare_corpora": ["twosample", "ot"], "calibrate_links": ["calib"],
+                "compare_plans": ["recovery"], "redline": ["redline"]}
+
 _REDLINE = ("A change between two versions of a document; the kind names the change "
             "(threshold_changed, obligation_added, deontic_shift, ...).",
             "Quote the old and new text from the evidence; material kinds (deontic_shift, negation_change, "
@@ -72,7 +148,13 @@ def describe_kind(kind: str, tool: str | None = None) -> dict[str, str]:
 def kinds_table(tool: str | None = None) -> list[dict[str, str]]:
     from ..schema import KINDS
 
-    tools = [tool] if tool else list(KINDS)
+    if tool and tool not in KINDS and tool not in TOOL_ALIASES:
+        from ..errors import LblkitError
+
+        raise LblkitError(f"Unknown tool {tool!r} for kinds.", code="bad_input",
+                          hint="Use an agent tool name (" + ", ".join(TOOL_ALIASES) + ") or one of "
+                               + ", ".join(KINDS) + ".")
+    tools = TOOL_ALIASES.get(tool, [tool]) if tool else list(KINDS)
     out, seen = [], set()
     for t in tools:
         for k in sorted(KINDS.get(t, ())):

@@ -115,6 +115,7 @@ def _is_heading(block: str) -> bool:
 
 def _blocks_from_text(text: str) -> list[str]:
     """Paragraph blocks: blank-line separated, and also split where a line starts a new label."""
+    text = re.sub(r"<!--.*?-->", "\n\n", text, flags=re.S)  # markdown/HTML comments are not content
     out: list[str] = []
     for para in re.split(r"\n\s*\n", text):
         cur: list[str] = []

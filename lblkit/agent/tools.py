@@ -78,6 +78,7 @@ class Workspace:
         self.root = Path(root or os.getcwd()).resolve()
         self.confine = confine
         self._cache: OrderedDict[str, Any] = OrderedDict()
+        self._shown_warnings: set[str] = set()
         self._size = cache_size
 
     # paths --------------------------------------------------------------
@@ -236,6 +237,9 @@ def _fill_next(d: dict[str, Any], a: dict[str, Any]) -> None:
             f.pop("next", None)
 
 
+_MAX_IDS = 10
+
+
 def _small(v: Any) -> bool:
     if isinstance(v, (str, int, float, bool)) or v is None:
         return True
@@ -249,6 +253,12 @@ def _result(res: Any, a: dict[str, Any], frames: tuple[pl.DataFrame, ...] = ()) 
     d = res.to_dict(output=out, limit=a.get("limit", 20))
     for i, f in enumerate(d["findings"], 1):
         f["rank"] = i  # reasons output has no score, so keep the order explicit
+        if out != "full":  # a thin region can name 100+ clauses: keep the first few and the count
+            for side in ("source", "target"):
+                ids = f.get(side) or []
+                if len(ids) > _MAX_IDS:
+                    f[side] = ids[:_MAX_IDS]
+                    f[f"{side}_count"] = len(ids)
     if out != "full":
         # counts and headline numbers only: fitted weights, intervals and timings cost tokens
         d["summary"] = {k: v for k, v in d["summary"].items() if _small(v) and k not in ("seconds",)}
@@ -520,6 +530,37 @@ def _redline(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
     return _result(_min_sev(res, a), a)
 
 
+def _plan_arg(ws: Workspace, x: Any) -> Any:
+    """A plan is a path, raw text (it has a line break), or a list of section texts."""
+    if isinstance(x, list):
+        return "\n\n".join(str(v) for v in x)
+    if isinstance(x, str) and "\n" not in x:
+        return str(ws.path(x))
+    return x
+
+
+def _compare_plans(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
+    from ..recovery import compare
+    from ..recovery.catalogs import list_catalogs
+
+    req = a.get("requirements")
+    if isinstance(req, str) and req not in {c["id"] for c in list_catalogs()}:
+        req = str(ws.path(req))
+    if a.get("plan_b") is None and req is None:
+        raise LblkitError("compare_plans needs plan_b, requirements, or both.", code="bad_input",
+                          hint="Give a second plan to compare versions, or a catalog id from describe "
+                               "(topic=catalogs) to check one plan against its rules.")
+    res = compare(_plan_arg(ws, a["plan_a"]), None if a.get("plan_b") is None else _plan_arg(ws, a["plan_b"]),
+                  requirements=req, include_matched=False)
+    d = _result(_min_sev(res, a), a)
+    rq = res.summary.get("requirements")
+    if rq:  # nested per plan, which the compact summary drops: flatten the counts an agent reports
+        d["summary"]["requirements"] = {"catalog": rq["catalog"], **{
+            f"{plan}_{status}": n for plan, counts in rq.items() if isinstance(counts, dict)
+            for status, n in counts.items()}}
+    return d
+
+
 def _get_links(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
     src, tgt, m, w = ws.triple(a)
     tx, hd = _texts(src, tgt), _headings(src, tgt)
@@ -557,6 +598,11 @@ def _describe(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         from ..methods import methods
 
         return {"methods": [{"name": x.name, "kind": x.kind, "status": x.status, "summary": x.summary} for x in methods()]}
+    if topic == "catalogs":
+        from ..recovery.catalogs import list_catalogs
+
+        return {"catalogs": list_catalogs(),
+                "use": "pass an id as compare_plans requirements"}
     return {"tools": [{"name": t.name, "description": t.description} for t in TOOLS.values()]}
 
 
@@ -689,15 +735,32 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
          _obj({"old": _CORPUS, "new": _CORPUS, "limit": _LIMIT, "output": _OUTPUT, "min_severity": _SEV,
                "kinds": _KINDS, "include_editorial": {"type": "boolean", "default": False}}, ["old", "new"]),
          _redline, "Redline two versions"),
+    Tool("compare_plans",
+         "Compare two versions of a recovery or resolution plan section by section (sections added, dropped, "
+         "split or merged; scenarios, indicators, strategies and figures that changed), and/or check a plan "
+         "against a requirement catalog (covered, partial or missing, with the sentence that covers each). "
+         "requirements is a catalog id (describe topic=catalogs lists them, e.g. us-165d-public, "
+         "eu-brrd-annex-a) or a path to a catalog file. Same-meaning rewrites come back as info, not changes.",
+         _obj({"plan_a": {"description": "Path to a plan (pdf, docx, html, md, txt), raw text, or a list of "
+                                         "section texts.", "anyOf": [{"type": "string"},
+                                                   {"type": "array", "items": {"type": "string"}}]},
+               "plan_b": {"description": "The other plan or the newer version, in the same forms. Optional "
+                                         "when requirements is given.", "anyOf": [{"type": "string"},
+                                                   {"type": "array", "items": {"type": "string"}}]},
+               "requirements": {"type": "string", "description": "Catalog id or path to a catalog (json/yaml)."},
+               "limit": _LIMIT, "output": _OUTPUT, "min_severity": _SEV, "kinds": _KINDS},
+              ["plan_a"]),
+         _compare_plans, "Compare plans"),
     Tool("list_files",
          "List the documents and tables this server can read (relative to its root folder).",
          _obj({"folder": {"type": "string", "default": "."}, "limit": {"type": "integer", "default": 200}}, []),
          _list_files, "List files"),
     Tool("describe",
          "What lblkit's finding kinds mean and what to do about each (topic=kinds), the output modes and "
-         "result schema (outputs), the pluggable methods (methods), or the tools (tools).",
-         _obj({"topic": {"enum": ["kinds", "outputs", "methods", "tools"], "default": "kinds"},
-               "tool": {"type": "string", "description": "With topic=kinds: only this tool's kinds (gaps, ot, ...)."}},
+         "result schema (outputs), the pluggable methods (methods), the requirement catalogs for "
+         "compare_plans (catalogs), or the tools (tools).",
+         _obj({"topic": {"enum": ["kinds", "outputs", "methods", "catalogs", "tools"], "default": "kinds"},
+               "tool": {"type": "string", "description": "With topic=kinds: only the kinds this tool returns (an agent tool name such as compare_plans, or gaps, ot, twosample, calib, redline, recovery)."}},
               []),
          _describe, "Describe lblkit"),
 ]}
@@ -722,7 +785,16 @@ def call(name: str, args: dict[str, Any] | None = None, *, workspace: Workspace 
                                     + ([f"unknown argument(s) {', '.join(unknown)}"] if unknown else [])) + ".",
             code="bad_input", hint=f"Arguments: {', '.join(tool.input_schema['properties'])}."))
     try:
-        return tool.run(ws, a)
+        d = tool.run(ws, a)
+        if isinstance(d.get("warnings"), list) and d["warnings"]:
+            # a long-lived workspace (the MCP server) says each warning once, then counts repeats
+            seen = ws._shown_warnings
+            fresh = [w for w in d["warnings"] if w not in seen]
+            if len(fresh) < len(d["warnings"]):
+                d["warnings_repeated"] = len(d["warnings"]) - len(fresh)
+            d["warnings"] = fresh
+            seen.update(fresh)
+        return d
     except Exception as e:  # noqa: BLE001
         if os.environ.get("LBLKIT_DEBUG"):
             raise

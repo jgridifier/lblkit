@@ -37,7 +37,7 @@ __all__ = ["compare", "check", "align", "sections", "list_catalogs", "load_catal
 
 KINDS = {
     "section_matched", "section_added", "section_removed", "section_split", "section_merged",
-    "text_added", "text_removed", "text_modified", "text_moved", "figure_changed", "responsibility_changed", "table_changed",
+    "text_added", "text_removed", "text_modified", "text_restated", "text_reworded", "text_moved", "figure_changed", "responsibility_changed", "table_changed",
     "option_added", "option_removed", "indicator_added", "indicator_removed",
     "scenario_added", "scenario_removed", "strategy_added", "strategy_removed",
     "threshold_changed", "entity_added", "entity_removed",
