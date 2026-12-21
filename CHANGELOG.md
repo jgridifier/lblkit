@@ -17,6 +17,8 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- `examples/agent_with_claude.py`: Claude reviews a mapping through lblkit's tools with the Anthropic
+  Messages API (tools run locally, `--dry-run` calls no API; tested against a stand-in client).
 - `lblkit mcp`: four workflow prompts (`review_mapping`, `find_gaps`, `compare_versions`,
   `check_plan`) over `prompts/list` and `prompts/get`, and the server instructions now point to
   `redline` and `compare_plans`. `suggest_targets` reports its blend weights and names the
