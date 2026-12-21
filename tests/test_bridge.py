@@ -93,3 +93,82 @@ def test_neighbours_vote_for_their_targets_and_switch_off_without_families():
     assert sg.neighbours("s0_0", "t0")
     off = suggest(S, T, M, sources=hide, k=3, weight=0.0, neighbour_weight=0.0)
     assert off.neighbour_weight == 0.0 and "neighbours" in off.candidates.columns
+
+
+def test_conformal_candidate_sets_cover_and_shrink():
+    rng = np.random.default_rng(0)
+    src, tgt = _two_vocabularies(rng, n=200)
+    # targets of a theme are interchangeable here, so 'right' = any target of the source's theme
+    mp = pl.DataFrame({"source_id": [f"s{k:02d}" for k in range(160)], "target_id": [f"t{k:02d}" for k in range(160)]})
+    hidden = [f"s{k:02d}" for k in range(160, 200)]
+    sg = suggest(src, tgt, mp, sources=hidden, set_alpha=0.1, seed=1)
+    assert sg.set_calibration == 160 and sg.set_margin == sg.set_margin and set(sg.sets) == set(hidden)
+    cov = [any(int(t[1:]) % 20 == int(s[1:]) % 20 for t in sg.sets[s]) for s in hidden]
+    assert np.mean(cov) >= 0.85
+    loose = suggest(src, tgt, mp, sources=hidden, set_alpha=0.3, seed=1)
+    assert np.mean([len(v) for v in loose.sets.values()]) <= np.mean([len(v) for v in sg.sets.values()])
+    # too few linked clauses: no sets, no margin
+    few = suggest(src, tgt, mp.head(5), sources=hidden[:3])
+    assert few.sets == {} and few.set_margin != few.set_margin
+
+
+def test_set_rules_each_keep_the_promise_and_auto_picks_one():
+    import pytest
+    from lblkit.gaps.bridge import SET_RULES, _set_members
+
+    rng = np.random.default_rng(0)
+    src, tgt = _two_vocabularies(rng, n=200)
+    mp = pl.DataFrame({"source_id": [f"s{k:02d}" for k in range(160)], "target_id": [f"t{k:02d}" for k in range(160)]})
+    hidden = [f"s{k:02d}" for k in range(160, 200)]
+    auto = suggest(src, tgt, mp, sources=hidden, seed=1)
+    assert auto.set_rule in SET_RULES and set(auto.set_rule_sizes) == set(SET_RULES)
+    assert auto.set_rule_sizes[auto.set_rule] == min(auto.set_rule_sizes.values())
+    for rule in SET_RULES:
+        sg = suggest(src, tgt, mp, sources=hidden, seed=1, set_rule=rule)
+        assert sg.set_rule == rule and sg.set_rule_sizes == {}
+        cov = [any(int(t[1:]) % 20 == int(s[1:]) % 20 for t in sg.sets[s]) for s in hidden]
+        assert np.mean(cov) >= 0.85
+        if rule == "rank":
+            assert len({len(v) for v in sg.sets.values()}) == 1
+    row = np.array([0.9, 0.5, 0.88, 0.1])
+    assert list(_set_members("margin", row, 0.05)) == [0, 2]
+    assert list(_set_members("rank", row, 1.0)) == [0, 2]
+    with pytest.raises(ValueError):
+        suggest(src, tgt, mp, sources=hidden, set_rule="widest")
+
+
+def test_set_exact_holds_out_its_own_calibration_clauses():
+    import pytest
+
+    rng = np.random.default_rng(0)
+    src, tgt = _two_vocabularies(rng, n=200)
+    mp = pl.DataFrame({"source_id": [f"s{k:02d}" for k in range(160)], "target_id": [f"t{k:02d}" for k in range(160)]})
+    hidden = [f"s{k:02d}" for k in range(160, 200)]
+    sg = suggest(src, tgt, mp, sources=hidden, seed=1, set_exact=True)
+    assert sg.weight > 0 and sg.set_exact and sg.set_calibration == 32  # a fifth of 160
+    cov = [any(int(t[1:]) % 20 == int(s[1:]) % 20 for t in sg.sets[s]) for s in hidden]
+    assert np.mean(cov) >= 0.85
+    plain = suggest(src, tgt, mp, sources=hidden, seed=1, weight=0.0, neighbour_weight=0.0, set_rule="margin")
+    assert plain.set_exact and plain.set_calibration == 160  # nothing learned, rule fixed: exact already
+    picked = suggest(src, tgt, mp, sources=hidden, seed=1, weight=0.0, neighbour_weight=0.0)
+    assert not picked.set_exact  # the rule was picked on the calibration clauses themselves
+    small = suggest(src, tgt, mp.head(15), sources=hidden[:3], set_exact=True)
+    assert not small.set_exact and small.set_rule == "margin"  # too few links to set any aside
+    with pytest.raises(ValueError):
+        suggest(src, tgt, mp, sources=hidden, set_alpha=1.0)
+
+
+def test_explain_gap_names_the_candidate_set():
+    from lblkit.explain import explain
+    from lblkit.gaps import audit
+
+    rng = np.random.default_rng(0)
+    src, tgt = _two_vocabularies(rng, n=200)
+    mp = pl.DataFrame({"source_id": [f"s{k:02d}" for k in range(160)], "target_id": [f"t{k:02d}" for k in range(160)]})
+    res = audit(src, tgt, mp, checks=("uncovered",))
+    with_set = [f for f in res.findings if f.kind == "uncovered" and "candidate_set" in f.evidence
+                and f.label != "likely_gap"]
+    assert with_set
+    f = with_set[0]
+    g = explain(res).gap(f.source[0])
+    assert g["candidate_set"] == f.evidence["candidate_set"] and "If a link was forgotten" in g["verdict"]

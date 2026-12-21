@@ -30,6 +30,16 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- Conformal candidate sets for unlinked clauses (`suggest(..., set_alpha=0.1, set_rule="auto")`
+  -> `sets`, `set_rule`, `set_rule_sizes`, `set_margin`, `set_calibration`; `audit` evidence
+  `candidate_set`). The cut-off is the split-conformal quantile of how far down the right target
+  sits for the mapping's linked clauses with their links hidden, measured as a score gap, a gap
+  scaled by the clause's top-20 spread, or a rank; "auto" rehearses the three on halves of the
+  linked clauses and keeps the shortest sets. `set_exact=True` holds a fifth of the linked
+  clauses out of the sets' model for an exact split-conformal guarantee (longer sets). Held out
+  (`benchmarks/conformal_sets/`): 90% sets cover 90-100% on seven pairs (KEV checked on 40 seeds:
+  90.3%, exact 90.1%); against the score gap alone, mean set size falls KEV 48 -> 8 and
+  DFARS -> FAR 976 -> 127, other pairs similar or smaller.
 - The uncovered check picks its statistic per pair (`audit(gap_statistic="auto")`, the default;
   `"similarity"` for the old test): it rehearses on the mapping (hides each credible clause's
   links in turn, as a forgotten link and as a gap) and uses the votes of the ten most similar

@@ -10,6 +10,11 @@ plugins: tfidf_word, tfidf_char, bm25, ncd
 dek: Every other check starts from one number per pair of clauses, how alike they read. This page is about that number, and how good it is at putting the right partner near the top.
 ---
 
+## What's ours
+
+- **Conformal candidate sets.** Every suggestion list comes with a set that holds the right target about 90% of the time when a link was forgotten (exactly, with `set_exact=True`), calibrated on your own mapping, small when the match is clear and long when it isn't. Held out, it keeps the promise, and picks per pair how to measure "unclear" so the sets stay short (KEV mean 48 → 8 targets).
+- **A word bridge and neighbour votes learned from the mapping**, blended by cross-validation (below).
+
 ## The idea
 
 If two clauses share rare words, they are probably about the same thing. "Variation margin" is rare in a rulebook; "shall" is everywhere. So shared rare words count for a lot and shared common words count for almost nothing. That one idea, called TF-IDF, ranks the other side's clauses for each clause, best first.
@@ -52,6 +57,43 @@ sug.neighbours("T1566.001", "AT-2")                      # linked look-alikes th
 - **Where clauses come in families, the neighbours find almost everything.** ATT&CK → 800-53: right control in the top 3 for 96% of hidden techniques, against 48% with the bridge alone and 37% with plain similarity (ranked first: 83% against 30% and 14%). CVE → ATT&CK: 72% against 32% and 8%. ICS attacks → mitigations: 88% against 75% and 60%. Contract clauses → CUAD checklist: 86% against 82% and 69%.
 - **Where the two sides already share words, it stays out.** NIST is unchanged (both weights picked 0 on every run). DFARS → FAR with titles stripped is the same as the bridge alone (top 3: 54% against 55% for plain similarity). On the EU–US units, top 3 goes from 83% to 80% with the neighbours: cross-validation picked a small neighbour weight that did not carry over on a pair with 30 hidden clauses (one clause per seed). Ranked first goes up, from 60% to 63%.
 - **It needs a mapping to learn from.** With fewer than ten linked clauses it falls back to plain similarity. It learns word pairs seen in at least two links, so a topic the mapping never links teaches it nothing.
+
+## A shortlist with a promise: conformal candidate sets
+
+A top-3 list reads the same whether the right target is obvious or a guess. `suggest()` now also gives every clause a **candidate set**, learned from your mapping. lblkit hides each fifth of the linked clauses in turn, scores them as if their links had been forgotten, and measures how far down each one's right target sits. The set's cut-off is the 90th percentile of those measurements, with the usual small-sample correction (split-conformal prediction).
+
+What that buys: if an unlinked clause's right target is in the other document and its link was forgotten the way the hidden ones were, the set holds it about 90% of the time. A clause with a clear match gets a short set; a muddled one gets a longer list, and the length is itself the warning. `set_alpha=0.2` trades the promise down to 80% for shorter sets.
+
+**Exact or nearly exact.** With plain similarity the 90% is exact (split-conformal). Once the word bridge or the neighbours learn from your links, each hidden clause is scored by a model that never saw its links, just as a forgotten link would be. That shortcut keeps every link for learning but has no finite-sample proof (the proved version, CV+, only promises 80% for a 90% set). `set_exact=True` buys the proof: a fifth of the linked clauses never train the model the sets come from and only set the cut-off. Sets get longer, since the model learns from fewer links and the cut-off from fewer clauses. Held out, both keep the promise; the default is the shortcut. With fewer than 20 linked clauses there is nothing to set aside, and `sug.set_exact` comes back False.
+
+**How far down, measured three ways.** Any measurement keeps the promise; they differ in how long the sets get.
+
+| `set_rule` | Measures | The set is | Suits |
+|---|---|---|---|
+| `"margin"` | score gap between the top target and the right one | every target within that gap of the best | pairs where scores mean the same thing from clause to clause |
+| `"scaled"` | the same gap, divided by how spread out the clause's top 20 scores are | a wider net where many targets are near-tied, a narrow one where one stands out | most cross-domain pairs |
+| `"rank"` | how many targets outscore the right one | a fixed top-k | pairs where scores are flat and only order means anything |
+
+With `"auto"` (the default) lblkit rehearses all three: it sets each cut-off on half the linked clauses, measures the sets on the other half, swaps, and keeps the rule with the shortest sets. The choice is in `sug.set_rule`, and each rule's rehearsed size in `sug.set_rule_sizes`.
+
+[[chart conformal-sets]]
+
+Held out (seeds 100–104, 15% of linked clauses hidden per run; `benchmarks/conformal_sets/results.csv`):
+
+- **The promise holds.** At 90%, default sets: NIST 100% (always a single target), ICS 96%, EU–US 92%, CUAD 92%, DFARS → FAR 91%, ATT&CK → 800-53 90%. CVE (KEV) → ATT&CK shows 87% on these five seeds; rerun on 40 seeds (`results_40seeds.csv`) it holds 90.3%, and `set_exact` 90.1%, so the five were an unlucky draw (EU–US on 40 seeds: 92% default, 89% exact). KEV has many clauses with identical text, which makes a five-seed sample swing more than the clause count suggests.
+- **Picking the rule per pair keeps sets short.** Mean set size at 90%, one rule for every pair (`"margin"`) against `"auto"`: KEV 48 → 8 (68 → 8 over 40 seeds), DFARS → FAR 976 → 127, EU–US 12.9 → 8.8, ICS 10.8 → 8.3, CUAD 3.6 → 3.4, ATT&CK 2.3 → 2.0, NIST 1 → 1. The margin rule's long tail came from clauses with flat scores, where a fixed gap takes in most of the corpus; on DFARS a tenth of its sets were the whole of FAR.
+- **The exact version costs length.** `set_exact=True` at 90%: coverage 92% to 100% on six pairs (KEV 83% on five seeds, 90.1% on forty), with mean sets about as short on NIST, CUAD, ATT&CK and KEV and longer elsewhere (ICS 8 → 14, EU–US 9 → 43, DFARS 127 → 346). On small mappings the held-out fifth costs the most: EU–US has about 30 linked clauses.
+- **Set sizes say how sure it is.** Median one target on NIST, two on ATT&CK, three on CUAD, seven on EU–US, eight on KEV and ICS. On DFARS → FAR with titles stripped the sets hold about 120 of 2,965 sections: the tool is telling you it cannot narrow the field, where a top-3 list would hit only 55% of the time.
+
+`audit()` puts each unlinked clause's set in `evidence["candidate_set"]` (first ten, best first, with `candidate_set_size`), and names it in the reason when it has three targets or fewer. `explain(result).gap(clause_id)` gives the set too, with a sentence saying how often it is calibrated to hold the right target.
+
+```python
+sug = suggest("eu.md", "us.md", "mapping.csv", set_alpha=0.1)
+sug.sets[clause_id]            # the set, best first
+sug.set_rule, sug.set_margin   # the rule picked and its cut-off
+sug.set_rule_sizes             # each rule's rehearsed mean set size
+suggest(..., set_exact=True)   # the split version, with a finite-sample proof
+```
 
 ## Four ways to measure "alike"
 
