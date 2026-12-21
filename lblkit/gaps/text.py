@@ -35,6 +35,33 @@ EXTRA_STOP = frozenset(
 
 _SURFACE: dict[str, Counter] = {}
 
+# General words: frequent in any formal text and rare enough in a small corpus to look like key
+# terms. They stay in the similarity scores but are never reported as a missing topic or a gap
+# pattern, because a reviewer cannot act on "never mentions corresponding". (Stems: see stem().)
+GENERAL_WORDS = frozenset(
+    "associated corresponding equal equivalent last first second third new same similar various certain "
+    "particular general specific main further additional respective respectively appropriate necessary "
+    "possible available applicable sufficient adequate above below thereof therein herein hereby thereto "
+    "otherwise way ways manner matter kind type item thing things make made get give given see consider "
+    "considered ensure ensures ensured like unless until whereas therefore however thus include includes included "
+    "including".split()
+)
+
+_PLACEHOLDER = re.compile(r"^\s*\[(?:table|figure|image|chart|formula|equation|graphic|diagram)\b[^\]]*\]\s*$", re.IGNORECASE)
+
+
+def is_placeholder(text: str) -> bool:
+    """A reader's stand-in for content it skipped ("[Table skipped: Table 1 ...]"): nothing to compare."""
+    return bool(_PLACEHOLDER.match(text or ""))
+
+
+def is_general(term: str) -> bool:
+    """True for a stem of a GENERAL_WORDS word (see above)."""
+    return term in _GENERAL_STEMS
+
+
+
+
 
 @lru_cache(maxsize=1 << 18)
 def stem(t: str) -> str:
@@ -296,3 +323,6 @@ _QTY_STOP = frozenset(
 
 # natural-logic strength order of deontic operators (higher = stronger obligation)
 MODAL_STRENGTH = {"must": 3, "should": 2, "may": 1, "none": 0}
+
+
+_GENERAL_STEMS = frozenset(stem(w) for w in GENERAL_WORDS) | GENERAL_WORDS

@@ -165,3 +165,19 @@ def test_batched_ppr_matches_one_walk_per_link():
         assert np.max(np.abs(ppr_support(pairs, batch=33) - ref)) < 1e-12
         w = list(range(0, L, 5))
         assert np.max(np.abs(ppr_support(pairs, which=w) - ref[w])) < 1e-12
+
+
+def test_source_cohort_flags_a_clause_filed_under_the_wrong_category():
+    from lblkit.gaps.context import source_cohort
+
+    # sources 0-3 read alike (cohort A), 4-7 read alike (cohort B); source 3 is filed under B
+    SS = np.full((8, 8), 0.05)
+    SS[:4, :4] = SS[4:, 4:] = 0.8
+    np.fill_diagonal(SS, 1.0)
+    pairs = [(f"s{i}", "A") for i in range(3)] + [("s3", "B")] + [(f"s{i}", "B") for i in range(4, 8)] + [("s0", "C")]
+    pos = {f"s{i}": i for i in range(8)}
+    v = dict(zip(pairs, source_cohort(pairs, SS, pos)))
+    assert v[("s3", "B")] > v[("s4", "B")]
+    assert v[("s0", "C")] == 0.5  # C has no other source: no information
+    only = source_cohort(pairs, SS, pos, which=[3])
+    assert only[3] == v[("s3", "B")] and only[0] == 0.5

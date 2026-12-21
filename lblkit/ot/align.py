@@ -332,12 +332,20 @@ def align(source, target, mapping=None, config: OTConfig | None = None, *, simil
     findings: list[Finding] = []
     linked_s = set(mp["source_id"].to_list()) if mp is not None else set()
     linked_t = set(mp["target_id"].to_list()) if mp is not None else set()
-    for side, ids, gap, linked, kind in (("source", sids, al.source_gap, linked_s, "uncovered"),
-                                         ("target", tids, al.target_gap, linked_t, "unmapped_target")):
-        cal_idx = np.array([i for i, c in enumerate(ids) if c in linked], int)
-        test_idx = np.array([i for i, c in enumerate(ids) if c not in linked], int)
+    from ..gaps.text import is_placeholder
+
+    for side, ids, gap, linked, kind, txt in (("source", sids, al.source_gap, linked_s, "uncovered", a_txt),
+                                              ("target", tids, al.target_gap, linked_t, "unmapped_target", b_txt)):
+        hold = {i for i, t in enumerate(txt) if is_placeholder(t)}  # a skipped table or figure: nothing to test
+        for i in sorted(hold):
+            findings.append(Finding(kind=kind, score=0.0, severity="info", label="placeholder", method=method,
+                                    reason="A placeholder for content the reader skipped (a table or figure), so there "
+                                           "is no text to compare. Check the original document.",
+                                    source=[ids[i]] if side == "source" else [], target=[ids[i]] if side == "target" else []))
+        cal_idx = np.array([i for i, c in enumerate(ids) if c in linked and i not in hold], int)
+        test_idx = np.array([i for i, c in enumerate(ids) if c not in linked and i not in hold], int)
         if mp is None or len(cal_idx) < 1 / alpha or len(test_idx) == 0:
-            for i in test_idx if mp is not None else range(len(ids)):
+            for i in test_idx if mp is not None else [i for i in range(len(ids)) if i not in hold]:
                 findings.append(_gap_finding(kind, side, ids[i], gap[i], None, False, method, al))
             continue
         p = conformal_gap_pvalues(gap[test_idx], gap[cal_idx])
@@ -363,8 +371,14 @@ def align(source, target, mapping=None, config: OTConfig | None = None, *, simil
         inputs={"source": f"{len(sids)} clauses", "target": f"{len(tids)} clauses",
                 "mapping": f"{mp.height} links" if mp is not None else "none"},
         params={**asdict(cfg), "alpha": alpha},
-        summary={"transported_share_source": float(1 - (al.source_gap * al.a).sum() / al.a.sum()),
-                 "transported_share_target": float(1 - (al.target_gap * al.b).sum() / al.b.sum()),
+        # an unbalanced plan may move more than a clause's own mass to a near-duplicate (its row sum
+        # exceeds a_i); the shares count each clause's mass at most once, so they stay in [0, 1], and
+        # mass_moved_ratio reports the plan's total against the source mass
+        summary={"transported_share_source": float(np.minimum(al.plan.sum(1), al.a).sum() / al.a.sum()),
+                 "transported_share_target": float(np.minimum(al.plan.sum(0), al.b).sum() / al.b.sum()),
+                 "mass_moved_ratio": float(al.plan.sum() / al.a.sum()),
+                 "gap_test": "conformal + BH against the linked clauses" if mp is not None else
+                             "none (no mapping to calibrate against): rank clauses by score",
                  "likely_gaps_source": sum(f.label == "likely_gap" and f.kind == "uncovered" for f in findings),
                  "likely_holes_target": sum(f.label == "likely_gap" and f.kind == "unmapped_target" for f in findings)},
         metrics={"iters": al.iters, "converged": al.converged, "backend": al.backend, "spread": al.spread},
@@ -378,7 +392,8 @@ def align(source, target, mapping=None, config: OTConfig | None = None, *, simil
 def _gap_finding(kind, side, cid, g, p, rejected, method, al):
     other = "target" if side == "source" else "source"
     if p is None:
-        label, reason = None, f"{max(g, 0):.0%} of {cid}'s mass found no counterpart in the {other} corpus."
+        label, reason = None, (f"{max(g, 0):.0%} of {cid}'s mass found no counterpart in the {other} corpus "
+                               f"(untested: no mapping to compare against).")
     else:
         label = "likely_gap" if rejected else "undetermined"
         reason = (f"{max(g, 0):.0%} of {cid}'s mass found no counterpart in the {other} corpus; clauses the mapping "

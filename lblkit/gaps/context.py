@@ -243,3 +243,63 @@ def order_coherence(gaps: np.ndarray, near: float = ORDER_NEAR, *, pairs=None, s
 def with_order(weak: np.ndarray, gaps: np.ndarray, mu: float, w: float = W_ORDER) -> np.ndarray:
     """Blend a weak-link score with the order evidence, weighted by the mapping's order coherence."""
     return (1 - w * mu) * np.asarray(weak, dtype=float) + w * mu * np.asarray(gaps, dtype=float)
+
+
+COHORT_K = 3  # a source's fit to a target's cohort: mean similarity to its k closest members
+
+
+def source_cohort(pairs: Sequence[tuple[str, str]], SS: np.ndarray, src_pos: dict,
+                  which: Sequence[int] | None = None, k: int = COHORT_K) -> np.ndarray:
+    """Per link (s, t): the share of the mapping's other targets whose cohort (the other sources
+    linked to them) s resembles more than it resembles t's cohort, s left out everywhere.
+
+    0 = s reads most like the clauses already filed under t; near 1 = it reads like the clauses
+    filed under other targets. 0.5 (no information) when t has no other source. This is the
+    error the text and the co-links both miss when a target is a category that many sources
+    share: a clause filed under the wrong category does not read like that category's other
+    clauses, however much it reads like the category's own wording. Leave-one-out k-nearest-
+    neighbour consistency, as in prototype and nearest-neighbour class checks.
+
+    ``which`` limits the computation to those links (the rest are 0.5)."""
+    pairs = list(pairs)
+    idx = range(len(pairs)) if which is None else which
+    out = np.full(len(pairs), 0.5)
+    if not pairs:
+        return out
+    tg = {}
+    for s_, t_ in dict.fromkeys(pairs):
+        if s_ in src_pos:
+            tg.setdefault(t_, []).append(src_pos[s_])
+    tnames = list(tg)
+    col_t = np.concatenate([np.full(len(tg[t]), j) for j, t in enumerate(tnames)])
+    col_s = np.concatenate([np.asarray(tg[t]) for t in tnames])
+    tpos = {t: j for j, t in enumerate(tnames)}
+    fits: dict[int, np.ndarray] = {}
+    for n in idx:
+        s_, t_ = pairs[n]
+        if s_ not in src_pos or t_ not in tpos:
+            continue
+        i = src_pos[s_]
+        if i not in fits:
+            keep = col_s != i
+            v, g = SS[i, col_s[keep]].astype(float), col_t[keep]
+            order = np.lexsort((-v, g))
+            v, g = v[order], g[order]
+            start = np.r_[0, np.flatnonzero(np.diff(g)) + 1]
+            rank = np.arange(len(g)) - np.repeat(start, np.diff(np.r_[start, len(g)]))
+            top = rank < k
+            f = np.full(len(tnames), np.nan)
+            sums = np.bincount(g[top], weights=v[top], minlength=len(tnames))
+            cnt = np.bincount(g[top], minlength=len(tnames))
+            f[cnt > 0] = sums[cnt > 0] / cnt[cnt > 0]
+            fits[i] = f
+        f = fits[i]
+        own = f[tpos[t_]]
+        if np.isnan(own):
+            continue
+        others = np.delete(f, tpos[t_])
+        others = others[~np.isnan(others)]
+        if others.size:
+            out[n] = float((others > own).mean())
+    return out
+

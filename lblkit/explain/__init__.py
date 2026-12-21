@@ -57,7 +57,7 @@ from ..gaps.context import W_ORDER, W_TEXT
 from ..gaps.core import WEAK_WEIGHTS
 from ..gaps.text import surface
 
-FEATURES = ("chance", "rank", "missing", "given", "context", "ppr", "order")
+FEATURES = ("chance", "rank", "missing", "given", "context", "ppr", "order", "cohort")
 LABEL = {
     "chance": "similarity vs random pairs",
     "rank": "rank of the target for this source",
@@ -66,6 +66,7 @@ LABEL = {
     "context": "no co-links with the source's other targets",
     "ppr": "no two-step paths through the mapping",
     "order": "out of reading order with neighbouring links",
+    "cohort": "reads unlike the target's other sources",
 }
 _RANK_SCALE = math.log1p(50)
 
@@ -92,6 +93,7 @@ def _evidence(lt: pl.DataFrame) -> dict[str, np.ndarray]:
         "context": 1.0 - np.nan_to_num(f("colink", np.nan), nan=0.0),
         "ppr": 1.0 - f("ppr", 0.5),
         "order": np.nan_to_num(f("order_gap", np.nan), nan=0.0),
+        "cohort": f("cohort", 0.5),
     }
 
 
@@ -109,7 +111,7 @@ def _fixed_coefficients(lt: pl.DataFrame, context: bool) -> dict[str, np.ndarray
     return {
         "chance": a * m * WEAK_WEIGHTS["chance"], "rank": a * m * WEAK_WEIGHTS["rank"], "missing": a * m * WEAK_WEIGHTS["missing"],
         "given": np.where(has_given, a * 0.2, 0.0), "context": o * lam * (1.0 - W_TEXT), "ppr": np.zeros(n),
-        "order": W_ORDER * mu,
+        "order": W_ORDER * mu, "cohort": np.zeros(n),
     }
 
 
@@ -122,13 +124,26 @@ def contributions(link_table: pl.DataFrame, context: bool = True, combiner=None)
         return pl.DataFrame(schema={"source_id": pl.String, "target_id": pl.String, "score": pl.Float64,
                                     **{f"c_{f}": pl.Float64 for f in FEATURES}})
     x = _evidence(lt)
-    if combiner is not None:
+    if combiner is not None and hasattr(combiner, "contributions"):
+        # a learned shape per evidence (monotone, piecewise linear): c_<f> is the shape's value
+        # at this link's evidence, k_<f> the average slope that gets there (c / x)
+        from ..gaps.combine import EVIDENCE, evidence_matrix
+
+        X = evidence_matrix(lt)
+        C = combiner.contributions(X)
+        x.update({e: X[:, i] for i, e in enumerate(EVIDENCE)})
+        c = {f: np.zeros(lt.height) for f in FEATURES}
+        c.update({e: C[:, i] for i, e in enumerate(EVIDENCE)})
+        k = {f: np.divide(c[f], x[f], out=np.zeros(lt.height), where=np.abs(x[f]) > 1e-12) for f in FEATURES}
+        icpt = float(combiner.intercept)
+    elif combiner is not None:
         k = {f: np.full(lt.height, float(combiner.weights.get(f, 0.0))) for f in FEATURES}
         icpt = float(combiner.intercept)
+        c = {f: k[f] * x[f] for f in FEATURES}
     else:
         k = _fixed_coefficients(lt, context)
         icpt = 0.0
-    c = {f: k[f] * x[f] for f in FEATURES}
+        c = {f: k[f] * x[f] for f in FEATURES}
     score = icpt + sum(c.values())
     nul = pl.Series([None] * lt.height, dtype=pl.Float64)
     return pl.DataFrame({
@@ -224,18 +239,19 @@ class Explanation:
         at the mapping's average weight, plus where the links sit (kind="link")."""
         t = self.table
         k = {f: float(t[f"k_{f}"].mean()) if t.height else 0.0 for f in FEATURES}
+        g = self._shape_fn(k)
         null = self.ctx.null
         out = []
         top = float(max(null[-1], t["sim"].max() if t.height else 1.0))
         for x in np.linspace(float(null[0]), top, points):
-            out.append(("chance", float(x), k["chance"] * float(self.ctx.chance(np.array([x]))[0]), "curve"))
+            out.append(("chance", float(x), g("chance", float(self.ctx.chance(np.array([x]))[0])), "curve"))
         for r in np.unique(np.round(np.geomspace(1, max(2, len(self.ctx.tid)), points)).astype(int)):
-            out.append(("rank", float(r), k["rank"] * float(_rank_term(np.array([r - 1.0]))[0]), "curve"))
-        for x in np.linspace(0, 1, 11):
-            out.append(("missing", float(x), k["missing"] * x, "curve"))
-            out.append(("context", float(x), k["context"] * (1 - x), "curve"))
-            out.append(("ppr", float(x), k["ppr"] * (1 - x), "curve"))
-            out.append(("order", float(x), k["order"] * x, "curve"))
+            out.append(("rank", float(r), g("rank", float(_rank_term(np.array([r - 1.0]))[0])), "curve"))
+        for x in np.linspace(0, 1, 21):
+            out.append(("missing", float(x), g("missing", x), "curve"))
+            out.append(("context", float(x), g("context", 1 - x), "curve"))
+            out.append(("ppr", float(x), g("ppr", 1 - x), "curve"))
+            out.append(("order", float(x), g("order", x), "curve"))
         for r in t.iter_rows(named=True):
             out.append(("chance", r["sim"], r["c_chance"], "link"))
             out.append(("rank", r["rank_target"] + 1.0, r["c_rank"], "link"))
@@ -246,6 +262,20 @@ class Explanation:
         df = pl.DataFrame(out, schema=["feature", "x", "contribution", "kind"], orient="row")
         used = [f for f in FEATURES if k[f] > 0 and f != "given"]
         return df.filter(pl.col("feature").is_in(used))
+
+    def _shape_fn(self, k: dict[str, float]):
+        """evidence name, evidence value -> contribution: the learned combiner's own shape when it
+        has one (monotone, piecewise linear), otherwise the mapping's average weight times the value."""
+        comb = self.combiner
+        if comb is not None and hasattr(comb, "contributions") and getattr(comb, "shape", "linear") == "monotone":
+            from ..gaps.combine import EVIDENCE
+
+            def g(f: str, e: float) -> float:
+                X = np.zeros((1, len(EVIDENCE)))
+                X[0, EVIDENCE.index(f)] = e
+                return float(comb.contributions(X)[0, EVIDENCE.index(f)])
+            return g
+        return lambda f, e: k[f] * e
 
     # ---------------------------------------------------------------- one link
 
@@ -347,7 +377,9 @@ class Explanation:
                                  "value_now": 1 - x, "value_needed": 1 - x2})
                 elif f == "order":
                     d = int(math.floor(math.expm1(x2 * math.log1p(max(2, len(ctx.tid))))))
-                    opts.append({"feature": f, "change": f"the target would need to sit within {d} clauses of a neighbouring link's target",
+                    where = ("would need to be a clause that a neighbouring source clause also links" if d <= 0 else
+                             f"would need to sit within {d} clauses of a target that a neighbouring source clause links")
+                    opts.append({"feature": f, "change": f"the target {where}",
                                  "value_now": r["order_gap"], "value_needed": x2})
                 elif f == "given":
                     opts.append({"feature": f, "change": f"the mapping's own confidence would need to be {1 - x2:.2f} (it is {1 - x:.2f})",
@@ -410,8 +442,18 @@ class Explanation:
             verdict = (f"Reads as a real gap: its closest target is less similar than {1 - below / n:.0%} of the clauses that do have "
                        f"credible links (p={p:.3f}). A target as similar as {flip:.2f} would make it read as a missing link.")
         else:
-            verdict = (f"Reads as a missing link: its closest target, {cands[0]['target_id']}, is as similar as many real matches "
-                       f"(more similar than {below / n:.0%} of them, p={p:.2f}).")
+            verdict = (f"Reads as a missing link: its closest target, {cands[0]['target_id']}, is about as similar as real "
+                       f"matches are (its similarity beats {below / n:.0%} of theirs, p={p:.2f}).")
+        mine = [r for r in self.table.iter_rows(named=True) if r["source_id"] == source_id]
+        if mine:
+            ok = [r["target_id"] for r in mine if (r["source_id"], r["target_id"]) not in self.flagged]
+            bad = [r["target_id"] for r in mine if (r["source_id"], r["target_id"]) in self.flagged]
+            if ok:
+                verdict = (f"Not a gap: it already has a credible link to {', '.join(ok[:3])}. "
+                           f"For reference, as an unlinked clause it would read: {verdict[0].lower()}{verdict[1:]}")
+            else:
+                verdict = (f"Its only links ({', '.join(bad[:3])}) are flagged as weak, so it counts as unlinked. "
+                           + verdict)
         out = {"source_id": source_id, "best_sim": best, "p": p, "calibration": n, "rank_share": below / n if n else float("nan"),
                "to_flip": flip, "candidates": cands, "verdict": verdict}
         u = self.uncovered.get(source_id)

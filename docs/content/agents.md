@@ -11,6 +11,7 @@ dek: Hand lblkit to Claude or any other agent as a set of read-only tools. The a
 - **Findings that say what to call next.** Every compact finding carries `next`: the follow-up tool calls, with their arguments filled in, that confirm or fix it (`explain_link` for a weak link, `explain_gap` for an uncovered clause, `get_clauses` for a thin region). An agent never has to work out which tool comes next, and a weaker model follows the same path as a stronger one.
 - **A limit that keeps every kind.** A plain top-k on a real audit returns twenty `uncovered` rows and nothing else. `limit` gives each kind of finding an even share first, then fills by severity, and `truncated` counts what it left out by kind, so the agent sees the whole shape of the result and can ask for more of one kind.
 - **Proposed links scored on the same scale.** `explain_link` on a pair that is not in the mapping scores it as if it were added, so an agent can justify "re-point this link" with two numbers on one scale instead of one score and a guess.
+- **A second opinion from the transport plan.** For a mapped link, `explain_link` adds `transport`: the share of the source's mass the optimal transport plan gives the link, against the mapping's typical share, the unlinked target that competes hardest for it, and whether the wording, the mapping's structure or competition for targets tips the mass. Two methods that agree are worth more than one score.
 - **Ids that survive how people type them.** A clause id typed without its quote marks, spaces or document prefix (`us:§23.151 Margin affiliate`) is matched to the one clause it can mean, and never to one of two. A mapping whose ids carry another file name than the corpora is matched the same way, with a warning, instead of being silently dropped.
 
 ## Connect it
@@ -42,7 +43,7 @@ or from a shell: `lblkit call audit_mapping '{"source": "eu.md", "target": "us.m
 | `list_files` | see the documents and tables under the root, with sizes and which look like a mapping |
 | `get_clauses` | read clauses by id, by words (ranked by mentions), or page through a corpus; shows each clause's heading |
 | `audit_mapping` | audit an existing mapping: uncovered clauses, weak links, conflicts, partial coverage. `focus="review"` keeps the kinds a reviewer checks first |
-| `explain_link` | one link: both texts, the pair verdict, the score split clue by clue, what would make it pass; scores a proposed link as if added |
+| `explain_link` | one link: both texts, the pair verdict, the score split clue by clue, what would make it pass, and for a mapped link how the transport plan spends the source's mass on it; scores a proposed link as if added |
 | `explain_gap` | one uncovered clause: real gap or missing link, with the closest targets |
 | `suggest_targets` | rank candidate targets for unlinked clauses, with a word bridge learned from the mapping |
 | `get_links` | the links of one source or target clause, and the targets many sources point at |
