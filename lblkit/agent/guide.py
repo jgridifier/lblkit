@@ -45,7 +45,9 @@ KIND_GUIDE: dict[str, tuple[str, str]] = {
                      "Read the clauses in source/target (nearest the topic's centre) on both sides before calling it "
                      "a gap. If the reason says it may be drafting style, the topic is probably there in other words. "
                      "With a mapping, linked_in_mapping is the share of the thicker side's clauses the mapping "
-                     "already links across; near 1 means covered in fewer clauses, near 0 means look for a gap."),
+                     "already links across; near 1 means covered in fewer clauses, near 0 means look for a gap. "
+                     "A label starting not_significant (severity info) did not pass the test: treat it as a place "
+                     "to read, not as a finding."),
     "test_location": ("A clause where the two corpora differ most (informational).",
                       "Use as a starting point for reading; not a finding by itself."),
 }
@@ -190,11 +192,24 @@ def next_steps(f: Any, tool: str | None = None) -> list[dict[str, Any]]:
     elif kind in ("uncovered", "partial_coverage", "combination_gap") and s and tool in (None, "gaps", "ot", "twosample"):
         out.append({"tool": "explain_gap", "args": {"source_id": s[0]},
                     "why": "real gap or missing link"})
+    elif kind == "inconsistent_coverage" and s:
+        cands = [c.get("target_id") for c in (ev.get("candidates") or []) if isinstance(c, dict)] if isinstance(ev, dict) else []
+        target = next((c for c in cands if c), None) or (t[0] if t else None)
+        if target:
+            out.append({"tool": "explain_link", "args": {"source_id": s[0], "target_id": target},
+                        "why": "would the twin's target fit this clause too (scored as if added)"})
+        twins = (ev.get("neighbours") or []) if isinstance(ev, dict) else []
+        out.append({"tool": "get_clauses", "args": {"side": "source", "ids": [s[0], *twins[:2]]},
+                    "why": "read the clause next to its linked twin" if twins else "read the clause"})
     elif kind in ("thin_region", "thin_concept", "unmapped_target", "inconsistent_coverage", "gap_pattern"):
         ids = (s or t)[:10]
         if ids:
-            out.append({"tool": "get_clauses", "args": {"side": "source" if s else "target", "ids": ids},
+            out.append({"tool": "get_clauses", "args": {"side": "source" if s else "target", "ids": ids[:5]},
                         "why": "read the clauses"})
+        near = (ev.get("nearest_on_other_side") or []) if isinstance(ev, dict) else []
+        if near and kind == "thin_region":
+            out.append({"tool": "get_clauses", "args": {"side": "target" if s else "source", "ids": near[:3]},
+                        "why": "the closest clauses on the other side: do they cover the same ground?"})
     return out
 
 

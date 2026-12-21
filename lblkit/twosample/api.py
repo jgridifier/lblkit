@@ -83,6 +83,7 @@ class Options:
     align_reg: float = 0.1
     align_embed_dim: int = 128
     peaks: str = "concepts"
+    near_q: float | None = None  # e.g. 0.25: also report unflagged concepts with q at or below this, as info findings
     polarity: bool = False
     polarity_tau: float = 0.5
 
@@ -446,10 +447,11 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
         near = [an.ids[oth[j]] for j in np.argsort(-sims.max(0))[:3]]
         p = g["p"]
         score = (1 - p) if p is not None else min(1.0, 0.5 + g["best"])
-        why = (f"{len(mem)} clause(s) in {names[side]} about {', '.join(g['terms'][:4]) or 'this theme'} sit where "
-               f"{other[side]} has little: the witness is {g['best']:.3f} there"
-               + (f" (adjusted p={p:.3f}, family-wise level {o.alpha} per side)." if p is not None else
-                  " (no peak-level test in base mode)."))
+        why = (f"{len(mem)} clause(s) in {names[side]} about {', '.join(g['terms'][:4]) or 'this theme'} have few "
+               f"close counterparts in {other[side]}; the nearest there are {', '.join(near[:2])}. Read a few on both "
+               "sides before calling it a gap"
+               + (f" (witness {g['best']:.3f}, adjusted p={p:.3f}, family-wise level {o.alpha} per side)."
+                  if p is not None else " (no peak-level test in base mode; witness in evidence)."))
         findings.append(Finding(
             kind="thin_region", score=score, reason=why, method="mmd_witness",
             source=mem if side == "a" else [], target=mem if side == "b" else [],
@@ -457,13 +459,17 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
             evidence={"side": names[side], "terms": g["terms"], "witness": g["best"], "adjusted_p": p,
                       "nearest_on_other_side": near, "clauses": mem}))
     flagged = [c for c in an.concepts if c["flagged"]]
-    vocab = _side_vocabulary(texts, an.is_b) if flagged else None
+    # near misses: not significant after BH, but thin enough to read. An agent otherwise sees
+    # "concepts_flagged: 0" and nothing to follow, even when one side has 0 of a 70-clause topic
+    near = [c for c in an.concepts if not c["flagged"] and c["q"] <= o.near_q] if o.near_q else []
+    near = sorted(near, key=lambda c: c["q"])[:5]
+    vocab = _side_vocabulary(texts, an.is_b) if flagged or near else None
     linked_a: set[str] | None = None
     linked_b: set[str] | None = None
     if mapping is not None and flagged:
         pp = _pairs(mapping, ids_a, ids_b)
         linked_a, linked_b = {ids_a[i] for i, _ in pp}, {ids_b[j] for _, j in pp}
-    for c in flagged:
+    for c in flagged + near:
         side = c["thinner_on"]
         thick = "a" if side == "b" else "b"
         # strata hold the concept labels as given (tags) or as cluster numbers; compare as text
@@ -474,6 +480,13 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
         reason = (f"The topic '{topic}' is {c['share_a']:.1%} of {a_name} and {c['share_b']:.1%} of {b_name} "
                   f"({c['n_a']} vs {c['n_b']} clauses): thinner in {names[side]} than in {names[thick]} "
                   f"(q={c['q']:.3f} after BH across {len(an.concepts)} concepts).")
+        if not c["flagged"]:
+            reason = ("Not significant, so not a finding on its own: " + reason[0].lower() + reason[1:-2]
+                      + f", above the {o.alpha} level). "
+                      + (f"With {min(len(ids_a), len(ids_b))} clauses on the smaller side the test has little power, "
+                         "so read these clauses before ruling the topic in or out."
+                         if min(len(ids_a), len(ids_b)) < 0.25 * max(len(ids_a), len(ids_b))
+                         else "Read these clauses before ruling the topic in or out."))
         if desc["thick_only_terms"]:
             reason += f" Words here that {names[side]} hardly uses: {', '.join(desc['thick_only_terms'][:4])}."
         if style_like:
@@ -494,8 +507,9 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
               "style_words": desc["style_words"], "matched_in_shared_words": round(desc["style_share"], 3),
               "thinner_in": names[side], "thicker_in": names[thick], "central_clauses": desc["central"]}
         findings.append(Finding(
-            kind="thin_concept", score=1 - c["q"], method="stratified_mmd+bh", label=f"thinner_in_{side}",
-            severity="medium" if style_like and c["q"] <= 0.2 else None,
+            kind="thin_concept", score=(1 - c["q"]) * (1.0 if c["flagged"] else 0.5), method="stratified_mmd+bh",
+            label=f"thinner_in_{side}" if c["flagged"] else f"not_significant_thinner_in_{side}",
+            severity=("medium" if style_like and c["q"] <= 0.2 else None) if c["flagged"] else "info",
             reason=reason,
             source=desc["central_a"] or [an.ids[i] for i in np.flatnonzero(in_c & ~an.is_b)][:20],
             target=desc["central_b"] or [an.ids[i] for i in np.flatnonzero(in_c & an.is_b)][:20],
@@ -505,8 +519,9 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
             side = "b" if d > 0 else "a"
             findings.append(Finding(
                 kind="test_location", score=min(1.0, abs(d) * 10), severity="info", method="me_test",
-                reason=(f"ME-test location {an.ids[loc]}: {names[side]} has more clauses like this one "
-                        f"(feature difference {d:+.3f})."),
+                reason=(f"{an.ids[loc]} is one of the spots where the two sides differ most: {names[side]} has "
+                        f"more clauses like it. A place to start reading, not a finding by itself "
+                        f"(ME-test location, feature difference {d:+.3f})."),
                 source=[an.ids[loc]] if loc < len(ids_a) else [], target=[an.ids[loc]] if loc >= len(ids_a) else [],
                 evidence={"denser_in": names[side], "diff": d}))
     warnings = []

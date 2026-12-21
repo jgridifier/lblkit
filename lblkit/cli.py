@@ -212,7 +212,8 @@ def _cmd_call(args: argparse.Namespace) -> int:
 
         raise LblkitError(f"Arguments are not valid JSON: {e}.", code="bad_input",
                           hint="Give one JSON object, e.g. '{\"source\": \"eu.md\"}', or @file.json.") from e
-    out = call(args.tool, payload, workspace=Workspace(args.root))
+    cache = None if args.no_cache else (os.environ.get("LBLKIT_CACHE_DIR") or Path.home() / ".cache" / "lblkit")
+    out = call(args.tool, payload, workspace=Workspace(args.root, cache_dir=cache))
     print(json.dumps(out, indent=2, ensure_ascii=False))
     return 2 if out.get("schema") == "lblkit.error/v1" else 0
 
@@ -297,6 +298,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("tool", help="tool name (see `lblkit tools`)")
     p.add_argument("args", nargs="?", default=None, help="JSON object of arguments, or @file")
     p.add_argument("--root", default=None, help="folder that relative paths are read from")
+    p.add_argument("--no-cache", action="store_true",
+                   help="do not keep audits in LBLKIT_CACHE_DIR (default ~/.cache/lblkit) between calls")
     p.set_defaults(func=_cmd_call, agent_command=True)
 
     skipped: list[str] = []
