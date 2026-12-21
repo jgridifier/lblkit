@@ -93,3 +93,45 @@ def test_neighbours_vote_for_their_targets_and_switch_off_without_families():
     assert sg.neighbours("s0_0", "t0")
     off = suggest(S, T, M, sources=hide, k=3, weight=0.0, neighbour_weight=0.0)
     assert off.neighbour_weight == 0.0 and "neighbours" in off.candidates.columns
+
+
+def _reference_fit(s_terms, t_terms, links, topk=20, min_links=2):
+    """The word-by-word loop Bridge.fit replaced; the NumPy version must match it exactly."""
+    import math
+    from collections import Counter, defaultdict
+
+    n, cs, ct, cst = 0, Counter(), Counter(), Counter()
+    for s, t in links:
+        a, b = s_terms[s], t_terms[t]
+        n += 1
+        cs.update(a)
+        ct.update(b)
+        for x in a:
+            for y in b:
+                cst[(x, y)] += 1
+    M = defaultdict(dict)
+    for (x, y), c in cst.items():
+        if c >= min_links:
+            pmi = math.log((c * n) / (cs[x] * ct[y]))
+            if pmi > 0:
+                M[x][y] = (pmi * (1 - 1 / (1 + c)), c)
+    return {x: dict(sorted(d.items(), key=lambda kv: -kv[1][0])[:topk]) for x, d in M.items()}
+
+
+def test_bridge_fit_matches_the_word_by_word_loop():
+    from lblkit.gaps.bridge import Bridge
+
+    rng = np.random.default_rng(3)
+    words = [f"w{k}" for k in range(40)]
+    s_terms = {f"s{k}": set(rng.choice(words, rng.integers(0, 9), replace=False)) for k in range(120)}
+    t_terms = {f"t{k}": set(rng.choice(words, rng.integers(1, 9), replace=False)) for k in range(30)}
+    links = [(f"s{k}", f"t{rng.integers(30)}") for k in range(120)] + [(f"s{k}", f"t{k % 30}") for k in range(60)]
+    for topk in (3, 20):
+        ref = _reference_fit(s_terms, t_terms, links, topk=topk)
+        got = Bridge(topk).fit(s_terms, t_terms, links).pairs
+        assert set(got) == set(ref)
+        for x in ref:
+            assert list(got[x]) == list(ref[x])  # same pairs, same order (ties in first-met order)
+            for y in ref[x]:
+                assert got[x][y][1] == ref[x][y][1] and abs(got[x][y][0] - ref[x][y][0]) < 1e-12
+    assert Bridge().fit(s_terms, t_terms, []).pairs == {}

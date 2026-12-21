@@ -75,11 +75,19 @@ def stem(t: str) -> str:
     return t
 
 
+@lru_cache(maxsize=1 << 16)
+def _stemmed(text: str) -> tuple[tuple[str, str], ...]:
+    """(word, stem) for each token of a text; the same clause text is read many times per run."""
+    return tuple((t, stem(t)) for t in tokens(text))
+
+
 def terms(text: str) -> list[str]:
     out = []
-    for t in tokens(text):
-        st = stem(t)
-        _SURFACE.setdefault(st, Counter())[t] += 1
+    for t, st in _stemmed(text):
+        c = _SURFACE.get(st)
+        if c is None:
+            c = _SURFACE[st] = Counter()
+        c[t] += 1  # surface counts still grow per call, as before, so surface() reads the same
         out.append(st)
     return out
 

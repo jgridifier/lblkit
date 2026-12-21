@@ -62,41 +62,68 @@ class Bridge:
     pairs: dict[str, dict[str, tuple[float, int]]] = field(default_factory=dict)  # x -> {y: (weight, links)}
 
     def fit(self, s_terms: dict[str, set[str]], t_terms: dict[str, set[str]], links) -> "Bridge":
-        n = 0
-        cs: Counter = Counter()
-        ct: Counter = Counter()
-        cst: Counter = Counter()
+        """Count every (source word, target word) pair over the links, keep pairs seen in at least
+        `min_links` links with positive PMI, weight them by PMI x (1 - 1/(1 + count)), and keep
+        each source word's `topk` strongest. Counted with NumPy in one pass (ties keep the order
+        in which pairs are first met, as a word-by-word loop would)."""
+        links = list(links)
+        n = len(links)
+        xs_v: dict[str, int] = {}
+        ys_v: dict[str, int] = {}
+        xcodes, ycodes = [], []
         for s, t in links:
-            a, b = s_terms[s], t_terms[t]
-            n += 1
-            cs.update(a)
-            ct.update(b)
-            for x in a:
-                for y in b:
-                    cst[(x, y)] += 1
-        M: dict[str, dict[str, tuple[float, int]]] = defaultdict(dict)
-        for (x, y), c in cst.items():
-            if c < self.min_links:
-                continue
-            pmi = math.log((c * n) / (cs[x] * ct[y]))
-            if pmi > 0:
-                M[x][y] = (pmi * (1 - 1 / (1 + c)), c)
-        self.pairs = {x: dict(sorted(d.items(), key=lambda kv: -kv[1][0])[: self.topk]) for x, d in M.items()}
+            xcodes.append(np.fromiter((xs_v.setdefault(x, len(xs_v)) for x in s_terms[s]), dtype=np.int64))
+            ycodes.append(np.fromiter((ys_v.setdefault(y, len(ys_v)) for y in t_terms[t]), dtype=np.int64))
+        self.pairs = {}
+        if not n or not xs_v or not ys_v:
+            return self
+        nx, ny = len(xs_v), len(ys_v)
+        cs = np.bincount(np.concatenate(xcodes), minlength=nx)
+        ct = np.bincount(np.concatenate(ycodes), minlength=ny)
+        pair = np.concatenate([(a[:, None] * ny + b[None, :]).ravel() for a, b in zip(xcodes, ycodes)])
+        if not pair.size:
+            return self
+        uniq, first, c = np.unique(pair, return_index=True, return_counts=True)
+        keep = c >= self.min_links
+        uniq, first, c = uniq[keep], first[keep], c[keep]
+        x, y = uniq // ny, uniq % ny
+        pmi = np.log((c * n) / (cs[x] * ct[y]).astype(float))
+        pos = pmi > 0
+        x, y, c, first, pmi = x[pos], y[pos], c[pos], first[pos], pmi[pos]
+        w = pmi * (1 - 1 / (1 + c))
+        order = np.lexsort((first, -w, x))  # per source word: strongest first, ties in first-met order
+        x, y, c, w = x[order], y[order], c[order], w[order]
+        start = np.r_[0, np.flatnonzero(np.diff(x)) + 1]
+        rank = np.arange(len(x)) - np.repeat(start, np.diff(np.r_[start, len(x)]))
+        sel = rank < self.topk
+        xname, yname = list(xs_v), list(ys_v)
+        out: dict[str, dict[str, tuple[float, int]]] = defaultdict(dict)
+        for xi, yi, wi, ci in zip(x[sel].tolist(), y[sel].tolist(), w[sel].tolist(), c[sel].tolist()):
+            out[xname[xi]][yname[yi]] = (wi, int(ci))
+        self.pairs = dict(out)
         return self
 
     def scores(self, s_terms: dict[str, set[str]], sources: list[str], T: np.ndarray, wi: dict[str, int]) -> np.ndarray:
         """Cosine between each source's bridged bag and the target matrix T (rows L2-normalised)."""
         out = np.zeros((len(sources), T.shape[0]))
-        for k, s in enumerate(sources):
-            v = np.zeros(T.shape[1])
-            for x in s_terms[s]:
-                for y, (w, _) in self.pairs.get(x, {}).items():
-                    j = wi.get(y)
-                    if j is not None:
-                        v[j] += w
-            nv = np.linalg.norm(v)
-            if nv > 0:
-                out[k] = T @ (v / nv)
+        # each source word's bridged target words as index and weight arrays, built once per call
+        bag: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+        for x, d in self.pairs.items():
+            js = [(wi[y], w) for y, (w, _) in d.items() if y in wi]
+            if js:
+                bag[x] = (np.fromiter((j for j, _ in js), np.int64, len(js)), np.fromiter((w for _, w in js), float, len(js)))
+        CH = 256  # sources per block: one matrix product per block instead of one per source
+        for b0 in range(0, len(sources), CH):
+            block = sources[b0:b0 + CH]
+            V = np.zeros((len(block), T.shape[1]))
+            for k, s in enumerate(block):
+                got = [bag[x] for x in s_terms[s] if x in bag]
+                if got:
+                    # bincount adds in array order, as adding word by word would
+                    V[k] = np.bincount(np.concatenate([j for j, _ in got]), weights=np.concatenate([w for _, w in got]),
+                                       minlength=T.shape[1])
+            nv = np.linalg.norm(V, axis=1, keepdims=True)
+            out[b0:b0 + len(block)] = np.divide(V, nv, out=np.zeros_like(V), where=nv > 0) @ T.T
         return out
 
 
