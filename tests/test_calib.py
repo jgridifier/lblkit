@@ -133,3 +133,33 @@ def test_calibrate_with_the_learned_combiner():
     assert np.mean([p[f"s{i}"] for i in wrong]) > np.mean([v for k, v in p.items() if int(k[1:]) not in wrong])
     fixed = calibrate(src, tgt, mp, rounds=10, seed=0, combine="fixed")
     assert fixed.params["combine_used"] == "fixed"
+
+
+def test_confirmed_right_is_tested_against_look_alike_decoys():
+    import pytest
+    from lblkit.calib import calibrate
+
+    src, tgt, mp, _ = _toy(np.random.default_rng(6))
+    near = calibrate(src, tgt, mp, rounds=10, seed=0)
+    rnd = calibrate(src, tgt, mp, rounds=10, seed=0, confirm_against="random")
+    assert near.params["confirm_against"] == "near" and rnd.params["confirm_against"] == "random"
+    n_near = sum(f.label == "confirmed right" for f in near.findings)
+    n_rnd = sum(f.label == "confirmed right" for f in rnd.findings)
+    assert n_near <= n_rnd  # on this toy the harder comparison confirms fewer (not a theorem in general)
+    f0 = near.findings[0]
+    assert "confirm_decoy_p" in f0.evidence and near.summary["confirm_decoys"] >= 20
+    assert rnd.findings[0].evidence["confirm_decoy_p"] == rnd.findings[0].evidence["decoy_p"]
+    # the probabilities do not depend on what the label is tested against
+    assert [f.score for f in near.findings] == pytest.approx([f.score for f in rnd.findings])
+    with pytest.raises(ValueError):
+        calibrate(src, tgt, mp, confirm_against="hard")
+
+
+def test_too_few_look_alikes_confirms_nothing_instead_of_failing():
+    from lblkit.calib import calibrate
+
+    src, tgt, mp, _ = _toy(np.random.default_rng(6), n=12)
+    res = calibrate(src, tgt, mp, rounds=4, seed=0, combine="fixed", kind="random")
+    if res.summary["confirm_decoys"] < 20:
+        assert not any(f.label == "confirmed right" for f in res.findings)
+        assert any("look-alike decoys" in w for w in res.warnings)

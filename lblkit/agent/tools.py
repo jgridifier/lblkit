@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
@@ -298,6 +299,10 @@ def _small(v: Any) -> bool:
 def _result(res: Any, a: dict[str, Any], frames: tuple[pl.DataFrame, ...] = ()) -> dict[str, Any]:
     out = a.get("output", "compact")
     d = res.to_dict(output=out, limit=a.get("limit", 20))
+    named = {k: (a[k] if isinstance(a[k], str) else f"{len(a[k])} items given inline")
+             for k in ("source", "target", "mapping") if k in a and a[k] is not None}
+    if named:  # the files the caller passed, not "DataFrame"
+        d["inputs"] = {**(d.get("inputs") or {}), **named}
     for i, f in enumerate(d["findings"], 1):
         f["rank"] = i  # reasons output has no score, so keep the order explicit
         if out != "full":  # a thin region can name 100+ clauses: keep the first few and the count
@@ -384,11 +389,28 @@ def _explain_link(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         tp = _transport(ws, a, s, t)
         if tp:
             out["transport"] = tp
+            flagged_here = "likely wrong" in str(out.get("link_check", ""))
+            def pct(x: float) -> str:
+                return f"{x:.1%}" if x < 0.1 else f"{x:.0%}"
+
+            where = (f"{tp['links_receiving_less']:.0%} of the mapping's links get less of their fair share than this "
+                     f"one does (it gets {pct(tp['fair_share_received'])}, the median link "
+                     f"{pct(tp['typical_fair_share'])})")
+            if tp["doubts_link"] and flagged_here:
+                out["second_opinion"] = f"Both checks doubt this link. In the transport plan, only {where}."
+            elif tp["doubts_link"]:
+                out["second_opinion"] = (f"The audit's check passes this link, but in the transport plan only {where}. "
+                                         "Read both texts before relying on it.")
+            elif flagged_here:
+                out["second_opinion"] = (f"The transport plan does not single this link out: {where}. The doubt "
+                                         "rests on the audit's check alone.")
+            else:
+                out["second_opinion"] = f"The transport plan does not single this link out either: {where}."
     if hypothetical:
         out["note"] = "This pair is not in the mapping; its score is what it would get if it were added."
     if a.get("output") == "reasons":
         if "transport" in out:
-            out["transport"] = {"reason": out["transport"]["reason"]}
+            out["transport"] = {k: out["transport"][k] for k in ("reason", "doubts_link", "note") if k in out["transport"]}
         out.pop("score", None)
         out.pop("pushes", None)
     return out
@@ -418,11 +440,18 @@ def _transport(ws: Workspace, a: dict[str, Any], s: str, t: str) -> dict[str, An
     all_got = (df["share"] / df["fair"] * df["sent"]).to_numpy()
     below = float((all_got < got).mean()) if len(all_got) else 0.0
     rival = r["rival_share"] / max(r["share"], 1e-300)
+    med = float(np.median(all_got)) if len(all_got) else 1.0
     return {
         "reason": r["reason"],
         "fair_share_received": round(float(min(got, 9.99)), 3),
         "typical_fair_share": round(float(min(np.median(all_got), 9.99)), 3) if len(all_got) else None,
         "links_receiving_less": round(below, 3),
+        # a second opinion that does not reuse the audit's score: the plan puts this link in the bottom
+        # quarter of the mapping's links by mass received (rule set before measuring it, Dec 21)
+        "doubts_link": bool(below < 0.25),
+        **({"note": (f"In this mapping the plan gives most links little of their fair share (the median "
+                     f"link gets {med:.1%}), so a low share or a large 'times more' on its own says little; "
+                     "links_receiving_less is the comparison that counts.")} if med < 0.25 else {}),
         "rival": {"target_id": r["rival_id"], "times_more": round(float(min(rival, 1e6)), 2)},
         "clues": {p: round(float(r[f"d_{p}"]), 3) for p in ("text", "structure", "demand")},
         "score": round(float(r["score"]), 3),
@@ -464,17 +493,33 @@ def _suggest_targets(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
     tx, hd = _texts(tgt), _headings(tgt)
     rows = sug.candidates.sort(["source_id", "rank"]).to_dicts()
     by: dict[str, list[dict[str, Any]]] = {}
+    nbw = float(getattr(sug, "neighbour_weight", 0.0) or 0.0)
     for r in rows:
-        by.setdefault(r["source_id"], []).append({**_clause(r["target_id"], tx, hd, 200), "rank": r["rank"],
-                                                  "score": round(float(r["score"]), 3),
-                                                  "already_linked": r.get("linked", False)})
+        cand = {**_clause(r["target_id"], tx, hd, 200), "rank": r["rank"], "score": round(float(r["score"]), 3),
+                "already_linked": r.get("linked", False)}
+        if nbw > 0 and hasattr(sug, "neighbours"):
+            votes = sug.neighbours(r["source_id"], r["target_id"], top=3)
+            if votes:  # linked look-alike source clauses that already point at this target
+                cand["linked_lookalikes"] = [v.get("source_id") for v in votes if v.get("source_id")]
+        by.setdefault(r["source_id"], []).append(cand)
     limit = a.get("limit", 20)
     order = a.get("source_ids") or list(dict.fromkeys(r["source_id"] for r in rows))
+    for cands in by.values():  # how far the top candidate stands above the next one
+        if len(cands) >= 2:
+            cands[0]["lead_over_next"] = round(cands[0]["score"] - cands[1]["score"], 3)
     items = [(sid, by[sid]) for sid in order if sid in by] + [(k, v) for k, v in by.items() if k not in set(order)]
     out = {"suggestions": [{"source_id": s, "candidates": c} for s, c in items[:limit]], "warnings": w,
-           "note": "Ranked by text similarity blended with words the mapping's own links pair up. score is "
-                   "standardised per source (about 2 or more stands well clear of the rest). A candidate is a "
-                   "lead to read, not a verified link; check it with explain_link."}
+           "blend": {"text": round(1 - float(sug.weight) - nbw, 2), "word_bridge": round(float(sug.weight), 2),
+                     "linked_lookalikes": round(nbw, 2)},
+           "note": "Ranked by text similarity blended with words the mapping's own links pair up and with the "
+                   "targets of linked look-alike source clauses (linked_lookalikes on a candidate names them); "
+                   "blend gives the weights, chosen by cross-validation on the mapping's own links. score is "
+                   "standardised over all targets for that source, so the top candidate nearly always scores high "
+                   "(5 to 10 is common even when nothing fits): a high score alone does not mean a match. "
+                   "lead_over_next (top candidate only) helps a little: when links were held out of real mappings, "
+                   "the top candidate was right for about half of sources with a lead of 1 or more and about a "
+                   "quarter below it (CFTC-EU margin; on NIST 800-171 to 800-53 it was right every time). A "
+                   "candidate is a lead to read, not a verified link; check it with explain_link."}
     if len(items) > limit:
         out["truncated"] = {"shown": limit, "total": len(items)}
     return out
@@ -574,7 +619,59 @@ def _redline(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         return ws.path(x) if isinstance(x, str) else x
 
     res = compare(arg(a["old"]), arg(a["new"]), include_editorial=a.get("include_editorial", False))
-    return _result(_min_sev(res, a), a)
+    d = _result(_min_sev(res, a), a)
+    # redline reads each version its own way (ids like "old:(c)(1)#2"); give each finding the clause id
+    # that get_clauses and the other tools use for the same text, and the text itself on request
+    ev = {f.id: f.evidence for f in res.findings}
+    idx = {side: _clause_index(ws.corpus(a[side], side)) for side in ("old", "new")}
+    for f in d["findings"]:
+        e = ev.get(f.get("id"), {})
+        for side in ("old", "new"):
+            text = e.get(f"{side}_text")
+            if not text:
+                continue
+            cid = _match_clause(text, e.get(f"{side}_path") or "", idx[side])
+            if cid:
+                f[f"{side}_clause_id"] = cid
+            if a.get("with_text"):
+                f[f"{side}_text"] = _snippet(text, 500)
+        cid = f.get("new_clause_id") or f.get("old_clause_id")
+        label = (e.get("new_path") or e.get("old_path") or "") + ":"
+        if cid and isinstance(f.get("reason"), str) and f["reason"].startswith(label):
+            f["reason"] = cid.split(":", 1)[-1] + f["reason"][len(label) - 1:]  # "§ 23.157(c)(1): ..." not "(c)(1): ..."
+    return d
+
+
+def _clause_key(text: str, n: int | None = None) -> str:
+    t = re.sub(r"^\s*(\([0-9a-zA-Z]{1,6}\)\s*|[0-9a-zA-Z]{1,4}[.)]\s+)+", "", text)
+    w = re.findall(r"[a-z0-9]+", t.lower())
+    return " ".join(w[:n] if n else w)
+
+
+def _clause_index(df: pl.DataFrame) -> dict[str, dict[str, list[str]]]:
+    full: dict[str, list[str]] = {}
+    head: dict[str, list[str]] = {}
+    for cid, t in zip(df["clause_id"].to_list(), df["text"].to_list()):
+        full.setdefault(_clause_key(t), []).append(cid)
+        head.setdefault(_clause_key(t, 14), []).append(cid)
+    return {"full": full, "head": head}
+
+
+def _match_clause(text: str, path: str, idx: dict[str, dict[str, list[str]]]) -> str | None:
+    """The corpus clause with the same text (or, failing that, the same first 14 words), preferring
+    one whose id ends with the redline path's last label; None when it stays ambiguous."""
+    for hits in (idx["full"].get(_clause_key(text), []), idx["head"].get(_clause_key(text, 14), [])):
+        if len(hits) == 1:
+            return hits[0]
+        if hits:
+            tail = re.findall(r"\([^)]*\)", path)
+            for k in range(len(tail), 0, -1):
+                suffix = "".join(tail[-k:])
+                fit = [h for h in hits if h.endswith(suffix)]
+                if len(fit) == 1:
+                    return fit[0]
+            return None
+    return None
 
 
 def _plan_arg(ws: Workspace, x: Any) -> Any:
@@ -645,6 +742,16 @@ def _describe(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         from ..methods import methods
 
         return {"methods": [{"name": x.name, "kind": x.kind, "status": x.status, "summary": x.summary} for x in methods()]}
+    if topic == "workflows":
+        from .mcp import PROMPTS, _prompt
+
+        def steps(n: str, p: dict[str, Any]) -> str:  # the prompt with <argument> in place of each file
+            filled = {x["name"]: f"<{x['name']}>" for x in p["arguments"] if x.get("required")}
+            return str(_prompt(n, filled)["messages"][0]["content"]["text"])
+
+        return {"workflows": [{"name": n, "title": p["title"], "arguments": [x["name"] for x in p["arguments"]],
+                               "steps": steps(n, p)} for n, p in PROMPTS.items()],
+                "use": "the steps are the calls to make, in order; fill in the files you were given"}
     if topic == "catalogs":
         from ..recovery.catalogs import list_catalogs
 
@@ -726,7 +833,8 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
          _explain_gap, "Explain a gap"),
     Tool("suggest_targets",
          "Rank candidate target clauses for source clauses (default: every source with no link), using text "
-         "similarity blended with a word bridge learned from the mapping's own links. Use to propose links "
+         "similarity blended with a word bridge learned from the mapping's own links and with the targets of "
+         "linked look-alike source clauses (named on each candidate as linked_lookalikes). Use to propose links "
          "for uncovered clauses; read each candidate before proposing it.",
          _obj({**_TRIPLE, "source_ids": {"type": "array", "items": {"type": "string"}},
                "k": {"type": "integer", "default": 5, "minimum": 1}, "limit": _LIMIT},
@@ -777,10 +885,14 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
          _calibrate_links, "Calibrate links"),
     Tool("redline",
          "Compare two versions of a document clause by clause and list material changes (obligations added "
-         "or removed, must/may shifts, changed thresholds and dates, moved or split clauses). old and new are "
-         "paths, lists of clause texts, or {clause_id: text} objects.",
+         "or removed, must/may shifts, changed thresholds, conditions, parties and dates, moved or split clauses). "
+         "old and new are paths, lists of clause texts, or {clause_id: text} objects. Each finding carries "
+         "old_clause_id / new_clause_id, the ids get_clauses uses for the same text.",
          _obj({"old": _CORPUS, "new": _CORPUS, "limit": _LIMIT, "output": _OUTPUT, "min_severity": _SEV,
-               "kinds": _KINDS, "include_editorial": {"type": "boolean", "default": False}}, ["old", "new"]),
+               "kinds": _KINDS, "include_editorial": {"type": "boolean", "default": False},
+               "with_text": {"type": "boolean", "default": False,
+                             "description": "Add old_text and new_text (up to 500 characters) to each finding, "
+                                            "to quote without another call."}}, ["old", "new"]),
          _redline, "Redline two versions"),
     Tool("compare_plans",
          "Compare two versions of a recovery or resolution plan section by section (sections added, dropped, "
@@ -805,8 +917,10 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
     Tool("describe",
          "What lblkit's finding kinds mean and what to do about each (topic=kinds), the output modes and "
          "result schema (outputs), the pluggable methods (methods), the requirement catalogs for "
-         "compare_plans (catalogs), or the tools (tools).",
-         _obj({"topic": {"enum": ["kinds", "outputs", "methods", "catalogs", "tools"], "default": "kinds"},
+         "compare_plans (catalogs), step-by-step workflows for common jobs (workflows), or the tools (tools). "
+         "Start with topic=workflows if unsure which calls to make.",
+         _obj({"topic": {"enum": ["kinds", "outputs", "methods", "catalogs", "workflows", "tools"],
+                         "default": "kinds"},
                "tool": {"type": "string", "description": "With topic=kinds: only the kinds this tool returns (an agent tool name such as compare_plans, or gaps, ot, twosample, calib, redline, recovery)."}},
               []),
          _describe, "Describe lblkit"),
@@ -825,6 +939,12 @@ def call(name: str, args: dict[str, Any] | None = None, *, workspace: Workspace 
                                      hint=f"Tools: {', '.join(TOOLS)}."))
     a = dict(args or {})
     missing = [k for k in tool.input_schema.get("required", []) if k not in a]
+    # arguments another lblkit tool takes (an agent passing its usual source/target/mapping to every call)
+    # are dropped and named; anything else is likely a typo and stays an error
+    shared = {k for t in TOOLS.values() for k in t.input_schema["properties"]}
+    ignored = [k for k in a if k not in tool.input_schema["properties"] and k in shared]
+    for k in ignored:
+        a.pop(k)
     unknown = [k for k in a if k not in tool.input_schema["properties"]]
     if missing or unknown:
         return error_doc(LblkitError(
@@ -833,6 +953,10 @@ def call(name: str, args: dict[str, Any] | None = None, *, workspace: Workspace 
             code="bad_input", hint=f"Arguments: {', '.join(tool.input_schema['properties'])}."))
     try:
         d = tool.run(ws, a)
+        if isinstance(d, dict) and d.get("schema") == "lblkit.result/v1":
+            d["agent_tool"] = name  # `tool` names the module that made the findings (gaps, twosample, ...)
+        if ignored and isinstance(d, dict):
+            d["ignored_arguments"] = ignored
         if isinstance(d.get("warnings"), list) and d["warnings"]:
             # a long-lived workspace (the MCP server) says each warning once, then counts repeats
             seen = ws._shown_warnings

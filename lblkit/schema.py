@@ -110,6 +110,8 @@ _STAT_INLINE = (
     (re.compile(r"\b(similarity|overlap|score|confidence|probability)\s+(?:of\s+)?-?\d*\.\d+", re.I), r"\1"),
     (re.compile(r"[;,]?\s*\b[pq]\s*=\s*\d*\.?\d+(?:e-?\d+)?", re.I), ""),
     (re.compile(r"\bno higher than \d+% of random pairs", re.I), "no higher than for many unrelated pairs"),
+    (re.compile(r"\b\d+% of random clause pairs are at least this similar", re.I),
+     "many unrelated clause pairs are at least this similar"),
 )
 REASON_EVIDENCE = ("summary", "reasons", "conflicts", "categories", "missing", "extra", "missing_terms", "olir",
                    "direction_reasons", "related_path", "old_path", "new_path", "old_text", "new_text")

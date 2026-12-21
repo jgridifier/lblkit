@@ -8,8 +8,16 @@ Two audiences: agents that **use** lblkit, and agents that **work on** this repo
   `lblkit tools --format anthropic|openai|mcp` prints the definitions, `lblkit call TOOL '{json}'` runs one.
   `lblkit call` keeps audits in `~/.cache/lblkit` (or `LBLKIT_CACHE_DIR`), so follow-up calls on the same
   files take a fraction of a second; `--no-cache` turns that off.
-- Start with `list_files`, then `get_clauses` to see clause ids, then `audit_mapping` (a mapping exists)
-  or `compare_corpora` (none). Follow each finding's `next` calls before reporting it.
+- Which tool: a mapping between two documents exists, `audit_mapping`; none, `compare_corpora`; two
+  versions of one document, `redline`; recovery or resolution plans, `compare_plans`. If you don't know
+  the files or clause ids yet, `list_files` and `get_clauses` first. Follow each finding's `next` calls
+  before reporting it.
+- `describe` is a tool, not a command: `lblkit call describe '{"topic": "workflows"}'` gives step-by-step
+  call orders for the common jobs (the same ones the MCP server offers as prompts); `topic=catalogs` lists
+  the requirement catalogs for `compare_plans` (plan type and jurisdiction); `topic=kinds` says what each
+  finding kind means.
+- Severity is a rule-based guess. For redlines, filter at `min_severity='low'` at most and read low
+  findings before calling them rewording.
 - Results are compact (no evidence, at most `limit` findings, `truncated` says what was left out).
   Errors are `{"schema": "lblkit.error/v1", "error": {"code", "message", "hint"}}`: follow the hint.
 - Guide: docs/content/agents.md, or https://jgridifier.github.io/lblkit/llms.txt.
