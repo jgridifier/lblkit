@@ -27,6 +27,10 @@ change the API.
   `params` (the schema requires it); `describe topic=kinds` names every tool that makes a kind (uncovered:
   twosample, ot); twosample's small-concept warning names the concepts; `python -m lblkit` works; `compare_corpora method=ot`
   without a mapping warns that its findings are an untested ranking and points to a mapping or twosample.
+- From a sixth agent trial (docs only): `compare_plans` names an unknown catalog id and lists the built-in
+  ones (it said "No such file or folder"), accepts combined ids (`a+b`) and plans given as {id: text}, and
+  `recovery.compare`/`check` warn when a plan that calls itself a recovery plan is checked against a
+  resolution catalog, or the reverse.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a

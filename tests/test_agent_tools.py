@@ -261,3 +261,13 @@ def test_compare_corpora_ot_without_mapping_says_its_findings_are_untested(ws):
     d = call("compare_corpora", {"source": TOY["source"], "target": TOY["target"], "method": "ot"}, workspace=ws)
     assert not _is_error(d)
     assert any("without a mapping" in x for x in d["warnings"])
+
+
+def test_compare_plans_names_unknown_catalogs_and_takes_combined_ids(ws):
+    plan = {"s1": "Recovery plan. The recovery plan sets out indicators.", "s2": "This recovery plan has options."}
+    bad = call("compare_plans", {"plan_a": plan, "requirements": "us-recovery"}, workspace=ws)
+    assert _is_error(bad) and "Unknown catalog" in bad["error"]["message"] and "us-165d-full" in bad["error"]["hint"]
+    ok = call("compare_plans", {"plan_a": plan, "requirements": "eu-brrd-annex-a+eu-eba-gl-2021-11"}, workspace=ws)
+    assert not _is_error(ok)
+    wrong = call("compare_plans", {"plan_a": plan, "requirements": "us-165d-full"}, workspace=ws)
+    assert any("calls itself a recovery plan" in w for w in wrong["warnings"])

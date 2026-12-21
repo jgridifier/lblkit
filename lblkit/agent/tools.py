@@ -556,7 +556,9 @@ def _redline(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
 
 
 def _plan_arg(ws: Workspace, x: Any) -> Any:
-    """A plan is a path, raw text (it has a line break), or a list of section texts."""
+    """A plan is a path, raw text (it has a line break), a list of section texts, or {id: text}."""
+    if isinstance(x, dict):
+        x = list(x.values())
     if isinstance(x, list):
         return "\n\n".join(str(v) for v in x)
     if isinstance(x, str) and "\n" not in x:
@@ -568,9 +570,18 @@ def _compare_plans(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
     from ..recovery import compare
     from ..recovery.catalogs import list_catalogs
 
+    from ..recovery.catalogs import ALIASES
+
     req = a.get("requirements")
-    if isinstance(req, str) and req not in {c["id"] for c in list_catalogs()}:
-        req = str(ws.path(req))
+    known = {c["id"] for c in list_catalogs()} | set(ALIASES)
+    if isinstance(req, str) and not all(p in known for p in req.split("+")):
+        if "/" in req or "\\" in req or req.endswith(".json"):
+            req = str(ws.path(req))  # a catalog file of the caller's own
+        else:
+            raise LblkitError(f"Unknown catalog {req!r}.", code="bad_input",
+                              hint="Built-in catalogs: " + ", ".join(sorted(c["id"] for c in list_catalogs()))
+                                   + " (describe topic=catalogs gives each one's plan type and jurisdiction); "
+                                     "join several with '+', or pass a path to a JSON catalog.")
     if a.get("plan_b") is None and req is None:
         raise LblkitError("compare_plans needs plan_b, requirements, or both.", code="bad_input",
                           hint="Give a second plan to compare versions, or a catalog id from describe "
