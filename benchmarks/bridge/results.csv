@@ -1,316 +1,421 @@
-dataset,seed,method,metric,value,weight,neighbour_weight,hidden
-nist,100,tf-idf only,hit@1,1.0,0.0,0.0,19
-nist,100,tf-idf only,hit@3,1.0,0.0,0.0,19
-nist,100,tf-idf only,hit@10,1.0,0.0,0.0,19
-nist,100,bridge only (weight by CV),hit@1,1.0,0.0,0.0,19
-nist,100,bridge only (weight by CV),hit@3,1.0,0.0,0.0,19
-nist,100,bridge only (weight by CV),hit@10,1.0,0.0,0.0,19
-nist,100,"suggest (bridge + neighbours, weights by CV)",hit@1,1.0,0.0,0.0,19
-nist,100,"suggest (bridge + neighbours, weights by CV)",hit@3,1.0,0.0,0.0,19
-nist,100,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.0,19
-nist,101,tf-idf only,hit@1,1.0,0.0,0.0,19
-nist,101,tf-idf only,hit@3,1.0,0.0,0.0,19
-nist,101,tf-idf only,hit@10,1.0,0.0,0.0,19
-nist,101,bridge only (weight by CV),hit@1,1.0,0.0,0.0,19
-nist,101,bridge only (weight by CV),hit@3,1.0,0.0,0.0,19
-nist,101,bridge only (weight by CV),hit@10,1.0,0.0,0.0,19
-nist,101,"suggest (bridge + neighbours, weights by CV)",hit@1,1.0,0.0,0.0,19
-nist,101,"suggest (bridge + neighbours, weights by CV)",hit@3,1.0,0.0,0.0,19
-nist,101,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.0,19
-nist,102,tf-idf only,hit@1,1.0,0.0,0.0,19
-nist,102,tf-idf only,hit@3,1.0,0.0,0.0,19
-nist,102,tf-idf only,hit@10,1.0,0.0,0.0,19
-nist,102,bridge only (weight by CV),hit@1,1.0,0.0,0.0,19
-nist,102,bridge only (weight by CV),hit@3,1.0,0.0,0.0,19
-nist,102,bridge only (weight by CV),hit@10,1.0,0.0,0.0,19
-nist,102,"suggest (bridge + neighbours, weights by CV)",hit@1,1.0,0.0,0.0,19
-nist,102,"suggest (bridge + neighbours, weights by CV)",hit@3,1.0,0.0,0.0,19
-nist,102,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.0,19
-nist,103,tf-idf only,hit@1,1.0,0.0,0.0,19
-nist,103,tf-idf only,hit@3,1.0,0.0,0.0,19
-nist,103,tf-idf only,hit@10,1.0,0.0,0.0,19
-nist,103,bridge only (weight by CV),hit@1,1.0,0.0,0.0,19
-nist,103,bridge only (weight by CV),hit@3,1.0,0.0,0.0,19
-nist,103,bridge only (weight by CV),hit@10,1.0,0.0,0.0,19
-nist,103,"suggest (bridge + neighbours, weights by CV)",hit@1,1.0,0.0,0.0,19
-nist,103,"suggest (bridge + neighbours, weights by CV)",hit@3,1.0,0.0,0.0,19
-nist,103,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.0,19
-nist,104,tf-idf only,hit@1,1.0,0.0,0.0,19
-nist,104,tf-idf only,hit@3,1.0,0.0,0.0,19
-nist,104,tf-idf only,hit@10,1.0,0.0,0.0,19
-nist,104,bridge only (weight by CV),hit@1,1.0,0.0,0.0,19
-nist,104,bridge only (weight by CV),hit@3,1.0,0.0,0.0,19
-nist,104,bridge only (weight by CV),hit@10,1.0,0.0,0.0,19
-nist,104,"suggest (bridge + neighbours, weights by CV)",hit@1,1.0,0.0,0.0,19
-nist,104,"suggest (bridge + neighbours, weights by CV)",hit@3,1.0,0.0,0.0,19
-nist,104,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.0,19
-cftc_units,100,tf-idf only,hit@1,0.5,0.0,0.0,6
-cftc_units,100,tf-idf only,hit@3,0.8333333333333334,0.0,0.0,6
-cftc_units,100,tf-idf only,hit@10,0.8333333333333334,0.0,0.0,6
-cftc_units,100,bridge only (weight by CV),hit@1,0.5,0.3,0.0,6
-cftc_units,100,bridge only (weight by CV),hit@3,0.6666666666666666,0.3,0.0,6
-cftc_units,100,bridge only (weight by CV),hit@10,1.0,0.3,0.0,6
-cftc_units,100,"suggest (bridge + neighbours, weights by CV)",hit@1,0.5,0.0,0.5,6
-cftc_units,100,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8333333333333334,0.0,0.5,6
-cftc_units,100,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.5,6
-cftc_units,101,tf-idf only,hit@1,0.5,0.0,0.0,6
-cftc_units,101,tf-idf only,hit@3,0.6666666666666666,0.0,0.0,6
-cftc_units,101,tf-idf only,hit@10,1.0,0.0,0.0,6
-cftc_units,101,bridge only (weight by CV),hit@1,0.5,0.5,0.0,6
-cftc_units,101,bridge only (weight by CV),hit@3,0.8333333333333334,0.5,0.0,6
-cftc_units,101,bridge only (weight by CV),hit@10,0.8333333333333334,0.5,0.0,6
-cftc_units,101,"suggest (bridge + neighbours, weights by CV)",hit@1,0.5,0.5,0.3,6
-cftc_units,101,"suggest (bridge + neighbours, weights by CV)",hit@3,0.5,0.5,0.3,6
-cftc_units,101,"suggest (bridge + neighbours, weights by CV)",hit@10,0.6666666666666666,0.5,0.3,6
-cftc_units,102,tf-idf only,hit@1,0.5,0.0,0.0,6
-cftc_units,102,tf-idf only,hit@3,0.6666666666666666,0.0,0.0,6
-cftc_units,102,tf-idf only,hit@10,1.0,0.0,0.0,6
-cftc_units,102,bridge only (weight by CV),hit@1,0.5,0.5,0.0,6
-cftc_units,102,bridge only (weight by CV),hit@3,0.8333333333333334,0.5,0.0,6
-cftc_units,102,bridge only (weight by CV),hit@10,1.0,0.5,0.0,6
-cftc_units,102,"suggest (bridge + neighbours, weights by CV)",hit@1,0.6666666666666666,0.3,0.3,6
-cftc_units,102,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8333333333333334,0.3,0.3,6
-cftc_units,102,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.3,0.3,6
-cftc_units,103,tf-idf only,hit@1,0.5,0.0,0.0,6
-cftc_units,103,tf-idf only,hit@3,0.8333333333333334,0.0,0.0,6
-cftc_units,103,tf-idf only,hit@10,1.0,0.0,0.0,6
-cftc_units,103,bridge only (weight by CV),hit@1,0.8333333333333334,0.3,0.0,6
-cftc_units,103,bridge only (weight by CV),hit@3,0.8333333333333334,0.3,0.0,6
-cftc_units,103,bridge only (weight by CV),hit@10,0.8333333333333334,0.3,0.0,6
-cftc_units,103,"suggest (bridge + neighbours, weights by CV)",hit@1,0.8333333333333334,0.3,0.0,6
-cftc_units,103,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8333333333333334,0.3,0.0,6
-cftc_units,103,"suggest (bridge + neighbours, weights by CV)",hit@10,0.8333333333333334,0.3,0.0,6
-cftc_units,104,tf-idf only,hit@1,0.5,0.0,0.0,6
-cftc_units,104,tf-idf only,hit@3,0.8333333333333334,0.0,0.0,6
-cftc_units,104,tf-idf only,hit@10,1.0,0.0,0.0,6
-cftc_units,104,bridge only (weight by CV),hit@1,0.6666666666666666,0.5,0.0,6
-cftc_units,104,bridge only (weight by CV),hit@3,1.0,0.5,0.0,6
-cftc_units,104,bridge only (weight by CV),hit@10,1.0,0.5,0.0,6
-cftc_units,104,"suggest (bridge + neighbours, weights by CV)",hit@1,0.6666666666666666,0.5,0.0,6
-cftc_units,104,"suggest (bridge + neighbours, weights by CV)",hit@3,1.0,0.5,0.0,6
-cftc_units,104,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.5,0.0,6
-attack_nist,100,tf-idf only,hit@1,0.12903225806451613,0.0,0.0,93
-attack_nist,100,tf-idf only,hit@3,0.40860215053763443,0.0,0.0,93
-attack_nist,100,tf-idf only,hit@10,0.6451612903225806,0.0,0.0,93
-attack_nist,100,bridge only (weight by CV),hit@1,0.26881720430107525,0.5,0.0,93
-attack_nist,100,bridge only (weight by CV),hit@3,0.43010752688172044,0.5,0.0,93
-attack_nist,100,bridge only (weight by CV),hit@10,0.6881720430107527,0.5,0.0,93
-attack_nist,100,"suggest (bridge + neighbours, weights by CV)",hit@1,0.7634408602150538,0.3,0.5,93
-attack_nist,100,"suggest (bridge + neighbours, weights by CV)",hit@3,0.9247311827956989,0.3,0.5,93
-attack_nist,100,"suggest (bridge + neighbours, weights by CV)",hit@10,0.978494623655914,0.3,0.5,93
-attack_nist,101,tf-idf only,hit@1,0.12903225806451613,0.0,0.0,93
-attack_nist,101,tf-idf only,hit@3,0.3548387096774194,0.0,0.0,93
-attack_nist,101,tf-idf only,hit@10,0.6021505376344086,0.0,0.0,93
-attack_nist,101,bridge only (weight by CV),hit@1,0.26881720430107525,0.5,0.0,93
-attack_nist,101,bridge only (weight by CV),hit@3,0.4731182795698925,0.5,0.0,93
-attack_nist,101,bridge only (weight by CV),hit@10,0.7204301075268817,0.5,0.0,93
-attack_nist,101,"suggest (bridge + neighbours, weights by CV)",hit@1,0.8387096774193549,0.0,0.7,93
-attack_nist,101,"suggest (bridge + neighbours, weights by CV)",hit@3,0.978494623655914,0.0,0.7,93
-attack_nist,101,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.7,93
-attack_nist,102,tf-idf only,hit@1,0.1935483870967742,0.0,0.0,93
-attack_nist,102,tf-idf only,hit@3,0.34408602150537637,0.0,0.0,93
-attack_nist,102,tf-idf only,hit@10,0.6344086021505376,0.0,0.0,93
-attack_nist,102,bridge only (weight by CV),hit@1,0.3548387096774194,0.5,0.0,93
-attack_nist,102,bridge only (weight by CV),hit@3,0.5483870967741935,0.5,0.0,93
-attack_nist,102,bridge only (weight by CV),hit@10,0.8064516129032258,0.5,0.0,93
-attack_nist,102,"suggest (bridge + neighbours, weights by CV)",hit@1,0.9139784946236559,0.0,0.7,93
-attack_nist,102,"suggest (bridge + neighbours, weights by CV)",hit@3,0.967741935483871,0.0,0.7,93
-attack_nist,102,"suggest (bridge + neighbours, weights by CV)",hit@10,0.989247311827957,0.0,0.7,93
-attack_nist,103,tf-idf only,hit@1,0.08602150537634409,0.0,0.0,93
-attack_nist,103,tf-idf only,hit@3,0.3333333333333333,0.0,0.0,93
-attack_nist,103,tf-idf only,hit@10,0.5913978494623656,0.0,0.0,93
-attack_nist,103,bridge only (weight by CV),hit@1,0.2903225806451613,0.5,0.0,93
-attack_nist,103,bridge only (weight by CV),hit@3,0.4946236559139785,0.5,0.0,93
-attack_nist,103,bridge only (weight by CV),hit@10,0.6451612903225806,0.5,0.0,93
-attack_nist,103,"suggest (bridge + neighbours, weights by CV)",hit@1,0.8172043010752689,0.0,0.7,93
-attack_nist,103,"suggest (bridge + neighbours, weights by CV)",hit@3,0.946236559139785,0.0,0.7,93
-attack_nist,103,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.7,93
-attack_nist,104,tf-idf only,hit@1,0.15053763440860216,0.0,0.0,93
-attack_nist,104,tf-idf only,hit@3,0.41935483870967744,0.0,0.0,93
-attack_nist,104,tf-idf only,hit@10,0.7311827956989247,0.0,0.0,93
-attack_nist,104,bridge only (weight by CV),hit@1,0.3225806451612903,0.5,0.0,93
-attack_nist,104,bridge only (weight by CV),hit@3,0.45161290322580644,0.5,0.0,93
-attack_nist,104,bridge only (weight by CV),hit@10,0.6774193548387096,0.5,0.0,93
-attack_nist,104,"suggest (bridge + neighbours, weights by CV)",hit@1,0.8387096774193549,0.0,0.7,93
-attack_nist,104,"suggest (bridge + neighbours, weights by CV)",hit@3,0.967741935483871,0.0,0.7,93
-attack_nist,104,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.7,93
-kev_attack,100,tf-idf only,hit@1,0.03614457831325301,0.0,0.0,83
-kev_attack,100,tf-idf only,hit@3,0.0963855421686747,0.0,0.0,83
-kev_attack,100,tf-idf only,hit@10,0.1927710843373494,0.0,0.0,83
-kev_attack,100,bridge only (weight by CV),hit@1,0.14457831325301204,0.7,0.0,83
-kev_attack,100,bridge only (weight by CV),hit@3,0.3493975903614458,0.7,0.0,83
-kev_attack,100,bridge only (weight by CV),hit@10,0.5060240963855421,0.7,0.0,83
-kev_attack,100,"suggest (bridge + neighbours, weights by CV)",hit@1,0.5421686746987951,0.0,0.7,83
-kev_attack,100,"suggest (bridge + neighbours, weights by CV)",hit@3,0.7831325301204819,0.0,0.7,83
-kev_attack,100,"suggest (bridge + neighbours, weights by CV)",hit@10,0.891566265060241,0.0,0.7,83
-kev_attack,101,tf-idf only,hit@1,0.03614457831325301,0.0,0.0,83
-kev_attack,101,tf-idf only,hit@3,0.08433734939759036,0.0,0.0,83
-kev_attack,101,tf-idf only,hit@10,0.21686746987951808,0.0,0.0,83
-kev_attack,101,bridge only (weight by CV),hit@1,0.2289156626506024,0.7,0.0,83
-kev_attack,101,bridge only (weight by CV),hit@3,0.3373493975903614,0.7,0.0,83
-kev_attack,101,bridge only (weight by CV),hit@10,0.46987951807228917,0.7,0.0,83
-kev_attack,101,"suggest (bridge + neighbours, weights by CV)",hit@1,0.5662650602409639,0.0,0.7,83
-kev_attack,101,"suggest (bridge + neighbours, weights by CV)",hit@3,0.7108433734939759,0.0,0.7,83
-kev_attack,101,"suggest (bridge + neighbours, weights by CV)",hit@10,0.891566265060241,0.0,0.7,83
-kev_attack,102,tf-idf only,hit@1,0.03614457831325301,0.0,0.0,83
-kev_attack,102,tf-idf only,hit@3,0.14457831325301204,0.0,0.0,83
-kev_attack,102,tf-idf only,hit@10,0.20481927710843373,0.0,0.0,83
-kev_attack,102,bridge only (weight by CV),hit@1,0.12048192771084337,0.7,0.0,83
-kev_attack,102,bridge only (weight by CV),hit@3,0.26506024096385544,0.7,0.0,83
-kev_attack,102,bridge only (weight by CV),hit@10,0.37349397590361444,0.7,0.0,83
-kev_attack,102,"suggest (bridge + neighbours, weights by CV)",hit@1,0.40963855421686746,0.3,0.7,83
-kev_attack,102,"suggest (bridge + neighbours, weights by CV)",hit@3,0.6746987951807228,0.3,0.7,83
-kev_attack,102,"suggest (bridge + neighbours, weights by CV)",hit@10,0.8554216867469879,0.3,0.7,83
-kev_attack,103,tf-idf only,hit@1,0.0,0.0,0.0,83
-kev_attack,103,tf-idf only,hit@3,0.04819277108433735,0.0,0.0,83
-kev_attack,103,tf-idf only,hit@10,0.1566265060240964,0.0,0.0,83
-kev_attack,103,bridge only (weight by CV),hit@1,0.1566265060240964,0.7,0.0,83
-kev_attack,103,bridge only (weight by CV),hit@3,0.37349397590361444,0.7,0.0,83
-kev_attack,103,bridge only (weight by CV),hit@10,0.46987951807228917,0.7,0.0,83
-kev_attack,103,"suggest (bridge + neighbours, weights by CV)",hit@1,0.43373493975903615,0.0,0.7,83
-kev_attack,103,"suggest (bridge + neighbours, weights by CV)",hit@3,0.7469879518072289,0.0,0.7,83
-kev_attack,103,"suggest (bridge + neighbours, weights by CV)",hit@10,0.8674698795180723,0.0,0.7,83
-kev_attack,104,tf-idf only,hit@1,0.024096385542168676,0.0,0.0,83
-kev_attack,104,tf-idf only,hit@3,0.04819277108433735,0.0,0.0,83
-kev_attack,104,tf-idf only,hit@10,0.1566265060240964,0.0,0.0,83
-kev_attack,104,bridge only (weight by CV),hit@1,0.12048192771084337,0.7,0.0,83
-kev_attack,104,bridge only (weight by CV),hit@3,0.25301204819277107,0.7,0.0,83
-kev_attack,104,bridge only (weight by CV),hit@10,0.40963855421686746,0.7,0.0,83
-kev_attack,104,"suggest (bridge + neighbours, weights by CV)",hit@1,0.5060240963855421,0.0,0.5,83
-kev_attack,104,"suggest (bridge + neighbours, weights by CV)",hit@3,0.6626506024096386,0.0,0.5,83
-kev_attack,104,"suggest (bridge + neighbours, weights by CV)",hit@10,0.8072289156626506,0.0,0.5,83
-cuad,100,tf-idf only,hit@1,0.4972375690607735,0.0,0.0,181
-cuad,100,tf-idf only,hit@3,0.6795580110497238,0.0,0.0,181
-cuad,100,tf-idf only,hit@10,0.8011049723756906,0.0,0.0,181
-cuad,100,bridge only (weight by CV),hit@1,0.7016574585635359,0.7,0.0,181
-cuad,100,bridge only (weight by CV),hit@3,0.8342541436464088,0.7,0.0,181
-cuad,100,bridge only (weight by CV),hit@10,0.9613259668508287,0.7,0.0,181
-cuad,100,"suggest (bridge + neighbours, weights by CV)",hit@1,0.712707182320442,0.3,0.3,181
-cuad,100,"suggest (bridge + neighbours, weights by CV)",hit@3,0.861878453038674,0.3,0.3,181
-cuad,100,"suggest (bridge + neighbours, weights by CV)",hit@10,0.9558011049723757,0.3,0.3,181
-cuad,101,tf-idf only,hit@1,0.4419889502762431,0.0,0.0,181
-cuad,101,tf-idf only,hit@3,0.6740331491712708,0.0,0.0,181
-cuad,101,tf-idf only,hit@10,0.8287292817679558,0.0,0.0,181
-cuad,101,bridge only (weight by CV),hit@1,0.6243093922651933,0.7,0.0,181
-cuad,101,bridge only (weight by CV),hit@3,0.7955801104972375,0.7,0.0,181
-cuad,101,bridge only (weight by CV),hit@10,0.9668508287292817,0.7,0.0,181
-cuad,101,"suggest (bridge + neighbours, weights by CV)",hit@1,0.7016574585635359,0.3,0.3,181
-cuad,101,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8342541436464088,0.3,0.3,181
-cuad,101,"suggest (bridge + neighbours, weights by CV)",hit@10,0.9613259668508287,0.3,0.3,181
-cuad,102,tf-idf only,hit@1,0.56353591160221,0.0,0.0,181
-cuad,102,tf-idf only,hit@3,0.7403314917127072,0.0,0.0,181
-cuad,102,tf-idf only,hit@10,0.861878453038674,0.0,0.0,181
-cuad,102,bridge only (weight by CV),hit@1,0.6906077348066298,0.7,0.0,181
-cuad,102,bridge only (weight by CV),hit@3,0.8397790055248618,0.7,0.0,181
-cuad,102,bridge only (weight by CV),hit@10,0.9337016574585635,0.7,0.0,181
-cuad,102,"suggest (bridge + neighbours, weights by CV)",hit@1,0.7071823204419889,0.5,0.3,181
-cuad,102,"suggest (bridge + neighbours, weights by CV)",hit@3,0.856353591160221,0.5,0.3,181
-cuad,102,"suggest (bridge + neighbours, weights by CV)",hit@10,0.9337016574585635,0.5,0.3,181
-cuad,103,tf-idf only,hit@1,0.4861878453038674,0.0,0.0,181
-cuad,103,tf-idf only,hit@3,0.6740331491712708,0.0,0.0,181
-cuad,103,tf-idf only,hit@10,0.8287292817679558,0.0,0.0,181
-cuad,103,bridge only (weight by CV),hit@1,0.6574585635359116,0.7,0.0,181
-cuad,103,bridge only (weight by CV),hit@3,0.7900552486187845,0.7,0.0,181
-cuad,103,bridge only (weight by CV),hit@10,0.9558011049723757,0.7,0.0,181
-cuad,103,"suggest (bridge + neighbours, weights by CV)",hit@1,0.6464088397790055,0.5,0.3,181
-cuad,103,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8453038674033149,0.5,0.3,181
-cuad,103,"suggest (bridge + neighbours, weights by CV)",hit@10,0.9558011049723757,0.5,0.3,181
-cuad,104,tf-idf only,hit@1,0.5138121546961326,0.0,0.0,181
-cuad,104,tf-idf only,hit@3,0.6629834254143646,0.0,0.0,181
-cuad,104,tf-idf only,hit@10,0.8232044198895028,0.0,0.0,181
-cuad,104,bridge only (weight by CV),hit@1,0.6740331491712708,0.7,0.0,181
-cuad,104,bridge only (weight by CV),hit@3,0.861878453038674,0.7,0.0,181
-cuad,104,bridge only (weight by CV),hit@10,0.9613259668508287,0.7,0.0,181
-cuad,104,"suggest (bridge + neighbours, weights by CV)",hit@1,0.712707182320442,0.5,0.3,181
-cuad,104,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8895027624309392,0.5,0.3,181
-cuad,104,"suggest (bridge + neighbours, weights by CV)",hit@10,0.9723756906077348,0.5,0.3,181
-ics_mitigation,100,tf-idf only,hit@1,0.4,0.0,0.0,15
-ics_mitigation,100,tf-idf only,hit@3,0.6666666666666666,0.0,0.0,15
-ics_mitigation,100,tf-idf only,hit@10,0.8666666666666667,0.0,0.0,15
-ics_mitigation,100,bridge only (weight by CV),hit@1,0.4666666666666667,0.3,0.0,15
-ics_mitigation,100,bridge only (weight by CV),hit@3,0.7333333333333333,0.3,0.0,15
-ics_mitigation,100,bridge only (weight by CV),hit@10,0.8666666666666667,0.3,0.0,15
-ics_mitigation,100,"suggest (bridge + neighbours, weights by CV)",hit@1,0.6,0.0,0.5,15
-ics_mitigation,100,"suggest (bridge + neighbours, weights by CV)",hit@3,0.9333333333333333,0.0,0.5,15
-ics_mitigation,100,"suggest (bridge + neighbours, weights by CV)",hit@10,0.9333333333333333,0.0,0.5,15
-ics_mitigation,101,tf-idf only,hit@1,0.3333333333333333,0.0,0.0,15
-ics_mitigation,101,tf-idf only,hit@3,0.5333333333333333,0.0,0.0,15
-ics_mitigation,101,tf-idf only,hit@10,0.8666666666666667,0.0,0.0,15
-ics_mitigation,101,bridge only (weight by CV),hit@1,0.26666666666666666,0.5,0.0,15
-ics_mitigation,101,bridge only (weight by CV),hit@3,0.8,0.5,0.0,15
-ics_mitigation,101,bridge only (weight by CV),hit@10,0.9333333333333333,0.5,0.0,15
-ics_mitigation,101,"suggest (bridge + neighbours, weights by CV)",hit@1,0.3333333333333333,0.3,0.3,15
-ics_mitigation,101,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8666666666666667,0.3,0.3,15
-ics_mitigation,101,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.3,0.3,15
-ics_mitigation,102,tf-idf only,hit@1,0.4,0.0,0.0,15
-ics_mitigation,102,tf-idf only,hit@3,0.5333333333333333,0.0,0.0,15
-ics_mitigation,102,tf-idf only,hit@10,0.9333333333333333,0.0,0.0,15
-ics_mitigation,102,bridge only (weight by CV),hit@1,0.4,0.3,0.0,15
-ics_mitigation,102,bridge only (weight by CV),hit@3,0.8,0.3,0.0,15
-ics_mitigation,102,bridge only (weight by CV),hit@10,0.9333333333333333,0.3,0.0,15
-ics_mitigation,102,"suggest (bridge + neighbours, weights by CV)",hit@1,0.6666666666666666,0.0,0.5,15
-ics_mitigation,102,"suggest (bridge + neighbours, weights by CV)",hit@3,0.9333333333333333,0.0,0.5,15
-ics_mitigation,102,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.5,15
-ics_mitigation,103,tf-idf only,hit@1,0.3333333333333333,0.0,0.0,15
-ics_mitigation,103,tf-idf only,hit@3,0.5333333333333333,0.0,0.0,15
-ics_mitigation,103,tf-idf only,hit@10,0.9333333333333333,0.0,0.0,15
-ics_mitigation,103,bridge only (weight by CV),hit@1,0.6666666666666666,0.5,0.0,15
-ics_mitigation,103,bridge only (weight by CV),hit@3,0.6666666666666666,0.5,0.0,15
-ics_mitigation,103,bridge only (weight by CV),hit@10,0.9333333333333333,0.5,0.0,15
-ics_mitigation,103,"suggest (bridge + neighbours, weights by CV)",hit@1,0.4666666666666667,0.3,0.3,15
-ics_mitigation,103,"suggest (bridge + neighbours, weights by CV)",hit@3,0.7333333333333333,0.3,0.3,15
-ics_mitigation,103,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.3,0.3,15
-ics_mitigation,104,tf-idf only,hit@1,0.4666666666666667,0.0,0.0,15
-ics_mitigation,104,tf-idf only,hit@3,0.7333333333333333,0.0,0.0,15
-ics_mitigation,104,tf-idf only,hit@10,1.0,0.0,0.0,15
-ics_mitigation,104,bridge only (weight by CV),hit@1,0.4666666666666667,0.3,0.0,15
-ics_mitigation,104,bridge only (weight by CV),hit@3,0.7333333333333333,0.3,0.0,15
-ics_mitigation,104,bridge only (weight by CV),hit@10,1.0,0.3,0.0,15
-ics_mitigation,104,"suggest (bridge + neighbours, weights by CV)",hit@1,0.7333333333333333,0.0,0.5,15
-ics_mitigation,104,"suggest (bridge + neighbours, weights by CV)",hit@3,0.9333333333333333,0.0,0.5,15
-ics_mitigation,104,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.5,15
-dfars_far_hard,100,tf-idf only,hit@1,0.31521739130434784,0.0,0.0,92
-dfars_far_hard,100,tf-idf only,hit@3,0.5,0.0,0.0,92
-dfars_far_hard,100,tf-idf only,hit@10,0.6195652173913043,0.0,0.0,92
-dfars_far_hard,100,bridge only (weight by CV),hit@1,0.31521739130434784,0.0,0.0,92
-dfars_far_hard,100,bridge only (weight by CV),hit@3,0.5,0.0,0.0,92
-dfars_far_hard,100,bridge only (weight by CV),hit@10,0.6195652173913043,0.0,0.0,92
-dfars_far_hard,100,"suggest (bridge + neighbours, weights by CV)",hit@1,0.31521739130434784,0.0,0.0,92
-dfars_far_hard,100,"suggest (bridge + neighbours, weights by CV)",hit@3,0.5,0.0,0.0,92
-dfars_far_hard,100,"suggest (bridge + neighbours, weights by CV)",hit@10,0.6195652173913043,0.0,0.0,92
-dfars_far_hard,101,tf-idf only,hit@1,0.2717391304347826,0.0,0.0,92
-dfars_far_hard,101,tf-idf only,hit@3,0.5543478260869565,0.0,0.0,92
-dfars_far_hard,101,tf-idf only,hit@10,0.6847826086956522,0.0,0.0,92
-dfars_far_hard,101,bridge only (weight by CV),hit@1,0.2608695652173913,0.3,0.0,92
-dfars_far_hard,101,bridge only (weight by CV),hit@3,0.5434782608695652,0.3,0.0,92
-dfars_far_hard,101,bridge only (weight by CV),hit@10,0.6847826086956522,0.3,0.0,92
-dfars_far_hard,101,"suggest (bridge + neighbours, weights by CV)",hit@1,0.2608695652173913,0.3,0.0,92
-dfars_far_hard,101,"suggest (bridge + neighbours, weights by CV)",hit@3,0.5434782608695652,0.3,0.0,92
-dfars_far_hard,101,"suggest (bridge + neighbours, weights by CV)",hit@10,0.6847826086956522,0.3,0.0,92
-dfars_far_hard,102,tf-idf only,hit@1,0.40217391304347827,0.0,0.0,92
-dfars_far_hard,102,tf-idf only,hit@3,0.5652173913043478,0.0,0.0,92
-dfars_far_hard,102,tf-idf only,hit@10,0.717391304347826,0.0,0.0,92
-dfars_far_hard,102,bridge only (weight by CV),hit@1,0.40217391304347827,0.0,0.0,92
-dfars_far_hard,102,bridge only (weight by CV),hit@3,0.5652173913043478,0.0,0.0,92
-dfars_far_hard,102,bridge only (weight by CV),hit@10,0.717391304347826,0.0,0.0,92
-dfars_far_hard,102,"suggest (bridge + neighbours, weights by CV)",hit@1,0.40217391304347827,0.0,0.0,92
-dfars_far_hard,102,"suggest (bridge + neighbours, weights by CV)",hit@3,0.5652173913043478,0.0,0.0,92
-dfars_far_hard,102,"suggest (bridge + neighbours, weights by CV)",hit@10,0.717391304347826,0.0,0.0,92
-dfars_far_hard,103,tf-idf only,hit@1,0.3695652173913043,0.0,0.0,92
-dfars_far_hard,103,tf-idf only,hit@3,0.6086956521739131,0.0,0.0,92
-dfars_far_hard,103,tf-idf only,hit@10,0.7282608695652174,0.0,0.0,92
-dfars_far_hard,103,bridge only (weight by CV),hit@1,0.3804347826086957,0.3,0.0,92
-dfars_far_hard,103,bridge only (weight by CV),hit@3,0.5978260869565217,0.3,0.0,92
-dfars_far_hard,103,bridge only (weight by CV),hit@10,0.7282608695652174,0.3,0.0,92
-dfars_far_hard,103,"suggest (bridge + neighbours, weights by CV)",hit@1,0.3804347826086957,0.3,0.0,92
-dfars_far_hard,103,"suggest (bridge + neighbours, weights by CV)",hit@3,0.5978260869565217,0.3,0.0,92
-dfars_far_hard,103,"suggest (bridge + neighbours, weights by CV)",hit@10,0.7282608695652174,0.3,0.0,92
-dfars_far_hard,104,tf-idf only,hit@1,0.3804347826086957,0.0,0.0,92
-dfars_far_hard,104,tf-idf only,hit@3,0.5108695652173914,0.0,0.0,92
-dfars_far_hard,104,tf-idf only,hit@10,0.6739130434782609,0.0,0.0,92
-dfars_far_hard,104,bridge only (weight by CV),hit@1,0.33695652173913043,0.3,0.0,92
-dfars_far_hard,104,bridge only (weight by CV),hit@3,0.4782608695652174,0.3,0.0,92
-dfars_far_hard,104,bridge only (weight by CV),hit@10,0.6630434782608695,0.3,0.0,92
-dfars_far_hard,104,"suggest (bridge + neighbours, weights by CV)",hit@1,0.33695652173913043,0.3,0.0,92
-dfars_far_hard,104,"suggest (bridge + neighbours, weights by CV)",hit@3,0.4782608695652174,0.3,0.0,92
-dfars_far_hard,104,"suggest (bridge + neighbours, weights by CV)",hit@10,0.6630434782608695,0.3,0.0,92
+dataset,seed,method,metric,value,weight,neighbour_weight,order_weight,hidden
+nist,100,tf-idf only,hit@1,1.0,0.0,0.0,0.0,19
+nist,100,tf-idf only,hit@3,1.0,0.0,0.0,0.0,19
+nist,100,tf-idf only,hit@10,1.0,0.0,0.0,0.0,19
+nist,100,bridge only (weight by CV),hit@1,1.0,0.0,0.0,0.0,19
+nist,100,bridge only (weight by CV),hit@3,1.0,0.0,0.0,0.0,19
+nist,100,bridge only (weight by CV),hit@10,1.0,0.0,0.0,0.0,19
+nist,100,"suggest (bridge + neighbours, weights by CV)",hit@1,1.0,0.0,0.0,0.0,19
+nist,100,"suggest (bridge + neighbours, weights by CV)",hit@3,1.0,0.0,0.0,0.0,19
+nist,100,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.0,0.0,19
+nist,100,suggest + reading order (weights by CV),hit@1,1.0,0.0,0.0,0.0,19
+nist,100,suggest + reading order (weights by CV),hit@3,1.0,0.0,0.0,0.0,19
+nist,100,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.0,0.0,19
+nist,101,tf-idf only,hit@1,1.0,0.0,0.0,0.0,19
+nist,101,tf-idf only,hit@3,1.0,0.0,0.0,0.0,19
+nist,101,tf-idf only,hit@10,1.0,0.0,0.0,0.0,19
+nist,101,bridge only (weight by CV),hit@1,1.0,0.0,0.0,0.0,19
+nist,101,bridge only (weight by CV),hit@3,1.0,0.0,0.0,0.0,19
+nist,101,bridge only (weight by CV),hit@10,1.0,0.0,0.0,0.0,19
+nist,101,"suggest (bridge + neighbours, weights by CV)",hit@1,1.0,0.0,0.0,0.0,19
+nist,101,"suggest (bridge + neighbours, weights by CV)",hit@3,1.0,0.0,0.0,0.0,19
+nist,101,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.0,0.0,19
+nist,101,suggest + reading order (weights by CV),hit@1,1.0,0.0,0.0,0.0,19
+nist,101,suggest + reading order (weights by CV),hit@3,1.0,0.0,0.0,0.0,19
+nist,101,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.0,0.0,19
+nist,102,tf-idf only,hit@1,1.0,0.0,0.0,0.0,19
+nist,102,tf-idf only,hit@3,1.0,0.0,0.0,0.0,19
+nist,102,tf-idf only,hit@10,1.0,0.0,0.0,0.0,19
+nist,102,bridge only (weight by CV),hit@1,1.0,0.0,0.0,0.0,19
+nist,102,bridge only (weight by CV),hit@3,1.0,0.0,0.0,0.0,19
+nist,102,bridge only (weight by CV),hit@10,1.0,0.0,0.0,0.0,19
+nist,102,"suggest (bridge + neighbours, weights by CV)",hit@1,1.0,0.0,0.0,0.0,19
+nist,102,"suggest (bridge + neighbours, weights by CV)",hit@3,1.0,0.0,0.0,0.0,19
+nist,102,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.0,0.0,19
+nist,102,suggest + reading order (weights by CV),hit@1,1.0,0.0,0.0,0.0,19
+nist,102,suggest + reading order (weights by CV),hit@3,1.0,0.0,0.0,0.0,19
+nist,102,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.0,0.0,19
+nist,103,tf-idf only,hit@1,1.0,0.0,0.0,0.0,19
+nist,103,tf-idf only,hit@3,1.0,0.0,0.0,0.0,19
+nist,103,tf-idf only,hit@10,1.0,0.0,0.0,0.0,19
+nist,103,bridge only (weight by CV),hit@1,1.0,0.0,0.0,0.0,19
+nist,103,bridge only (weight by CV),hit@3,1.0,0.0,0.0,0.0,19
+nist,103,bridge only (weight by CV),hit@10,1.0,0.0,0.0,0.0,19
+nist,103,"suggest (bridge + neighbours, weights by CV)",hit@1,1.0,0.0,0.0,0.0,19
+nist,103,"suggest (bridge + neighbours, weights by CV)",hit@3,1.0,0.0,0.0,0.0,19
+nist,103,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.0,0.0,19
+nist,103,suggest + reading order (weights by CV),hit@1,1.0,0.0,0.0,0.0,19
+nist,103,suggest + reading order (weights by CV),hit@3,1.0,0.0,0.0,0.0,19
+nist,103,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.0,0.0,19
+nist,104,tf-idf only,hit@1,1.0,0.0,0.0,0.0,19
+nist,104,tf-idf only,hit@3,1.0,0.0,0.0,0.0,19
+nist,104,tf-idf only,hit@10,1.0,0.0,0.0,0.0,19
+nist,104,bridge only (weight by CV),hit@1,1.0,0.0,0.0,0.0,19
+nist,104,bridge only (weight by CV),hit@3,1.0,0.0,0.0,0.0,19
+nist,104,bridge only (weight by CV),hit@10,1.0,0.0,0.0,0.0,19
+nist,104,"suggest (bridge + neighbours, weights by CV)",hit@1,1.0,0.0,0.0,0.0,19
+nist,104,"suggest (bridge + neighbours, weights by CV)",hit@3,1.0,0.0,0.0,0.0,19
+nist,104,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.0,0.0,19
+nist,104,suggest + reading order (weights by CV),hit@1,1.0,0.0,0.0,0.0,19
+nist,104,suggest + reading order (weights by CV),hit@3,1.0,0.0,0.0,0.0,19
+nist,104,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.0,0.0,19
+cftc_units,100,tf-idf only,hit@1,0.5,0.0,0.0,0.0,6
+cftc_units,100,tf-idf only,hit@3,0.8333333333333334,0.0,0.0,0.0,6
+cftc_units,100,tf-idf only,hit@10,0.8333333333333334,0.0,0.0,0.0,6
+cftc_units,100,bridge only (weight by CV),hit@1,0.6666666666666666,0.5,0.0,0.0,6
+cftc_units,100,bridge only (weight by CV),hit@3,0.8333333333333334,0.5,0.0,0.0,6
+cftc_units,100,bridge only (weight by CV),hit@10,1.0,0.5,0.0,0.0,6
+cftc_units,100,"suggest (bridge + neighbours, weights by CV)",hit@1,0.5,0.0,0.5,0.0,6
+cftc_units,100,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8333333333333334,0.0,0.5,0.0,6
+cftc_units,100,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.5,0.0,6
+cftc_units,100,suggest + reading order (weights by CV),hit@1,0.5,0.0,0.5,0.0,6
+cftc_units,100,suggest + reading order (weights by CV),hit@3,0.8333333333333334,0.0,0.5,0.0,6
+cftc_units,100,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.5,0.0,6
+cftc_units,101,tf-idf only,hit@1,0.5,0.0,0.0,0.0,6
+cftc_units,101,tf-idf only,hit@3,0.6666666666666666,0.0,0.0,0.0,6
+cftc_units,101,tf-idf only,hit@10,1.0,0.0,0.0,0.0,6
+cftc_units,101,bridge only (weight by CV),hit@1,0.6666666666666666,0.3,0.0,0.0,6
+cftc_units,101,bridge only (weight by CV),hit@3,0.8333333333333334,0.3,0.0,0.0,6
+cftc_units,101,bridge only (weight by CV),hit@10,0.8333333333333334,0.3,0.0,0.0,6
+cftc_units,101,"suggest (bridge + neighbours, weights by CV)",hit@1,0.6666666666666666,0.3,0.0,0.0,6
+cftc_units,101,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8333333333333334,0.3,0.0,0.0,6
+cftc_units,101,"suggest (bridge + neighbours, weights by CV)",hit@10,0.8333333333333334,0.3,0.0,0.0,6
+cftc_units,101,suggest + reading order (weights by CV),hit@1,0.6666666666666666,0.3,0.0,0.3,6
+cftc_units,101,suggest + reading order (weights by CV),hit@3,0.8333333333333334,0.3,0.0,0.3,6
+cftc_units,101,suggest + reading order (weights by CV),hit@10,0.8333333333333334,0.3,0.0,0.3,6
+cftc_units,102,tf-idf only,hit@1,0.5,0.0,0.0,0.0,6
+cftc_units,102,tf-idf only,hit@3,0.6666666666666666,0.0,0.0,0.0,6
+cftc_units,102,tf-idf only,hit@10,1.0,0.0,0.0,0.0,6
+cftc_units,102,bridge only (weight by CV),hit@1,0.6666666666666666,0.3,0.0,0.0,6
+cftc_units,102,bridge only (weight by CV),hit@3,0.8333333333333334,0.3,0.0,0.0,6
+cftc_units,102,bridge only (weight by CV),hit@10,1.0,0.3,0.0,0.0,6
+cftc_units,102,"suggest (bridge + neighbours, weights by CV)",hit@1,0.5,0.0,0.5,0.0,6
+cftc_units,102,"suggest (bridge + neighbours, weights by CV)",hit@3,0.6666666666666666,0.0,0.5,0.0,6
+cftc_units,102,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.5,0.0,6
+cftc_units,102,suggest + reading order (weights by CV),hit@1,0.5,0.0,0.5,0.0,6
+cftc_units,102,suggest + reading order (weights by CV),hit@3,0.6666666666666666,0.0,0.5,0.0,6
+cftc_units,102,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.5,0.0,6
+cftc_units,103,tf-idf only,hit@1,0.5,0.0,0.0,0.0,6
+cftc_units,103,tf-idf only,hit@3,0.8333333333333334,0.0,0.0,0.0,6
+cftc_units,103,tf-idf only,hit@10,1.0,0.0,0.0,0.0,6
+cftc_units,103,bridge only (weight by CV),hit@1,0.8333333333333334,0.3,0.0,0.0,6
+cftc_units,103,bridge only (weight by CV),hit@3,0.8333333333333334,0.3,0.0,0.0,6
+cftc_units,103,bridge only (weight by CV),hit@10,0.8333333333333334,0.3,0.0,0.0,6
+cftc_units,103,"suggest (bridge + neighbours, weights by CV)",hit@1,0.8333333333333334,0.3,0.0,0.0,6
+cftc_units,103,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8333333333333334,0.3,0.0,0.0,6
+cftc_units,103,"suggest (bridge + neighbours, weights by CV)",hit@10,0.8333333333333334,0.3,0.0,0.0,6
+cftc_units,103,suggest + reading order (weights by CV),hit@1,0.8333333333333334,0.3,0.0,0.3,6
+cftc_units,103,suggest + reading order (weights by CV),hit@3,0.8333333333333334,0.3,0.0,0.3,6
+cftc_units,103,suggest + reading order (weights by CV),hit@10,0.8333333333333334,0.3,0.0,0.3,6
+cftc_units,104,tf-idf only,hit@1,0.5,0.0,0.0,0.0,6
+cftc_units,104,tf-idf only,hit@3,0.8333333333333334,0.0,0.0,0.0,6
+cftc_units,104,tf-idf only,hit@10,1.0,0.0,0.0,0.0,6
+cftc_units,104,bridge only (weight by CV),hit@1,0.6666666666666666,0.3,0.0,0.0,6
+cftc_units,104,bridge only (weight by CV),hit@3,1.0,0.3,0.0,0.0,6
+cftc_units,104,bridge only (weight by CV),hit@10,1.0,0.3,0.0,0.0,6
+cftc_units,104,"suggest (bridge + neighbours, weights by CV)",hit@1,1.0,0.0,0.5,0.0,6
+cftc_units,104,"suggest (bridge + neighbours, weights by CV)",hit@3,1.0,0.0,0.5,0.0,6
+cftc_units,104,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.5,0.0,6
+cftc_units,104,suggest + reading order (weights by CV),hit@1,0.6666666666666666,0.3,0.0,0.3,6
+cftc_units,104,suggest + reading order (weights by CV),hit@3,0.8333333333333334,0.3,0.0,0.3,6
+cftc_units,104,suggest + reading order (weights by CV),hit@10,1.0,0.3,0.0,0.3,6
+attack_nist,100,tf-idf only,hit@1,0.12903225806451613,0.0,0.0,0.0,93
+attack_nist,100,tf-idf only,hit@3,0.40860215053763443,0.0,0.0,0.0,93
+attack_nist,100,tf-idf only,hit@10,0.6451612903225806,0.0,0.0,0.0,93
+attack_nist,100,bridge only (weight by CV),hit@1,0.26881720430107525,0.5,0.0,0.0,93
+attack_nist,100,bridge only (weight by CV),hit@3,0.43010752688172044,0.5,0.0,0.0,93
+attack_nist,100,bridge only (weight by CV),hit@10,0.6881720430107527,0.5,0.0,0.0,93
+attack_nist,100,"suggest (bridge + neighbours, weights by CV)",hit@1,0.8709677419354839,0.0,0.7,0.0,93
+attack_nist,100,"suggest (bridge + neighbours, weights by CV)",hit@3,0.967741935483871,0.0,0.7,0.0,93
+attack_nist,100,"suggest (bridge + neighbours, weights by CV)",hit@10,0.978494623655914,0.0,0.7,0.0,93
+attack_nist,100,suggest + reading order (weights by CV),hit@1,0.8279569892473119,0.0,0.7,0.3,93
+attack_nist,100,suggest + reading order (weights by CV),hit@3,0.946236559139785,0.0,0.7,0.3,93
+attack_nist,100,suggest + reading order (weights by CV),hit@10,0.978494623655914,0.0,0.7,0.3,93
+attack_nist,101,tf-idf only,hit@1,0.12903225806451613,0.0,0.0,0.0,93
+attack_nist,101,tf-idf only,hit@3,0.3548387096774194,0.0,0.0,0.0,93
+attack_nist,101,tf-idf only,hit@10,0.6021505376344086,0.0,0.0,0.0,93
+attack_nist,101,bridge only (weight by CV),hit@1,0.26881720430107525,0.5,0.0,0.0,93
+attack_nist,101,bridge only (weight by CV),hit@3,0.4731182795698925,0.5,0.0,0.0,93
+attack_nist,101,bridge only (weight by CV),hit@10,0.7204301075268817,0.5,0.0,0.0,93
+attack_nist,101,"suggest (bridge + neighbours, weights by CV)",hit@1,0.8387096774193549,0.0,0.7,0.0,93
+attack_nist,101,"suggest (bridge + neighbours, weights by CV)",hit@3,0.978494623655914,0.0,0.7,0.0,93
+attack_nist,101,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.7,0.0,93
+attack_nist,101,suggest + reading order (weights by CV),hit@1,0.8387096774193549,0.0,0.7,0.0,93
+attack_nist,101,suggest + reading order (weights by CV),hit@3,0.978494623655914,0.0,0.7,0.0,93
+attack_nist,101,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.7,0.0,93
+attack_nist,102,tf-idf only,hit@1,0.1935483870967742,0.0,0.0,0.0,93
+attack_nist,102,tf-idf only,hit@3,0.34408602150537637,0.0,0.0,0.0,93
+attack_nist,102,tf-idf only,hit@10,0.6344086021505376,0.0,0.0,0.0,93
+attack_nist,102,bridge only (weight by CV),hit@1,0.3548387096774194,0.5,0.0,0.0,93
+attack_nist,102,bridge only (weight by CV),hit@3,0.5483870967741935,0.5,0.0,0.0,93
+attack_nist,102,bridge only (weight by CV),hit@10,0.7956989247311828,0.5,0.0,0.0,93
+attack_nist,102,"suggest (bridge + neighbours, weights by CV)",hit@1,0.9139784946236559,0.0,0.7,0.0,93
+attack_nist,102,"suggest (bridge + neighbours, weights by CV)",hit@3,0.967741935483871,0.0,0.7,0.0,93
+attack_nist,102,"suggest (bridge + neighbours, weights by CV)",hit@10,0.989247311827957,0.0,0.7,0.0,93
+attack_nist,102,suggest + reading order (weights by CV),hit@1,0.9139784946236559,0.0,0.7,0.0,93
+attack_nist,102,suggest + reading order (weights by CV),hit@3,0.967741935483871,0.0,0.7,0.0,93
+attack_nist,102,suggest + reading order (weights by CV),hit@10,0.989247311827957,0.0,0.7,0.0,93
+attack_nist,103,tf-idf only,hit@1,0.08602150537634409,0.0,0.0,0.0,93
+attack_nist,103,tf-idf only,hit@3,0.3333333333333333,0.0,0.0,0.0,93
+attack_nist,103,tf-idf only,hit@10,0.5913978494623656,0.0,0.0,0.0,93
+attack_nist,103,bridge only (weight by CV),hit@1,0.2903225806451613,0.5,0.0,0.0,93
+attack_nist,103,bridge only (weight by CV),hit@3,0.4946236559139785,0.5,0.0,0.0,93
+attack_nist,103,bridge only (weight by CV),hit@10,0.6451612903225806,0.5,0.0,0.0,93
+attack_nist,103,"suggest (bridge + neighbours, weights by CV)",hit@1,0.8172043010752689,0.0,0.7,0.0,93
+attack_nist,103,"suggest (bridge + neighbours, weights by CV)",hit@3,0.946236559139785,0.0,0.7,0.0,93
+attack_nist,103,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.7,0.0,93
+attack_nist,103,suggest + reading order (weights by CV),hit@1,0.8172043010752689,0.0,0.7,0.0,93
+attack_nist,103,suggest + reading order (weights by CV),hit@3,0.946236559139785,0.0,0.7,0.0,93
+attack_nist,103,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.7,0.0,93
+attack_nist,104,tf-idf only,hit@1,0.15053763440860216,0.0,0.0,0.0,93
+attack_nist,104,tf-idf only,hit@3,0.41935483870967744,0.0,0.0,0.0,93
+attack_nist,104,tf-idf only,hit@10,0.7311827956989247,0.0,0.0,0.0,93
+attack_nist,104,bridge only (weight by CV),hit@1,0.3225806451612903,0.5,0.0,0.0,93
+attack_nist,104,bridge only (weight by CV),hit@3,0.45161290322580644,0.5,0.0,0.0,93
+attack_nist,104,bridge only (weight by CV),hit@10,0.6881720430107527,0.5,0.0,0.0,93
+attack_nist,104,"suggest (bridge + neighbours, weights by CV)",hit@1,0.8387096774193549,0.0,0.7,0.0,93
+attack_nist,104,"suggest (bridge + neighbours, weights by CV)",hit@3,0.967741935483871,0.0,0.7,0.0,93
+attack_nist,104,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.7,0.0,93
+attack_nist,104,suggest + reading order (weights by CV),hit@1,0.8924731182795699,0.0,0.7,0.3,93
+attack_nist,104,suggest + reading order (weights by CV),hit@3,0.956989247311828,0.0,0.7,0.3,93
+attack_nist,104,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.7,0.3,93
+kev_attack,100,tf-idf only,hit@1,0.03614457831325301,0.0,0.0,0.0,83
+kev_attack,100,tf-idf only,hit@3,0.0963855421686747,0.0,0.0,0.0,83
+kev_attack,100,tf-idf only,hit@10,0.1927710843373494,0.0,0.0,0.0,83
+kev_attack,100,bridge only (weight by CV),hit@1,0.1566265060240964,0.5,0.0,0.0,83
+kev_attack,100,bridge only (weight by CV),hit@3,0.3253012048192771,0.5,0.0,0.0,83
+kev_attack,100,bridge only (weight by CV),hit@10,0.4939759036144578,0.5,0.0,0.0,83
+kev_attack,100,"suggest (bridge + neighbours, weights by CV)",hit@1,0.5421686746987951,0.0,0.7,0.0,83
+kev_attack,100,"suggest (bridge + neighbours, weights by CV)",hit@3,0.7831325301204819,0.0,0.7,0.0,83
+kev_attack,100,"suggest (bridge + neighbours, weights by CV)",hit@10,0.891566265060241,0.0,0.7,0.0,83
+kev_attack,100,suggest + reading order (weights by CV),hit@1,0.5421686746987951,0.0,0.7,0.0,83
+kev_attack,100,suggest + reading order (weights by CV),hit@3,0.7831325301204819,0.0,0.7,0.0,83
+kev_attack,100,suggest + reading order (weights by CV),hit@10,0.891566265060241,0.0,0.7,0.0,83
+kev_attack,101,tf-idf only,hit@1,0.03614457831325301,0.0,0.0,0.0,83
+kev_attack,101,tf-idf only,hit@3,0.08433734939759036,0.0,0.0,0.0,83
+kev_attack,101,tf-idf only,hit@10,0.21686746987951808,0.0,0.0,0.0,83
+kev_attack,101,bridge only (weight by CV),hit@1,0.2289156626506024,0.7,0.0,0.0,83
+kev_attack,101,bridge only (weight by CV),hit@3,0.3493975903614458,0.7,0.0,0.0,83
+kev_attack,101,bridge only (weight by CV),hit@10,0.46987951807228917,0.7,0.0,0.0,83
+kev_attack,101,"suggest (bridge + neighbours, weights by CV)",hit@1,0.5662650602409639,0.0,0.7,0.0,83
+kev_attack,101,"suggest (bridge + neighbours, weights by CV)",hit@3,0.7108433734939759,0.0,0.7,0.0,83
+kev_attack,101,"suggest (bridge + neighbours, weights by CV)",hit@10,0.891566265060241,0.0,0.7,0.0,83
+kev_attack,101,suggest + reading order (weights by CV),hit@1,0.5903614457831325,0.0,0.5,0.3,83
+kev_attack,101,suggest + reading order (weights by CV),hit@3,0.7590361445783133,0.0,0.5,0.3,83
+kev_attack,101,suggest + reading order (weights by CV),hit@10,0.8674698795180723,0.0,0.5,0.3,83
+kev_attack,102,tf-idf only,hit@1,0.03614457831325301,0.0,0.0,0.0,83
+kev_attack,102,tf-idf only,hit@3,0.14457831325301204,0.0,0.0,0.0,83
+kev_attack,102,tf-idf only,hit@10,0.20481927710843373,0.0,0.0,0.0,83
+kev_attack,102,bridge only (weight by CV),hit@1,0.12048192771084337,0.7,0.0,0.0,83
+kev_attack,102,bridge only (weight by CV),hit@3,0.26506024096385544,0.7,0.0,0.0,83
+kev_attack,102,bridge only (weight by CV),hit@10,0.37349397590361444,0.7,0.0,0.0,83
+kev_attack,102,"suggest (bridge + neighbours, weights by CV)",hit@1,0.4457831325301205,0.0,0.7,0.0,83
+kev_attack,102,"suggest (bridge + neighbours, weights by CV)",hit@3,0.6867469879518072,0.0,0.7,0.0,83
+kev_attack,102,"suggest (bridge + neighbours, weights by CV)",hit@10,0.8674698795180723,0.0,0.7,0.0,83
+kev_attack,102,suggest + reading order (weights by CV),hit@1,0.4819277108433735,0.0,0.5,0.3,83
+kev_attack,102,suggest + reading order (weights by CV),hit@3,0.6867469879518072,0.0,0.5,0.3,83
+kev_attack,102,suggest + reading order (weights by CV),hit@10,0.8313253012048193,0.0,0.5,0.3,83
+kev_attack,103,tf-idf only,hit@1,0.0,0.0,0.0,0.0,83
+kev_attack,103,tf-idf only,hit@3,0.04819277108433735,0.0,0.0,0.0,83
+kev_attack,103,tf-idf only,hit@10,0.1566265060240964,0.0,0.0,0.0,83
+kev_attack,103,bridge only (weight by CV),hit@1,0.1566265060240964,0.7,0.0,0.0,83
+kev_attack,103,bridge only (weight by CV),hit@3,0.37349397590361444,0.7,0.0,0.0,83
+kev_attack,103,bridge only (weight by CV),hit@10,0.46987951807228917,0.7,0.0,0.0,83
+kev_attack,103,"suggest (bridge + neighbours, weights by CV)",hit@1,0.43373493975903615,0.0,0.7,0.0,83
+kev_attack,103,"suggest (bridge + neighbours, weights by CV)",hit@3,0.7469879518072289,0.0,0.7,0.0,83
+kev_attack,103,"suggest (bridge + neighbours, weights by CV)",hit@10,0.8674698795180723,0.0,0.7,0.0,83
+kev_attack,103,suggest + reading order (weights by CV),hit@1,0.46987951807228917,0.0,0.5,0.3,83
+kev_attack,103,suggest + reading order (weights by CV),hit@3,0.7710843373493976,0.0,0.5,0.3,83
+kev_attack,103,suggest + reading order (weights by CV),hit@10,0.8674698795180723,0.0,0.5,0.3,83
+kev_attack,104,tf-idf only,hit@1,0.024096385542168676,0.0,0.0,0.0,83
+kev_attack,104,tf-idf only,hit@3,0.04819277108433735,0.0,0.0,0.0,83
+kev_attack,104,tf-idf only,hit@10,0.1566265060240964,0.0,0.0,0.0,83
+kev_attack,104,bridge only (weight by CV),hit@1,0.12048192771084337,0.7,0.0,0.0,83
+kev_attack,104,bridge only (weight by CV),hit@3,0.25301204819277107,0.7,0.0,0.0,83
+kev_attack,104,bridge only (weight by CV),hit@10,0.40963855421686746,0.7,0.0,0.0,83
+kev_attack,104,"suggest (bridge + neighbours, weights by CV)",hit@1,0.5060240963855421,0.0,0.5,0.0,83
+kev_attack,104,"suggest (bridge + neighbours, weights by CV)",hit@3,0.6626506024096386,0.0,0.5,0.0,83
+kev_attack,104,"suggest (bridge + neighbours, weights by CV)",hit@10,0.8072289156626506,0.0,0.5,0.0,83
+kev_attack,104,suggest + reading order (weights by CV),hit@1,0.5180722891566265,0.0,0.7,0.3,83
+kev_attack,104,suggest + reading order (weights by CV),hit@3,0.7108433734939759,0.0,0.7,0.3,83
+kev_attack,104,suggest + reading order (weights by CV),hit@10,0.8192771084337349,0.0,0.7,0.3,83
+ics_mitigation,100,tf-idf only,hit@1,0.4,0.0,0.0,0.0,15
+ics_mitigation,100,tf-idf only,hit@3,0.6666666666666666,0.0,0.0,0.0,15
+ics_mitigation,100,tf-idf only,hit@10,0.8666666666666667,0.0,0.0,0.0,15
+ics_mitigation,100,bridge only (weight by CV),hit@1,0.4666666666666667,0.3,0.0,0.0,15
+ics_mitigation,100,bridge only (weight by CV),hit@3,0.7333333333333333,0.3,0.0,0.0,15
+ics_mitigation,100,bridge only (weight by CV),hit@10,0.8666666666666667,0.3,0.0,0.0,15
+ics_mitigation,100,"suggest (bridge + neighbours, weights by CV)",hit@1,0.6,0.0,0.5,0.0,15
+ics_mitigation,100,"suggest (bridge + neighbours, weights by CV)",hit@3,0.9333333333333333,0.0,0.5,0.0,15
+ics_mitigation,100,"suggest (bridge + neighbours, weights by CV)",hit@10,0.9333333333333333,0.0,0.5,0.0,15
+ics_mitigation,100,suggest + reading order (weights by CV),hit@1,0.6,0.0,0.5,0.0,15
+ics_mitigation,100,suggest + reading order (weights by CV),hit@3,0.9333333333333333,0.0,0.5,0.0,15
+ics_mitigation,100,suggest + reading order (weights by CV),hit@10,0.9333333333333333,0.0,0.5,0.0,15
+ics_mitigation,101,tf-idf only,hit@1,0.3333333333333333,0.0,0.0,0.0,15
+ics_mitigation,101,tf-idf only,hit@3,0.5333333333333333,0.0,0.0,0.0,15
+ics_mitigation,101,tf-idf only,hit@10,0.8666666666666667,0.0,0.0,0.0,15
+ics_mitigation,101,bridge only (weight by CV),hit@1,0.26666666666666666,0.5,0.0,0.0,15
+ics_mitigation,101,bridge only (weight by CV),hit@3,0.8,0.5,0.0,0.0,15
+ics_mitigation,101,bridge only (weight by CV),hit@10,0.9333333333333333,0.5,0.0,0.0,15
+ics_mitigation,101,"suggest (bridge + neighbours, weights by CV)",hit@1,0.4666666666666667,0.0,0.5,0.0,15
+ics_mitigation,101,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8666666666666667,0.0,0.5,0.0,15
+ics_mitigation,101,"suggest (bridge + neighbours, weights by CV)",hit@10,0.9333333333333333,0.0,0.5,0.0,15
+ics_mitigation,101,suggest + reading order (weights by CV),hit@1,0.26666666666666666,0.0,0.3,0.3,15
+ics_mitigation,101,suggest + reading order (weights by CV),hit@3,0.8666666666666667,0.0,0.3,0.3,15
+ics_mitigation,101,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.3,0.3,15
+ics_mitigation,102,tf-idf only,hit@1,0.4,0.0,0.0,0.0,15
+ics_mitigation,102,tf-idf only,hit@3,0.5333333333333333,0.0,0.0,0.0,15
+ics_mitigation,102,tf-idf only,hit@10,0.9333333333333333,0.0,0.0,0.0,15
+ics_mitigation,102,bridge only (weight by CV),hit@1,0.5333333333333333,0.5,0.0,0.0,15
+ics_mitigation,102,bridge only (weight by CV),hit@3,0.8,0.5,0.0,0.0,15
+ics_mitigation,102,bridge only (weight by CV),hit@10,0.8666666666666667,0.5,0.0,0.0,15
+ics_mitigation,102,"suggest (bridge + neighbours, weights by CV)",hit@1,0.6666666666666666,0.0,0.5,0.0,15
+ics_mitigation,102,"suggest (bridge + neighbours, weights by CV)",hit@3,0.9333333333333333,0.0,0.5,0.0,15
+ics_mitigation,102,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.5,0.0,15
+ics_mitigation,102,suggest + reading order (weights by CV),hit@1,0.7333333333333333,0.0,0.3,0.3,15
+ics_mitigation,102,suggest + reading order (weights by CV),hit@3,0.9333333333333333,0.0,0.3,0.3,15
+ics_mitigation,102,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.3,0.3,15
+ics_mitigation,103,tf-idf only,hit@1,0.3333333333333333,0.0,0.0,0.0,15
+ics_mitigation,103,tf-idf only,hit@3,0.5333333333333333,0.0,0.0,0.0,15
+ics_mitigation,103,tf-idf only,hit@10,0.9333333333333333,0.0,0.0,0.0,15
+ics_mitigation,103,bridge only (weight by CV),hit@1,0.4,0.3,0.0,0.0,15
+ics_mitigation,103,bridge only (weight by CV),hit@3,0.6,0.3,0.0,0.0,15
+ics_mitigation,103,bridge only (weight by CV),hit@10,0.9333333333333333,0.3,0.0,0.0,15
+ics_mitigation,103,"suggest (bridge + neighbours, weights by CV)",hit@1,0.3333333333333333,0.0,0.5,0.0,15
+ics_mitigation,103,"suggest (bridge + neighbours, weights by CV)",hit@3,0.7333333333333333,0.0,0.5,0.0,15
+ics_mitigation,103,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.5,0.0,15
+ics_mitigation,103,suggest + reading order (weights by CV),hit@1,0.3333333333333333,0.0,0.5,0.0,15
+ics_mitigation,103,suggest + reading order (weights by CV),hit@3,0.7333333333333333,0.0,0.5,0.0,15
+ics_mitigation,103,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.5,0.0,15
+ics_mitigation,104,tf-idf only,hit@1,0.4666666666666667,0.0,0.0,0.0,15
+ics_mitigation,104,tf-idf only,hit@3,0.7333333333333333,0.0,0.0,0.0,15
+ics_mitigation,104,tf-idf only,hit@10,1.0,0.0,0.0,0.0,15
+ics_mitigation,104,bridge only (weight by CV),hit@1,0.5333333333333333,0.5,0.0,0.0,15
+ics_mitigation,104,bridge only (weight by CV),hit@3,0.8,0.5,0.0,0.0,15
+ics_mitigation,104,bridge only (weight by CV),hit@10,1.0,0.5,0.0,0.0,15
+ics_mitigation,104,"suggest (bridge + neighbours, weights by CV)",hit@1,0.7333333333333333,0.0,0.5,0.0,15
+ics_mitigation,104,"suggest (bridge + neighbours, weights by CV)",hit@3,0.9333333333333333,0.0,0.5,0.0,15
+ics_mitigation,104,"suggest (bridge + neighbours, weights by CV)",hit@10,1.0,0.0,0.5,0.0,15
+ics_mitigation,104,suggest + reading order (weights by CV),hit@1,0.6666666666666666,0.0,0.3,0.3,15
+ics_mitigation,104,suggest + reading order (weights by CV),hit@3,1.0,0.0,0.3,0.3,15
+ics_mitigation,104,suggest + reading order (weights by CV),hit@10,1.0,0.0,0.3,0.3,15
+cuad,100,tf-idf only,hit@1,0.4972375690607735,0.0,0.0,0.0,181
+cuad,100,tf-idf only,hit@3,0.6795580110497238,0.0,0.0,0.0,181
+cuad,100,tf-idf only,hit@10,0.8011049723756906,0.0,0.0,0.0,181
+cuad,100,bridge only (weight by CV),hit@1,0.7016574585635359,0.7,0.0,0.0,181
+cuad,100,bridge only (weight by CV),hit@3,0.8342541436464088,0.7,0.0,0.0,181
+cuad,100,bridge only (weight by CV),hit@10,0.9613259668508287,0.7,0.0,0.0,181
+cuad,100,"suggest (bridge + neighbours, weights by CV)",hit@1,0.7403314917127072,0.5,0.3,0.0,181
+cuad,100,"suggest (bridge + neighbours, weights by CV)",hit@3,0.856353591160221,0.5,0.3,0.0,181
+cuad,100,"suggest (bridge + neighbours, weights by CV)",hit@10,0.9613259668508287,0.5,0.3,0.0,181
+cuad,100,suggest + reading order (weights by CV),hit@1,0.7403314917127072,0.5,0.3,0.0,181
+cuad,100,suggest + reading order (weights by CV),hit@3,0.856353591160221,0.5,0.3,0.0,181
+cuad,100,suggest + reading order (weights by CV),hit@10,0.9613259668508287,0.5,0.3,0.0,181
+cuad,101,tf-idf only,hit@1,0.4419889502762431,0.0,0.0,0.0,181
+cuad,101,tf-idf only,hit@3,0.6740331491712708,0.0,0.0,0.0,181
+cuad,101,tf-idf only,hit@10,0.8287292817679558,0.0,0.0,0.0,181
+cuad,101,bridge only (weight by CV),hit@1,0.6243093922651933,0.7,0.0,0.0,181
+cuad,101,bridge only (weight by CV),hit@3,0.7955801104972375,0.7,0.0,0.0,181
+cuad,101,bridge only (weight by CV),hit@10,0.9668508287292817,0.7,0.0,0.0,181
+cuad,101,"suggest (bridge + neighbours, weights by CV)",hit@1,0.7016574585635359,0.3,0.3,0.0,181
+cuad,101,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8342541436464088,0.3,0.3,0.0,181
+cuad,101,"suggest (bridge + neighbours, weights by CV)",hit@10,0.9613259668508287,0.3,0.3,0.0,181
+cuad,101,suggest + reading order (weights by CV),hit@1,0.7016574585635359,0.3,0.3,0.0,181
+cuad,101,suggest + reading order (weights by CV),hit@3,0.8342541436464088,0.3,0.3,0.0,181
+cuad,101,suggest + reading order (weights by CV),hit@10,0.9613259668508287,0.3,0.3,0.0,181
+cuad,102,tf-idf only,hit@1,0.56353591160221,0.0,0.0,0.0,181
+cuad,102,tf-idf only,hit@3,0.7403314917127072,0.0,0.0,0.0,181
+cuad,102,tf-idf only,hit@10,0.861878453038674,0.0,0.0,0.0,181
+cuad,102,bridge only (weight by CV),hit@1,0.6906077348066298,0.7,0.0,0.0,181
+cuad,102,bridge only (weight by CV),hit@3,0.8397790055248618,0.7,0.0,0.0,181
+cuad,102,bridge only (weight by CV),hit@10,0.9337016574585635,0.7,0.0,0.0,181
+cuad,102,"suggest (bridge + neighbours, weights by CV)",hit@1,0.7071823204419889,0.5,0.3,0.0,181
+cuad,102,"suggest (bridge + neighbours, weights by CV)",hit@3,0.856353591160221,0.5,0.3,0.0,181
+cuad,102,"suggest (bridge + neighbours, weights by CV)",hit@10,0.9337016574585635,0.5,0.3,0.0,181
+cuad,102,suggest + reading order (weights by CV),hit@1,0.7071823204419889,0.5,0.3,0.0,181
+cuad,102,suggest + reading order (weights by CV),hit@3,0.856353591160221,0.5,0.3,0.0,181
+cuad,102,suggest + reading order (weights by CV),hit@10,0.9337016574585635,0.5,0.3,0.0,181
+cuad,103,tf-idf only,hit@1,0.4861878453038674,0.0,0.0,0.0,181
+cuad,103,tf-idf only,hit@3,0.6740331491712708,0.0,0.0,0.0,181
+cuad,103,tf-idf only,hit@10,0.8287292817679558,0.0,0.0,0.0,181
+cuad,103,bridge only (weight by CV),hit@1,0.6132596685082873,0.5,0.0,0.0,181
+cuad,103,bridge only (weight by CV),hit@3,0.8121546961325967,0.5,0.0,0.0,181
+cuad,103,bridge only (weight by CV),hit@10,0.9502762430939227,0.5,0.0,0.0,181
+cuad,103,"suggest (bridge + neighbours, weights by CV)",hit@1,0.6408839779005525,0.3,0.5,0.0,181
+cuad,103,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8287292817679558,0.3,0.5,0.0,181
+cuad,103,"suggest (bridge + neighbours, weights by CV)",hit@10,0.9558011049723757,0.3,0.5,0.0,181
+cuad,103,suggest + reading order (weights by CV),hit@1,0.6408839779005525,0.3,0.5,0.0,181
+cuad,103,suggest + reading order (weights by CV),hit@3,0.8287292817679558,0.3,0.5,0.0,181
+cuad,103,suggest + reading order (weights by CV),hit@10,0.9558011049723757,0.3,0.5,0.0,181
+cuad,104,tf-idf only,hit@1,0.5138121546961326,0.0,0.0,0.0,181
+cuad,104,tf-idf only,hit@3,0.6629834254143646,0.0,0.0,0.0,181
+cuad,104,tf-idf only,hit@10,0.8232044198895028,0.0,0.0,0.0,181
+cuad,104,bridge only (weight by CV),hit@1,0.6740331491712708,0.7,0.0,0.0,181
+cuad,104,bridge only (weight by CV),hit@3,0.861878453038674,0.7,0.0,0.0,181
+cuad,104,bridge only (weight by CV),hit@10,0.9613259668508287,0.7,0.0,0.0,181
+cuad,104,"suggest (bridge + neighbours, weights by CV)",hit@1,0.712707182320442,0.5,0.3,0.0,181
+cuad,104,"suggest (bridge + neighbours, weights by CV)",hit@3,0.8895027624309392,0.5,0.3,0.0,181
+cuad,104,"suggest (bridge + neighbours, weights by CV)",hit@10,0.9723756906077348,0.5,0.3,0.0,181
+cuad,104,suggest + reading order (weights by CV),hit@1,0.712707182320442,0.5,0.3,0.0,181
+cuad,104,suggest + reading order (weights by CV),hit@3,0.8895027624309392,0.5,0.3,0.0,181
+cuad,104,suggest + reading order (weights by CV),hit@10,0.9723756906077348,0.5,0.3,0.0,181
+dfars_far_hard,100,tf-idf only,hit@1,0.31521739130434784,0.0,0.0,0.0,92
+dfars_far_hard,100,tf-idf only,hit@3,0.5,0.0,0.0,0.0,92
+dfars_far_hard,100,tf-idf only,hit@10,0.6195652173913043,0.0,0.0,0.0,92
+dfars_far_hard,100,bridge only (weight by CV),hit@1,0.31521739130434784,0.0,0.0,0.0,92
+dfars_far_hard,100,bridge only (weight by CV),hit@3,0.5,0.0,0.0,0.0,92
+dfars_far_hard,100,bridge only (weight by CV),hit@10,0.6195652173913043,0.0,0.0,0.0,92
+dfars_far_hard,100,"suggest (bridge + neighbours, weights by CV)",hit@1,0.31521739130434784,0.0,0.0,0.0,92
+dfars_far_hard,100,"suggest (bridge + neighbours, weights by CV)",hit@3,0.5,0.0,0.0,0.0,92
+dfars_far_hard,100,"suggest (bridge + neighbours, weights by CV)",hit@10,0.6195652173913043,0.0,0.0,0.0,92
+dfars_far_hard,100,suggest + reading order (weights by CV),hit@1,0.5217391304347826,0.0,0.0,0.3,92
+dfars_far_hard,100,suggest + reading order (weights by CV),hit@3,0.7065217391304348,0.0,0.0,0.3,92
+dfars_far_hard,100,suggest + reading order (weights by CV),hit@10,0.8260869565217391,0.0,0.0,0.3,92
+dfars_far_hard,101,tf-idf only,hit@1,0.2717391304347826,0.0,0.0,0.0,92
+dfars_far_hard,101,tf-idf only,hit@3,0.5543478260869565,0.0,0.0,0.0,92
+dfars_far_hard,101,tf-idf only,hit@10,0.6847826086956522,0.0,0.0,0.0,92
+dfars_far_hard,101,bridge only (weight by CV),hit@1,0.2608695652173913,0.3,0.0,0.0,92
+dfars_far_hard,101,bridge only (weight by CV),hit@3,0.5434782608695652,0.3,0.0,0.0,92
+dfars_far_hard,101,bridge only (weight by CV),hit@10,0.6847826086956522,0.3,0.0,0.0,92
+dfars_far_hard,101,"suggest (bridge + neighbours, weights by CV)",hit@1,0.2608695652173913,0.3,0.0,0.0,92
+dfars_far_hard,101,"suggest (bridge + neighbours, weights by CV)",hit@3,0.5434782608695652,0.3,0.0,0.0,92
+dfars_far_hard,101,"suggest (bridge + neighbours, weights by CV)",hit@10,0.6847826086956522,0.3,0.0,0.0,92
+dfars_far_hard,101,suggest + reading order (weights by CV),hit@1,0.5760869565217391,0.0,0.0,0.3,92
+dfars_far_hard,101,suggest + reading order (weights by CV),hit@3,0.782608695652174,0.0,0.0,0.3,92
+dfars_far_hard,101,suggest + reading order (weights by CV),hit@10,0.8913043478260869,0.0,0.0,0.3,92
+dfars_far_hard,102,tf-idf only,hit@1,0.40217391304347827,0.0,0.0,0.0,92
+dfars_far_hard,102,tf-idf only,hit@3,0.5652173913043478,0.0,0.0,0.0,92
+dfars_far_hard,102,tf-idf only,hit@10,0.717391304347826,0.0,0.0,0.0,92
+dfars_far_hard,102,bridge only (weight by CV),hit@1,0.40217391304347827,0.0,0.0,0.0,92
+dfars_far_hard,102,bridge only (weight by CV),hit@3,0.5652173913043478,0.0,0.0,0.0,92
+dfars_far_hard,102,bridge only (weight by CV),hit@10,0.717391304347826,0.0,0.0,0.0,92
+dfars_far_hard,102,"suggest (bridge + neighbours, weights by CV)",hit@1,0.40217391304347827,0.0,0.0,0.0,92
+dfars_far_hard,102,"suggest (bridge + neighbours, weights by CV)",hit@3,0.5652173913043478,0.0,0.0,0.0,92
+dfars_far_hard,102,"suggest (bridge + neighbours, weights by CV)",hit@10,0.717391304347826,0.0,0.0,0.0,92
+dfars_far_hard,102,suggest + reading order (weights by CV),hit@1,0.5434782608695652,0.0,0.0,0.3,92
+dfars_far_hard,102,suggest + reading order (weights by CV),hit@3,0.8043478260869565,0.0,0.0,0.3,92
+dfars_far_hard,102,suggest + reading order (weights by CV),hit@10,0.9021739130434783,0.0,0.0,0.3,92
+dfars_far_hard,103,tf-idf only,hit@1,0.3695652173913043,0.0,0.0,0.0,92
+dfars_far_hard,103,tf-idf only,hit@3,0.6086956521739131,0.0,0.0,0.0,92
+dfars_far_hard,103,tf-idf only,hit@10,0.7282608695652174,0.0,0.0,0.0,92
+dfars_far_hard,103,bridge only (weight by CV),hit@1,0.3695652173913043,0.0,0.0,0.0,92
+dfars_far_hard,103,bridge only (weight by CV),hit@3,0.6086956521739131,0.0,0.0,0.0,92
+dfars_far_hard,103,bridge only (weight by CV),hit@10,0.7282608695652174,0.0,0.0,0.0,92
+dfars_far_hard,103,"suggest (bridge + neighbours, weights by CV)",hit@1,0.3695652173913043,0.0,0.0,0.0,92
+dfars_far_hard,103,"suggest (bridge + neighbours, weights by CV)",hit@3,0.6086956521739131,0.0,0.0,0.0,92
+dfars_far_hard,103,"suggest (bridge + neighbours, weights by CV)",hit@10,0.7282608695652174,0.0,0.0,0.0,92
+dfars_far_hard,103,suggest + reading order (weights by CV),hit@1,0.5978260869565217,0.0,0.0,0.3,92
+dfars_far_hard,103,suggest + reading order (weights by CV),hit@3,0.8043478260869565,0.0,0.0,0.3,92
+dfars_far_hard,103,suggest + reading order (weights by CV),hit@10,0.8804347826086957,0.0,0.0,0.3,92
+dfars_far_hard,104,tf-idf only,hit@1,0.3804347826086957,0.0,0.0,0.0,92
+dfars_far_hard,104,tf-idf only,hit@3,0.5108695652173914,0.0,0.0,0.0,92
+dfars_far_hard,104,tf-idf only,hit@10,0.6739130434782609,0.0,0.0,0.0,92
+dfars_far_hard,104,bridge only (weight by CV),hit@1,0.33695652173913043,0.3,0.0,0.0,92
+dfars_far_hard,104,bridge only (weight by CV),hit@3,0.4891304347826087,0.3,0.0,0.0,92
+dfars_far_hard,104,bridge only (weight by CV),hit@10,0.6630434782608695,0.3,0.0,0.0,92
+dfars_far_hard,104,"suggest (bridge + neighbours, weights by CV)",hit@1,0.33695652173913043,0.3,0.0,0.0,92
+dfars_far_hard,104,"suggest (bridge + neighbours, weights by CV)",hit@3,0.4891304347826087,0.3,0.0,0.0,92
+dfars_far_hard,104,"suggest (bridge + neighbours, weights by CV)",hit@10,0.6630434782608695,0.3,0.0,0.0,92
+dfars_far_hard,104,suggest + reading order (weights by CV),hit@1,0.5434782608695652,0.0,0.0,0.3,92
+dfars_far_hard,104,suggest + reading order (weights by CV),hit@3,0.75,0.0,0.0,0.3,92
+dfars_far_hard,104,suggest + reading order (weights by CV),hit@10,0.8586956521739131,0.0,0.0,0.3,92

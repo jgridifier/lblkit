@@ -13,6 +13,19 @@ change the API.
   stemmed once per run. TF-IDF rows are normalised a block at a time, so peak memory on DFARS ->
   FAR falls from 2.7 GB to 2.0 GB. Findings and suggestions are identical on the five cross-domain
   pairs, and every scoreboard row is unchanged.
+- Stub targets (headings and lead-ins with sub-clauses, empty list items, placeholders;
+  `gaps.core.stub_targets`) are no longer offered as a clause's candidate, suggestion or "closer"
+  rival, and don't count when ranking a link's target. Found by an agent trial on the EU-US
+  rules, where "(2) The covered swap entity has:" was the top candidate for an EU article. Weak-link
+  reasons now say "N% of random clause pairs are at least this similar" instead of "no higher
+  than 100% of random pairs". "has", "other", "following" and "means" join the general words that
+  are never shown or counted as a missing topic.
+- `calib.calibrate`: the "confirmed right" label now tests each link against look-alike decoys
+  (`confirm_against="near"`, the default; `"random"` for the old label), whatever decoys the
+  probability is fitted on. Against random decoys a look-alike wrong link was confirmed almost
+  every time. Held out (`benchmarks/calib_confirm/`), wrong links labelled confirmed: CUAD
+  look-alikes 97% -> 31%, ICS 86% -> 22%, KEV 67% -> 18%, NIST random errors 44% -> 0%; fewer
+  right links confirmed (CUAD 97% -> 63%). Probabilities are unchanged.
 - The uncovered (gap) check now controls false gap calls with Storey's adaptive
   Benjamini-Hochberg (`audit(gap_fdr="adaptive")`, the default; `"bh"` for the old behaviour),
   valid for conformal p-values (Bates et al. 2023, Theorem 3). Plain BH held false flags at
@@ -23,6 +36,46 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- `gaps.suggest` reads in order: the linked clauses just before and after an unlinked one vote for
+  the spot as far along the other document as the clause is from them (`order_weight`, 0 or 0.3,
+  picked by cross-validation; `sug.order_weight`; an `order` column in `candidates`). The vote
+  counts for less the further the nearest linked clause is, and the rehearsal behind the weights
+  and the candidate sets hides linked clauses in stretches shaped like the clauses being asked
+  about, so a whole unmapped section gets no credit from it. Held out: DFARS -> FAR (titles
+  stripped) top 3 54% -> 77%, 90% candidate sets 127 -> 23 targets on average at the same
+  coverage; KEV 72% -> 74%; EU-US units 83% -> 80% and ATT&CK 96.6% -> 95.9% (small losses).
+  With a whole section hidden instead, top 3 is unchanged on DFARS and within a point elsewhere
+  (EU-US units +7, on 15 clauses).
+- Conformal candidate sets for unlinked clauses (`suggest(..., set_alpha=0.1, set_rule="auto")`
+  -> `sets`, `set_rule`, `set_rule_sizes`, `set_margin`, `set_calibration`; `audit` evidence
+  `candidate_set`). The cut-off is the split-conformal quantile of how far down the right target
+  sits for the mapping's linked clauses with their links hidden, measured as a score gap, a gap
+  scaled by the clause's top-20 spread, or a rank; "auto" rehearses the three on halves of the
+  linked clauses and keeps the shortest sets. `set_exact=True` holds a fifth of the linked
+  clauses out of the sets' model for an exact split-conformal guarantee (longer sets). Held out
+  (`benchmarks/conformal_sets/`): 90% sets cover 90-100% on seven pairs (KEV checked on 40 seeds:
+  90.3%, exact 90.1%); against the score gap alone, mean set size falls KEV 48 -> 8 and
+  DFARS -> FAR 976 -> 127, other pairs similar or smaller.
+- The uncovered check picks its statistic per pair (`audit(gap_statistic="auto")`, the default;
+  `"similarity"` for the old test): it rehearses on the mapping (hides each credible clause's
+  links in turn, as a forgotten link and as a gap) and uses the votes of the ten most similar
+  linked clauses (`lblkit.gaps.gapstat`) where they separate gaps from forgotten links clearly
+  better than similarity. Held out: CUAD from no gap calls to 65% of gaps found at 1.7% false
+  calls, ATT&CK -> 800-53 to 23% at 2.4%; KEV ranks gaps better (AUC 0.47 -> 0.59); NIST, ICS and
+  DFARS keep similarity. In `metrics["gap_statistic"]`, each finding's `evidence["statistic"]`,
+  and `explain(...).gap()`.
+- `lblkit mcp`: four workflow prompts (`review_mapping`, `find_gaps`, `compare_versions`,
+  `check_plan`) over `prompts/list` and `prompts/get`, and the server instructions now point to
+  `redline` and `compare_plans`. `suggest_targets` reports its blend weights and names the
+  linked look-alike source clauses behind a candidate (`linked_lookalikes`) when the look-alike
+  term is in use. Its note no longer says a score of about 2 "stands well clear": top candidates
+  score 5 to 10 even when nothing fits, so the top one now carries `lead_over_next`, and the note says
+  how often the top candidate was right above and below a lead of 1 on held-out links. The `compare_versions`
+  prompt filters redlines at low, not medium (medium hid a deadline change and a deletion in a trial), and
+  AGENTS.md says which tool fits which job, that `describe` runs through `lblkit call`, and that severity is a guess. A call that passes another lblkit tool's arguments (the usual source, target and
+  mapping to `get_clauses`) has them dropped and named in `ignored_arguments` instead of failing;
+  a misspelt argument still fails.
+  `describe topic=workflows` gives the same workflows to clients without MCP prompts.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a
@@ -159,6 +212,14 @@ change the API.
   blames for planted wrong links and how far the counterfactuals sit from a fresh solve.
 
 ### Changed
+- The uncovered (gap) check now controls false gap calls with Storey's adaptive
+  Benjamini-Hochberg (`audit(gap_fdr="adaptive")`, the default; `"bh"` for the old behaviour),
+  valid for conformal p-values (Bates et al. 2023, Theorem 3). Plain BH held false flags at
+  10% x the share of non-gaps. Held out on NIST, paraphrased gaps found 23% -> 61% (false flags
+  10.5% -> 8.0%), same text 68% -> 89%. The estimate is in `metrics["gap_null_share"]` and each
+  finding's `evidence["null_share"]`. New helpers `gaps.calibrate.storey_pi0`, `adaptive_bh`.
+  `explain(...).gap()` now also gives the audit's own call after that step (`label`, `q`,
+  `null_share`) and says when a clause that looks like a gap alone is not called one.
 - Fixes for what an agent trial on the EU-US margin pair tripped over: placeholders for skipped
   tables or figures, and list items too short to test ("(e) other."), get an info finding
   (`placeholder`, `covered_by_parent`, `too_short`) instead of a gap verdict and stay out of the
