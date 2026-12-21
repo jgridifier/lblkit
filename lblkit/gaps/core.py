@@ -556,7 +556,9 @@ def audit(
         except ValueError:
             sg = None
         if sg is not None and sg.sets:
-            cand_sets = sg.sets
+            stub = getattr(ctx, "t_stub", None)  # headings and lead-ins are never candidates
+            drop = {ctx.tid[j] for j in np.flatnonzero(stub)} if stub is not None else set()
+            cand_sets = {k: [t for t in v if t not in drop] for k, v in sg.sets.items()}
             set_level = 1.0 - sg.set_alpha
         if sg is not None and (sg.weight > 0 or sg.neighbour_weight > 0):
             for r in sg.candidates.iter_rows(named=True):
