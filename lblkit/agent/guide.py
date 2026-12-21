@@ -40,8 +40,10 @@ KIND_GUIDE: dict[str, tuple[str, str]] = {
                      "Review likely-wrong links first with explain_link."),
     "thin_region": ("A group of clauses on one side whose topic the other side barely covers.",
                     "Read the clauses (get_clauses) and check whether the other side covers the topic elsewhere."),
-    "thin_concept": ("A shared topic that is thinner on one side.",
-                     "Read a few clauses of the topic on both sides before calling it a gap."),
+    "thin_concept": ("A shared topic that is thinner on one side; the reason names its words and the words "
+                     "the thinner side hardly uses.",
+                     "Read the clauses in source/target (nearest the topic's centre) on both sides before calling it "
+                     "a gap. If the reason says it may be drafting style, the topic is probably there in other words."),
     "test_location": ("A clause where the two corpora differ most (informational).",
                       "Use as a starting point for reading; not a finding by itself."),
 }

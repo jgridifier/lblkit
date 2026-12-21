@@ -274,3 +274,44 @@ def test_embeddings_extra_is_opt_in(monkeypatch, tmp_path):
     p = cli.argparse.ArgumentParser()
     cli._args(p)
     assert cli.run(p.parse_args([str(fa), str(fb), "--embed", "sentence-transformers", "--no-me"])) == 2
+
+
+def test_concept_finding_names_its_words_and_clauses():
+    rng = random.Random(1)
+    a, ta = _book(rng)
+    b, tb = _book(rng, drop=("custody",))
+    r = compare(a, b, strata_a=ta, strata_b=tb, permutations=300, seed=1, a_name="EU", b_name="US")
+    f = next(f for f in r.findings if f.kind == "thin_concept")
+    custody = set(TOPICS["custody"].split())
+    assert set(f.evidence["terms"][:4]) & custody and set(f.evidence["thick_only_terms"]) & custody
+    assert f.source and not f.target and f.evidence["thinner_in"] == "US"
+    assert "US hardly uses" in f.reason and f.severity == "high"  # a real gap is not called style
+    assert f.evidence["matched_in_shared_words"] < 0.5
+
+
+def test_style_check_tells_a_reworded_topic_from_a_missing_one():
+    """B words half of one topic's vocabulary its own way (style), or drops the topic (content).
+    The clusters flag both, but only the missing topic stays high: the reworded one is matched on
+    the words both sides use and is reported as possible style."""
+    syn = dict(zip(TOPICS["report"].split()[:5], "lodge forward inform regulator yearly".split()))
+    styled, gaps = [], []
+    for seed in (3, 4, 6, 8):
+        rng = random.Random(seed)
+        a, _ = _book(rng)
+        b = [" ".join(syn.get(w, w) for w in t.split()) if tag == "report" else t for t, tag in zip(*_book(rng))]
+        styled += [f for f in compare(a, b, permutations=300, seed=seed).findings if f.kind == "thin_concept"]
+        a2, _ = _book(random.Random(seed))
+        b2, _ = _book(random.Random(seed + 50), drop=("report",))
+        gaps += [f for f in compare(a2, b2, permutations=300, seed=seed).findings if f.kind == "thin_concept"]
+    assert styled and gaps
+    assert all(f.severity == "medium" and "drafting style" in f.reason for f in styled)
+    assert all(f.severity == "high" and f.evidence["matched_in_shared_words"] < 0.5 for f in gaps)
+
+
+def test_ids_from_paths_match_the_other_tools(tmp_path):
+    p, q = tmp_path / "eu.md", tmp_path / "us.md"
+    p.write_text("# Article 1\n\nMargin must be posted daily.\n\n# Article 2\n\nReports go to the supervisor.\n")
+    q.write_text("# Section 1\n\nMargin must be posted daily.\n")
+    r = compare(p, q, permutations=50, me=False, stratified=False, seed=0)
+    ids = {i for f in r.findings for i in f.source + f.target}
+    assert all(i.startswith(("eu:", "us:")) for i in ids)
