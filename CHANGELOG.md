@@ -7,6 +7,18 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- `twosample`: with `mapping=`, each flagged concept reports `linked_in_mapping`, the share of its
+  thicker-side clauses the mapping already links across, and says so in its reason. Mapping ids are
+  matched to corpus ids the same way the audit matches them (`eu:Article 5` finds
+  `eu_paraphrase:Article 5`), which also lets `align="cca"` find its pairs in that case.
+- `twosample`: each flagged concept now names its topic words (lift times rarity), the words the
+  thinner side hardly uses, and the clauses nearest its centre on each side (as source and target
+  ids, which were empty before because concept labels and strata were compared as different types).
+  A style check matches the topic's clauses on the words both sides use: when most have a match on
+  the thinner side, the finding says it may be drafting style and drops to medium. On half-split
+  cases paraphrased into another vocabulary it catches about 40% of the false flags and demoted none
+  of the 3 real gaps flagged (`python -m eval.suite.twosample_style`). Paths keep their file-name
+  clause ids, as in every other tool.
 - `lblkit.agent`: lblkit as tools for AI agents. Thirteen read-only tools (audit_mapping,
   explain_link, explain_gap, suggest_targets, get_links, compare_pair, locate_quote, get_clauses,
   compare_corpora, calibrate_links, redline, list_files, describe) with JSON Schemas for MCP,
