@@ -460,7 +460,14 @@ class Explanation:
         if u is not None and u.get("q") is not None and n and 1.0 / (n + 1.0) <= self.alpha:
             # the audit's own call, after the step that keeps false gap calls under alpha across
             # all unlinked clauses at once (adaptive Benjamini-Hochberg by default)
-            out.update({"label": u["label"], "q": u["q"], "null_share": u["null_share"]})
+            out.update({"label": u["label"], "q": u["q"], "null_share": u["null_share"],
+                        "statistic": u.get("statistic", "similarity")})
+            if u.get("statistic") == "neighbours":
+                # on this pair the audit compared what look-alike clauses link to, not similarity
+                out["audit_p"] = u.get("p")
+                out["verdict"] += (f" On this pair the audit tests what the clauses most like it link to rather than "
+                                   f"similarity, since that told gaps from forgotten links better here"
+                                   + (f" (they point to {u['voted_target']}; p={u['p']:.3f})." if u.get("voted_target") and u.get("p") is not None else "."))
             share = (f"; it estimates {u['null_share']:.0%} of them are forgotten links, not gaps"
                      if u["null_share"] < 1 else "")
             n_u = self._n_unlinked()
@@ -505,7 +512,9 @@ def explain(result, context: bool | None = None) -> Explanation:
         raise TypeError("explain() needs the Result returned by lblkit.gaps.audit in this session")
     use = flag["context"] if context is None else context
     comb = flag.get("combiner")
-    unc = {f.source[0]: {"label": f.label, "q": f.evidence.get("q"), "null_share": f.evidence.get("null_share", 1.0)}
+    unc = {f.source[0]: {"label": f.label, "q": f.evidence.get("q"), "null_share": f.evidence.get("null_share", 1.0),
+                         "statistic": f.evidence.get("statistic", "similarity"), "p": f.evidence.get("p"),
+                         "voted_target": f.evidence.get("voted_target")}
            for f in result.findings if f.kind == "uncovered" and f.source}
     return Explanation(contributions(result.link_table, use, comb), ctx, flag["weak_threshold"], flag["alpha"], use,
                        flag["calibrated"], set(flag["weak_keys"]), comb, unc)

@@ -158,3 +158,35 @@ def test_audit_gap_fdr_switch():
     assert a.metrics.get("gap_null_share", 1.0) == 1.0 and b.params["gap_fdr"] == "adaptive"
     with pytest.raises(ValueError):
         audit(src, tgt, m, checks=("uncovered",), gap_fdr="storey")
+
+
+def test_gap_statistic_rehearsal_picks_neighbours_when_words_do_not_help():
+    import numpy as np
+    from lblkit.gaps.gapstat import neighbour_votes, rehearse
+
+    rng = np.random.default_rng(1)
+    n_s, n_t = 80, 16
+    groups = np.repeat(np.arange(n_t // 2), n_s // (n_t // 2))  # 8 groups of 10 sources, 2 targets each
+    SS = np.where(groups[:, None] == groups[None, :], 0.8, 0.05) + rng.uniform(0, 0.05, (n_s, n_s))
+    S = rng.uniform(0.1, 0.3, (n_s, n_t))  # similarity says nothing
+    own = {i: [int(groups[i])] for i in range(60)}  # one target per group; targets 8-15 unused
+    unlinked = list(range(60, 80))
+    gs = rehearse(S, SS, own, unlinked, seed=0)
+    assert gs["statistic"] == "neighbours" and gs["rehearsal_auc"]["neighbours"] > gs["rehearsal_auc"]["similarity"]
+    assert len(gs["cal"]) == 60 and len(gs["best"]) == 20
+    V = neighbour_votes(SS, [0], np.eye(n_s, n_t))
+    assert V.shape == (1, n_t)
+    # with words that do separate, similarity stays
+    S2 = S.copy()
+    for i, js in own.items():
+        S2[i, js] = 0.9
+    assert rehearse(S2, SS, own, unlinked, seed=0)["statistic"] == "similarity"
+
+
+def test_audit_reports_gap_statistic():
+    import pytest
+    res = audit(TOY / "eu.md", TOY / "us.md", TOY / "mapping.csv", checks=("uncovered",))
+    assert res.metrics["gap_statistic"]["used"] in ("similarity", "neighbours")
+    assert res.params["gap_statistic"] == "auto"
+    with pytest.raises(ValueError):
+        audit(TOY / "eu.md", TOY / "us.md", TOY / "mapping.csv", checks=("uncovered",), gap_statistic="votes")
