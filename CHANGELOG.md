@@ -15,6 +15,18 @@ change the API.
   calls, ATT&CK -> 800-53 to 23% at 2.4%; KEV ranks gaps better (AUC 0.47 -> 0.59); NIST, ICS and
   DFARS keep similarity. In `metrics["gap_statistic"]`, each finding's `evidence["statistic"]`,
   and `explain(...).gap()`.
+- `lblkit mcp`: four workflow prompts (`review_mapping`, `find_gaps`, `compare_versions`,
+  `check_plan`) over `prompts/list` and `prompts/get`, and the server instructions now point to
+  `redline` and `compare_plans`. `suggest_targets` reports its blend weights and names the
+  linked look-alike source clauses behind a candidate (`linked_lookalikes`) when the look-alike
+  term is in use. Its note no longer says a score of about 2 "stands well clear": top candidates
+  score 5 to 10 even when nothing fits, so the top one now carries `lead_over_next`, and the note says
+  how often the top candidate was right above and below a lead of 1 on held-out links. The `compare_versions`
+  prompt filters redlines at low, not medium (medium hid a deadline change and a deletion in a trial), and
+  AGENTS.md says which tool fits which job, that `describe` runs through `lblkit call`, and that severity is a guess. A call that passes another lblkit tool's arguments (the usual source, target and
+  mapping to `get_clauses`) has them dropped and named in `ignored_arguments` instead of failing;
+  a misspelt argument still fails.
+  `describe topic=workflows` gives the same workflows to clients without MCP prompts.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a
