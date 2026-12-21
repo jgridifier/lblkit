@@ -159,3 +159,35 @@ def test_text_helpers():
     # case, curly quotes, spacing and in-word hyphens (line-break hyphenation) do not count
     assert norm_key("Self-testing  “program”") == norm_key('selftesting "program"')
     assert [t for _, t in leading_markers("(a)(1)(ii) Text here")[0]] == ["a", "1", "ii"]
+
+
+def test_meaning_flips_with_no_duty_word():
+    from lblkit.redline import compare
+
+    pairs = {
+        "condition_changed": [
+            ("Counterparties must apply at least the haircuts in Table 1.", "Counterparties must apply at most the haircuts in Table 1."),
+            ("Notice must be given before the transfer is made.", "Notice must be given after the transfer is made."),
+            ("Margin is posted if the counterparty defaults.", "Margin is posted unless the counterparty defaults."),
+            ("The firm is exempt when it is small and it is domestic.", "The firm is exempt when it is small or it is domestic."),
+        ],
+        "party_changed": [
+            ("Collateral is returned to the posting counterparty if the collecting counterparty defaults.",
+             "Collateral is returned to the collecting counterparty if the posting counterparty defaults."),
+        ],
+    }
+    for kind, cases in pairs.items():
+        for old, new in cases:
+            res = compare(["Unrelated first clause.", old], ["Unrelated first clause.", new])
+            kinds = {f.kind for f in res.findings}
+            assert kind in kinds, (old, new, kinds)
+            assert all(f.severity == "high" for f in res.findings if f.kind == kind)
+
+
+def test_list_reorder_and_added_list_or_are_not_flips():
+    from lblkit.redline import compare
+
+    res = compare(["Fees and taxes must be disclosed."], ["Taxes and fees must be disclosed."])
+    assert not {"party_changed", "condition_changed"} & {f.kind for f in res.findings}
+    res = compare(["(a) the account is closed;"], ["(a) the account is closed; or"])
+    assert "condition_changed" not in {f.kind for f in res.findings}

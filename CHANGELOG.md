@@ -7,6 +7,13 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- `redline`: two meaning checks that need no duty word. `condition_changed` reports a bound,
+  time order, condition or connective replaced by its opposite (at least / at most, before /
+  after, if / unless, one "and" to "or"); `party_changed` reports the same words reordered so the
+  parties swap places. On a held-out domain (EU and CFTC margin texts, seeds 7-9) flipped bounds
+  go from 0 of 23 flagged to 23 of 23, swapped times from 2 of 35 to 33 of 35, and/or flips from 4
+  of 48 to 48 of 48, swapped parties from 3 of 14 to 11 of 14, with no new false alarms; the CFPB
+  amendment benchmark is unchanged (`python -m eval.suite.redline_heldout`).
 - `lblkit.agent`: lblkit as tools for AI agents. Thirteen read-only tools (audit_mapping,
   explain_link, explain_gap, suggest_targets, get_links, compare_pair, locate_quote, get_clauses,
   compare_corpora, calibrate_links, redline, list_files, describe) with JSON Schemas for MCP,

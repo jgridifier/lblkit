@@ -1,0 +1,20 @@
+type,n,kind_hit,any_hit,flagged_material,overstated
+(spurious material elsewhere),0,0,0,0,0
+bound_flip,23,23,23,23,0
+condition_flip,27,27,27,27,0
+connective_flip,48,48,48,48,0
+date_change,3,3,3,3,0
+delete_obligation,3,2,3,2,0
+dollar_change,6,6,6,6,0
+editorial,48,44,48,0,0
+insert_not,42,42,42,42,0
+insert_obligation,48,48,48,48,0
+may_to_shall,48,48,48,48,0
+move_paragraph,41,41,41,0,0
+neutral_wording,26,26,26,0,0
+number_change,41,41,41,41,0
+party_flip,14,9,9,11,0
+scope_broad,6,6,6,6,0
+scope_narrow,48,48,48,48,0
+shall_to_may,48,48,48,48,0
+time_flip,35,33,33,33,0

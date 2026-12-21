@@ -161,6 +161,8 @@ SCORES = {
     "threshold_changed": 0.85,
     "date_changed": 0.75,
     "number_changed": 0.72,
+    "condition_changed": 0.80,
+    "party_changed": 0.80,
     "scope_changed": 0.68,
     "definition_changed": 0.65,
     "definition_added": 0.60,
@@ -245,6 +247,78 @@ def _contains_phrase(text: str, phrases: list[str]) -> list[str]:
 def _short(s: str, n: int = 80) -> str:
     s = clean(s)
     return s if len(s) <= n else s[: n - 1] + "…"
+
+
+# Meaning changes that carry no modal, number or scope word: the bound, the time order, the
+# connective joining conditions, or who acts on whom. Each list pairs words by what they mean,
+# so "at least" -> "at most" reads as a flipped bound, not as a rewording.
+CONDITION_CLASSES = {
+    "bound": {"min": ["at least", "not less than", "no less than", "minimum", "or more", "or greater", "no fewer than",
+                      "not fewer than"],
+              "max": ["at most", "not more than", "no more than", "maximum", "or less", "or fewer", "up to",
+                      "not exceeding", "no greater than"]},
+    # words that are also everyday prepositions ("from", "until", "where", "when") are left out: the
+    # window around an edit catches them too often for their count to mean anything
+    "time": {"before": ["before", "prior to", "no later than", "not later than", "earlier than", "preceding"],
+             "after": ["after", "following", "no earlier than", "not earlier than", "later than", "subsequent to"]},
+    "condition": {"if": ["if", "provided that", "only if", "in the event that"],
+                  "unless": ["unless", "except where", "except when", "except if"]},
+}
+
+
+def _phrase_classes(text: str, group: dict[str, list[str]]) -> Counter:
+    t = " " + re.sub(r"[^a-z ]+", " ", text.lower()) + " "
+    out: Counter = Counter()
+    for cls, phrases in group.items():
+        for p in sorted(phrases, key=len, reverse=True):
+            n = t.count(f" {p} ")
+            if n:
+                out[cls] += n
+                t = t.replace(f" {p} ", " | ")
+    return out
+
+
+def condition_change(seg_old: str, seg_new: str) -> dict | None:
+    """A flipped bound, time order, condition or connective between the text around the edits on
+    each side (`ctx`, so "at least" -> "at most" is seen whole, not as "least" -> "most"), or None."""
+    changes = []
+    for name, group in CONDITION_CLASSES.items():
+        o, n = _phrase_classes(seg_old, group), _phrase_classes(seg_new, group)
+        if o != n and (o or n):
+            lost = sorted((o - n).elements())
+            got = sorted((n - o).elements())
+            if lost and got:  # one meaning replaced by its opposite, not just a phrase added
+                changes.append({"what": name, "from": lost[0], "to": got[0]})
+    return {"changes": changes} if changes else None
+
+
+def connective_change(segs: list) -> dict | None:
+    """One edit that replaces "and" with "or" or the reverse: all conditions -> any of them. Only a
+    direct swap counts; an "or" added at the end of a list item is the list growing, not a flip."""
+    for sg in segs:
+        o, n = sg.old.strip().lower().strip(",;"), sg.new.strip().lower().strip(",;")
+        if {o, n} == {"and", "or"} or {o, n} == {"and", "and/or"} or {o, n} == {"or", "and/or"}:
+            return {"changes": [{"what": "connective", "from": o, "to": n}]}
+    return None
+
+
+def party_change(old: str, new: str) -> dict | None:
+    """The same words in a different order, where the moved words are not just items of one list
+    ("A and B" -> "B and A"): a party moved role, so who must do what to whom changed."""
+    to = [w.lower() for w in re.findall(r"[A-Za-z][A-Za-z'-]*", old)]
+    tn = [w.lower() for w in re.findall(r"[A-Za-z][A-Za-z'-]*", new)]
+    if to == tn or Counter(to) != Counter(tn):
+        return None
+    i = next(k for k in range(len(to)) if to[k] != tn[k])
+    j = max(k for k in range(len(to)) if to[k] != tn[k])
+    moved_old, moved_new = to[i:j + 1], tn[i:j + 1]
+    # a reordered list: the span is only the swapped items and the words joining them
+    joiners = {"and", "or", "nor"}
+    if set(moved_old) - joiners == set(moved_new) - joiners and len([w for w in moved_old if w not in joiners]) <= 2 \
+            and any(w in joiners for w in moved_old):
+        return None
+    words = [w for w in dict.fromkeys(moved_old) if len(w) > 3][:4]
+    return {"moved": words, "old": " ".join(moved_old[:12]), "new": " ".join(moved_new[:12])}
 
 
 def classify_modified(old: str, new: str) -> ChangeFacts:
@@ -339,6 +413,16 @@ def classify_modified(old: str, new: str) -> ChangeFacts:
             else "changed"
         )
         f.add("scope_changed", {"direction": direction, "added": nar_in2 + br_in2, "removed": nar_out2 + br_out2})
+
+    # ---- conditions: bound, time order, if/unless, and/or
+    cond = condition_change(ctx_old, ctx_new) or connective_change(segs)
+    if cond and not ({"deontic_shift", "negation_change"} & set(f.categories)):
+        f.add("condition_changed", cond)
+
+    # ---- parties: same words, different roles
+    party = party_change(old, new)
+    if party:
+        f.add("party_changed", party)
 
     # ---- cross references
     xo = set(m.group(0) for m in XREF_RX.finditer(seg_old))
@@ -452,6 +536,11 @@ def _describe(cat: str, trig, segs: list[Segment]) -> str:
         return f"scope {trig['direction']}: " + "; ".join(bits)
     if cat == "cross_reference_changed" and trig:
         return f"reference {', '.join(trig['old']) or '—'} → {', '.join(trig['new']) or '—'}"
+    if cat == "condition_changed" and trig:
+        c = trig["changes"][0]
+        return f'{c["what"]} changed: "{c["from"]}" → "{c["to"]}"'
+    if cat == "party_changed" and trig:
+        return f'parties swapped places: "{_short(trig["old"], 50)}" → "{_short(trig["new"], 50)}"' 
     if cat == "negation_change" and trig:
         return "negation " + ("added" if trig["added"] else "removed")
     if cat in ("obligation_added", "obligation_removed") and trig:
