@@ -54,6 +54,15 @@ change the API.
   blames for planted wrong links and how far the counterfactuals sit from a fresh solve.
 
 ### Changed
+- Fixes for what an agent trial on the EU-US margin pair tripped over: placeholders for skipped
+  tables or figures, and list items too short to test ("(e) other."), get an info finding
+  (`placeholder`, `covered_by_parent`, `too_short`) instead of a gap verdict and stay out of the
+  error control and partial-coverage checks; general words ("corresponding", "last") are never
+  reported as missing topics, gap patterns or bridge word pairs (`gaps.text.GENERAL_WORDS`);
+  `ot.align`'s transported shares stay in [0, 1] (a new `mass_moved_ratio` keeps the raw
+  total); calibration never calls a link both confirmed right and likely wrong; clearer wording
+  for inconsistent coverage, near-miss unlinked clauses, the order counterfactual and
+  `explain.gap()` on a clause that already has a link. Link scores are unchanged.
 - Faster with the same numbers: `ot_mapping_structure` (one diffusion per source for all its
   links, no n x n source operator; attack_nist 6.3 s to 3.8 s), co-link support (13x on
   attack_nist), `calibrate.auc` (vectorised tie ranks, 11x) and cached stemming. Scores match

@@ -359,8 +359,14 @@ def align(source, target, mapping=None, config: OTConfig | None = None, *, simil
         inputs={"source": f"{len(sids)} clauses", "target": f"{len(tids)} clauses",
                 "mapping": f"{mp.height} links" if mp is not None else "none"},
         params={**asdict(cfg), "alpha": alpha},
-        summary={"transported_share_source": float(1 - (al.source_gap * al.a).sum() / al.a.sum()),
-                 "transported_share_target": float(1 - (al.target_gap * al.b).sum() / al.b.sum()),
+        # an unbalanced plan may move more than a clause's own mass to a near-duplicate (its row sum
+        # exceeds a_i); the shares count each clause's mass at most once, so they stay in [0, 1], and
+        # mass_moved_ratio reports the plan's total against the source mass
+        summary={"transported_share_source": float(np.minimum(al.plan.sum(1), al.a).sum() / al.a.sum()),
+                 "transported_share_target": float(np.minimum(al.plan.sum(0), al.b).sum() / al.b.sum()),
+                 "mass_moved_ratio": float(al.plan.sum() / al.a.sum()),
+                 "gap_test": "conformal + BH against the linked clauses" if mp is not None else
+                             "none (no mapping to calibrate against): rank clauses by score",
                  "likely_gaps_source": sum(f.label == "likely_gap" and f.kind == "uncovered" for f in findings),
                  "likely_holes_target": sum(f.label == "likely_gap" and f.kind == "unmapped_target" for f in findings)},
         metrics={"iters": al.iters, "converged": al.converged, "backend": al.backend, "spread": al.spread},
@@ -373,7 +379,8 @@ def align(source, target, mapping=None, config: OTConfig | None = None, *, simil
 def _gap_finding(kind, side, cid, g, p, rejected, method, al):
     other = "target" if side == "source" else "source"
     if p is None:
-        label, reason = None, f"{max(g, 0):.0%} of {cid}'s mass found no counterpart in the {other} corpus."
+        label, reason = None, (f"{max(g, 0):.0%} of {cid}'s mass found no counterpart in the {other} corpus "
+                               f"(untested: no mapping to compare against).")
     else:
         label = "likely_gap" if rejected else "undetermined"
         reason = (f"{max(g, 0):.0%} of {cid}'s mass found no counterpart in the {other} corpus; clauses the mapping "
