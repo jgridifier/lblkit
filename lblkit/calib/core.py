@@ -70,7 +70,9 @@ def make_decoys(pairs, tids, rng: np.random.Generator, n: int, kind: str = "rand
             if S is None or s_index is None:
                 raise ValueError("near decoys need the similarity matrix")
             order = np.argsort(-S[s_index[s]], kind="stable")
-            pool = [tids[j] for j in order[: near_k + len(linked[s])] if tids[j] not in linked[s]][:near_k]
+            row = S[s_index[s]]
+            pool = [tids[j] for j in order[: near_k + len(linked[s])]
+                    if tids[j] not in linked[s] and np.isfinite(row[j])][:near_k]  # -inf: a stub, never a decoy
             if not pool:
                 continue
             t = pool[int(rng.integers(len(pool)))]
