@@ -6,43 +6,7 @@ change the API.
 
 ## [Unreleased]
 
-### Changed
-- Faster with the same numbers: `ot_mapping_structure` (one diffusion per source for all its
-  links, no n x n source operator; attack_nist 6.3 s to 3.8 s), co-link support (13x on
-  attack_nist), `calibrate.auc` (vectorised tie ranks, 11x) and cached stemming. Scores match
-  the previous code to 3e-14. `colink_support` builds its explanation dicts only with
-  `explain=True`.
-- Sheaf consistency is about 15x faster on large mappings (CVE -> ATT&CK: 61 s -> 4.5 s), same
-  scores to 1e-14: the co-link graph between sources is built once instead of per source, and
-  the harmonic extension is solved for the one landing vector each link needs instead of for
-  every target.
-
 ### Added
-- `lblkit.explain`: glass-box explanations for wrong-link verdicts. Every score splits exactly
-  into a typical link's score plus one push per clue (Shapley values against the average
-  link), global importance and shape curves per clue, exact word-level attribution of the
-  tf-idf similarity (with a deletion test of faithfulness), and counterfactuals: what would make
-  a flagged link pass, one clue at a time; `gap()` shows why an unlinked clause reads as a
-  real gap or a missing link (the uncovered check's own p-value). Altair charts with the `charts` extra.
-- Reading-order evidence in `gaps.audit` (on with `context=True`): `order_gap` per link and a
-  chance-corrected order coherence `order_mu` per mapping. Changes default scores.
-- `audit(combine=)`: "fixed", "learned" (`lblkit.gaps.combine.DecoyGAM`, a non-negative
-  additive model trained on decoys swapped into the mapping, no labels) and "auto" (default:
-  learned only when it separates held-out decoys clearly better). `benchmarks/explain/` has
-  the held-out before/after scores on seven corpus pairs.
-
-- `calib.calibrate(combine=)`, default "auto": label-free probabilities from the learned
-  combiner, with decoys of `kind` swapped into the mapping and scored by the same model.
-  Calibration error falls on four of the five new cross-domain pairs (ATT&CK -> 800-53
-  0.040 -> 0.016) and rises on ICS random errors; `benchmarks/explain/calib_results.csv`.
-- `lblkit.gaps.suggest`: ranks targets for unlinked clauses with a word bridge learned from
-  the mapping's own links (positive PMI over linked pairs), blended with tf-idf at a weight
-  chosen by cross-validation on the mapping; `why()` lists the word pairs behind each
-  suggestion. `benchmarks/bridge/` has held-out results on seven pairs.
-
-### Changed
-- `gaps.context.ppr_support` walks all links at once (rank-one corrections per removed
-  link, batched matrix products): same values, about 2x faster audits on large mappings.
 - Corpus graph and readers (`lblkit.graph`, `lblkit.readers`, `lblkit graph`): any corpus is
   read into one graph of text units, section tree, cross-references and defined terms, each
   edge marked `markup` or `inferred`, with a role per unit. Readers for USLM, Akoma Ntoso,
@@ -63,8 +27,44 @@ change the API.
 - Official-text option for the EU/CFTC margin benchmark: `fetch_official.py` downloads the
   eCFR and EUR-Lex texts with provenance, `run.py --text official` and `--checks` compare
   the conflict and direction checks across wordings.
+- `lblkit.explain`: glass-box explanations for wrong-link verdicts. Every score splits exactly
+  into a typical link's score plus one push per clue (Shapley values against the average
+  link), global importance and shape curves per clue, exact word-level attribution of the
+  tf-idf similarity (with a deletion test of faithfulness), and counterfactuals: what would make
+  a flagged link pass, one clue at a time; `gap()` shows why an unlinked clause reads as a
+  real gap or a missing link (the uncovered check's own p-value). Altair charts with the `charts` extra.
+- Reading-order evidence in `gaps.audit` (on with `context=True`): `order_gap` per link and a
+  chance-corrected order coherence `order_mu` per mapping. Changes default scores.
+- `audit(combine=)`: "fixed", "learned" (`lblkit.gaps.combine.DecoyGAM`, a non-negative
+  additive model trained on decoys swapped into the mapping, no labels) and "auto" (default:
+  learned only when it separates held-out decoys clearly better). `benchmarks/explain/` has
+  the held-out before/after scores on seven corpus pairs.
+- `calib.calibrate(combine=)`, default "auto": label-free probabilities from the learned
+  combiner, with decoys of `kind` swapped into the mapping and scored by the same model.
+  Calibration error falls on four of the five new cross-domain pairs (ATT&CK -> 800-53
+  0.040 -> 0.016) and rises on ICS random errors; `benchmarks/explain/calib_results.csv`.
+- `lblkit.gaps.suggest`: ranks targets for unlinked clauses with a word bridge learned from
+  the mapping's own links (positive PMI over linked pairs), blended with tf-idf at a weight
+  chosen by cross-validation on the mapping; `why()` lists the word pairs behind each
+  suggestion. `benchmarks/bridge/` has held-out results on seven pairs.
+- `lblkit.ot.explain_links`: for every link `ot_mapping_structure` scores, the plan's reason split
+  exactly into wording, mapping structure and competition for the target (the plan is a softmax
+  per source, so the log mass ratio against the strongest rival is a sum of three terms), plus
+  one-clue-dropped counterfactuals at fixed prices. `benchmarks/ot_explain` checks which clue it
+  blames for planted wrong links and how far the counterfactuals sit from a fresh solve.
 
 ### Changed
+- Faster with the same numbers: `ot_mapping_structure` (one diffusion per source for all its
+  links, no n x n source operator; attack_nist 6.3 s to 3.8 s), co-link support (13x on
+  attack_nist), `calibrate.auc` (vectorised tie ranks, 11x) and cached stemming. Scores match
+  the previous code to 3e-14. `colink_support` builds its explanation dicts only with
+  `explain=True`.
+- Sheaf consistency is about 15x faster on large mappings (CVE -> ATT&CK: 61 s -> 4.5 s), same
+  scores to 1e-14: the co-link graph between sources is built once instead of per source, and
+  the harmonic extension is solved for the one landing vector each link needs instead of for
+  every target.
+- `gaps.context.ppr_support` walks all links at once (rank-one corrections per removed
+  link, batched matrix products): same values, about 2x faster audits on large mappings.
 - `recovery`: sentences that say the same thing another way (figures restated in other units or
   formats, dates reformatted, a few plain words swapped, passive voice) are now reported as info
   (`text_restated`, `text_reworded`) instead of changes. Negation, modal, bound, frequency,

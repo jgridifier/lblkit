@@ -223,12 +223,15 @@ def _z(G):
 
 
 def mapstruct_scores(S: np.ndarray, sids, tids, mapping: pl.DataFrame, cfg: MapStructConfig | None = None, *,
-                     geometry_mapping: np.ndarray | None = None, text_src=None, text_tgt=None):
+                     geometry_mapping: np.ndarray | None = None, text_src=None, text_tgt=None,
+                     keep_parts: bool = False):
     """Wrong-link scores for the links of `mapping` (in its row order, unknown ids dropped).
 
     S                 (n, m) text similarity, higher = more alike
     geometry_mapping  optional 0/1 (n, m) graph to build geometry and coupling from instead of the
                       mapping (the rewiring kill test passes a rewired copy)
+    keep_parts        also return, in info["parts"], what lblkit.ot.explain needs to split each
+                      link's plan mass exactly into text, structure and target demand
     Returns (pairs DataFrame[source_id, target_id], scores, info dict)."""
     cfg = cfg or MapStructConfig()
     S = np.asarray(S, float)
@@ -261,6 +264,7 @@ def mapstruct_scores(S: np.ndarray, sids, tids, mapping: pl.DataFrame, cfg: MapS
         return c
 
     scores = np.zeros(len(I))
+    link_rows = None
     if al <= 0 or len(I) == 0:
         F_rounds = [(C, np.arange(len(I)))] if len(I) else []
     else:
@@ -287,16 +291,29 @@ def mapstruct_scores(S: np.ndarray, sids, tids, mapping: pl.DataFrame, cfg: MapS
         a, b = np.ones(n), np.full(m, n / m)
     tau_b = ot.tau if ot.tau_b is None else ot.tau_b
     iters = 0
+    h_rounds, row_mass = [], np.zeros(len(I))
     for F, ks in F_rounds:
         if cfg.score == "cost":
             scores[ks] = F[I[ks], J[ks]] - F[I[ks]].min(1)
             continue
         T, P = _solve(F, a, b, ot.eps, ot.tau, tau_b, ot)
         iters += P.iters
+        if keep_parts:  # the plan is T_ij = a_i b_j exp((f_i + g_j - F_ij) / eps): a softmax over j per row
+            h_rounds.append((ks, P.g + ot.eps * np.log(b)))
+            row_mass[ks] = T[I[ks]].sum(1)
         aln = Alignment(plan=T, a=a, b=b, source_gap=1 - T.sum(1) / a, target_gap=1 - T.sum(0) / b,
                         spread=spread, eps=ot.eps, iters=P.iters, converged=P.converged, backend=P.backend)
         scores[ks] = aln.link_score(I, J)[ks]  # fair share uses each source's full link count
-    return mp, scores, {"alpha_effective": al, "redundancy": rho, "rounds": R, "iters": iters}
+    info = {"alpha_effective": al, "redundancy": rho, "rounds": R, "iters": iters}
+    if keep_parts:
+        demand = np.zeros((len(I), m))
+        for ks, h in h_rounds:
+            demand[ks] = h
+        info["parts"] = {"I": I, "J": J, "text_cost": C, "alpha": al, "eps": ot.eps, "a": a,
+                         "structure": link_rows if link_rows is not None else np.zeros((len(I), m)),
+                         "demand": demand, "row_mass": row_mass, "score_kind": cfg.score,
+                         "topk": ot.topk, "mode": ot.mode}
+    return mp, scores, info
 
 
 def score_links(src: pl.DataFrame, tgt: pl.DataFrame, mapping: pl.DataFrame, cfg: MapStructConfig | None = None,
