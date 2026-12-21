@@ -118,3 +118,50 @@ def test_lookalike_dev_split_is_fixed():
     if d is None:
         return
     assert dev_articles(d) == dev_articles(d) and len(dev_articles(d)) == len(set(d.gold["source_id"])) // 2
+
+
+def _ppr_one_walk_per_link(pairs, alpha=0.5, iters=30):
+    """The original ppr_support: one walk per link on a copy of the graph without that link."""
+    pairs = list(pairs)
+    uniq = list(dict.fromkeys(pairs))
+    sids = sorted({s for s, _ in uniq})
+    tids = sorted({t for _, t in uniq})
+    si = {c: i for i, c in enumerate(sids)}
+    ti = {c: j for j, c in enumerate(tids)}
+    A = np.zeros((len(sids), len(tids)))
+    for s, t in uniq:
+        A[si[s], ti[t]] = 1.0
+    out = []
+    for s, t in pairs:
+        i, j = si[s], ti[t]
+        B = A.copy()
+        B[i, j] = 0.0
+        ds, dt = B.sum(1, keepdims=True), B.sum(0, keepdims=True)
+        Ps = np.divide(B, ds, out=np.zeros_like(B), where=ds > 0)
+        Pt = np.divide(B, dt, out=np.zeros_like(B), where=dt > 0).T
+        e = np.zeros(len(sids))
+        e[i] = 1.0
+        xs, acc = e.copy(), np.zeros(len(tids))
+        for _ in range(iters):
+            xt = xs @ Ps
+            acc += xt
+            xs = (1 - alpha) * (xt @ Pt) + alpha * e
+        others = np.flatnonzero(B[i] == 0)
+        others = others[others != j]
+        if others.size == 0 or acc.sum() == 0:
+            out.append(0.5)
+            continue
+        o = acc[others]
+        out.append(float(np.mean(acc[j] - o > 1e-12) + 0.5 * np.mean(np.abs(acc[j] - o) <= 1e-12)))
+    return np.array(out)
+
+
+def test_batched_ppr_matches_one_walk_per_link():
+    rng = np.random.default_rng(11)
+    for _ in range(4):
+        S, T, L = int(rng.integers(5, 80)), int(rng.integers(5, 80)), int(rng.integers(10, 400))
+        pairs = [(f"s{rng.integers(S)}", f"t{rng.integers(T)}") for _ in range(L)]
+        ref = _ppr_one_walk_per_link(pairs)
+        assert np.max(np.abs(ppr_support(pairs, batch=33) - ref)) < 1e-12
+        w = list(range(0, L, 5))
+        assert np.max(np.abs(ppr_support(pairs, which=w) - ref[w])) < 1e-12

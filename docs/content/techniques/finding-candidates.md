@@ -22,6 +22,34 @@ Each row is a source clause, each column a target clause. Darker means more alik
 
 [[picture tfidf_word]]
 
+## When the two sides use different words: learn them from your mapping
+
+TF-IDF needs shared words. An ATT&CK technique says "spearphishing attachment"; the 800-53 control that stops it says "security awareness training". They share almost nothing, so on the new cross-domain pairs plain similarity finds the right control in the top 3 for only about a third of techniques.
+
+But if you are auditing a mapping, someone has already drawn most of the links, and every link is an example of which words on one side go with which words on the other. `lblkit.gaps.suggest` learns that word bridge from your own links (the way statistical translation learns word pairs from parallel text, IBM Model 1, 1993) and uses it to rank targets for the clauses nobody has linked yet.
+
+- **It explains itself.** `sug.why(source, target)` lists the word pairs behind each suggestion and how many of your links taught each one: on the EU–US margin rules, Article 11 is pointed to § 23.154 because "model" on the EU side went with "model" and "approved" on the US side in 13 and 9 links.
+- **It decides for itself how much to trust the bridge.** It hides a fifth of your linked clauses, learns from the rest, and checks which blend of bridge and plain similarity finds their real targets best; repeated five times. Where the two sides already share words (NIST 800-171 and 800-53) the blend falls to zero and nothing changes.
+
+```python
+from lblkit.gaps import suggest
+
+sug = suggest("attack.md", "800-53.md", "mapping.csv")   # every source clause with no link
+sug.candidates                                           # source_id, target_id, rank, score, tfidf, bridge
+sug.weight, sug.cv                                       # the blend it chose, and each blend's cross-validated hit rate
+sug.why("T1566.001", "AT-2")                             # word pairs behind the suggestion
+```
+
+`audit()` uses it too: every unlinked clause's finding carries the bridge's suggestions in `evidence["suggested"]` with the word pairs behind each, and its reason names the suggestion when it differs from the closest target by plain similarity (`bridge=False` turns this off).
+
+**Held out:** for each pair, a fifth of the linked clauses lose their links; the bridge learns from the rest and ranks targets for them. Five seeds that no choice was made on.
+
+[[chart bridge-results]]
+
+- **Where the two sides speak different languages, it finds far more.** CVE → ATT&CK: right technique in the top 3 for 32% of hidden vulnerabilities against 8%. ATT&CK → 800-53: right control ranked first for 30% against 14%. Contract clauses → CUAD checklist: top 3 for 82% against 69%. ICS attacks → mitigations: 75% against 60%.
+- **Where they already share words, it stays out.** NIST is unchanged (the blend picked 0 on every run). DFARS → FAR with titles stripped loses about one point (top 3: 53% against 55%), where the cross-validation sometimes picked a small blend that did not carry over.
+- **It needs a mapping to learn from.** With fewer than ten linked clauses it falls back to plain similarity. It learns word pairs seen in at least two links, so a topic the mapping never links teaches it nothing.
+
 ## Four ways to measure "alike"
 
 | Plug-in | Reads | Good at | Weak at |

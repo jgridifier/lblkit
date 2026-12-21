@@ -86,7 +86,12 @@ def _toy(rng, n=60):
     for j in range(n, n + 40):
         tgt.append({"clause_id": f"t{j}", "text": " ".join(rng.choice(words, 12))})
     wrong = set(rng.choice(n, 8, replace=False).tolist())
-    links = [(f"s{i}", f"t{(i + 17) % n}" if i in wrong else f"t{i}") for i in range(n)]
+    # wrong links go to random other targets, the error the random decoys model. (A fixed shift
+    # of 17 places, used before the order evidence, is a systematic error that decoys do not
+    # imitate: the order evidence makes such links look less wrong than decoys, and the
+    # label-free probability then underestimates them. See lblkit.gaps.combine's docstring.)
+    shift = {i: int(rng.integers(1, n)) for i in wrong}
+    links = [(f"s{i}", f"t{(i + shift[i]) % n}" if i in wrong else f"t{i}") for i in range(n)]
     return (pl.DataFrame(src), pl.DataFrame(tgt),
             pl.DataFrame({"source_id": [s for s, _ in links], "target_id": [t for _, t in links]}), wrong)
 
@@ -119,3 +124,12 @@ def test_auc_counts_ties_half_like_the_pairwise_definition():
         pos, neg = s[y], s[~y]
         ref = ((pos[:, None] > neg[None, :]) + 0.5 * (pos[:, None] == neg[None, :])).mean()
         assert abs(auc(s, y) - ref) < 1e-12
+def test_calibrate_with_the_learned_combiner():
+    rng = np.random.default_rng(6)
+    src, tgt, mp, wrong = _toy(rng)
+    res = calibrate(src, tgt, mp, rounds=10, seed=0, combine="learned")
+    assert res.params["combine_used"] == "learned" and len(res.findings) == mp.height
+    p = {f.source[0]: f.score for f in res.findings}
+    assert np.mean([p[f"s{i}"] for i in wrong]) > np.mean([v for k, v in p.items() if int(k[1:]) not in wrong])
+    fixed = calibrate(src, tgt, mp, rounds=10, seed=0, combine="fixed")
+    assert fixed.params["combine_used"] == "fixed"
