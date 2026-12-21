@@ -105,3 +105,12 @@ def test_thin_concepts_name_their_clauses_and_terms():
         if f.kind == "thin_concept":
             assert f.source or f.target
             assert f.evidence["thinner_in"] in ("EU", "US")
+
+
+def test_ot_marks_placeholders_instead_of_testing_them():
+    from lblkit.ot import align
+
+    src, tgt, mp = _pair()
+    r = align(src, tgt, mp)
+    ph = [f for f in r.findings if "eu:Annex ¶1" in f.source]
+    assert ph and all(f.label == "placeholder" and f.severity == "info" for f in ph)
