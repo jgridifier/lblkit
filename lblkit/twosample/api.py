@@ -349,19 +349,30 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
             label=f"only_in_{side}", calibrated=False,
             evidence={"side": names[side], "terms": g["terms"], "witness": g["best"], "adjusted_p": p,
                       "nearest_on_other_side": near, "clauses": mem}))
-    for c in an.concepts:
-        if not c["flagged"]:
-            continue
+    flagged_concepts = [c for c in an.concepts if c["flagged"]]
+    if flagged_concepts:
+        from collections import Counter
+
+        from ..gaps.text import is_general, key_terms, surface, unigram_idf
+
+        idf = unigram_idf(texts)
+    for c in flagged_concepts:
         side = c["thinner_on"]
         thick = "a" if side == "b" else "b"
+        in_c = np.flatnonzero(np.asarray(an.strata).astype(str) == str(c["concept"]))
+        cnt: Counter = Counter()
+        for i in in_c:
+            cnt.update(t for t in key_terms(texts[i], idf, k=6) if not is_general(t))
+        top = [surface(t) for t, _ in cnt.most_common(5)]
+        about = f" (about {', '.join(top)})" if top else ""
         findings.append(Finding(
             kind="thin_concept", score=1 - c["q"], method="stratified_mmd+bh", label=f"thinner_in_{side}",
-            reason=(f"Concept {c['concept']}: {c['share_a']:.1%} of {a_name} and {c['share_b']:.1%} of {b_name} "
+            reason=(f"Concept {c['concept']}{about}: {c['share_a']:.1%} of {a_name} and {c['share_b']:.1%} of {b_name} "
                     f"({c['n_a']} vs {c['n_b']} clauses); it is thinner in {names[side]} than in {names[thick]} "
                     f"(q={c['q']:.3f} after BH across {len(an.concepts)} concepts)."),
-            source=[an.ids[i] for i in np.flatnonzero((an.strata == c["concept"]) & ~an.is_b)][:20],
-            target=[an.ids[i] for i in np.flatnonzero((an.strata == c["concept"]) & an.is_b)][:20],
-            evidence=c))
+            source=[an.ids[i] for i in in_c if not an.is_b[i]][:20],
+            target=[an.ids[i] for i in in_c if an.is_b[i]][:20],
+            evidence={**c, "terms": top, "thinner_in": names[side], "thicker_in": names[thick]}))
     if an.me is not None:
         for loc, d in zip(an.me.locations, an.me.diff):
             side = "b" if d > 0 else "a"

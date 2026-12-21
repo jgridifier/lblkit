@@ -91,3 +91,17 @@ def test_gap_findings_carry_their_explanation():
         assert "sim_to_read_as_missing_link" in f.evidence
         c = f.evidence["candidates"][0]
         assert {"shared", "lacks"} <= set(c)
+
+
+def test_thin_concepts_name_their_clauses_and_terms():
+    from lblkit.twosample import compare
+
+    rng = np.random.default_rng(1)
+    a_words, b_words, shared = [f"alpha{k}" for k in range(20)], [f"beta{k}" for k in range(20)], [f"gamma{k}" for k in range(20)]
+    a = [" ".join(rng.choice(a_words if i < 30 else shared, 10)) for i in range(60)]
+    b = [" ".join(rng.choice(b_words if i < 5 else shared, 10)) for i in range(60)]
+    r = compare(a, b, a_name="EU", b_name="US")
+    for f in r.findings:
+        if f.kind == "thin_concept":
+            assert f.source or f.target
+            assert f.evidence["thinner_in"] in ("EU", "US")
