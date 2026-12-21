@@ -15,6 +15,11 @@ change the API.
   calls; ATT&CK and KEV rank gaps better (AUC 0.45 -> 0.74, 0.47 -> 0.59); NIST, ICS and
   DFARS keep similarity. In `metrics["gap_statistic"]`, each finding's `evidence["statistic"]`,
   and `explain(...).gap()`.
+- `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
+- `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
+  certain) and softened clocks (promptly / immediately to as soon as practicable / within a
+  reasonable period). Held out (`redline_heldout --degree`, seeds 7-9): 48 of 48 and 29 of 29
+  flagged, up from 1 and 0, with no rewording overstated and the CFPB benchmark unchanged.
 - `audit(..., shapes="monotone")`: the learned combiner gives each clue its own non-decreasing,
   piecewise-linear curve (bends at the clue's quartiles) instead of one weight, after
   InterpretML's EBM shape functions; explanations stay exact. Curves are in
@@ -62,11 +67,20 @@ change the API.
   clause ids, as in every other tool.
 - `lblkit.agent`: lblkit as tools for AI agents. Thirteen read-only tools (audit_mapping,
   explain_link, explain_gap, suggest_targets, get_links, compare_pair, locate_quote, get_clauses,
-  compare_corpora, calibrate_links, redline, list_files, describe) with JSON Schemas for MCP,
+  compare_corpora, calibrate_links, redline, compare_plans, list_files, describe) with JSON Schemas for MCP,
   Anthropic and OpenAI function calling (`lblkit tools --format ...`), a runner that never raises
   (`lblkit.agent.call`, `lblkit call`), and `lblkit mcp`, a stdio MCP server with no extra
   dependencies that confines reads to `--root`. Compact findings carry `next`: the follow-up calls,
   arguments filled in, that check or fix them. `explain_link` scores a proposed link as if it were
+  added. Corpora can be paths, `{id: text}` objects or lists of strings.
+- `compare_plans`: recovery and resolution plans for agents, two versions section by section and/or
+  one plan against a requirement catalog by id (`describe topic=catalogs` lists them).
+- Agent friction from a second trial: `describe` kinds take agent tool names (`compare_plans`,
+  `audit_mapping`, ...) and give each redline and recovery kind its own meaning; compact findings
+  keep the first 10 clause ids per side with a `source_count`/`target_count`; a long-lived workspace
+  (the MCP server) says each warning once; markdown/HTML comments are no longer read as clauses;
+  recovery says "plan A never uses these words" for keyword-matched strategies and entities, and
+  a passing mention reads "mentioned in passing but not described".
   added; for a mapped link it also shows how the optimal transport plan spends the source's mass on it
   (`transport`: share received against the mapping's typical share, the rival target, and the
   wording/structure/competition split from `lblkit.ot.explain`). Corpora can be paths, `{id: text}` objects or lists of strings.

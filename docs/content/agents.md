@@ -52,7 +52,8 @@ or from a shell: `lblkit call audit_mapping '{"source": "eu.md", "target": "us.m
 | `compare_corpora` | two corpora with no mapping: thin topics (`twosample`) or gaps on both sides (`ot`) |
 | `calibrate_links` | label-free probability that each link is wrong |
 | `redline` | material changes between two versions |
-| `describe` | what each finding kind means and what to do about it; output modes; methods |
+| `compare_plans` | two versions of a recovery or resolution plan section by section, and/or one plan against a requirement catalog |
+| `describe` | what each finding kind means and what to do about it; output modes; methods; requirement catalogs |
 
 Corpora can be a path, an object `{clause_id: text}` or a list of strings, so an agent that holds a few passages can audit them without writing a file.
 

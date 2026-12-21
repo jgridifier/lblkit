@@ -157,6 +157,48 @@ def test_get_links_and_review_focus(ws):
     assert [f["rank"] for f in d["findings"]] == list(range(1, len(d["findings"]) + 1))
 
 
+def test_compare_plans_versions_and_requirements(ws):
+    d = call("compare_plans", {"plan_a": "tests/data/recovery/plan_v1.md", "plan_b": "tests/data/recovery/plan_v2.md",
+                               "requirements": "eu-brrd-annex-a", "limit": 5}, workspace=ws)
+    assert d["tool"] == "recovery" and len(d["findings"]) <= 5 and d["summary"]["requirements"]
+    one = call("compare_plans", {"plan_a": "tests/data/recovery/plan_v1.md", "requirements": "eu-brrd-annex-a"},
+               workspace=ws)
+    assert all(f["kind"].startswith("requirement_") for f in one["findings"])
+    text = call("compare_plans", {"plan_a": "Recovery indicators\nCET1 ratio below 9%.",
+                                  "plan_b": "Recovery indicators\nCET1 ratio below 8%."}, workspace=ws)
+    assert text["findings"]
+    assert _is_error(call("compare_plans", {"plan_a": "tests/data/recovery/plan_v1.md"}, workspace=ws))
+    cats = call("describe", {"topic": "catalogs"}, workspace=ws)
+    assert "eu-brrd-annex-a" in {c["id"] for c in cats["catalogs"]}
+
+
+def test_describe_kinds_takes_agent_tool_names(ws):
+    d = call("describe", {"topic": "kinds", "tool": "compare_plans"}, workspace=ws)
+    kinds = {k["kind"]: k for k in d["kinds"]}
+    assert "requirement_missing" in kinds and "text_restated" in kinds
+    assert len({k["meaning"] for k in d["kinds"]}) > 10  # one meaning per kind, not one for all
+    assert _is_error(call("describe", {"topic": "kinds", "tool": "no_such_tool"}, workspace=ws))
+
+
+def test_compact_findings_cap_long_id_lists(ws):
+    from lblkit.agent.tools import _MAX_IDS
+    texts = {f"a{i}": f"Margin shall be posted daily under schedule {i}." for i in range(40)}
+    texts |= {f"b{i}": f"Custodians shall segregate collateral in account {i}." for i in range(40)}
+    other = {f"c{i}": f"Margin shall be posted daily under schedule {i}." for i in range(40)}
+    d = call("compare_corpora", {"source": texts, "target": other}, workspace=ws)
+    for f in d["findings"]:
+        for side in ("source", "target"):
+            assert len(f.get(side, [])) <= _MAX_IDS
+            if f.get(f"{side}_count"):
+                assert f[f"{side}_count"] > _MAX_IDS
+
+
+def test_a_workspace_says_each_warning_once(ws):
+    args = {"source": "examples/toy/eu.md", "target": "examples/toy/us.md",
+            "mapping": [["Article 11(1)", "§ 23.152(a)"], ["eu:Article 99(9)", "us:§ 23.152(a)"]]}
+    first = call("audit_mapping", args, workspace=ws)
+    again = call("audit_mapping", args, workspace=ws)
+    assert first["warnings"] and not again["warnings"] and again["warnings_repeated"] == len(first["warnings"])
 def test_explain_link_shows_how_the_transport_plan_treats_a_mapped_link(ws):
     ex = call("explain_link", {**TOY, "source_id": "eu:Article 11(1)", "target_id": "us:§ 23.152(a)"}, workspace=ws)
     tp = ex["transport"]
