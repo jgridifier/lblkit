@@ -7,6 +7,12 @@ change the API.
 ## [Unreleased]
 
 ### Changed
+- Faster on large mappings, same results: `audit` on ATT&CK -> NIST 800-53 (5,263 links) 28 s ->
+  11 s, DFARS -> FAR (2,965 targets) 42 s -> 19 s; `suggest` 3x faster. The word bridge counts
+  word pairs with NumPy and scores sources in blocks, and each clause text is tokenised and
+  stemmed once per run. TF-IDF rows are normalised a block at a time, so peak memory on DFARS ->
+  FAR falls from 2.7 GB to 2.0 GB. Findings and suggestions are identical on the five cross-domain
+  pairs, and every scoreboard row is unchanged.
 - Stub targets (headings and lead-ins with sub-clauses, empty list items, placeholders;
   `gaps.core.stub_targets`) are no longer offered as a clause's candidate, suggestion or "closer"
   rival, and don't count when ranking a link's target. Found by an agent trial on the EU-US
