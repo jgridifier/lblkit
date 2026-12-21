@@ -44,7 +44,7 @@ GENERAL_WORDS = frozenset(
     "possible available applicable sufficient adequate above below thereof therein herein hereby thereto "
     "otherwise way ways manner matter kind type item thing things make made get give given see consider "
     "considered ensure ensures ensured like unless until whereas therefore however thus include includes included "
-    "including".split()
+    "including has have having other others following means".split()
 )
 
 _PLACEHOLDER = re.compile(r"^\s*\[(?:table|figure|image|chart|formula|equation|graphic|diagram)\b[^\]]*\]\s*$", re.IGNORECASE)

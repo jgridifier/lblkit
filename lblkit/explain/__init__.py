@@ -423,7 +423,8 @@ class Explanation:
         i = ctx.s_index[source_id]
         cal = self._calibration()
         n = len(cal)
-        order = np.argsort(-ctx.S[i])[:top]
+        Sc = getattr(ctx, "S_cand", ctx.S)
+        order = [j for j in np.argsort(-Sc[i])[:top] if np.isfinite(Sc[i, j])]  # stub targets are never candidates
         best = float(ctx.S[i, order[0]]) if len(order) else 0.0
         below = int(np.searchsorted(cal, best, side="right"))  # real matches no more similar than this
         p = (1.0 + below) / (n + 1.0)

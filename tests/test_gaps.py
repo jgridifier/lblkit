@@ -160,6 +160,71 @@ def test_audit_gap_fdr_switch():
         audit(src, tgt, m, checks=("uncovered",), gap_fdr="storey")
 
 
+def test_stub_targets_are_never_candidates_or_rivals():
+    from lblkit.gaps.core import stub_targets
+
+    ids = ["§1", "§1(a)", "§1(a)(1)", "§1(a)(2)", "§1(b)", "§1(b)(1)", "§1(b)(2)", "§2", "§2(e)"]
+    texts = ["Margin requirements for uncleared swaps and the collection of collateral by dealers.",
+             "(a) Initial margin.",
+             "(1) A covered swap entity shall collect initial margin from each covered counterparty.",
+             "(2) Initial margin shall be collected within one business day.",
+             "(b) The covered swap entity has:",
+             "(1) a written policy for collateral haircuts;",
+             "(2) independent validation of the margin model.",
+             "Eligible collateral includes cash, sovereign debt and gold held at a custodian.",
+             "(e) other."]
+    from lblkit.gaps.text import key_terms, unigram_idf
+    idf = unigram_idf(texts)
+    stub = stub_targets(ids, texts, [key_terms(t, idf, 6) for t in texts])
+    assert stub.tolist() == [False, True, False, False, True, False, False, False, True]
+    # a checklist of short titles with no sub-clauses has no stubs
+    titles = ["Governing Law.", "Exclusivity.", "Expiration Date."]
+    assert not stub_targets(["c1", "c2", "c3"], titles, [key_terms(t, unigram_idf(titles), 6) for t in titles]).any()
+    src = pl.DataFrame({"clause_id": ["e1", "e2"],
+                        "text": ["The covered swap entity has initial margin policies.",
+                                 "Initial margin is collected from counterparties within one business day."]})
+    tgt = pl.DataFrame({"clause_id": ids, "text": texts})
+    res = audit(src, tgt, pl.DataFrame({"source_id": ["e2"], "target_id": ["§1(a)(2)"]}), checks=("uncovered",))
+    for f in res.findings:
+        assert all(c["target_id"] not in ("§1(a)", "§1(b)", "§2(e)") for c in f.evidence.get("candidates", []))
+
+
+def test_short_clause_with_its_own_sentence_is_not_a_heading():
+    from lblkit.gaps.core import stub_targets
+
+    ids = ["IR-5", "IR-5.1", "Art 4", "Art 4(1)", "Art 5", "Art 5(1)"]
+    texts = ["Incident Monitoring. Track and document incidents.", "Automated tracking of incidents.",
+             "Margin requirements", "Collect initial margin daily.",
+             "(b) Contents of the documentation. The margin documentation shall:", "(1) state the method."]
+    keys = [["incident", "track"], ["automat", "incident"], ["margin"], ["margin", "daily"], ["document"], ["method"]]
+    assert stub_targets(ids, texts, keys).tolist() == [False, False, True, False, True, False]
+
+
+def test_stubs_never_named_even_when_few_real_targets_are_left():
+    import json
+
+    tgt = pl.DataFrame({"clause_id": ["§ 1", "§ 1(a)", "§ 2", "§ 2(a)"],
+                        "text": ["Initial margin", "Collect initial margin from each counterparty daily.",
+                                 "The covered entity must post initial margin:", "(a) in cash or eligible securities held at a segregated custodian."]})
+    src = pl.DataFrame({"clause_id": ["e1", "e2", "e3"],
+                        "text": ["Collect and post initial margin daily with each counterparty.",
+                                 "Initial margin is collected from each counterparty daily.",
+                                 "Initial margin posting to each counterparty, daily."]})
+    m = pl.DataFrame({"source_id": ["e1", "e1", "e2"], "target_id": ["§ 1(a)", "§ 2(a)", "§ 2(a)"]})
+    from lblkit.gaps.core import _Context
+    ctx = _Context(src, tgt, m, "tfidf", 6, 0)
+    stubs = {ctx.tid[j] for j in np.flatnonzero(ctx.t_stub)}
+    assert stubs == {"§ 1", "§ 2"}
+    res = audit(src, tgt, m, weak_threshold=0.0)
+    linked = set(m["target_id"])
+    for f in res.findings:
+        offered = {c["target_id"] for c in f.evidence.get("candidates", [])}
+        offered |= {c["target_id"] for c in f.evidence.get("suggested", [])}
+        offered |= {c["target_id"] for c in [f.evidence.get("better_candidate")] if isinstance(c, dict)}
+        assert not offered & stubs, (f.kind, offered & stubs)
+        assert not (set(f.target) - linked) & stubs, (f.kind, f.target)  # a stub is named only as a link's own target
+        for s_ in stubs:
+            assert f"{s_} looks closer" not in f.reason
 def test_gap_statistic_rehearsal_picks_neighbours_when_words_do_not_help():
     import numpy as np
     from lblkit.gaps.gapstat import neighbour_votes, rehearse

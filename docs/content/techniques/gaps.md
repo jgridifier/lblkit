@@ -52,6 +52,11 @@ The estimated share of non-gaps came out at 0.52–0.56 on the plain and paraphr
 
 On the scoreboard's own seeds the false-flag share rises from 5–9% to 9–13%, inside its intervals, which is what spending the whole budget looks like. On the cross-domain pairs neither version calls any gap: there, a gap's closest target is as close as real matches are.
 
+### Headings are not partners
+
+Rulebooks are full of clauses whose content sits in their sub-clauses: a heading ("(a) Initial margin."), a lead-in ("(2) The covered swap entity has:", '"Major currencies" means:'), an empty list item ("(e) other.") or a skipped table. A short heading can share one key word with almost anything, so it used to show up as a clause's closest target, as a suggested link and as the "closer" rival that made a correct link look weak.
+
+lblkit now marks these as stubs from the structure alone: a clause with sub-clauses whose own text is a bare title of at most six words (one phrase: "Incident Monitoring. Track and document incidents." has a sentence of its own and is not a stub), or a lead-in ending in ":" of at most twelve words, a list item with no key word of its own, and placeholders. Stubs stay linkable, but they are never a candidate, a rival or a suggestion, and they don't count when ranking a link's target. A list of short titles with no sub-clauses (a checklist's categories) has no stubs. On the EU–US paraphrased rules, 45 of 404 US clauses are stubs. NIST has no stubs. On the scoreboard, NIST look-alike detection (T4) moves down by 0.002 to 0.003 AUC, from the few words now treated as general ("has", "other", "following", "means"), and nothing else moves.
 ### When words don't help: asking the neighbours
 
 On NIST 800-171 → 800-53 a forgotten link's clause still shares words with its target. On contract clauses → CUAD categories, or vulnerabilities → attack techniques, it often does not, and similarity cannot tell a gap from a forgotten link (AUC 0.45 to 0.77). The mapping itself knows more: the clauses that read most like an unlinked clause are filed somewhere, and a forgotten link's look-alikes usually point at its target.
