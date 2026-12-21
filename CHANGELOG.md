@@ -6,17 +6,15 @@ change the API.
 
 ## [Unreleased]
 
-### Changed
-- The uncovered (gap) check now controls false gap calls with Storey's adaptive
-  Benjamini-Hochberg (`audit(gap_fdr="adaptive")`, the default; `"bh"` for the old behaviour),
-  valid for conformal p-values (Bates et al. 2023, Theorem 3). Plain BH held false flags at
-  10% x the share of non-gaps. Held out on NIST, paraphrased gaps found 23% -> 61% (false flags
-  10.5% -> 8.0%), same text 68% -> 89%. The estimate is in `metrics["gap_null_share"]` and each
-  finding's `evidence["null_share"]`. New helpers `gaps.calibrate.storey_pi0`, `adaptive_bh`.
-  `explain(...).gap()` now also gives the audit's own call after that step (`label`, `q`,
-  `null_share`) and says when a clause that looks like a gap alone is not called one.
-
 ### Added
+- The uncovered check picks its statistic per pair (`audit(gap_statistic="auto")`, the default;
+  `"similarity"` for the old test): it rehearses on the mapping (hides each credible clause's
+  links in turn, as a forgotten link and as a gap) and uses the votes of the ten most similar
+  linked clauses (`lblkit.gaps.gapstat`) where they separate gaps from forgotten links clearly
+  better than similarity. Held out: CUAD from no gap calls to 65% of gaps found at 1.7% false
+  calls, ATT&CK -> 800-53 to 23% at 2.4%; KEV ranks gaps better (AUC 0.47 -> 0.59); NIST, ICS and
+  DFARS keep similarity. In `metrics["gap_statistic"]`, each finding's `evidence["statistic"]`,
+  and `explain(...).gap()`.
 - `lblkit mcp`: four workflow prompts (`review_mapping`, `find_gaps`, `compare_versions`,
   `check_plan`) over `prompts/list` and `prompts/get`, and the server instructions now point to
   `redline` and `compare_plans`. `suggest_targets` reports its blend weights and names the
@@ -165,6 +163,14 @@ change the API.
   blames for planted wrong links and how far the counterfactuals sit from a fresh solve.
 
 ### Changed
+- The uncovered (gap) check now controls false gap calls with Storey's adaptive
+  Benjamini-Hochberg (`audit(gap_fdr="adaptive")`, the default; `"bh"` for the old behaviour),
+  valid for conformal p-values (Bates et al. 2023, Theorem 3). Plain BH held false flags at
+  10% x the share of non-gaps. Held out on NIST, paraphrased gaps found 23% -> 61% (false flags
+  10.5% -> 8.0%), same text 68% -> 89%. The estimate is in `metrics["gap_null_share"]` and each
+  finding's `evidence["null_share"]`. New helpers `gaps.calibrate.storey_pi0`, `adaptive_bh`.
+  `explain(...).gap()` now also gives the audit's own call after that step (`label`, `q`,
+  `null_share`) and says when a clause that looks like a gap alone is not called one.
 - Fixes for what an agent trial on the EU-US margin pair tripped over: placeholders for skipped
   tables or figures, and list items too short to test ("(e) other."), get an info finding
   (`placeholder`, `covered_by_parent`, `too_short`) instead of a gap verdict and stay out of the

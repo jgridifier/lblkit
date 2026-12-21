@@ -460,11 +460,32 @@ class Explanation:
         if u is not None and u.get("q") is not None and n and 1.0 / (n + 1.0) <= self.alpha:
             # the audit's own call, after the step that keeps false gap calls under alpha across
             # all unlinked clauses at once (adaptive Benjamini-Hochberg by default)
-            out.update({"label": u["label"], "q": u["q"], "null_share": u["null_share"]})
+            out.update({"label": u["label"], "q": u["q"], "null_share": u["null_share"],
+                        "statistic": u.get("statistic", "similarity")})
+            if u.get("statistic") == "neighbours" and u.get("p") is not None:
+                # on this pair the audit tested what the look-alike clauses link to, not similarity: the
+                # verdict and p follow that test; the similarity view is kept under `similarity_p`
+                out["similarity_p"], out["p"], out["to_flip"] = p, float(u["p"]), float("nan")
+                p = float(u["p"])
+                pointer = f" They point to {u['voted_target']}." if u.get("voted_target") else ""
+                prefix = (out["verdict"].split(" Reads as")[0] + " ") if out["verdict"].startswith("Its only links") else ""
+                if p <= self.alpha or u["label"] == "likely_gap":
+                    out["verdict"] = prefix + (f"Reads as a real gap: on this pair the audit tests what the clauses that read most "
+                                      f"like it link to (that told gaps from forgotten links better than similarity here), "
+                                      f"and their votes are weaker than real matches get (p={p:.3f}).{pointer}")
+                else:
+                    out["verdict"] = prefix + (f"Reads as a missing link: on this pair the audit tests what the clauses that read "
+                                      f"most like it link to (that told gaps from forgotten links better than similarity "
+                                      f"here), and their votes look like a real match's (p={p:.2f}).{pointer}")
             share = (f"; it estimates {u['null_share']:.0%} of them are forgotten links, not gaps"
                      if u["null_share"] < 1 else "")
             n_u = self._n_unlinked()
-            if u["label"] == "likely_gap":
+            if u["label"] == "likely_gap" and p > self.alpha:
+                # adaptive BH can call it with q < p: say why, so the verdict doesn't read both ways
+                out["verdict"] += (f" Tested with all {n_u} unlinked clauses at once, it is called a likely gap: so many "
+                                   f"unlinked clauses look like real gaps that the test can be less strict "
+                                   f"(q={u['q']:.3f}, at most {self.alpha:.0%} false calls expected{share}).")
+            elif u["label"] == "likely_gap":
                 out["verdict"] += (f" Tested with all {n_u} unlinked clauses at once, it is still called a likely gap "
                                    f"(q={u['q']:.3f}, at most {self.alpha:.0%} false calls expected{share}).")
             elif p <= self.alpha:
@@ -505,7 +526,9 @@ def explain(result, context: bool | None = None) -> Explanation:
         raise TypeError("explain() needs the Result returned by lblkit.gaps.audit in this session")
     use = flag["context"] if context is None else context
     comb = flag.get("combiner")
-    unc = {f.source[0]: {"label": f.label, "q": f.evidence.get("q"), "null_share": f.evidence.get("null_share", 1.0)}
+    unc = {f.source[0]: {"label": f.label, "q": f.evidence.get("q"), "null_share": f.evidence.get("null_share", 1.0),
+                         "statistic": f.evidence.get("statistic", "similarity"), "p": f.evidence.get("p"),
+                         "voted_target": f.evidence.get("voted_target")}
            for f in result.findings if f.kind == "uncovered" and f.source}
     return Explanation(contributions(result.link_table, use, comb), ctx, flag["weak_threshold"], flag["alpha"], use,
                        flag["calibrated"], set(flag["weak_keys"]), comb, unc)
