@@ -24,6 +24,8 @@ The server speaks the Model Context Protocol over stdio and needs nothing beyond
 
 The same block works in Claude Code (`.mcp.json` or `claude mcp add lblkit -- lblkit mcp --root .`), Claude Desktop, Cursor and other MCP clients. Paths in tool calls are read from `--root`, and the server refuses paths outside it unless you pass `--allow-any-path`. Every tool is read-only.
 
+The server also offers four workflow prompts, which clients show as ready-made tasks: `review_mapping` (audit a mapping and check its findings), `find_gaps` (compare two documents with no mapping), `compare_versions` (redline two versions) and `check_plan` (a recovery or resolution plan against its requirements, and against its previous version). Each fills in the files and lists the calls in an order that checks a finding before reporting it.
+
 Without MCP, hand the same tools to any model that does function calling:
 
 ```python

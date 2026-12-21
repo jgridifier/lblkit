@@ -17,6 +17,11 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- `lblkit mcp`: four workflow prompts (`review_mapping`, `find_gaps`, `compare_versions`,
+  `check_plan`) over `prompts/list` and `prompts/get`, and the server instructions now point to
+  `redline` and `compare_plans`. `suggest_targets` reports its blend weights and names the
+  linked look-alike source clauses behind a candidate (`linked_lookalikes`) when the look-alike
+  term is in use.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a

@@ -212,3 +212,45 @@ def test_explain_link_shows_how_the_transport_plan_treats_a_mapped_link(ws):
     # a proposed link has no plan share yet
     new = call("explain_link", {**TOY, "source_id": "eu:Article 11(8)", "target_id": "us:§ 23.502(a)"}, workspace=ws)
     assert "transport" not in new
+
+
+def test_suggest_targets_names_the_linked_lookalikes_behind_a_candidate(ws, monkeypatch):
+    import lblkit.gaps as G
+
+    real = G.suggest
+    monkeypatch.setattr(G, "suggest", lambda *a, **k: real(*a, **{**k, "neighbour_weight": 0.5, "weight": 0.0}))
+    kinds = ["fraud", "outage", "breach", "loss", "error", "delay", "failure", "dispute", "complaint", "theft"]
+    src = {f"s{i}": f"The firm shall report each {k} incident to the regulator within three days."
+           for i, k in enumerate(kinds)}
+    src["new"] = "The firm shall report each cyber incident to the regulator within three days."
+    tgt = {"T1": "Notification of supervisory authority: occurrences are notified promptly.",
+           "T2": "Client money must be segregated in designated accounts."}
+    m = [[f"s{i}", "T1"] for i in range(len(kinds))]
+    d = call("suggest_targets", {"source": src, "target": tgt, "mapping": m, "source_ids": ["source:new"], "k": 2},
+             workspace=ws)
+    assert d["blend"]["linked_lookalikes"] == 0.5
+    top = d["suggestions"][0]["candidates"][0]
+    assert top["clause_id"] == "target:T1" and top["linked_lookalikes"][0].startswith("source:s")
+
+
+def test_mcp_prompts_list_and_get():
+    from lblkit.agent.mcp import PROMPTS, Server
+
+    srv = Server(Workspace(ROOT))
+    init = srv.handle({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {}})
+    assert "prompts" in init["result"]["capabilities"]
+    lst = srv.handle({"jsonrpc": "2.0", "id": 1, "method": "prompts/list"})["result"]["prompts"]
+    assert {p["name"] for p in lst} == set(PROMPTS)
+    got = srv.handle({"jsonrpc": "2.0", "id": 2, "method": "prompts/get",
+                      "params": {"name": "check_plan", "arguments": {"plan": "b.md", "catalog": "us-165d-public",
+                                                                     "previous": "a.md"}}})["result"]
+    text = got["messages"][0]["content"]["text"]
+    assert "plan_a=a.md" in text and "plan_b=b.md" in text and "us-165d-public" in text
+    bad = srv.handle({"jsonrpc": "2.0", "id": 3, "method": "prompts/get", "params": {"name": "review_mapping"}})
+    assert bad["error"]["code"] == -32602
+    # every tool a prompt names exists
+    for p in PROMPTS.values():
+        for word in ("audit_mapping", "explain_link", "explain_gap", "suggest_targets", "compare_pair",
+                     "compare_corpora", "get_clauses", "redline", "compare_plans"):
+            if word in p["text"]:
+                assert word in TOOLS

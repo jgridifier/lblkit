@@ -417,15 +417,24 @@ def _suggest_targets(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
     tx, hd = _texts(tgt), _headings(tgt)
     rows = sug.candidates.sort(["source_id", "rank"]).to_dicts()
     by: dict[str, list[dict[str, Any]]] = {}
+    nbw = float(getattr(sug, "neighbour_weight", 0.0) or 0.0)
     for r in rows:
-        by.setdefault(r["source_id"], []).append({**_clause(r["target_id"], tx, hd, 200), "rank": r["rank"],
-                                                  "score": round(float(r["score"]), 3),
-                                                  "already_linked": r.get("linked", False)})
+        cand = {**_clause(r["target_id"], tx, hd, 200), "rank": r["rank"], "score": round(float(r["score"]), 3),
+                "already_linked": r.get("linked", False)}
+        if nbw > 0 and hasattr(sug, "neighbours"):
+            votes = sug.neighbours(r["source_id"], r["target_id"], top=3)
+            if votes:  # linked look-alike source clauses that already point at this target
+                cand["linked_lookalikes"] = [v.get("source_id") for v in votes if v.get("source_id")]
+        by.setdefault(r["source_id"], []).append(cand)
     limit = a.get("limit", 20)
     order = a.get("source_ids") or list(dict.fromkeys(r["source_id"] for r in rows))
     items = [(sid, by[sid]) for sid in order if sid in by] + [(k, v) for k, v in by.items() if k not in set(order)]
     out = {"suggestions": [{"source_id": s, "candidates": c} for s, c in items[:limit]], "warnings": w,
-           "note": "Ranked by text similarity blended with words the mapping's own links pair up. score is "
+           "blend": {"text": round(1 - float(sug.weight) - nbw, 2), "word_bridge": round(float(sug.weight), 2),
+                     "linked_lookalikes": round(nbw, 2)},
+           "note": "Ranked by text similarity blended with words the mapping's own links pair up and with the "
+                   "targets of linked look-alike source clauses (linked_lookalikes on a candidate names them); "
+                   "blend gives the weights, chosen by cross-validation on the mapping's own links. score is "
                    "standardised per source (about 2 or more stands well clear of the rest). A candidate is a "
                    "lead to read, not a verified link; check it with explain_link."}
     if len(items) > limit:
@@ -679,7 +688,8 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
          _explain_gap, "Explain a gap"),
     Tool("suggest_targets",
          "Rank candidate target clauses for source clauses (default: every source with no link), using text "
-         "similarity blended with a word bridge learned from the mapping's own links. Use to propose links "
+         "similarity blended with a word bridge learned from the mapping's own links and with the targets of "
+         "linked look-alike source clauses (named on each candidate as linked_lookalikes). Use to propose links "
          "for uncovered clauses; read each candidate before proposing it.",
          _obj({**_TRIPLE, "source_ids": {"type": "array", "items": {"type": "string"}},
                "k": {"type": "integer", "default": 5, "minimum": 1}, "limit": _LIMIT},
