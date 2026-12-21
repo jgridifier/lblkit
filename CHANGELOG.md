@@ -17,6 +17,12 @@ change the API.
   added. Corpora can be paths, `{id: text}` objects or lists of strings.
 - `compare_plans`: recovery and resolution plans for agents, two versions section by section and/or
   one plan against a requirement catalog by id (`describe topic=catalogs` lists them).
+- Agent friction from a second trial: `describe` kinds take agent tool names (`compare_plans`,
+  `audit_mapping`, ...) and give each redline and recovery kind its own meaning; compact findings
+  keep the first 10 clause ids per side with a `source_count`/`target_count`; a long-lived workspace
+  (the MCP server) says each warning once; markdown/HTML comments are no longer read as clauses;
+  recovery says "plan A never uses these words" for keyword-matched strategies and entities, and
+  a passing mention reads "mentioned in passing but not described".
 - `KIND_GUIDE` (`describe` tool): what each finding kind means and what to do about it.
 - Docs: a "For agents" page with a live output-size chart, `llms.txt` and `llms-full.txt` on the
   site, and AGENTS.md.

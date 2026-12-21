@@ -77,6 +77,7 @@ class Workspace:
         self.root = Path(root or os.getcwd()).resolve()
         self.confine = confine
         self._cache: OrderedDict[str, Any] = OrderedDict()
+        self._shown_warnings: set[str] = set()
         self._size = cache_size
 
     # paths --------------------------------------------------------------
@@ -235,6 +236,9 @@ def _fill_next(d: dict[str, Any], a: dict[str, Any]) -> None:
             f.pop("next", None)
 
 
+_MAX_IDS = 10
+
+
 def _small(v: Any) -> bool:
     if isinstance(v, (str, int, float, bool)) or v is None:
         return True
@@ -248,6 +252,12 @@ def _result(res: Any, a: dict[str, Any], frames: tuple[pl.DataFrame, ...] = ()) 
     d = res.to_dict(output=out, limit=a.get("limit", 20))
     for i, f in enumerate(d["findings"], 1):
         f["rank"] = i  # reasons output has no score, so keep the order explicit
+        if out != "full":  # a thin region can name 100+ clauses: keep the first few and the count
+            for side in ("source", "target"):
+                ids = f.get(side) or []
+                if len(ids) > _MAX_IDS:
+                    f[side] = ids[:_MAX_IDS]
+                    f[f"{side}_count"] = len(ids)
     if out != "full":
         # counts and headline numbers only: fitted weights, intervals and timings cost tokens
         d["summary"] = {k: v for k, v in d["summary"].items() if _small(v) and k not in ("seconds",)}
@@ -683,9 +693,11 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
          "requirements is a catalog id (describe topic=catalogs lists them, e.g. us-165d-public, "
          "eu-brrd-annex-a) or a path to a catalog file. Same-meaning rewrites come back as info, not changes.",
          _obj({"plan_a": {"description": "Path to a plan (pdf, docx, html, md, txt), raw text, or a list of "
-                                         "section texts."},
+                                         "section texts.", "anyOf": [{"type": "string"},
+                                                   {"type": "array", "items": {"type": "string"}}]},
                "plan_b": {"description": "The other plan or the newer version, in the same forms. Optional "
-                                         "when requirements is given."},
+                                         "when requirements is given.", "anyOf": [{"type": "string"},
+                                                   {"type": "array", "items": {"type": "string"}}]},
                "requirements": {"type": "string", "description": "Catalog id or path to a catalog (json/yaml)."},
                "limit": _LIMIT, "output": _OUTPUT, "min_severity": _SEV, "kinds": _KINDS},
               ["plan_a"]),
@@ -699,7 +711,7 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
          "result schema (outputs), the pluggable methods (methods), the requirement catalogs for "
          "compare_plans (catalogs), or the tools (tools).",
          _obj({"topic": {"enum": ["kinds", "outputs", "methods", "catalogs", "tools"], "default": "kinds"},
-               "tool": {"type": "string", "description": "With topic=kinds: only this tool's kinds (gaps, ot, ...)."}},
+               "tool": {"type": "string", "description": "With topic=kinds: only the kinds this tool returns (an agent tool name such as compare_plans, or gaps, ot, twosample, calib, redline, recovery)."}},
               []),
          _describe, "Describe lblkit"),
 ]}
@@ -724,7 +736,16 @@ def call(name: str, args: dict[str, Any] | None = None, *, workspace: Workspace 
                                     + ([f"unknown argument(s) {', '.join(unknown)}"] if unknown else [])) + ".",
             code="bad_input", hint=f"Arguments: {', '.join(tool.input_schema['properties'])}."))
     try:
-        return tool.run(ws, a)
+        d = tool.run(ws, a)
+        if isinstance(d.get("warnings"), list) and d["warnings"]:
+            # a long-lived workspace (the MCP server) says each warning once, then counts repeats
+            seen = ws._shown_warnings
+            fresh = [w for w in d["warnings"] if w not in seen]
+            if len(fresh) < len(d["warnings"]):
+                d["warnings_repeated"] = len(d["warnings"]) - len(fresh)
+            d["warnings"] = fresh
+            seen.update(fresh)
+        return d
     except Exception as e:  # noqa: BLE001
         if os.environ.get("LBLKIT_DEBUG"):
             raise

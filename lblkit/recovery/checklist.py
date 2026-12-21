@@ -205,9 +205,14 @@ def coverage_findings(cov: list[Coverage], catalog, plan_label: str) -> list[Fin
         if c.status == "covered":
             score, reason = 0.1 * (1 - c.confidence) + 0.05, f"{plan_label} covers {c.requirement_id} in \"{'; '.join(c.section_titles)}\"."
         elif c.status == "partial":
-            miss = ", ".join(c.missing_terms[:4]) or "detail"
+            terms = [t for t in c.missing_terms if t != "described, not just mentioned"][:4]
             score = 0.45 + 0.2 * c.confidence
-            reason = f"{plan_label} only partly covers {c.requirement_id} (\"{short}\"): nothing found on {miss}."
+            reason = f"{plan_label} only partly covers {c.requirement_id} (\"{short}\")"
+            if terms:
+                reason += f": nothing found on {', '.join(terms)}"
+            if "described, not just mentioned" in c.missing_terms:
+                reason += ("; " if terms else ": ") + "it is mentioned in passing but not described"
+            reason += "."
         else:
             score = 0.55 + 0.4 * c.confidence
             reason = f"{plan_label} has no evidence for {c.requirement_id}: \"{short}\""

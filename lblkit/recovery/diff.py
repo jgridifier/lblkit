@@ -387,12 +387,12 @@ def item_differences(cl_a: pl.DataFrame, cl_b: pl.DataFrame) -> list[Finding]:
         for item in sorted(set(ia) - set(ib)):
             ev = ia[item]
             out.append(Finding(kind=f"{prefix}_removed", score=min(0.95, 0.55 + 0.1 * len(ev)), method="lexicon", label=cat,
-                               reason=f"The {noun} \"{item.replace('_', ' ')}\" appears in plan A ({len(ev)} mention(s)) and nowhere in plan B.",
+                               reason=f"The {noun} \"{item.replace('_', ' ')}\" appears in plan A ({len(ev)} mention(s)); plan B never uses these words, though it may say the same in others.",
                                source=sorted({c for c, _ in ev})[:10], target=[], evidence={"item": item, "category": cat, "a_examples": [s for _, s in ev[:3]]}))
         for item in sorted(set(ib) - set(ia)):
             ev = ib[item]
             out.append(Finding(kind=f"{prefix}_added", score=min(0.95, 0.55 + 0.1 * len(ev)), method="lexicon", label=cat,
-                               reason=f"The {noun} \"{item.replace('_', ' ')}\" appears in plan B ({len(ev)} mention(s)) and nowhere in plan A.",
+                               reason=f"The {noun} \"{item.replace('_', ' ')}\" appears in plan B ({len(ev)} mention(s)); plan A never uses these words, though it may say the same in others.",
                                source=[], target=sorted({c for c, _ in ev})[:10], evidence={"item": item, "category": cat, "b_examples": [s for _, s in ev[:3]]}))
     # thresholds: indicators named in both, with different figures in trigger-context sentences
     ma = _threshold_values(cl_a)
