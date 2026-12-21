@@ -36,6 +36,10 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- `lblkit call` keeps audits and transport plans on disk (`~/.cache/lblkit` or `LBLKIT_CACHE_DIR`,
+  `--no-cache` to skip), keyed by each file's path, size and modification time and the lblkit version:
+  follow-up calls from a CLI agent drop from about 3 s to 0.3 s on the EU–US pair. `Workspace(cache_dir=...)`
+  does the same in Python.
 - `explain_link` adds `second_opinion` and `transport.doubts_link`: whether the transport plan also
   puts little mass on the link (bottom quarter of the mapping). `eval/suite/agent_flow.py` plants wrong and
   deleted links in two real mappings and runs the review workflow with a scripted agent. On EU–US

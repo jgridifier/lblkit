@@ -214,6 +214,21 @@ def test_explain_link_shows_how_the_transport_plan_treats_a_mapped_link(ws):
     assert "transport" not in new
 
 
+def test_a_disk_cache_lets_separate_calls_reuse_an_audit(tmp_path, monkeypatch):
+    import lblkit.gaps as G
+
+    real, runs = G.audit, []
+    monkeypatch.setattr(G, "audit", lambda *a, **k: runs.append(1) or real(*a, **k))
+    first = call("audit_mapping", {**TOY, "limit": 3}, workspace=Workspace(ROOT, cache_dir=tmp_path))
+    again = call("audit_mapping", {**TOY, "limit": 3}, workspace=Workspace(ROOT, cache_dir=tmp_path))
+    assert len(runs) == 1 and [f["id"] for f in first["findings"]] == [f["id"] for f in again["findings"]]
+    # an edited file is a new key, not a stale hit
+    src = tmp_path / "eu.md"
+    src.write_text((ROOT / TOY["source"]).read_text())
+    call("audit_mapping", {**TOY, "source": str(src), "limit": 3}, workspace=Workspace(ROOT, cache_dir=tmp_path))
+    src.write_text(src.read_text() + "\n\nArticle 99\n\nA new clause about reporting.\n")
+    call("audit_mapping", {**TOY, "source": str(src), "limit": 3}, workspace=Workspace(ROOT, cache_dir=tmp_path))
+    assert len(runs) == 3
 def test_explain_link_gives_the_transport_plan_as_a_second_opinion(ws):
     ex = call("explain_link", {**TOY, "source_id": "eu:Article 11(1)", "target_id": "us:§ 23.152(a)"}, workspace=ws)
     assert isinstance(ex["transport"]["doubts_link"], bool) and "transport plan" in ex["second_opinion"]

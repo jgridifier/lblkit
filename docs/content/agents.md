@@ -36,7 +36,7 @@ tools = tool_schemas("anthropic")      # or "openai" (function tools), "mcp"
 result = call(name, arguments)         # always JSON, never raises
 ```
 
-or from a shell: `lblkit call audit_mapping '{"source": "eu.md", "target": "us.md", "mapping": "map.csv"}'`.
+or from a shell: `lblkit call audit_mapping '{"source": "eu.md", "target": "us.md", "mapping": "map.csv"}'`. Each `lblkit call` is its own process, so it keeps audits on disk (`~/.cache/lblkit`, or `LBLKIT_CACHE_DIR`; `--no-cache` to turn it off): on the EU–US pair a follow-up `explain_link` takes 0.3 s instead of 3 s. A changed file is a new cache entry, never a stale one.
 
 `examples/agent_with_claude.py` is a complete loop with the Anthropic Python SDK. Claude reviews a mapping with these tools, which run on your machine, so Claude sees only what each call returns. Run it with `--dry-run` first to see the tools and the first call without using the API:
 

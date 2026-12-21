@@ -6,6 +6,8 @@ Two audiences: agents that **use** lblkit, and agents that **work on** this repo
 
 - Run `lblkit mcp --root DOCS_FOLDER` and connect it as an MCP server, or call tools directly:
   `lblkit tools --format anthropic|openai|mcp` prints the definitions, `lblkit call TOOL '{json}'` runs one.
+  `lblkit call` keeps audits in `~/.cache/lblkit` (or `LBLKIT_CACHE_DIR`), so follow-up calls on the same
+  files take a fraction of a second; `--no-cache` turns that off.
 - Which tool: a mapping between two documents exists, `audit_mapping`; none, `compare_corpora`; two
   versions of one document, `redline`; recovery or resolution plans, `compare_plans`. If you don't know
   the files or clause ids yet, `list_files` and `get_clauses` first. Follow each finding's `next` calls
