@@ -132,5 +132,18 @@
    ],
    "missed": []
   }
+ },
+ "set2_after_dec21": {
+  "_note": "Set 2 rerun after the 21 December fixes. Its two remaining quarter cases were looked at while making the table-row fix, so this is in sample for set 2.",
+  "same_n": 20,
+  "same_flagged": 1,
+  "changed_n": 20,
+  "changed_caught": 19,
+  "false_alarms": [
+   "possessive alias"
+  ],
+  "missed": [
+   "domain noun swapped"
+  ]
  }
 }

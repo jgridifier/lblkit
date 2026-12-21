@@ -166,8 +166,9 @@ Charts: `python3 eval/recovery/charts.py`. Held-out runs: `python3 eval/recovery
   plan uses the other word elsewhere (mortgage/trading portfolio). "Would" to "is expected to"
   is kept as a change on purpose, since "is expected to" can be a supervisory expectation.
   A verb phrase rewritten at length ("follows" / "is in accordance with") reads as a change.
-  "Q4 2025" against "the fourth quarter of 2025", and Q4 2025 against Q1 2026, are still handled
-  wrongly at plan level (set 2), though the sentence check now reads them right. These show up as info findings, not hidden.
+  A sentence ending in a year ("Testing finished in Q4 2025.") was read as a table row and so
+  never compared as a sentence; it no longer is, which fixed both quarter cases in set 2 (now 1
+  of 20 wrongly flagged and 19 of 20 caught, in sample since those cases were looked at). These show up as info findings, not hidden.
 
 ## For a later Rust port
 
