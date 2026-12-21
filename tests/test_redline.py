@@ -191,3 +191,37 @@ def test_list_reorder_and_added_list_or_are_not_flips():
     assert not {"party_changed", "condition_changed"} & {f.kind for f in res.findings}
     res = compare(["(a) the account is closed;"], ["(a) the account is closed; or"])
     assert "condition_changed" not in {f.kind for f in res.findings}
+
+
+def test_no_earlier_than_is_the_opposite_of_no_later_than():
+    from lblkit.redline.classify import condition_change
+
+    old = "calculated under Article 11 no later than the business day after the event"
+    got = condition_change(old, old.replace("no later", "no earlier"))
+    assert got and got["changes"][0]["what"] == "time"
+
+
+def test_party_swaps_and_list_reorders():
+    from lblkit.redline.classify import party_change
+
+    assert party_change("The bank shall notify the customer.", "The customer shall notify the bank.")
+    # possessives and a long stretch between the two names
+    assert party_change("across all of the counterparty's accounts with the covered swap entity.",
+                        "across all of the covered swap entity's accounts with the counterparty.")
+    assert party_change("provides the bank the right to accelerate, terminate, and close out upon default of "
+                        "the customer, provided", "provides the customer the right to accelerate, terminate, "
+                        "and close out upon default of the bank, provided")
+    # two names trading slots, with unequal word counts
+    assert party_change("Each covered swap entity shall hold margin at custodians that are not the covered swap "
+                        "entity, the counterparty, or affiliates of the covered swap entity or the counterparty.",
+                        "Each counterparty shall hold margin at custodians that are not the counterparty, the "
+                        "covered swap entity, or affiliates of the counterparty or the covered swap entity.")
+    # list reorders and a plain rename are not swaps
+    assert party_change("The bank or the dealer shall notify the customer.",
+                        "The dealer or the bank shall notify the customer.") is None
+    assert party_change("Fees, charges and penalties apply.", "Penalties, fees and charges apply.") is None
+    assert party_change("not the covered swap entity, the counterparty, or affiliates",
+                        "not the counterparty, the covered swap entity, or affiliates") is None
+    assert party_change("Prepaid account acting as a vehicle. A prepaid account must hold funds. Such a product "
+                        "is not a prepaid account.", "Product acting as a vehicle. A prepaid account must hold "
+                        "funds. Such a product is not a prepaid account.") is None

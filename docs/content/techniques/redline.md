@@ -50,23 +50,23 @@ A redline that looks only for *shall*, *not* and numbers misses edits that flip 
 Two checks catch these:
 
 - **Flipped conditions.** Words are grouped by what they mean: lower bounds (at least, not less than, minimum) against upper bounds (at most, no more than, maximum), before against after, if against unless. A change is reported when one group's phrase is replaced by its opposite around the edit, and when a single "and" becomes "or" or the reverse.
-- **Swapped parties.** When an edit keeps exactly the same words but moves them, and the moved words are not just the items of one list ("A and B" to "B and A"), the parties swapped places: "transferred to the posting counterparty if the collecting counterparty defaults" now protects the other side.
+- **Swapped parties.** Two shapes count. The same words in a new order, where two names trade places around a stretch that stays ("the bank shall notify the customer" to "the customer shall notify the bank"). Or two names that trade some of their slots while the rest of the clause stays word for word ("Each covered swap entity ... the counterparty" to "Each counterparty ... the covered swap entity"). Reordering the items of one list ("A, the B, or C") is not a swap, and one name simply renamed to the other is not either.
 
 ### What's ours
 
 - **Opposite pairs, not trigger words.** The bound, time and condition lists pair each phrase with its opposite, so adding "at least" to a clause is not a flip but replacing it with "at most" is.
-- **The bag-of-words test for parties.** Same multiset of words, different order, and not a list reorder: that combination is cheap to test and almost never fires on ordinary amendments.
+- **Blank-the-names test for parties.** Blank out the two names and the clause must read the same, while the names fill the blanks in a different order and in both directions. That is cheap to test and almost never fires on ordinary amendments: on the CFPB set it fires on none.
 
 ### How we know
 
-Held-out domain: the planted-edit benchmark's edits plus five new kinds, put into the EU margin RTS and the CFTC margin rule (texts the rules were never written on), seeds 7 to 9 (`python -m eval.suite.redline_heldout`). Seed 1 was used while writing the checks.
+Held-out domain: the planted-edit benchmark's edits plus five new kinds, put into the EU margin RTS and the CFTC margin rule (texts the rules were never written on), seeds 7 to 9 (`python -m eval.suite.redline_heldout`). Seed 1 was used while writing the checks, and seeds 2 to 4 for a second round of fixes ("no earlier than" read as "earlier than", possessives and slot swaps); seeds 7 to 9 were not inspected.
 
 | edit | flagged as material before | after |
 |---|---|---|
 | bound flipped (at least to at most) | 0 of 23 | 23 of 23 |
-| before and after swapped | 2 of 35 | 33 of 35 |
+| before and after swapped | 2 of 35 | 35 of 35 |
 | one "and" to "or", or back | 4 of 48 | 48 of 48 |
-| two parties swapped | 3 of 14 | 11 of 14 |
+| two parties swapped | 3 of 14 | 14 of 14 |
 | if to unless | 27 of 27 | 27 of 27 |
 | editorial and neutral rewording overstated | 0 of 74 | 0 of 74 |
 | material findings where nothing was planted | 0 | 0 |
@@ -76,7 +76,7 @@ On the 33 real CFPB amendments the paragraph-level precision and recall are unch
 ## Limits
 
 - Meaning changes are found by rules on duty words, negation, numbers, opposite pairs and word order. A change of meaning through other ordinary words ("all" to "most", "promptly" to "eventually") is still reported as a text change, not a meaning change.
-- A party swap where the edit also changes other words (one party renamed while the roles swap) is not caught: the words are no longer the same.
+- A party swap where the edit also changes other words (a party renamed while the roles swap) is not caught. Reordering one list ("between A and B" to "between B and A") is treated as no change of roles, which is right for most lists but misses "A and its B" when "its" then points the other way.
 - Severity is the tool's judgement of materiality, not a legal opinion.
 
 ## Use it
