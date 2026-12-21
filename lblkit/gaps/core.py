@@ -581,6 +581,7 @@ def audit(
                   "best": np.array([float(ctx.S[i].max()) for i in uncovered_idx], dtype=float)}
         cal, stat_best = gs["cal"], gs["best"]
         best = np.array([float(ctx.S[i].max()) for i in uncovered_idx])
+        best[~np.isfinite(best)] = 0.0
         metrics["gap_statistic"] = {"used": gs["statistic"], "rehearsal_auc": {k: round(v, 4) for k, v in gs["rehearsal_auc"].items()}}
         # H0: the clause has a real match: its statistic (best similarity, or the look-alikes' strongest
         # vote when the rehearsal chose votes) looks like real matches'.
@@ -609,9 +610,12 @@ def audit(
             only_weak = ctx.sid[i] in linked_any
             likely_gap = q[k] <= alpha
             too_few = 1.0 / (len(cal) + 1.0) > alpha
+            vt = int(gs["top"][k]) if gs["statistic"] == "neighbours" else -1
+            voted = ctx.tid[vt] if vt >= 0 else None  # None: no look-alike votes anywhere
+            lead = voted if voted is not None else cands[0]["target_id"]
             if too_few:
                 reason = (
-                    f"No credible link. Best candidate {cands[0]['target_id']} (similarity {best[k]:.2f}); with only "
+                    f"No credible link. Best candidate {lead} (similarity {float(ctx.S[i, ctx.t_index[lead]]):.2f}); with only "
                     f"{len(cal)} known matches the tool cannot yet tell a real gap from a missing link."
                 )
             elif gs["statistic"] == "neighbours" and likely_gap:
@@ -623,14 +627,17 @@ def audit(
             elif gs["statistic"] == "neighbours" and p[k] >= 0.2:
                 reason = (
                     f"No credible link, but the clauses that read most like it are linked to "
-                    f"{ctx.tid[int(gs['top'][k])]} (vote {stat_best[k]:.2f}, typical of real matches; p={p[k]:.2f}). "
+                    f"{voted} (vote {stat_best[k]:.2f}, typical of real matches; p={p[k]:.2f}). "
                     f"Probably a missing link."
                 )
             elif gs["statistic"] == "neighbours":
                 reason = (
-                    f"No credible link. The clauses that read most like it point to {ctx.tid[int(gs['top'][k])]} less "
-                    f"strongly than real matches usually are (vote {stat_best[k]:.2f}; p={p[k]:.2f}), but not unusually "
-                    f"enough to call a gap."
+                    (f"No credible link. The clauses that read most like it point to {voted} less "
+                     f"strongly than real matches usually are (vote {stat_best[k]:.2f}; p={p[k]:.2f}), but not unusually "
+                     f"enough to call a gap.") if voted is not None else
+                    (f"No credible link, and the clauses that read most like it are linked nowhere it could go "
+                     f"(no votes; p={p[k]:.2f}), but with all unlinked clauses tested at once that is not enough to "
+                     f"call a gap. Closest by wording: {lead}.")
                 )
             elif likely_gap:
                 sh = cands[0]["shared"]
@@ -651,7 +658,6 @@ def audit(
                     f"matches (similarity {best[k]:.2f}; p={p[k]:.2f}), but not unusual enough to call a gap."
                 )
             sug = suggested.get(ctx.sid[i], [])
-            lead = ctx.tid[int(gs["top"][k])] if gs["statistic"] == "neighbours" else cands[0]["target_id"]
             if sug and sug[0]["target_id"] != lead:
                 if sug[0].get("linked_lookalikes"):
                     reason += (f" Look-alike clauses already link {sug[0]['target_id']} "
@@ -670,7 +676,7 @@ def audit(
                     method="conformal+bh", reason=reason,
                     evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "null_share": float(pi0), "statistic": gs["statistic"],
                               "statistic_value": float(stat_best[k]),
-                              **({"voted_target": ctx.tid[int(gs["top"][k])]} if gs["statistic"] == "neighbours" else {}),
+                              **({"voted_target": voted} if voted is not None else {}),
                               "candidates": cands,
                               "suggested": suggested.get(ctx.sid[i], []),
                               "only_weak_links": only_weak, "calibration_matches": int(len(cal)),

@@ -62,6 +62,7 @@ def rehearse(S: np.ndarray, SS: np.ndarray, own: dict[int, list[int]], unlinked:
     rows = sorted(own)
     sim_cal = np.array([max(S[i, j] for j in own[i]) for i in rows], dtype=float)
     sim_best = np.array([float(Sc[i].max()) for i in unlinked], dtype=float)
+    sim_best[~np.isfinite(sim_best)] = 0.0  # every target a stub: nothing to match
     out = {"statistic": "similarity", "cal": sim_cal, "best": sim_best, "rehearsal_auc": {}}
     if len(rows) < MIN_LINKED or not unlinked:
         return out
@@ -85,5 +86,7 @@ def rehearse(S: np.ndarray, SS: np.ndarray, own: dict[int, list[int]], unlinked:
     ra = out["rehearsal_auc"]
     if ra["neighbours"] >= ra["similarity"] + MARGIN:
         Vu = neighbour_votes(SS, unlinked, Y)
-        out.update(statistic="neighbours", cal=np.array(miss["neighbours"]), best=Vu.max(1), top=Vu.argmax(1))
+        # top = -1 where no look-alike votes at all: there is no voted target to name
+        out.update(statistic="neighbours", cal=np.array(miss["neighbours"]), best=Vu.max(1),
+                   top=np.where(Vu.max(1) > 0, Vu.argmax(1), -1))
     return out

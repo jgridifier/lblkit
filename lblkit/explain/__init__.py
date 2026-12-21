@@ -469,7 +469,7 @@ class Explanation:
                 p = float(u["p"])
                 pointer = f" They point to {u['voted_target']}." if u.get("voted_target") else ""
                 prefix = (out["verdict"].split(" Reads as")[0] + " ") if out["verdict"].startswith("Its only links") else ""
-                if p <= self.alpha:
+                if p <= self.alpha or u["label"] == "likely_gap":
                     out["verdict"] = prefix + (f"Reads as a real gap: on this pair the audit tests what the clauses that read most "
                                       f"like it link to (that told gaps from forgotten links better than similarity here), "
                                       f"and their votes are weaker than real matches get (p={p:.3f}).{pointer}")
@@ -480,7 +480,12 @@ class Explanation:
             share = (f"; it estimates {u['null_share']:.0%} of them are forgotten links, not gaps"
                      if u["null_share"] < 1 else "")
             n_u = self._n_unlinked()
-            if u["label"] == "likely_gap":
+            if u["label"] == "likely_gap" and p > self.alpha:
+                # adaptive BH can call it with q < p: say why, so the verdict doesn't read both ways
+                out["verdict"] += (f" Tested with all {n_u} unlinked clauses at once, it is called a likely gap: so many "
+                                   f"unlinked clauses look like real gaps that the test can be less strict "
+                                   f"(q={u['q']:.3f}, at most {self.alpha:.0%} false calls expected{share}).")
+            elif u["label"] == "likely_gap":
                 out["verdict"] += (f" Tested with all {n_u} unlinked clauses at once, it is still called a likely gap "
                                    f"(q={u['q']:.3f}, at most {self.alpha:.0%} false calls expected{share}).")
             elif p <= self.alpha:
