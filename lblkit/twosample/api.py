@@ -492,7 +492,7 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
         ev = {**c, "terms": desc["terms"], "thick_only_terms": desc["thick_only_terms"],
               "linked_in_mapping": None if linked_share is None else round(linked_share, 3),
               "style_words": desc["style_words"], "matched_in_shared_words": round(desc["style_share"], 3),
-              "thinner_in": names[side], "central_clauses": desc["central"]}
+              "thinner_in": names[side], "thicker_in": names[thick], "central_clauses": desc["central"]}
         findings.append(Finding(
             kind="thin_concept", score=1 - c["q"], method="stratified_mmd+bh", label=f"thinner_in_{side}",
             severity="medium" if style_like and c["q"] <= 0.2 else None,
