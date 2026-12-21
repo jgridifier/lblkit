@@ -45,7 +45,9 @@ change the API.
   (`lblkit.agent.call`, `lblkit call`), and `lblkit mcp`, a stdio MCP server with no extra
   dependencies that confines reads to `--root`. Compact findings carry `next`: the follow-up calls,
   arguments filled in, that check or fix them. `explain_link` scores a proposed link as if it were
-  added. Corpora can be paths, `{id: text}` objects or lists of strings.
+  added; for a mapped link it also shows how the optimal transport plan spends the source's mass on it
+  (`transport`: share received against the mapping's typical share, the rival target, and the
+  wording/structure/competition split from `lblkit.ot.explain`). Corpora can be paths, `{id: text}` objects or lists of strings.
 - `KIND_GUIDE` (`describe` tool): what each finding kind means and what to do about it.
 - Docs: a "For agents" page with a live output-size chart, `llms.txt` and `llms-full.txt` on the
   site, and AGENTS.md.
