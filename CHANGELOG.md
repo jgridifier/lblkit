@@ -7,6 +7,13 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- `redline`: two meaning checks that need no duty word. `condition_changed` reports a bound,
+  time order, condition or connective replaced by its opposite (at least / at most, before /
+  after, if / unless, one "and" to "or"); `party_changed` reports two parties trading places, as the same words reordered or
+  as two names swapping slots. On a held-out domain (EU and CFTC margin texts, seeds 7-9) flipped bounds
+  go from 0 of 23 flagged to 23 of 23, swapped times from 2 of 35 to 35 of 35, and/or flips from 4
+  of 48 to 48 of 48, swapped parties from 3 of 14 to 14 of 14, with no new false alarms; the CFPB
+  amendment benchmark is unchanged (`python -m eval.suite.redline_heldout`).
 - `twosample`: with `mapping=`, each flagged concept reports `linked_in_mapping`, the share of its
   thicker-side clauses the mapping already links across, and says so in its reason. Mapping ids are
   matched to corpus ids the same way the audit matches them (`eu:Article 5` finds
