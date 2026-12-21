@@ -110,3 +110,28 @@ def test_conformal_candidate_sets_cover_and_shrink():
     # too few linked clauses: no sets, no margin
     few = suggest(src, tgt, mp.head(5), sources=hidden[:3])
     assert few.sets == {} and few.set_margin != few.set_margin
+
+
+def test_set_rules_each_keep_the_promise_and_auto_picks_one():
+    import pytest
+    from lblkit.gaps.bridge import SET_RULES, _set_members
+
+    rng = np.random.default_rng(0)
+    src, tgt = _two_vocabularies(rng, n=200)
+    mp = pl.DataFrame({"source_id": [f"s{k:02d}" for k in range(160)], "target_id": [f"t{k:02d}" for k in range(160)]})
+    hidden = [f"s{k:02d}" for k in range(160, 200)]
+    auto = suggest(src, tgt, mp, sources=hidden, seed=1)
+    assert auto.set_rule in SET_RULES and set(auto.set_rule_sizes) == set(SET_RULES)
+    assert auto.set_rule_sizes[auto.set_rule] == min(auto.set_rule_sizes.values())
+    for rule in SET_RULES:
+        sg = suggest(src, tgt, mp, sources=hidden, seed=1, set_rule=rule)
+        assert sg.set_rule == rule and sg.set_rule_sizes == {}
+        cov = [any(int(t[1:]) % 20 == int(s[1:]) % 20 for t in sg.sets[s]) for s in hidden]
+        assert np.mean(cov) >= 0.85
+        if rule == "rank":
+            assert len({len(v) for v in sg.sets.values()}) == 1
+    row = np.array([0.9, 0.5, 0.88, 0.1])
+    assert list(_set_members("margin", row, 0.05)) == [0, 2]
+    assert list(_set_members("rank", row, 1.0)) == [0, 2]
+    with pytest.raises(ValueError):
+        suggest(src, tgt, mp, sources=hidden, set_rule="widest")

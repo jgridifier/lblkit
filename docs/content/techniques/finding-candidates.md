@@ -12,7 +12,7 @@ dek: Every other check starts from one number per pair of clauses, how alike the
 
 ## What's ours
 
-- **Conformal candidate sets.** Every suggestion list comes with a set that holds the right target at least 90% of the time when a link was forgotten, calibrated on your own mapping, small when the match is clear and long when it isn't. Held out, it keeps the promise on six of seven pairs.
+- **Conformal candidate sets.** Every suggestion list comes with a set that holds the right target at least 90% of the time when a link was forgotten, calibrated on your own mapping, small when the match is clear and long when it isn't. Held out, it keeps the promise on six of seven pairs, and picks per pair how to measure "unclear" so the sets stay short (KEV mean 48 → 8 targets).
 - **A word bridge and neighbour votes learned from the mapping**, blended by cross-validation (below).
 
 ## The idea
@@ -60,23 +60,36 @@ sug.neighbours("T1566.001", "AT-2")                      # linked look-alikes th
 
 ## A shortlist with a promise: conformal candidate sets
 
-A top-3 list reads the same whether the right target is obvious or a guess. `suggest()` now also gives every clause a **candidate set**: all targets whose blended score is within a margin of the clause's best. The margin is learned from your mapping. lblkit hides each fifth of the linked clauses in turn, scores them as if their links had been forgotten, and measures how far each one's right target sits below its top score. The margin is the 90th percentile of those gaps, with the usual small-sample correction (split-conformal prediction).
+A top-3 list reads the same whether the right target is obvious or a guess. `suggest()` now also gives every clause a **candidate set**, learned from your mapping. lblkit hides each fifth of the linked clauses in turn, scores them as if their links had been forgotten, and measures how far down each one's right target sits. The set's cut-off is the 90th percentile of those measurements, with the usual small-sample correction (split-conformal prediction).
 
-What that buys: if an unlinked clause's right target is in the other document and its link was forgotten the way the hidden ones were, the set holds it at least 90% of the time. A clause with a clear match gets a set of one; a muddled one gets a longer list, and the length is itself the warning. `set_alpha=0.2` trades the promise down to 80% for shorter sets.
+What that buys: if an unlinked clause's right target is in the other document and its link was forgotten the way the hidden ones were, the set holds it at least 90% of the time. A clause with a clear match gets a short set; a muddled one gets a longer list, and the length is itself the warning. `set_alpha=0.2` trades the promise down to 80% for shorter sets.
+
+**How far down, measured three ways.** Any measurement keeps the promise; they differ in how long the sets get.
+
+| `set_rule` | Measures | The set is | Suits |
+|---|---|---|---|
+| `"margin"` | score gap between the top target and the right one | every target within that gap of the best | pairs where scores mean the same thing from clause to clause |
+| `"scaled"` | the same gap, divided by how spread out the clause's top 20 scores are | a wider net where many targets are near-tied, a narrow one where one stands out | most cross-domain pairs |
+| `"rank"` | how many targets outscore the right one | a fixed top-k | pairs where scores are flat and only order means anything |
+
+With `"auto"` (the default) lblkit rehearses all three: it sets each cut-off on half the linked clauses, measures the sets on the other half, swaps, and keeps the rule with the shortest sets. The choice is in `sug.set_rule`, and each rule's rehearsed size in `sug.set_rule_sizes`.
 
 [[chart conformal-sets]]
 
 Held out (seeds 100–104, 15% of linked clauses hidden per run; `benchmarks/conformal_sets/results.csv`):
 
-- **The promise holds on six of seven pairs.** At 90%: NIST 100% (always a single target), EU–US 100%, ICS 96%, CUAD 92%, DFARS → FAR 91%, ATT&CK → 800-53 90%.
-- **CVE (KEV) → ATT&CK falls short**: 87% against 90%, and 73% against 80%. The hidden clauses there are a little harder than the linked ones the margin learns from.
-- **Set sizes say how sure it is.** Median one target on NIST, two on CUAD and ATT&CK, five on EU–US, seven on KEV, nine on ICS. On DFARS → FAR with titles stripped the median set is 140 of 2,965 sections: the tool is telling you it cannot narrow the field, where a top-3 list would hit only 55% of the time.
+- **The promise holds on six of seven pairs.** At 90%: NIST 100% (always a single target), EU–US 96%, ICS 96%, CUAD 92%, DFARS → FAR 91%, ATT&CK → 800-53 90%.
+- **CVE (KEV) → ATT&CK falls short**: 87% against 90%, and 74% against 80%, with any rule. The hidden clauses there are a little harder than the linked ones the cut-off learns from.
+- **Picking the rule per pair keeps sets short.** Mean set size at 90%, one rule for every pair (`"margin"`) against `"auto"`: KEV 48 → 8, DFARS → FAR 976 → 127, EU–US 12.5 → 9.9, ICS 10.8 → 8.3, CUAD 3.6 → 3.4, ATT&CK 2.3 → 2.0, NIST 1 → 1. The margin rule's long tail came from clauses with flat scores, where a fixed gap takes in most of the corpus; on DFARS a tenth of its sets were the whole of FAR.
+- **Set sizes say how sure it is.** Median one target on NIST, two on ATT&CK, three on CUAD, eight on KEV and ICS, nine on EU–US. On DFARS → FAR with titles stripped the sets hold about 120 of 2,965 sections: the tool is telling you it cannot narrow the field, where a top-3 list would hit only 55% of the time.
 
 `audit()` puts each unlinked clause's set in `evidence["candidate_set"]` (first ten, best first, with `candidate_set_size`), and names it in the reason when it has three targets or fewer.
 
 ```python
 sug = suggest("eu.md", "us.md", "mapping.csv", set_alpha=0.1)
-sug.sets[clause_id], sug.set_margin, sug.set_calibration   # the set, the margin, clauses it was calibrated on
+sug.sets[clause_id]            # the set, best first
+sug.set_rule, sug.set_margin   # the rule picked and its cut-off
+sug.set_rule_sizes             # each rule's rehearsed mean set size
 ```
 
 ## Four ways to measure "alike"

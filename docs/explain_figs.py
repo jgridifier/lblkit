@@ -254,21 +254,28 @@ def conformal_sets():
              "attack_nist": "ATT&CK to NIST 800-53", "ics_mitigation": "ICS attacks to mitigations",
              "kev_attack": "CISA KEV to ATT&CK", "dfars_far_hard": "DFARS to FAR (no titles)"}
     order = list(names.values())
-    d = pl.read_csv(f).with_columns(pl.col("pair").replace(names).alias("name"),
-                                    (pl.lit("promise ") + (pl.col("target") * 100).round(0).cast(pl.Int64).cast(pl.String)
-                                     + pl.lit("%")).alias("level"))
+    raw = pl.read_csv(f).with_columns(pl.col("pair").replace(names).alias("name"))
+    if "set_rule" not in raw.columns:
+        raw = raw.with_columns(pl.lit("auto").alias("set_rule"))
+    d = raw.filter(pl.col("set_rule") == "auto").with_columns(
+        (pl.lit("promise ") + (pl.col("target") * 100).round(0).cast(pl.Int64).cast(pl.String) + pl.lit("%")).alias("level"))
     base = alt.Chart(d).encode(y=alt.Y("name:N", sort=order, title=None, axis=alt.Axis(labelLimit=240)))
     cov = base.mark_point(filled=True, size=80).encode(
         x=alt.X("coverage:Q", title="held-out clauses whose set holds the right target", scale=alt.Scale(domain=[0.6, 1.0]),
                 axis=alt.Axis(format="%")),
         color=alt.Color("level:N", title=None, scale=alt.Scale(range=[TEAL, AMBER])),
-        tooltip=["name", "level", alt.Tooltip("coverage:Q", format=".0%"), "median_size", "p90_size", "targets"])
-    rule = alt.Chart(d).mark_rule(strokeDash=[4, 3]).encode(x="target:Q", color=alt.Color("level:N", legend=None))
-    size = base.mark_bar(opacity=0.8).encode(
-        x=alt.X("median_size:Q", title="median set size (targets to read)", scale=alt.Scale(type="symlog")),
-        color=alt.Color("level:N", legend=None), yOffset="level:N",
-        tooltip=["name", "level", "median_size", "p90_size", "targets"])
-    return alt.hconcat((rule + cov).properties(width=260, height=220), size.properties(width=200, height=220)).properties(
-        title="Seeds 100-104: the sets keep their promise on six of seven pairs and grow where the tool is unsure")
+        tooltip=["name", "level", alt.Tooltip("coverage:Q", format=".0%"), "median_size", "mean_size", "picked"])
+    rule = alt.Chart(d).mark_rule(strokeDash=[4, 3]).encode(x=alt.X("target:Q", scale=alt.Scale(domain=[0.6, 1.0])),
+                                                              color=alt.Color("level:N", title=None))
+    s90 = raw.filter(pl.col("set_alpha") == 0.1).with_columns(
+        pl.col("set_rule").replace({"margin": "one rule for every pair", "auto": "rule picked per pair"}).alias("how"))
+    size = alt.Chart(s90).mark_bar(opacity=0.85).encode(
+        y=alt.Y("name:N", sort=order, title=None, axis=None),
+        x=alt.X("mean_size:Q", title="mean set size at 90% (targets to read)", scale=alt.Scale(type="symlog")),
+        color=alt.Color("how:N", title=None, scale=alt.Scale(domain=["one rule for every pair", "rule picked per pair"], range=[MUTED, TEAL])), yOffset="how:N",
+        tooltip=["name", "how", alt.Tooltip("mean_size:Q", format=".1f"), "median_size", "p90_size", alt.Tooltip("coverage:Q", format=".0%")])
+    return alt.hconcat((rule + cov).properties(width=260, height=240).resolve_scale(color="shared"), size.properties(width=220, height=240)).resolve_scale(
+        color="independent").properties(
+        title="Seeds 100-104: the promise holds on six of seven pairs, and picking the rule per pair keeps sets short")
 
 CHARTS = {"conformal-sets": conformal_sets, "explain-shapes-results": shapes_results, "explain-shapes-curves": shapes_curves, "explain-cohort": cohort_chart, "bridge-results": bridge_results, "explain-gap": gap, "explain-waterfall": waterfall, "explain-terms": terms, "explain-results": results, "explain-weights": weights}

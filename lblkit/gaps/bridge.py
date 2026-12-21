@@ -139,8 +139,10 @@ class Suggestions:
     # with probability >= 1 - set_alpha (split conformal, calibrated on the mapping's own links)
     sets: dict = field(default_factory=dict)          # source_id -> [target_id, ...], best first
     set_alpha: float = 0.1
-    set_margin: float = float("nan")                  # targets within this much of the top score are in
-    set_calibration: int = 0                          # linked clauses the margin was calibrated on
+    set_margin: float = float("nan")                  # the chosen rule's threshold (score gap, scaled gap or rank)
+    set_calibration: int = 0                          # linked clauses the threshold was calibrated on
+    set_rule: str = ""                                # "margin", "scaled" or "rank" (see suggest)
+    set_rule_sizes: dict = field(default_factory=dict)  # rehearsed mean set size of each rule
 
     def neighbours(self, source_id: str, target_id: str, top: int = 3) -> list[dict]:
         """Linked look-alike source clauses that link this target, most similar first: the
@@ -160,9 +162,60 @@ class Suggestions:
         return sorted(out, key=lambda d: -d["weight"])[:top]
 
 
+SET_RULES = ("margin", "scaled", "rank")
+
+
+def _spread(row: np.ndarray, top: int = 20) -> float:
+    """How far the top `top` scores of a row fall: a clause with many close candidates has a small spread."""
+    t = np.partition(row, -min(top, len(row)))[-min(top, len(row)):]
+    return max(float(t.max() - t.min()), 1e-6)
+
+
+def _set_score(rule: str, row: np.ndarray, right: list[int]) -> float:
+    """Nonconformity of a clause whose right targets are `right`: how far down its best right target sits."""
+    if rule == "rank":
+        return float(min(int((row > row[j]).sum()) for j in right))
+    gap = float(row.max() - max(row[j] for j in right))
+    return gap / _spread(row) if rule == "scaled" else gap
+
+
+def _set_members(rule: str, row: np.ndarray, q: float) -> np.ndarray:
+    """Targets in the set at threshold q, best first."""
+    if not np.isfinite(q):
+        keep = np.arange(len(row))
+    elif rule == "rank":
+        keep = np.argsort(-row, kind="stable")[: int(q) + 1]
+    else:
+        cut = q * _spread(row) if rule == "scaled" else q
+        keep = np.flatnonzero(row >= row.max() - cut - 1e-12)
+    return keep[np.argsort(-row[keep], kind="stable")]
+
+
+def _conformal_q(v: list[float], alpha: float) -> float:
+    """Split-conformal quantile with the finite-sample correction (inf when too few points)."""
+    n = len(v)
+    kq = int(math.ceil((n + 1) * (1 - alpha)))
+    return float(np.sort(v)[kq - 1]) if kq <= n else float("inf")
+
+
+def _pick_set_rule(cal: list, alpha: float, seed: int) -> tuple[str, dict[str, float]]:
+    """Rehearse each rule: calibrate on half the linked clauses, measure the mean set size on the
+    other half, and swap. The rule with the smallest sets wins (ties go to the earlier rule)."""
+    idx = np.random.default_rng(seed).permutation(len(cal))
+    halves = [[cal[i] for i in idx[: len(cal) // 2]], [cal[i] for i in idx[len(cal) // 2:]]]
+    size = {}
+    for rule in SET_RULES:
+        z = []
+        for a, b in ((0, 1), (1, 0)):
+            q = _conformal_q([_set_score(rule, r, g) for r, g in halves[a]], alpha)
+            z += [len(_set_members(rule, r, q)) for r, _ in halves[b]]
+        size[rule] = float(np.mean(z))
+    return min(SET_RULES, key=lambda r: size[r]), size
+
+
 def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int = 5,
             weight: float | None = None, neighbour_weight: float | None = None, folds: int = 5, seed: int = 0,
-            topk: int = 20, set_alpha: float = 0.1) -> Suggestions:
+            topk: int = 20, set_alpha: float = 0.1, set_rule: str = "auto") -> Suggestions:
     """Rank targets for source clauses (default: every source with no link) by tf-idf similarity
     blended with a word bridge learned from the mapping's links and with the targets of the
     clause's linked look-alikes (`neighbours`). `weight` / `neighbour_weight` = None pick the
@@ -170,13 +223,21 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
     reports every pair of weights' score so the choice can be checked. Pass both as 0.0 for
     plain tf-idf.
 
-    `sets` gives each clause a conformal candidate set: every target whose blended score is
-    within `set_margin` of the clause's best. The margin is the (1 - set_alpha) quantile, with
-    the finite-sample correction, of the same gap measured on the mapping's own linked clauses
-    with their links hidden (top score minus their best right target's score). If the clause's
-    right target is in the corpus and it was forgotten like those, the set holds it with
-    probability at least 1 - set_alpha. A clause with a clear match gets a small set; an unclear
-    one a larger set, which is the point. Needs at least 10 linked clauses."""
+    `sets` gives each clause a conformal candidate set. The mapping's own linked clauses are
+    scored with their links hidden, and for each one lblkit records how far down its best right
+    target sits. Three ways to measure that (`set_rule`):
+
+    - "margin": score gap to the top; the set is every target within that gap of the best.
+    - "scaled": the same gap divided by how spread out the clause's top 20 scores are, so a
+      clause with a crowd of near-ties gets a wider net and a clear winner a narrow one.
+    - "rank": how many targets outscore the right one; the set is a fixed top-k.
+
+    The threshold is the (1 - set_alpha) quantile of that measure, with the finite-sample
+    correction. If the clause's right target is in the corpus and it was forgotten like those,
+    the set holds it with probability at least 1 - set_alpha. "auto" (default) rehearses all
+    three on halves of the linked clauses and keeps the one with the smallest sets; the choice
+    and each rule's rehearsed size are in `set_rule` and `set_rule_sizes`. Needs at least 10
+    linked clauses."""
     from .core import _as_corpus, _as_mapping
 
     src = _as_corpus(source, "source")
@@ -253,7 +314,9 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
         weight, neighbour_weight = 0.0, 0.0
     # conformal calibration: hide each fold of linked clauses, score them with the chosen blend, and
     # record how far each one's best right target sits below its top score
-    nc: list[float] = []
+    if set_rule not in ("auto",) + SET_RULES:
+        raise ValueError(f"set_rule must be 'auto' or one of {SET_RULES}")
+    cal: list = []
     if len(linked) >= 10:
         rng = np.random.default_rng(seed + 1)
         order = list(rng.permutation(len(linked)))
@@ -270,12 +333,11 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
             if neighbour_weight > 0:
                 sc = sc + neighbour_weight * _z(_neighbour_scores(SS, [sidx[x] for x in hs], ymat(train)))
             for r, x in enumerate(hs):
-                nc.append(float(sc[r].max() - max(sc[r, tj[t]] for t in gold[x])))
-    margin = float("nan")
-    if nc:
-        n = len(nc)
-        kq = int(math.ceil((n + 1) * (1 - set_alpha)))
-        margin = float(np.sort(nc)[kq - 1]) if kq <= n else float("inf")
+                cal.append((sc[r].copy(), [tj[t] for t in gold[x]]))
+    margin, rule, rule_sizes = float("nan"), "", {}
+    if cal:
+        rule, rule_sizes = _pick_set_rule(cal, set_alpha, seed + 2) if set_rule == "auto" else (set_rule, {})
+        margin = _conformal_q([_set_score(rule, r, g) for r, g in cal], set_alpha)
     br = Bridge(topk).fit(s_terms, t_terms, pairs)
     want = sources if sources is not None else [x for x in sids if x not in gold]
     want = [x for x in want if x in sset]
@@ -290,9 +352,8 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
         sc = (1 - weight - neighbour_weight) * _z(Sm) + weight * _z(Bm) + neighbour_weight * _z(Km)
         has = Yall.sum(1) > 0
         for r, x in enumerate(want):
-            if margin == margin:
-                in_set = np.flatnonzero(sc[r] >= sc[r].max() - margin - 1e-12)
-                sets_out[x] = [tids[j] for j in in_set[np.argsort(-sc[r, in_set])]]
+            if rule:
+                sets_out[x] = [tids[j] for j in _set_members(rule, sc[r], margin)]
             i = sidx[x]
             sim = np.where(has, SS[i], -np.inf)
             sim[i] = -np.inf
@@ -306,4 +367,5 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
     schema = {"source_id": pl.String, "target_id": pl.String, "rank": pl.Int64, "score": pl.Float64,
               "tfidf": pl.Float64, "bridge": pl.Float64, "neighbours": pl.Float64, "linked": pl.Boolean}
     return Suggestions(pl.DataFrame(rows, schema=schema), float(weight), cv, br, s_terms, t_terms,
-                       float(neighbour_weight), cv_grid, nb_info, sets_out, float(set_alpha), margin, len(nc))
+                       float(neighbour_weight), cv_grid, nb_info, sets_out, float(set_alpha), margin, len(cal), rule,
+                       rule_sizes)
