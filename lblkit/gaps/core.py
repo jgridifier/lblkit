@@ -262,6 +262,7 @@ def audit(
     combine: str = "auto",
     bridge: bool = True,
     gap_fdr: str = "adaptive",
+    gap_statistic: str = "auto",
     seed: int = 0,
 ) -> Result:
     """Audit `mapping` (source -> target links) and return a Result of findings.
@@ -304,6 +305,11 @@ def audit(
                      share of unlinked clauses that are not gaps (summary metric
                      gap_null_share); still FDR <= alpha for these conformal p-values (Bates et
                      al. 2023, Theorem 3). "bh": plain Benjamini-Hochberg.
+    gap_statistic    what the uncovered check compares. "auto" (default): rehearse on the
+                     mapping (hide a fifth of the credible links at a time, as forgotten links
+                     and as gaps) and use the look-alike clauses' votes (lblkit.gaps.gapstat)
+                     where they tell gaps from forgotten links clearly better than similarity
+                     does; summary metric gap_statistic says which. "similarity": best similarity.
     vocabulary       "shared" (default): direction and partial-coverage checks only count
                      key terms the other corpus uses somewhere, so drafting-style words
                      ('competent authority' vs 'Commission') do not read as missing scope.
@@ -314,6 +320,8 @@ def audit(
         raise ValueError("vocabulary must be 'shared' or 'all'")
     if combine not in ("fixed", "learned", "auto"):
         raise ValueError("combine must be 'fixed', 'learned' or 'auto'")
+    if gap_statistic not in ("auto", "similarity"):
+        raise ValueError("gap_statistic must be 'auto' or 'similarity'")
     if gap_fdr not in ("adaptive", "bh"):
         raise ValueError("gap_fdr must be 'adaptive' or 'bh'")
     checks = set(checks)
@@ -498,10 +506,20 @@ def audit(
                     {"target_id": r["target_id"], "rank": r["rank"],
                      "word_pairs": [f"{w['source_word']} -> {w['target_word']} ({w['links']} links)" for w in why]})
     if "uncovered" in checks and uncovered_idx:
-        cal = np.array([max(ctx.S[ctx.s_index[s], ctx.t_index[t]] for t in ts) for s, ts in targets_of.items()])
+        own = {ctx.s_index[s]: [ctx.t_index[t] for t in ts] for s, ts in targets_of.items()}
+        if gap_statistic == "auto":
+            from .gapstat import rehearse
+
+            gs = rehearse(ctx.S, ctx.SS, own, uncovered_idx, seed=seed)
+        else:
+            gs = {"statistic": "similarity", "rehearsal_auc": {},
+                  "cal": np.array([max(ctx.S[i, j] for j in js) for i, js in own.items()], dtype=float),
+                  "best": np.array([float(ctx.S[i].max()) for i in uncovered_idx], dtype=float)}
+        cal, stat_best = gs["cal"], gs["best"]
         best = np.array([float(ctx.S[i].max()) for i in uncovered_idx])
+        metrics["gap_statistic"] = {"used": gs["statistic"], "rehearsal_auc": {k: round(v, 4) for k, v in gs["rehearsal_auc"].items()}}
         # H0: the clause has a real match (its best similarity looks like real matches').
-        p = conformal_pvalues(best, cal, higher_is_stranger=False) if len(cal) else np.ones(len(best))
+        p = conformal_pvalues(stat_best, cal, higher_is_stranger=False) if len(cal) else np.ones(len(best))
         if gap_fdr == "adaptive":
             # Storey: if most unlinked clauses are real gaps, BH is needlessly strict; estimate the
             # share that are not and relax by it. Still FDR <= alpha for conformal p-values.
@@ -520,6 +538,18 @@ def audit(
                 reason = (
                     f"No credible link. Best candidate {cands[0]['target_id']} (similarity {best[k]:.2f}); with only "
                     f"{len(cal)} known matches the tool cannot yet tell a real gap from a missing link."
+                )
+            elif gs["statistic"] == "neighbours" and likely_gap:
+                reason = (
+                    f"No credible link, and the clauses that read most like it do not point anywhere a real match "
+                    f"would: their strongest shared target gets a vote of {stat_best[k]:.2f}, lower than real matches "
+                    f"get (p={p[k]:.3f}, q={q[k]:.3f}). Best similarity {best[k]:.2f}."
+                )
+            elif gs["statistic"] == "neighbours":
+                reason = (
+                    f"No credible link, but the clauses that read most like it are linked to "
+                    f"{ctx.tid[int(gs['top'][k])]} (vote {stat_best[k]:.2f}, typical of real matches; p={p[k]:.2f}). "
+                    f"Probably a missing link."
                 )
             elif likely_gap:
                 reason = (
@@ -544,7 +574,10 @@ def audit(
                     label="undetermined" if too_few else ("likely_gap" if likely_gap else "missing_link"),
                     source=[ctx.sid[i]], target=[c["target_id"] for c in cands[:1]] if not likely_gap else [],
                     method="conformal+bh", reason=reason,
-                    evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "null_share": float(pi0), "candidates": cands,
+                    evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "null_share": float(pi0), "statistic": gs["statistic"],
+                              "statistic_value": float(stat_best[k]),
+                              **({"voted_target": ctx.tid[int(gs["top"][k])]} if gs["statistic"] == "neighbours" else {}),
+                              "candidates": cands,
                               "suggested": suggested.get(ctx.sid[i], []),
                               "only_weak_links": only_weak, "calibration_matches": int(len(cal))},
                 )
@@ -710,7 +743,7 @@ def audit(
         params={
             "checks": sorted(checks), "similarity": ctx.similarity_name, "alpha": alpha, "weak_threshold": weak_threshold,
             "partial_threshold": partial_threshold, "rough_delta": rough_delta, "k_terms": k_terms, "direction": direction,
-            "weak_weights": WEAK_WEIGHTS, "combine": combine, "gap_fdr": gap_fdr, "combine_used": combine_used, "seed": seed,
+            "weak_weights": WEAK_WEIGHTS, "combine": combine, "gap_fdr": gap_fdr, "gap_statistic": gap_statistic, "combine_used": combine_used, "seed": seed,
         },
         summary={
             "source_clauses": len(ctx.sid),
