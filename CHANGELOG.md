@@ -7,6 +7,12 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- Cohort, a new wrong-link clue (`gaps.context.source_cohort`, column `cohort`, combiner
+  evidence and an `explain` feature): does the source read like the other sources filed under
+  its target, or like another target's? A leave-one-out nearest-neighbour check against the
+  mapping; 0.5 where a target has no other source. Weighted by the learned combiner only.
+  Held out (`benchmarks/cohort/`): CUAD look-alikes 0.46 -> 0.69 AUC, false alarms 21% -> 8%;
+  ICS +0.04 to +0.05; no other cell moves by more than 0.015.
 - `lblkit.agent`: lblkit as tools for AI agents. Thirteen read-only tools (audit_mapping,
   explain_link, explain_gap, suggest_targets, get_links, compare_pair, locate_quote, get_clauses,
   compare_corpora, calibrate_links, redline, list_files, describe) with JSON Schemas for MCP,
