@@ -47,7 +47,7 @@ PAIRS = {
 
 def plant(mapping: pl.DataFrame, n_wrong: int, n_deleted: int, seed: int):
     rng = random.Random(seed)
-    rows = [(s, t) for s, t in mapping.select("source_id", "target_id").unique().iter_rows()]
+    rows = [(s, t) for s, t in mapping.select("source_id", "target_id").unique(maintain_order=True).iter_rows()]
     targets = sorted({t for _, t in rows})
     per_source: dict[str, list[str]] = {}
     for s, t in rows:

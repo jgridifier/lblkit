@@ -337,9 +337,19 @@ def _explain_link(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         tp = _transport(ws, a, s, t)
         if tp:
             out["transport"] = tp
-            out["second_opinion"] = (
-                "the transport plan also puts little of the source's mass on this link (bottom quarter of the mapping)"
-                if tp["doubts_link"] else "the transport plan gives this link a typical share of the source's mass")
+            flagged_here = "likely wrong" in str(out.get("link_check", ""))
+            if tp["doubts_link"] and flagged_here:
+                out["second_opinion"] = ("Both checks doubt this link: the transport plan also puts little of the "
+                                         "source's mass on it (bottom quarter of the mapping).")
+            elif tp["doubts_link"]:
+                out["second_opinion"] = ("The audit's check passes this link, but the transport plan puts little of "
+                                         "the source's mass on it (bottom quarter of the mapping): read both texts "
+                                         "before relying on it.")
+            elif flagged_here:
+                out["second_opinion"] = ("The transport plan gives this link a typical share of the source's mass, so "
+                                         "the doubt rests on the audit's check alone.")
+            else:
+                out["second_opinion"] = "The transport plan agrees: it gives this link a typical share of the source's mass."
     if hypothetical:
         out["note"] = "This pair is not in the mapping; its score is what it would get if it were added."
     if a.get("output") == "reasons":

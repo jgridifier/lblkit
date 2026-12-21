@@ -20,8 +20,9 @@ change the API.
 - `explain_link` adds `second_opinion` and `transport.doubts_link`: whether the transport plan also
   puts little mass on the link (bottom quarter of the mapping). `eval/suite/agent_flow.py` plants wrong and
   deleted links in two real mappings and runs the review workflow with a scripted agent. On EU–US
-  margin (held-out seeds), 62% of flagged links are planted errors, and 100% of those that the transport plan
-  also doubts are. The true target is in suggest_targets' top 3 for 66% (EU–US) and 98% (NIST) of fixes.
+  margin (held-out seeds), 64% of flagged links are planted errors, and 19 of the 19 that the transport plan
+  also doubts are (88-100% across earlier draws). The true target is in suggest_targets' top 3 for 61%
+  (EU–US) and 94% (NIST) of fixes. `second_opinion` says which check doubts what.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a

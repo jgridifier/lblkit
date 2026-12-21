@@ -92,14 +92,16 @@ Codes: `input_not_found`, `bad_input`, `bad_mapping`, `ids_not_found`, `missing_
 
 | | EU–US margin | NIST 800-171 → 800-53 |
 |---|---|---|
-| planted wrong links among the top 20 findings | 25 of 50 | 32 of 50 |
-| flagged links that are planted, audit check alone | 62% | 86% |
-| flagged links that are planted, when the transport plan agrees | 100% (17 of 17) | 86% |
-| planted links the transport plan agrees with | 68% | 100% |
-| deleted links among the top 20 findings | 4 of 50 | 49 of 50 |
-| true target in suggest_targets' top 3 | 66% | 98% |
+| planted wrong links among the top 20 findings | 27 of 50 | 35 of 50 |
+| flagged links that are planted, audit check alone | 64% | 90% |
+| flagged links that are planted, when the transport plan agrees | 100% (19 of 19) | 90% |
+| planted links the transport plan agrees with | 70% | 100% |
+| deleted links among the top 20 findings | 1 of 50 | 50 of 50 |
+| true target in suggest_targets' top 3 | 61% | 94% |
 
-Three things follow. `explain_link`'s own check agrees with every link the audit flagged, because it reads the same score, so on its own it confirms rather than filters. The transport plan is a second opinion that does not reuse that score: `explain_link` reports it as `second_opinion` and `transport.doubts_link` (the link is in the bottom quarter of the mapping by mass received, a rule fixed before this ran). On the EU–US pair, every link both checks doubted was a planted error. On NIST, nearly every flagged link was planted anyway, so there was nothing left to filter. The EU–US mapping leaves many EU clauses unmapped on purpose, so a deleted link has to compete with real gaps for a place in the top 20. An agent working on such a pair should page past the first 20 findings or filter by kind.
+An earlier version of the script planted its errors in an order that varied from run to run. Across four such draws, the EU–US row "when the transport plan agrees" ranged from 88% to 100%, so read it as "nearly always", not "always".
+
+Three things follow. `explain_link`'s own check agrees with every link the audit flagged, because it reads the same score, so on its own it confirms rather than filters. The transport plan is a second opinion that does not reuse that score: `explain_link` reports it as `second_opinion` and `transport.doubts_link` (the link is in the bottom quarter of the mapping by mass received, a rule fixed before this ran). On NIST, nearly every flagged link was planted anyway, so there was nothing left to filter. The EU–US mapping leaves many EU clauses unmapped on purpose, so a deleted link has to compete with real gaps for a place in the top 20. An agent working on such a pair should page past the first 20 findings or filter by kind.
 
 ## Limits
 
