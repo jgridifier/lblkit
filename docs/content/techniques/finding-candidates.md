@@ -85,7 +85,7 @@ Held out (seeds 100–104, 15% of linked clauses hidden per run; `benchmarks/con
 - **The exact version costs length.** `set_exact=True` at 90%: coverage 91% to 100% on six pairs (KEV 82% on five seeds, 89.7% on forty), with mean sets about as short on NIST, CUAD and ATT&CK and longer elsewhere (ICS 8 → 15, EU–US 9 → 23, DFARS 127 → 284).
 - **Set sizes say how sure it is.** Median one target on NIST, two on ATT&CK, three on CUAD, seven on EU–US, eight on KEV and ICS. On DFARS → FAR with titles stripped the sets hold about 120 of 2,965 sections: the tool is telling you it cannot narrow the field, where a top-3 list would hit only 55% of the time.
 
-`audit()` puts each unlinked clause's set in `evidence["candidate_set"]` (first ten, best first, with `candidate_set_size`), and names it in the reason when it has three targets or fewer.
+`audit()` puts each unlinked clause's set in `evidence["candidate_set"]` (first ten, best first, with `candidate_set_size`), and names it in the reason when it has three targets or fewer. `explain(result).gap(clause_id)` gives the set too, with a sentence saying how often it is calibrated to hold the right target.
 
 ```python
 sug = suggest("eu.md", "us.md", "mapping.csv", set_alpha=0.1)

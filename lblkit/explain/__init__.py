@@ -471,6 +471,14 @@ class Explanation:
                 out["verdict"] += (f" Tested with all {n_u} unlinked clauses at once, the evidence is not strong enough to call "
                                    f"it a gap and keep false calls under {self.alpha:.0%} (q={u['q']:.3f}{share}), so the audit "
                                    f"lists it as a possible missing link.")
+        cs = (u or {}).get("candidate_set")
+        if cs and out.get("label") != "likely_gap":
+            # the conformal candidate set from suggest(): where the right target is, if a link was forgotten
+            size, level = u.get("candidate_set_size", len(cs)), u.get("candidate_set_level", float("nan"))
+            out.update({"candidate_set": cs, "candidate_set_size": size, "candidate_set_level": level})
+            shown = ", ".join(cs[:5]) + (f" and {size - 5} more" if size > 5 else "")
+            out["verdict"] += (f" If a link was forgotten, the right target is among {shown} "
+                               f"(a set calibrated on this mapping to hold it {level:.0%} of the time).")
         return out
 
     def _n_unlinked(self) -> int:
@@ -505,7 +513,9 @@ def explain(result, context: bool | None = None) -> Explanation:
         raise TypeError("explain() needs the Result returned by lblkit.gaps.audit in this session")
     use = flag["context"] if context is None else context
     comb = flag.get("combiner")
-    unc = {f.source[0]: {"label": f.label, "q": f.evidence.get("q"), "null_share": f.evidence.get("null_share", 1.0)}
+    unc = {f.source[0]: {"label": f.label, "q": f.evidence.get("q"), "null_share": f.evidence.get("null_share", 1.0),
+                         **{k: f.evidence[k] for k in ("candidate_set", "candidate_set_size", "candidate_set_level")
+                            if k in f.evidence}}
            for f in result.findings if f.kind == "uncovered" and f.source}
     return Explanation(contributions(result.link_table, use, comb), ctx, flag["weak_threshold"], flag["alpha"], use,
                        flag["calibrated"], set(flag["weak_keys"]), comb, unc)

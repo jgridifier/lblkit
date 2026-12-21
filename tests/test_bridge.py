@@ -148,3 +148,19 @@ def test_set_exact_holds_out_its_own_calibration_clauses():
     assert np.mean(cov) >= 0.85
     plain = suggest(src, tgt, mp, sources=hidden, seed=1, weight=0.0, neighbour_weight=0.0)
     assert plain.set_exact and plain.set_calibration == 160  # nothing learned: the K-fold sets are exact already
+
+
+def test_explain_gap_names_the_candidate_set():
+    from lblkit.explain import explain
+    from lblkit.gaps import audit
+
+    rng = np.random.default_rng(0)
+    src, tgt = _two_vocabularies(rng, n=200)
+    mp = pl.DataFrame({"source_id": [f"s{k:02d}" for k in range(160)], "target_id": [f"t{k:02d}" for k in range(160)]})
+    res = audit(src, tgt, mp, checks=("uncovered",))
+    with_set = [f for f in res.findings if f.kind == "uncovered" and "candidate_set" in f.evidence
+                and f.label != "likely_gap"]
+    assert with_set
+    f = with_set[0]
+    g = explain(res).gap(f.source[0])
+    assert g["candidate_set"] == f.evidence["candidate_set"] and "If a link was forgotten" in g["verdict"]
