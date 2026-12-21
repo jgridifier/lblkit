@@ -36,6 +36,8 @@ Test fifty clauses and some will look strange by luck. The Benjamini–Hochberg 
 
 That promise is "at most 10%", and plain Benjamini–Hochberg in fact keeps false flags at 10% times the share of tested clauses that are *not* gaps. When half the unlinked clauses really are gaps, it is holding false flags near 5% and missing gaps it could afford to call. lblkit estimates that share from the p-values themselves (Storey's estimator: a clause with a large p-value is very likely not a gap, and there are about as many of those above any cut-off as uniform p-values would give) and draws the line that much higher. The estimate is in `result.metrics["gap_null_share"]` and each finding's `evidence["null_share"]`; `gap_fdr="bh"` switches it off.
 
+[[chart bh-adaptive]]
+
 Held out (seeds 100–104, NIST 800-171 → 800-53, 15 planted gaps and 15 forgotten links per run):
 
 | Wording | Gaps found (BH → adaptive) | False flags (BH → adaptive) |
