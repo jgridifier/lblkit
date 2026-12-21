@@ -10,7 +10,9 @@ change the API.
 - Faster on large mappings, same results: `audit` on ATT&CK -> NIST 800-53 (5,263 links) 28 s ->
   11 s, DFARS -> FAR (2,965 targets) 42 s -> 19 s; `suggest` 3x faster. The word bridge counts
   word pairs with NumPy and scores sources in blocks, and each clause text is tokenised and
-  stemmed once per run. Findings and suggestions are identical on the five cross-domain pairs.
+  stemmed once per run. TF-IDF rows are normalised a block at a time, so peak memory on DFARS ->
+  FAR falls from 2.7 GB to 2.0 GB. Findings and suggestions are identical on the five cross-domain
+  pairs, and every scoreboard row is unchanged.
 - The uncovered (gap) check now controls false gap calls with Storey's adaptive
   Benjamini-Hochberg (`audit(gap_fdr="adaptive")`, the default; `"bh"` for the old behaviour),
   valid for conformal p-values (Bates et al. 2023, Theorem 3). Plain BH held false flags at

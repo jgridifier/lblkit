@@ -151,10 +151,16 @@ class Vectorizer:
         return _kernel_l2_normalize(X)
 
 
-def _kernel_l2_normalize(X: np.ndarray) -> np.ndarray:
-    norms = np.sqrt((X.astype(np.float64) ** 2).sum(axis=1, keepdims=True))
-    norms[norms == 0] = 1.0
-    return (X / norms).astype(np.float32)
+def _kernel_l2_normalize(X: np.ndarray, block: int = 512) -> np.ndarray:
+    """Rows scaled to unit length, a block of rows at a time (the same arithmetic as the whole
+    matrix at once, without a float64 copy of it: 30,000 features x thousands of clauses)."""
+    out = np.empty(X.shape, dtype=np.float32)
+    for i in range(0, X.shape[0], block):
+        B = X[i : i + block]
+        norms = np.sqrt((B.astype(np.float64) ** 2).sum(axis=1, keepdims=True))
+        norms[norms == 0] = 1.0
+        out[i : i + block] = (B / norms).astype(np.float32)
+    return out
 
 
 def _kernel_cosine(A: np.ndarray, B: np.ndarray, block: int = 2048) -> np.ndarray:

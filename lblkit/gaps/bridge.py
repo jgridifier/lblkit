@@ -71,9 +71,15 @@ class Bridge:
         xs_v: dict[str, int] = {}
         ys_v: dict[str, int] = {}
         xcodes, ycodes = [], []
+        sc: dict[str, np.ndarray] = {}  # each clause's words encoded once, however many links it has
+        tc: dict[str, np.ndarray] = {}
         for s, t in links:
-            xcodes.append(np.fromiter((xs_v.setdefault(x, len(xs_v)) for x in s_terms[s]), dtype=np.int64))
-            ycodes.append(np.fromiter((ys_v.setdefault(y, len(ys_v)) for y in t_terms[t]), dtype=np.int64))
+            if s not in sc:
+                sc[s] = np.fromiter((xs_v.setdefault(x, len(xs_v)) for x in s_terms[s]), dtype=np.int64)
+            if t not in tc:
+                tc[t] = np.fromiter((ys_v.setdefault(y, len(ys_v)) for y in t_terms[t]), dtype=np.int64)
+            xcodes.append(sc[s])
+            ycodes.append(tc[t])
         self.pairs = {}
         if not n or not xs_v or not ys_v:
             return self
