@@ -48,13 +48,14 @@ for name in PAIRS:
         rng = random.Random(seed)
         hide = set(rng.sample(sorted(gold), max(5, len(gold) // 5)))
         mp = d.gold.filter(~pl.col("source_id").is_in(list(hide)))
-        for method, w in (("tf-idf only", 0.0), ("suggest (bridge, weight by CV)", None)):
-            sg = suggest(d.src, d.tgt, mp, sources=sorted(hide), k=10, weight=w, seed=seed)
+        for method, w, wk in (("tf-idf only", 0.0, 0.0), ("bridge only (weight by CV)", None, 0.0),
+                              ("suggest (bridge + neighbours, weights by CV)", None, None)):
+            sg = suggest(d.src, d.tgt, mp, sources=sorted(hide), k=10, weight=w, neighbour_weight=wk, seed=seed)
             c = sg.candidates
             for k in (1, 3, 10):
                 got = c.filter(pl.col("rank") <= k).group_by("source_id").agg(pl.col("target_id"))
                 hit = np.mean([len(set(ts) & gold[s]) > 0 for s, ts in zip(got["source_id"], got["target_id"])])
                 rows.append({"dataset": name, "seed": seed, "method": method, "metric": f"hit@{k}", "value": float(hit),
-                             "weight": sg.weight, "hidden": len(hide)})
-        print(name, seed, "weight", sg.weight, flush=True)
+                             "weight": sg.weight, "neighbour_weight": sg.neighbour_weight, "hidden": len(hide)})
+        print(name, seed, "weights", sg.weight, sg.neighbour_weight, flush=True)
     pl.DataFrame(rows).write_csv(OUT)

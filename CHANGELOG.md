@@ -6,8 +6,68 @@ change the API.
 
 ## [Unreleased]
 
+### Changed
+- The uncovered (gap) check now controls false gap calls with Storey's adaptive
+  Benjamini-Hochberg (`audit(gap_fdr="adaptive")`, the default; `"bh"` for the old behaviour),
+  valid for conformal p-values (Bates et al. 2023, Theorem 3). Plain BH held false flags at
+  10% x the share of non-gaps. Held out on NIST, paraphrased gaps found 23% -> 61% (false flags
+  10.5% -> 8.0%), same text 68% -> 89%. The estimate is in `metrics["gap_null_share"]` and each
+  finding's `evidence["null_share"]`. New helpers `gaps.calibrate.storey_pi0`, `adaptive_bh`.
+  `explain(...).gap()` now also gives the audit's own call after that step (`label`, `q`,
+  `null_share`) and says when a clause that looks like a gap alone is not called one.
+
 ### Added
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
+- `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
+  certain) and softened clocks (promptly / immediately to as soon as practicable / within a
+  reasonable period). Held out (`redline_heldout --degree`, seeds 7-9): 48 of 48 and 29 of 29
+  flagged, up from 1 and 0, with no rewording overstated and the CFPB benchmark unchanged.
+- `audit(..., shapes="monotone")`: the learned combiner gives each clue its own non-decreasing,
+  piecewise-linear curve (bends at the clue's quartiles) instead of one weight, after
+  InterpretML's EBM shape functions; explanations stay exact. Curves are in
+  `summary["combiner"]["curves"]` and `explain(...).shapes()`. Opt-in: held out
+  (`benchmarks/shapes/`), DFARS -> FAR look-alikes 0.65 -> 0.72 AUC and CUAD look-alikes
+  0.69 -> 0.73, ICS look-alikes -0.02, and more right links flagged at the default threshold
+  (CUAD 5% -> 12%). Needs >= 60 links.
+- `gaps.suggest` asks the neighbours: each unlinked clause's 10 most similar linked clauses vote
+  for their targets (nearest-neighbour collaborative filtering on the mapping), blended with
+  tf-idf and the word bridge at weights picked per pair by cross-validation
+  (`neighbour_weight`, `cv_grid`, a `neighbours` column, `Suggestions.neighbours()`); `audit()`
+  names the linked look-alikes in unlinked-clause findings. Held out (`benchmarks/bridge/`):
+  hit@3 ATT&CK -> 800-53 0.48 -> 0.96, CVE -> ATT&CK 0.32 -> 0.72, ICS 0.75 -> 0.88, CUAD
+  0.82 -> 0.86; NIST and DFARS unchanged; EU-US 0.83 -> 0.80.
+- Cohort, a new wrong-link clue (`gaps.context.source_cohort`, column `cohort`, combiner
+  evidence and an `explain` feature): does the source read like the other sources filed under
+  its target, or like another target's? A leave-one-out nearest-neighbour check against the
+  mapping; 0.5 where a target has no other source. Weighted by the learned combiner only.
+  Held out (`benchmarks/cohort/`): CUAD look-alikes 0.46 -> 0.69 AUC, false alarms 21% -> 8%;
+  ICS +0.04 to +0.05; no other cell moves by more than 0.015.
+- `recovery`: a third held-out sentence-pair set (frozen and run once on main: 3 of 20 same-meaning
+  pairs wrongly flagged, 16 of 20 real changes caught) and general fixes for what it found:
+  ordinal words compared as numbers, name swaps (capitalised words) reported unless one side is
+  the other's initials or legal form, basis points equal to hundredths of a percentage point,
+  monitor / ignore as opposites. After (in sample on set 3): 1 of 20 and 20 of 20; the earlier sets
+  and the real Capital One pair are unchanged.
+- `redline`: two meaning checks that need no duty word. `condition_changed` reports a bound,
+  time order, condition or connective replaced by its opposite (at least / at most, before /
+  after, if / unless, one "and" to "or"); `party_changed` reports two parties trading places, as the same words reordered or
+  as two names swapping slots. On a held-out domain (EU and CFTC margin texts, seeds 7-9) flipped bounds
+  go from 0 of 23 flagged to 23 of 23, swapped times from 2 of 35 to 35 of 35, and/or flips from 4
+  of 48 to 48 of 48, swapped parties from 3 of 14 to 14 of 14, with no new false alarms; the CFPB
+  amendment benchmark is unchanged (`python -m eval.suite.redline_heldout`).
+- `twosample`: with `mapping=`, each flagged concept reports `linked_in_mapping`, the share of its
+  thicker-side clauses the mapping already links across, and says so in its reason. Mapping ids are
+  matched to corpus ids the same way the audit matches them (`eu:Article 5` finds
+  `eu_paraphrase:Article 5`), which also lets `align="cca"` find its pairs in that case.
+- `twosample`: each flagged concept now names its topic words (lift times rarity), the words the
+  thinner side hardly uses, and the clauses nearest its centre on each side (as source and target
+  ids, which were empty before because concept labels and strata were compared as different types).
+  A style check matches the topic's clauses on the words both sides use: when most have a match on
+  the thinner side, the finding says it may be drafting style and drops to medium. On half-split
+  cases paraphrased into another vocabulary it catches about 40% of the false flags and demoted none
+  of the 3 real gaps flagged (`python -m eval.suite.twosample_style`). Paths keep their file-name
+  clause ids, as in every other tool.
+- `lblkit.agent`: lblkit as tools for AI agents. Thirteen read-only tools (audit_mapping,
   explain_link, explain_gap, suggest_targets, get_links, compare_pair, locate_quote, get_clauses,
   compare_corpora, calibrate_links, redline, compare_plans, list_files, describe) with JSON Schemas for MCP,
   Anthropic and OpenAI function calling (`lblkit tools --format ...`), a runner that never raises
@@ -23,6 +83,9 @@ change the API.
   (the MCP server) says each warning once; markdown/HTML comments are no longer read as clauses;
   recovery says "plan A never uses these words" for keyword-matched strategies and entities, and
   a passing mention reads "mentioned in passing but not described".
+  added; for a mapped link it also shows how the optimal transport plan spends the source's mass on it
+  (`transport`: share received against the mapping's typical share, the rival target, and the
+  wording/structure/competition split from `lblkit.ot.explain`). Corpora can be paths, `{id: text}` objects or lists of strings.
 - `KIND_GUIDE` (`describe` tool): what each finding kind means and what to do about it.
 - Docs: a "For agents" page with a live output-size chart, `llms.txt` and `llms-full.txt` on the
   site, and AGENTS.md.
@@ -90,6 +153,18 @@ change the API.
   blames for planted wrong links and how far the counterfactuals sit from a fresh solve.
 
 ### Changed
+- Fixes for what an agent trial on the EU-US margin pair tripped over: placeholders for skipped
+  tables or figures, and list items too short to test ("(e) other."), get an info finding
+  (`placeholder`, `covered_by_parent`, `too_short`) instead of a gap verdict and stay out of the
+  error control and partial-coverage checks; general words ("corresponding", "last") are never
+  reported as missing topics, gap patterns or bridge word pairs (`gaps.text.GENERAL_WORDS`);
+  `ot.align`'s transported shares stay in [0, 1] (a new `mass_moved_ratio` keeps the raw
+  total); calibration never calls a link both confirmed right and likely wrong; clearer wording
+  for inconsistent coverage, near-miss unlinked clauses, the order counterfactual and
+  `explain.gap()` on a clause that already has a link. Unlinked-clause findings now carry their
+  explanation: each candidate's shared and missing key words, and `sim_to_read_as_missing_link`,
+  the similarity at which the clause would stop testing as a gap. `twosample` thin-concept
+  evidence also names the thicker side (`thicker_in`). Link scores are unchanged.
 - Faster with the same numbers: `ot_mapping_structure` (one diffusion per source for all its
   links, no n x n source operator; attack_nist 6.3 s to 3.8 s), co-link support (13x on
   attack_nist), `calibrate.auc` (vectorised tie ranks, 11x) and cached stemming. Scores match

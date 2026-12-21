@@ -229,6 +229,10 @@ def test_gap_explanation_matches_the_uncovered_check():
     m = ex.gap("s55")
     assert m["verdict"].startswith("Reads as a missing link") and m["candidates"][0]["target_id"] == "t55"
     assert m["candidates"][0]["shared"]
+    # the audit's own call after the multiple-testing step rides along
+    assert g["label"] == found["s99"].label and g["q"] == pytest.approx(found["s99"].evidence["q"])
+    assert ("likely gap" in g["verdict"]) == (g["label"] == "likely_gap") and "unlinked clauses at once" in g["verdict"]
+    assert m["label"] == found["s55"].label
 
 
 def test_report_writes_one_page(setup, tmp_path):
@@ -247,3 +251,29 @@ def test_weak_findings_carry_their_pushes(setup):
         e = f.evidence
         lo = ex.local(f.source[0], f.target[0])
         assert abs(e["typical"] + sum(e["pushes"].values()) - lo["score"]) < 0.005 * 7 + 1e-9
+
+
+def test_monotone_shapes_bend_never_go_down_and_explain_exactly():
+    rng = np.random.default_rng(4)
+    src, tgt = _corpus(rng, n=80, extra=40)
+    mp = _mapping(80, {3, 17, 29, 44, 51, 66}, rng, tgt.height)
+    res = audit(src, tgt, mp, checks=("weak",), combine="learned", shapes="monotone")
+    cb = res.summary["combiner"]
+    assert res.params["shapes"] == "monotone" and cb["shapes"] == "monotone"
+    for e, pts in cb["curves"].items():  # every curve starts at 0 and never goes down
+        ys = [y for _, y in pts]
+        assert abs(ys[0]) < 1e-9 and all(b >= a - 1e-9 for a, b in zip(ys, ys[1:])), e
+    ex = explain(res)
+    p = 1 / (1 + np.exp(-ex.table["score"].to_numpy()))
+    assert np.allclose(p, res.link_table["weak_score"].to_numpy(), atol=1e-9)
+    lo = ex.local("s03", mp.filter(pl.col("source_id") == "s03")["target_id"][0])
+    assert abs(lo["typical"] + sum(s["push"] for s in lo["steps"]) - lo["score"]) < 1e-9
+    sh = ex.shapes().filter(pl.col("kind") == "curve")
+    assert sh.height > 0
+    for f, g in sh.group_by("feature"):  # plotted in the clue's own units; these two run the same way as the evidence
+        if f[0] in ("missing", "order"):
+            assert (np.diff(g.sort("x")["contribution"].to_numpy()) >= -1e-9).all(), f
+    small = audit(src.head(30), tgt, mp.head(30), checks=("weak",), combine="learned", shapes="monotone")
+    assert any("needs at least 60 links" in w for w in small.warnings)
+    with pytest.raises(ValueError):
+        audit(src, tgt, mp, checks=("weak",), combine="learned", shapes="wiggly")

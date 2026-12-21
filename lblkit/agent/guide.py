@@ -40,8 +40,12 @@ KIND_GUIDE: dict[str, tuple[str, str]] = {
                      "Review likely-wrong links first with explain_link."),
     "thin_region": ("A group of clauses on one side whose topic the other side barely covers.",
                     "Read the clauses (get_clauses) and check whether the other side covers the topic elsewhere."),
-    "thin_concept": ("A shared topic that is thinner on one side.",
-                     "Read a few clauses of the topic on both sides before calling it a gap."),
+    "thin_concept": ("A shared topic that is thinner on one side; the reason names its words and the words "
+                     "the thinner side hardly uses.",
+                     "Read the clauses in source/target (nearest the topic's centre) on both sides before calling it "
+                     "a gap. If the reason says it may be drafting style, the topic is probably there in other words. "
+                     "With a mapping, linked_in_mapping is the share of the thicker side's clauses the mapping "
+                     "already links across; near 1 means covered in fewer clauses, near 0 means look for a gap."),
     "test_location": ("A clause where the two corpora differ most (informational).",
                       "Use as a starting point for reading; not a finding by itself."),
 }
@@ -125,7 +129,7 @@ TOOL_ALIASES = {"audit_mapping": ["gaps"], "explain_link": ["gaps"], "explain_ga
 _REDLINE = ("A change between two versions of a document; the kind names the change "
             "(threshold_changed, obligation_added, deontic_shift, ...).",
             "Quote the old and new text from the evidence; material kinds (deontic_shift, negation_change, "
-            "obligation_*, threshold_changed, date_changed) matter most.")
+            "obligation_*, threshold_changed, condition_changed, party_changed, date_changed) matter most.")
 _RECOVERY = ("A change between two versions of a recovery or resolution plan, or a requirement's coverage.",
              "requirement_missing and requirement_partial need a person; the others describe what changed.")
 

@@ -62,6 +62,8 @@ document split once can be compared many times.
 | `threshold_changed` | high | a number next to a comparative changed ("at least 4.5 percent", "within 30 days", "$10 billion or more"); evidence has old, new, ratio and direction |
 | `date_changed` | medium | a calendar date changed |
 | `number_changed` | medium | any other number changed |
+| `condition_changed` | high | a bound, time order, condition, quantifier, deadline or connective flipped to its opposite: at least / at most, before / after, if / unless, all / some, promptly / within a reasonable period, a single "and" to "or" |
+| `party_changed` | high | two parties traded places (who must do what to whom): the same words in a new order, or two names swapping slots, and not a list reorder |
 | `scope_changed` | medium | narrowing words added (except, other than, only, provided that, solely...) or broadening ones (including, any, every, regardless, without limitation) |
 | `definition_added` / `_removed` / `_changed` | medium | a defined term ("X means...") appeared, disappeared or changed |
 | `clause_added` / `clause_deleted` | medium | other added or deleted clauses (a bare heading line is low) |
@@ -145,7 +147,9 @@ from Word, and about 15 seconds per 80-page PDF (pdfplumber is the slow part).
 - English modal vocabulary only for now (shall, must, may, should, required to,
   prohibited). EU texts in English work; other languages need their own word lists.
 - Rules, not a trained model: a rewording that changes meaning without any of the trigger
-  words shows up as `text_modified` with a score that grows with the size of the change.
+  words or opposite pairs shows up as `text_modified` with a score that grows with the size of
+  the change. Flipped bounds, times, conditions, connectives and swapped parties are caught
+  (`eval/suite/redline_heldout.py`, held-out EU/CFTC texts); see the technique page.
 - Tables inside documents are read as text rows; cell-level table diffs are not done.
 - Not yet tested on EU consolidated versions (EUR-Lex was not reachable from the build
   environment).

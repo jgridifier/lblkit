@@ -1,0 +1,10 @@
+type,n,kind_hit,any_hit,flagged_material,overstated
+(spurious material elsewhere),0,0,0,0,0
+delete_obligation,48,43,48,43,0
+editorial,48,41,48,0,0
+exclusivity_flip,44,44,44,44,0
+insert_obligation,48,48,48,48,0
+move_paragraph,48,48,48,0,0
+neutral_wording,37,37,37,0,0
+quantifier_flip,48,48,48,48,0
+urgency_flip,29,29,29,29,0

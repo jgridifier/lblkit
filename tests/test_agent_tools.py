@@ -199,3 +199,16 @@ def test_a_workspace_says_each_warning_once(ws):
     first = call("audit_mapping", args, workspace=ws)
     again = call("audit_mapping", args, workspace=ws)
     assert first["warnings"] and not again["warnings"] and again["warnings_repeated"] == len(first["warnings"])
+def test_explain_link_shows_how_the_transport_plan_treats_a_mapped_link(ws):
+    ex = call("explain_link", {**TOY, "source_id": "eu:Article 11(1)", "target_id": "us:§ 23.152(a)"}, workspace=ws)
+    tp = ex["transport"]
+    assert "fair share" in tp["reason"] and set(tp["clues"]) == {"text", "structure", "demand"}
+    assert 0.0 <= tp["links_receiving_less"] <= 1.0 and tp["rival"]["target_id"].startswith("us:")
+    # wording is what holds this link: dropping it raises the score
+    assert tp["clues"]["text"] > 0 and tp["score_without"]["text"] > tp["score"]
+    quiet = call("explain_link", {**TOY, "source_id": "eu:Article 11(1)", "target_id": "us:§ 23.152(a)",
+                                  "output": "reasons"}, workspace=ws)
+    assert list(quiet["transport"]) == ["reason"]
+    # a proposed link has no plan share yet
+    new = call("explain_link", {**TOY, "source_id": "eu:Article 11(8)", "target_id": "us:§ 23.502(a)"}, workspace=ws)
+    assert "transport" not in new

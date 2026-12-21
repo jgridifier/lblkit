@@ -67,3 +67,29 @@ def test_audit_suggests_bridged_targets_for_unlinked_clauses():
     assert int(f.evidence["suggested"][0]["target_id"][1:]) % 20 == g
     off = audit(src, tgt, mp, checks=("weak", "uncovered"), bridge=False)
     assert all(not x.evidence["suggested"] for x in off.findings if x.kind == "uncovered")
+
+
+def test_neighbours_vote_for_their_targets_and_switch_off_without_families():
+    from lblkit.gaps import suggest
+
+    rng = np.random.default_rng(5)
+    # families of 6 source clauses that share words and all link the family's target; the target
+    # text shares no words with its sources, so without the bridge only the neighbours can find it
+    src, tgt, links = [], [], []
+    for g in range(12):
+        fam = [f"fam{g}_{k}" for k in range(10)]
+        tgt.append((f"t{g}", " ".join(f"ctl{g}_{k}" for k in range(8))))
+        for i in range(6):
+            src.append((f"s{g}_{i}", " ".join(rng.choice(fam, 8))))
+            links.append((f"s{g}_{i}", f"t{g}"))
+    S = pl.DataFrame(src, schema=["clause_id", "text"], orient="row")
+    T = pl.DataFrame(tgt, schema=["clause_id", "text"], orient="row")
+    hide = [f"s{g}_0" for g in range(12)]
+    M = pl.DataFrame([lk for lk in links if lk[0] not in hide], schema=["source_id", "target_id"], orient="row")
+    sg = suggest(S, T, M, sources=hide, k=3, weight=0.0)  # no bridge: only the neighbours can find it
+    assert sg.neighbour_weight > 0
+    top1 = sg.candidates.filter(pl.col("rank") == 1)
+    assert (top1["target_id"] == top1["source_id"].str.replace(r"^s(\d+)_0$", "t$1")).mean() > 0.9
+    assert sg.neighbours("s0_0", "t0")
+    off = suggest(S, T, M, sources=hide, k=3, weight=0.0, neighbour_weight=0.0)
+    assert off.neighbour_weight == 0.0 and "neighbours" in off.candidates.columns
