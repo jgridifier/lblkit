@@ -31,6 +31,8 @@ change the API.
   ones (it said "No such file or folder"), accepts combined ids (`a+b`) and plans given as {id: text}, and
   `recovery.compare`/`check` warn when a plan that calls itself a recovery plan is checked against a
   resolution catalog, or the reverse.
+- `recovery`: `figure_changed` says whether the figures went up or down (`evidence["direction"]`), when
+  each old figure has one new figure of the same kind and all move the same way.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a

@@ -231,6 +231,9 @@ def text_differences(
             elif (old or new) and lcs >= 0.6:
                 kind = "figure_changed"
                 reason = f"Figures changed from {', '.join(old) or 'none'} to {', '.join(new) or 'none'} in a sentence about {_about(cat)}."
+                direction = _direction(old, new)
+                if direction:  # higher or lower only: whether that is stronger depends on what the figure is
+                    reason = reason[:-1] + f" ({'the figure is' if len(old) == 1 else 'all are'} {direction})."
             else:
                 kind = "text_modified"
                 reason = f"Sentence about {_about(cat)} changed: {what}." if what else \
@@ -240,7 +243,9 @@ def text_differences(
                     score = max(score, 0.55)
             out.append(Finding(kind=kind, score=min(score, 1.0), reason=reason, method="sentence_align+equivalence",
                                source=[s1.clause_id], target=[s2.clause_id], label=cat,
-                               evidence={**base_ev, "changes": v.changes, "old_figures": old, "new_figures": new}))
+                               evidence={**base_ev, "changes": v.changes, "old_figures": old, "new_figures": new,
+                                         **({"direction": _direction(old, new)} if kind == "figure_changed"
+                                            and _direction(old, new) else {})}))
         for p, n in enumerate(ia):
             if p in matched_a:
                 continue
@@ -443,3 +448,19 @@ def _entities_by_clause(clauses: pl.DataFrame) -> dict[str, tuple[str, list[str]
             if cid not in out[k][1]:
                 out[k][1].append(cid)
     return out
+
+
+def _direction(old: list[str], new: list[str]) -> str | None:
+    """'higher' / 'lower' when figures became others of the same kind, in the same order, all one way
+    (EUR 800 million -> EUR 650 million; 11.5%, 10.5% -> 12%, 11%)."""
+    from .equivalence import quantities
+
+    if not old or len(old) != len(new):
+        return None
+    ways = set()
+    for x, y in zip(old, new):
+        qa, qb = quantities(x), quantities(y)
+        if len(qa) != 1 or len(qb) != 1 or qa[0].dim != qb[0].dim or qa[0].value == qb[0].value:
+            return None
+        ways.add("higher" if qb[0].value > qa[0].value else "lower")
+    return ways.pop() if len(ways) == 1 else None

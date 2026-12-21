@@ -249,3 +249,12 @@ def test_a_year_closing_a_date_is_not_a_table_row():
     assert not is_table_row("Testing finished in Q4 2025.")
     assert not is_table_row("The next full test is planned for June 2027.")
     assert is_table_row("Total assets 658,968.")
+
+
+def test_figure_changes_say_which_way():
+    from lblkit.recovery.diff import _direction
+
+    assert _direction(["EUR 800 million"], ["EUR 650 million"]) == "lower"
+    assert _direction(["11.5%", "10.5%"], ["12%", "11%"]) == "higher"
+    assert _direction(["11.5%", "10.5%"], ["12%", "10%"]) is None  # mixed
+    assert _direction(["EUR 800 million"], ["15%"]) is None  # not the same kind of figure
