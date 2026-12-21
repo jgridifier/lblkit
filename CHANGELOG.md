@@ -17,6 +17,12 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- Conformal candidate sets for unlinked clauses (`suggest(..., set_alpha=0.1)` -> `sets`,
+  `set_margin`, `set_calibration`; `audit` evidence `candidate_set`): every target within a
+  margin of the clause's best blended score, the margin being the split-conformal quantile of the
+  same gap on the mapping's linked clauses with their links hidden. Held out
+  (`benchmarks/conformal_sets/`): 90% sets cover 87-100% on seven pairs (KEV short at 87%), with
+  median sizes from 1 (NIST) to 9 (ICS) and 140 on DFARS -> FAR, where the tool cannot narrow it.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a

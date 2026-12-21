@@ -135,6 +135,12 @@ class Suggestions:
     neighbour_weight: float = 0.0  # weight of the linked look-alikes' targets in the blend
     cv_grid: dict[str, float] = field(default_factory=dict)  # hit@3 for every (bridge, neighbour) weight
     _nb: dict = field(default_factory=dict, repr=False)
+    # conformal candidate sets: for a clause whose right target is in the corpus, the set holds it
+    # with probability >= 1 - set_alpha (split conformal, calibrated on the mapping's own links)
+    sets: dict = field(default_factory=dict)          # source_id -> [target_id, ...], best first
+    set_alpha: float = 0.1
+    set_margin: float = float("nan")                  # targets within this much of the top score are in
+    set_calibration: int = 0                          # linked clauses the margin was calibrated on
 
     def neighbours(self, source_id: str, target_id: str, top: int = 3) -> list[dict]:
         """Linked look-alike source clauses that link this target, most similar first: the
@@ -156,13 +162,21 @@ class Suggestions:
 
 def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int = 5,
             weight: float | None = None, neighbour_weight: float | None = None, folds: int = 5, seed: int = 0,
-            topk: int = 20) -> Suggestions:
+            topk: int = 20, set_alpha: float = 0.1) -> Suggestions:
     """Rank targets for source clauses (default: every source with no link) by tf-idf similarity
     blended with a word bridge learned from the mapping's links and with the targets of the
     clause's linked look-alikes (`neighbours`). `weight` / `neighbour_weight` = None pick the
     blend by cross-validation on the mapping's own links (hit@3 of hidden sources); `cv_grid`
     reports every pair of weights' score so the choice can be checked. Pass both as 0.0 for
-    plain tf-idf."""
+    plain tf-idf.
+
+    `sets` gives each clause a conformal candidate set: every target whose blended score is
+    within `set_margin` of the clause's best. The margin is the (1 - set_alpha) quantile, with
+    the finite-sample correction, of the same gap measured on the mapping's own linked clauses
+    with their links hidden (top score minus their best right target's score). If the clause's
+    right target is in the corpus and it was forgotten like those, the set holds it with
+    probability at least 1 - set_alpha. A clause with a clear match gets a small set; an unclear
+    one a larger set, which is the point. Needs at least 10 linked clauses."""
     from .core import _as_corpus, _as_mapping
 
     src = _as_corpus(source, "source")
@@ -237,10 +251,36 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
         weight, neighbour_weight = grid[0]
     else:
         weight, neighbour_weight = 0.0, 0.0
+    # conformal calibration: hide each fold of linked clauses, score them with the chosen blend, and
+    # record how far each one's best right target sits below its top score
+    nc: list[float] = []
+    if len(linked) >= 10:
+        rng = np.random.default_rng(seed + 1)
+        order = list(rng.permutation(len(linked)))
+        for f in range(folds):
+            hide = {linked[i] for i in order[f::folds]}
+            if not hide:
+                continue
+            train = [(a_, b_) for a_, b_ in pairs if a_ not in hide]
+            hs = sorted(hide)
+            Sm = S[[sidx[x] for x in hs]]
+            sc = (1 - weight - neighbour_weight) * _z(Sm)
+            if weight > 0:
+                sc = sc + weight * _z(Bridge(topk).fit(s_terms, t_terms, train).scores(s_terms, hs, T, wi))
+            if neighbour_weight > 0:
+                sc = sc + neighbour_weight * _z(_neighbour_scores(SS, [sidx[x] for x in hs], ymat(train)))
+            for r, x in enumerate(hs):
+                nc.append(float(sc[r].max() - max(sc[r, tj[t]] for t in gold[x])))
+    margin = float("nan")
+    if nc:
+        n = len(nc)
+        kq = int(math.ceil((n + 1) * (1 - set_alpha)))
+        margin = float(np.sort(nc)[kq - 1]) if kq <= n else float("inf")
     br = Bridge(topk).fit(s_terms, t_terms, pairs)
     want = sources if sources is not None else [x for x in sids if x not in gold]
     want = [x for x in want if x in sset]
     rows = []
+    sets_out: dict[str, list[str]] = {}
     nb_info: dict[str, list[dict]] = {}
     if want:
         Bm = br.scores(s_terms, want, T, wi)
@@ -250,6 +290,9 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
         sc = (1 - weight - neighbour_weight) * _z(Sm) + weight * _z(Bm) + neighbour_weight * _z(Km)
         has = Yall.sum(1) > 0
         for r, x in enumerate(want):
+            if margin == margin:
+                in_set = np.flatnonzero(sc[r] >= sc[r].max() - margin - 1e-12)
+                sets_out[x] = [tids[j] for j in in_set[np.argsort(-sc[r, in_set])]]
             i = sidx[x]
             sim = np.where(has, SS[i], -np.inf)
             sim[i] = -np.inf
@@ -263,4 +306,4 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
     schema = {"source_id": pl.String, "target_id": pl.String, "rank": pl.Int64, "score": pl.Float64,
               "tfidf": pl.Float64, "bridge": pl.Float64, "neighbours": pl.Float64, "linked": pl.Boolean}
     return Suggestions(pl.DataFrame(rows, schema=schema), float(weight), cv, br, s_terms, t_terms,
-                       float(neighbour_weight), cv_grid, nb_info)
+                       float(neighbour_weight), cv_grid, nb_info, sets_out, float(set_alpha), margin, len(nc))

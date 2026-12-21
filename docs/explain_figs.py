@@ -244,4 +244,31 @@ def shapes_curves():
     ).properties(width=200, height=140).facet(facet=alt.Facet("label:N", title=None), columns=3).properties(
         title="Each clue's learned curve: flat where the clue says nothing, steep where it starts to matter")
 
-CHARTS = {"explain-shapes-results": shapes_results, "explain-shapes-curves": shapes_curves, "explain-cohort": cohort_chart, "bridge-results": bridge_results, "explain-gap": gap, "explain-waterfall": waterfall, "explain-terms": terms, "explain-results": results, "explain-weights": weights}
+
+def conformal_sets():
+    """Held-out coverage of suggest()'s conformal candidate sets, and how big they are."""
+    f = ROOT / "benchmarks" / "conformal_sets" / "results.csv"
+    if not f.exists():
+        return alt.Chart(pl.DataFrame({"x": [0]})).mark_text(text="run benchmarks/conformal_sets/run.py")
+    names = {"nist": "NIST 800-171 to 800-53", "cftc_units": "EU to CFTC margin", "cuad": "CUAD contracts",
+             "attack_nist": "ATT&CK to NIST 800-53", "ics_mitigation": "ICS attacks to mitigations",
+             "kev_attack": "CISA KEV to ATT&CK", "dfars_far_hard": "DFARS to FAR (no titles)"}
+    order = list(names.values())
+    d = pl.read_csv(f).with_columns(pl.col("pair").replace(names).alias("name"),
+                                    (pl.lit("promise ") + (pl.col("target") * 100).round(0).cast(pl.Int64).cast(pl.String)
+                                     + pl.lit("%")).alias("level"))
+    base = alt.Chart(d).encode(y=alt.Y("name:N", sort=order, title=None, axis=alt.Axis(labelLimit=240)))
+    cov = base.mark_point(filled=True, size=80).encode(
+        x=alt.X("coverage:Q", title="held-out clauses whose set holds the right target", scale=alt.Scale(domain=[0.6, 1.0]),
+                axis=alt.Axis(format="%")),
+        color=alt.Color("level:N", title=None, scale=alt.Scale(range=[TEAL, AMBER])),
+        tooltip=["name", "level", alt.Tooltip("coverage:Q", format=".0%"), "median_size", "p90_size", "targets"])
+    rule = alt.Chart(d).mark_rule(strokeDash=[4, 3]).encode(x="target:Q", color=alt.Color("level:N", legend=None))
+    size = base.mark_bar(opacity=0.8).encode(
+        x=alt.X("median_size:Q", title="median set size (targets to read)", scale=alt.Scale(type="symlog")),
+        color=alt.Color("level:N", legend=None), yOffset="level:N",
+        tooltip=["name", "level", "median_size", "p90_size", "targets"])
+    return alt.hconcat((rule + cov).properties(width=260, height=220), size.properties(width=200, height=220)).properties(
+        title="Seeds 100-104: the sets keep their promise on six of seven pairs and grow where the tool is unsure")
+
+CHARTS = {"conformal-sets": conformal_sets, "explain-shapes-results": shapes_results, "explain-shapes-curves": shapes_curves, "explain-cohort": cohort_chart, "bridge-results": bridge_results, "explain-gap": gap, "explain-waterfall": waterfall, "explain-terms": terms, "explain-results": results, "explain-weights": weights}

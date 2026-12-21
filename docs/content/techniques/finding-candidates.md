@@ -10,6 +10,11 @@ plugins: tfidf_word, tfidf_char, bm25, ncd
 dek: Every other check starts from one number per pair of clauses, how alike they read. This page is about that number, and how good it is at putting the right partner near the top.
 ---
 
+## What's ours
+
+- **Conformal candidate sets.** Every suggestion list comes with a set that holds the right target at least 90% of the time when a link was forgotten, calibrated on your own mapping, small when the match is clear and long when it isn't. Held out, it keeps the promise on six of seven pairs.
+- **A word bridge and neighbour votes learned from the mapping**, blended by cross-validation (below).
+
 ## The idea
 
 If two clauses share rare words, they are probably about the same thing. "Variation margin" is rare in a rulebook; "shall" is everywhere. So shared rare words count for a lot and shared common words count for almost nothing. That one idea, called TF-IDF, ranks the other side's clauses for each clause, best first.
@@ -52,6 +57,27 @@ sug.neighbours("T1566.001", "AT-2")                      # linked look-alikes th
 - **Where clauses come in families, the neighbours find almost everything.** ATT&CK → 800-53: right control in the top 3 for 96% of hidden techniques, against 48% with the bridge alone and 37% with plain similarity (ranked first: 83% against 30% and 14%). CVE → ATT&CK: 72% against 32% and 8%. ICS attacks → mitigations: 88% against 75% and 60%. Contract clauses → CUAD checklist: 86% against 82% and 69%.
 - **Where the two sides already share words, it stays out.** NIST is unchanged (both weights picked 0 on every run). DFARS → FAR with titles stripped is the same as the bridge alone (top 3: 54% against 55% for plain similarity). On the EU–US units, top 3 goes from 83% to 80% with the neighbours: cross-validation picked a small neighbour weight that did not carry over on a pair with 30 hidden clauses (one clause per seed). Ranked first goes up, from 60% to 63%.
 - **It needs a mapping to learn from.** With fewer than ten linked clauses it falls back to plain similarity. It learns word pairs seen in at least two links, so a topic the mapping never links teaches it nothing.
+
+## A shortlist with a promise: conformal candidate sets
+
+A top-3 list reads the same whether the right target is obvious or a guess. `suggest()` now also gives every clause a **candidate set**: all targets whose blended score is within a margin of the clause's best. The margin is learned from your mapping. lblkit hides each fifth of the linked clauses in turn, scores them as if their links had been forgotten, and measures how far each one's right target sits below its top score. The margin is the 90th percentile of those gaps, with the usual small-sample correction (split-conformal prediction).
+
+What that buys: if an unlinked clause's right target is in the other document and its link was forgotten the way the hidden ones were, the set holds it at least 90% of the time. A clause with a clear match gets a set of one; a muddled one gets a longer list, and the length is itself the warning. `set_alpha=0.2` trades the promise down to 80% for shorter sets.
+
+[[chart conformal-sets]]
+
+Held out (seeds 100–104, 15% of linked clauses hidden per run; `benchmarks/conformal_sets/results.csv`):
+
+- **The promise holds on six of seven pairs.** At 90%: NIST 100% (always a single target), EU–US 100%, ICS 96%, CUAD 92%, DFARS → FAR 91%, ATT&CK → 800-53 90%.
+- **CVE (KEV) → ATT&CK falls short**: 87% against 90%, and 73% against 80%. The hidden clauses there are a little harder than the linked ones the margin learns from.
+- **Set sizes say how sure it is.** Median one target on NIST, two on CUAD and ATT&CK, five on EU–US, seven on KEV, nine on ICS. On DFARS → FAR with titles stripped the median set is 140 of 2,965 sections: the tool is telling you it cannot narrow the field, where a top-3 list would hit only 55% of the time.
+
+`audit()` puts each unlinked clause's set in `evidence["candidate_set"]` (first ten, best first, with `candidate_set_size`), and names it in the reason when it has three targets or fewer.
+
+```python
+sug = suggest("eu.md", "us.md", "mapping.csv", set_alpha=0.1)
+sug.sets[clause_id], sug.set_margin, sug.set_calibration   # the set, the margin, clauses it was calibrated on
+```
 
 ## Four ways to measure "alike"
 

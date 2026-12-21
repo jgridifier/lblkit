@@ -544,6 +544,8 @@ def audit(
     uncovered_idx = [i for i in uncovered_idx if i not in placeholder and i not in short]
     gap_q: dict[int, float] = {}
     suggested: dict[str, list[dict]] = {}
+    cand_sets: dict[str, list[str]] = {}
+    set_level = float("nan")
     if "uncovered" in checks and uncovered_idx and strong.height and bridge:
         # targets suggested by the word bridge learned from the credible links (lblkit.gaps.bridge)
         from .bridge import suggest as _suggest
@@ -553,6 +555,9 @@ def audit(
                           k=3, seed=seed)
         except ValueError:
             sg = None
+        if sg is not None and sg.sets:
+            cand_sets = sg.sets
+            set_level = 1.0 - sg.set_alpha
         if sg is not None and (sg.weight > 0 or sg.neighbour_weight > 0):
             for r in sg.candidates.iter_rows(named=True):
                 why = sg.why(r["source_id"], r["target_id"], top=3) if sg.weight > 0 else []
@@ -619,6 +624,10 @@ def audit(
                 elif sug[0]["word_pairs"]:
                     reason += (f" The mapping's own word pairs point to {sug[0]['target_id']} "
                                f"({'; '.join(sug[0]['word_pairs'][:2])}).")
+            cset = cand_sets.get(ctx.sid[i])
+            if cset and not likely_gap and len(cset) <= 3:
+                reason += (f" If a link was forgotten, the right target is among {', '.join(cset)} "
+                           f"({set_level:.0%} candidate set).")
             if only_weak:
                 reason = "Only weak links. " + reason
             findings.append(
@@ -630,6 +639,8 @@ def audit(
                     method="conformal+bh", reason=reason,
                     evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "null_share": float(pi0), "candidates": cands,
                               "suggested": suggested.get(ctx.sid[i], []),
+                              **({"candidate_set": cset[:10], "candidate_set_size": len(cset),
+                                  "candidate_set_level": set_level} if cset else {}),
                               "only_weak_links": only_weak, "calibration_matches": int(len(cal)),
                               "sim_to_read_as_missing_link": flip},
                 )

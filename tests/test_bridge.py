@@ -93,3 +93,20 @@ def test_neighbours_vote_for_their_targets_and_switch_off_without_families():
     assert sg.neighbours("s0_0", "t0")
     off = suggest(S, T, M, sources=hide, k=3, weight=0.0, neighbour_weight=0.0)
     assert off.neighbour_weight == 0.0 and "neighbours" in off.candidates.columns
+
+
+def test_conformal_candidate_sets_cover_and_shrink():
+    rng = np.random.default_rng(0)
+    src, tgt = _two_vocabularies(rng, n=200)
+    # targets of a theme are interchangeable here, so 'right' = any target of the source's theme
+    mp = pl.DataFrame({"source_id": [f"s{k:02d}" for k in range(160)], "target_id": [f"t{k:02d}" for k in range(160)]})
+    hidden = [f"s{k:02d}" for k in range(160, 200)]
+    sg = suggest(src, tgt, mp, sources=hidden, set_alpha=0.1, seed=1)
+    assert sg.set_calibration == 160 and sg.set_margin == sg.set_margin and set(sg.sets) == set(hidden)
+    cov = [any(int(t[1:]) % 20 == int(s[1:]) % 20 for t in sg.sets[s]) for s in hidden]
+    assert np.mean(cov) >= 0.85
+    loose = suggest(src, tgt, mp, sources=hidden, set_alpha=0.3, seed=1)
+    assert np.mean([len(v) for v in loose.sets.values()]) <= np.mean([len(v) for v in sg.sets.values()])
+    # too few linked clauses: no sets, no margin
+    few = suggest(src, tgt, mp.head(5), sources=hidden[:3])
+    assert few.sets == {} and few.set_margin != few.set_margin
