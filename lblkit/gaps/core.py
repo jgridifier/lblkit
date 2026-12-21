@@ -26,6 +26,7 @@ Checks (each can be switched off with `checks=`):
 from __future__ import annotations
 
 import math
+import re
 from pathlib import Path
 from typing import Callable, Iterable, Sequence
 
@@ -36,10 +37,11 @@ from ..io import load_corpus, load_mapping
 from ..schema import Finding, Result, severity_for
 from . import natlog
 from .calibrate import VennAbers, benjamini_hochberg, conformal_pvalues
-from .context import colink_support, context_weak, order_coherence, order_gap, ppr_support, redundancy, with_order
+from .context import colink_support, context_weak, source_cohort, order_coherence, order_gap, ppr_support, redundancy, with_order
 from .cycles import round_trip, triangle
 from .lattice import combination_gap, jsm_hypotheses, rough_neighbourhoods
-from .text import Vectorizer, _kernel_cosine, _kernel_rank_desc, apply_synonyms, key_terms, surface, terms, unigram_idf
+from .text import (Vectorizer, _kernel_cosine, _kernel_rank_desc, apply_synonyms, is_general, is_placeholder, key_terms,
+                   surface, terms, unigram_idf)
 
 ALL_CHECKS = ("uncovered", "partial", "combination", "rough", "jsm", "weak", "direction", "conflict", "cycles")
 SimilarityFn = Callable[[list[str], list[str]], np.ndarray]
@@ -166,7 +168,7 @@ def add_context(lt: pl.DataFrame, use: bool = True, ctx: "_Context | None" = Non
     order_mu for the mapping, and weak_score = with_order(weak_ctx, order_gap, order_mu).
     `lam` / `mu` fix the redundancy and order coherence (used when decoys are scored among the
     real links, so the decoys do not change how much each evidence counts)."""
-    cols = ("colink", "ppr", "context_lambda", "weak_ctx", "order_gap", "order_mu", "weak_score")
+    cols = ("colink", "ppr", "context_lambda", "weak_ctx", "order_gap", "order_mu", "weak_score", "cohort")
     if lt.height == 0:
         return lt.with_columns(*(pl.lit(None, dtype=pl.Float64).alias(c) for c in cols))
     pairs = list(zip(lt["source_id"], lt["target_id"]))
@@ -178,6 +180,7 @@ def add_context(lt: pl.DataFrame, use: bool = True, ctx: "_Context | None" = Non
         mu = order_coherence(og, pairs=pairs, src_pos=ctx.s_index, tgt_pos=ctx.t_index) if mu is None else mu
     else:
         og, mu = np.full(len(pairs), np.nan), 0.0
+    coh = source_cohort(pairs, ctx.SS, ctx.s_index) if ctx is not None else np.full(len(pairs), 0.5)
     final = with_order(wc, np.nan_to_num(og, nan=0.0), mu) if use else lt["weak_raw"].to_numpy()
     return lt.with_columns(
         pl.Series("colink", col, dtype=pl.Float64),
@@ -187,6 +190,7 @@ def add_context(lt: pl.DataFrame, use: bool = True, ctx: "_Context | None" = Non
         pl.Series("order_gap", og, dtype=pl.Float64),
         pl.lit(mu, dtype=pl.Float64).alias("order_mu"),
         pl.Series("weak_score", final, dtype=pl.Float64),
+        pl.Series("cohort", coh, dtype=pl.Float64),
     )
 
 
@@ -237,6 +241,27 @@ def annotate_links(ctx: _Context) -> pl.DataFrame:
         g = np.clip(np.nan_to_num(given.astype(np.float64), nan=0.5), 0, 1)
         raw = np.where(has_given, 0.8 * raw + 0.2 * (1 - g), raw)
     return df.with_columns(pl.Series("chance", chance), pl.Series("weak_raw", raw))
+
+
+MIN_TESTABLE_TERMS = 2  # fewer key terms than this (general words aside): too short to test alone
+
+
+def _parents(ids: list[str]) -> dict[str, str]:
+    """Each clause id's nearest parent among the ids: the longest other id that it extends, as
+    "Article 4(1)(e)" extends "Article 4(1)" or "...(2) ¶1" extends "...(2)"."""
+    have = set(ids)
+    out: dict[str, str] = {}
+    for c in ids:
+        cut = c
+        while True:
+            m = re.search(r"(\s*¶\s*\d+|\([^()]*\)|[.-][^.\-()\s]+)$", cut)
+            if not m:
+                break
+            cut = cut[: m.start()].rstrip()
+            if cut in have and cut != c:
+                out[c] = cut
+                break
+    return out
 
 
 def audit(
@@ -472,6 +497,31 @@ def audit(
 
     # ---------------------------------------------------------------- uncovered (conformal + BH)
     uncovered_idx = [i for i, c in enumerate(ctx.sid) if not covered[i]]
+    # clauses with nothing to test: a reader's placeholder for a skipped table or figure, or a list
+    # item too short to carry a topic ("(e) other."). They get an info finding, not a p-value, so
+    # they neither rank as gaps nor shift the other clauses' error control.
+    placeholder = {i for i, c in enumerate(ctx.stext) if is_placeholder(c)}
+    short = {i for i in range(len(ctx.sid)) if i not in placeholder
+             and len([t for t in ctx.skey[i] if not is_general(t)]) < MIN_TESTABLE_TERMS}
+    parent_of = _parents(ctx.sid)
+    if "uncovered" in checks:
+        for i in [i for i in uncovered_idx if i in placeholder or i in short]:
+            par = parent_of.get(ctx.sid[i])
+            par_ok = par is not None and covered[ctx.s_index[par]]
+            if i in placeholder:
+                label, reason = "placeholder", ("A placeholder for content the reader skipped (a table or figure), so "
+                                                "there is no text to compare. Check the original document.")
+            elif par_ok:
+                label, reason = "covered_by_parent", (f"Too little text to test on its own; its parent clause {par} "
+                                                      f"has a credible link.")
+            else:
+                label, reason = "too_short", ("Too little text to test on its own"
+                                              + (f", and its parent clause {par} has no credible link either."
+                                                 if par is not None else "."))
+            findings.append(Finding(kind="uncovered", score=0.0, severity="info", label=label, source=[ctx.sid[i]],
+                                    target=[], method="conformal+bh", reason=reason,
+                                    evidence={"best_sim": float(ctx.S[i].max()), "parent": par}))
+    uncovered_idx = [i for i in uncovered_idx if i not in placeholder and i not in short]
     gap_q: dict[int, float] = {}
     suggested: dict[str, list[dict]] = {}
     if "uncovered" in checks and uncovered_idx and strong.height and bridge:
@@ -497,10 +547,18 @@ def audit(
         # H0: the clause has a real match (its best similarity looks like real matches').
         p = conformal_pvalues(best, cal, higher_is_stranger=False) if len(cal) else np.ones(len(best))
         q = benjamini_hochberg(p)
+        # the similarity at which a clause stops testing as a gap (before the BH step): read off the
+        # sorted best similarities of the credibly linked clauses, as lblkit.explain's gap() does
+        cal_sorted = np.sort(cal)
+        need = int(math.ceil(alpha * (len(cal) + 1) - 1))
+        flip = float(cal_sorted[need - 1]) if 0 < need <= len(cal) else float("nan")
         for k, i in enumerate(uncovered_idx):
             gap_q[i] = float(q[k])
             top = np.argsort(-ctx.S[i])[:3]
-            cands = [{"target_id": ctx.tid[j], "sim": float(ctx.S[i, j])} for j in top]
+            key_i = [t for t in ctx.skey[i] if not is_general(t)]
+            cands = [{"target_id": ctx.tid[j], "sim": float(ctx.S[i, j]),
+                      "shared": [surface(t) for t in key_i if t in ctx.tterms[j]][:5],
+                      "lacks": [surface(t) for t in key_i if t not in ctx.tterms[j]][:5]} for j in top]
             only_weak = ctx.sid[i] in linked_any
             likely_gap = q[k] <= alpha
             too_few = 1.0 / (len(cal) + 1.0) > alpha
@@ -510,14 +568,22 @@ def audit(
                     f"{len(cal)} known matches the tool cannot yet tell a real gap from a missing link."
                 )
             elif likely_gap:
+                sh = cands[0]["shared"]
                 reason = (
                     f"No credible link, and nothing in the target resembles it as closely as real matches do "
-                    f"(best similarity {best[k]:.2f}; p={p[k]:.3f}, q={q[k]:.3f})."
+                    f"(best similarity {best[k]:.2f}; p={p[k]:.3f}, q={q[k]:.3f}). The closest, {cands[0]['target_id']}, "
+                    + (f"shares only {', '.join(sh)}" if sh else "shares none of its key words")
+                    + (f"; a target as similar as {flip:.2f} would make it read as a missing link." if flip == flip else ".")
                 )
-            else:
+            elif p[k] >= 0.2:
                 reason = (
                     f"No credible link, but {cands[0]['target_id']} looks like a match "
                     f"(similarity {best[k]:.2f}, typical of real matches; p={p[k]:.2f}). Probably a missing link."
+                )
+            else:
+                reason = (
+                    f"No credible link. The closest target, {cands[0]['target_id']}, is less similar than most real "
+                    f"matches (similarity {best[k]:.2f}; p={p[k]:.2f}), but not unusual enough to call a gap."
                 )
             sug = suggested.get(ctx.sid[i], [])
             if sug and sug[0]["target_id"] != cands[0]["target_id"]:
@@ -538,7 +604,8 @@ def audit(
                     method="conformal+bh", reason=reason,
                     evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "candidates": cands,
                               "suggested": suggested.get(ctx.sid[i], []),
-                              "only_weak_links": only_weak, "calibration_matches": int(len(cal))},
+                              "only_weak_links": only_weak, "calibration_matches": int(len(cal)),
+                              "sim_to_read_as_missing_link": flip},
                 )
             )
 
@@ -547,9 +614,11 @@ def audit(
     if "partial" in checks:
         for s, ts in targets_of.items():
             i = ctx.s_index[s]
+            if i in placeholder or i in short:
+                continue
             union = frozenset().union(*(ctx.tterms[ctx.t_index[t]] for t in ts))
-            absent = [t for t in ctx.skey[i] if ctx.tvocab is not None and t not in ctx.tvocab]
-            key = [t for t in ctx.skey[i] if t not in absent]
+            absent = [t for t in ctx.skey[i] if not is_general(t) and ctx.tvocab is not None and t not in ctx.tvocab]
+            key = [t for t in ctx.skey[i] if t not in absent and not is_general(t)]
             miss = [t for t in key if t not in union]
             shown = [surface(t) for t in miss]
             if not key:
@@ -610,7 +679,8 @@ def audit(
                     kind="inconsistent_coverage", score=0.5 + 0.4 * item["neighbour_covered_fraction"] * float(SS[i, nb].max()),
                     source=[ctx.sid[i]], target=[c for c, _ in cands[:1]], method="rough_sets",
                     reason=(
-                        f"Look-alike source clauses ({names}) are mapped, this one is not"
+                        f"Look-alike source clauses ({names}) are mapped, this one "
+                        + ("has only weak links" if ctx.sid[i] in linked_any else "has no link")
                         + (f"; their target {cands[0][0]} is a candidate." if cands else ".")
                     ),
                     evidence={"neighbours": [ctx.sid[j] for j in nb], "neighbour_covered_fraction": item["neighbour_covered_fraction"],
@@ -621,7 +691,7 @@ def audit(
     # ---------------------------------------------------------------- JSM gap patterns
     if "jsm" in checks:
         pos_idx = sorted(set(uncovered_idx))
-        positives = [frozenset(ctx.skey[i]) for i in pos_idx]
+        positives = [frozenset(t for t in ctx.skey[i] if not is_general(t)) for i in pos_idx]
         negatives = [ctx.sterms[i] for i in range(len(ctx.sid)) if covered[i]]
         for h in jsm_hypotheses(positives, negatives):
             h["attributes"] = [surface(a) for a in h["attributes"]]
