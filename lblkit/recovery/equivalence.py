@@ -101,6 +101,9 @@ _MONTHS = {m: i + 1 for i, m in enumerate(
     ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"])}
 _MON_RE = r"(?P<mon>Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?"
 _ORD = {"first": 1, "second": 2, "third": 3, "fourth": 4, "1st": 1, "2nd": 2, "3rd": 3, "4th": 4}
+_ORDINAL_WORDS = {w: i + 1 for i, w in enumerate(
+    "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth".split())}
+_ORDINAL_WORDS.update({"1st": 1, "2nd": 2, "3rd": 3, "4th": 4, "q1": 1, "q2": 2, "q3": 3, "q4": 4, "h1": 1, "h2": 2})
 _DATES = [
     re.compile(_MON_RE + r"\s+(?P<d>\d{1,2})(?:st|nd|rd|th)?,?\s+(?P<y>(?:19|20)\d\d)", re.I),
     re.compile(r"(?P<d>\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?" + _MON_RE + r",?\s+(?P<y>(?:19|20)\d\d)", re.I),
@@ -153,7 +156,12 @@ class Qty:
 
     def same_as(self, other: "Qty", round_sig: int = ROUND_SIG_FIGS) -> bool:
         if self.dim != other.dim:
-            return False
+            # basis points are hundredths of a percentage point as well as of a percent:
+            # "150 basis points above" and "1.5 percentage points above" say the same thing
+            dims = {self.dim, other.dim}
+            bp = any(re.search(r"\bb(?:asis\s+)?p(?:oint)?s?\b", q.raw, re.I) for q in (self, other) if q.dim == "pct")
+            if not (dims == {"pct", "pp"} and bp):
+                return False
         if math.isclose(self.value, other.value, rel_tol=1e-9, abs_tol=1e-12):
             return True
         # a rounded restatement: the less precise form keeps >= round_sig significant figures and
@@ -344,6 +352,7 @@ _OPPOSITES = [
     ("insured secured senior internal domestic interim voluntary solvent likely sufficient adequate material significant critical",
      "uninsured unsecured junior subordinated external foreign final involuntary insolvent unlikely insufficient inadequate immaterial insignificant noncritical"),
     ("long public", "short private"),
+    ("monitor monitors track observe enforce follow heed", "ignore ignores disregard disregards neglect overlook"),
     ("full", "partial"),
 ]
 _POLE: dict[str, set[int]] = {}
@@ -454,6 +463,10 @@ def canon(text: str, aliases: dict[str, str] | None = None) -> Canon:
             raws.append(w)
             continue
         lw = w.lower().strip(".")
+        if lw in _ORDINAL_WORDS:  # "second quarter" vs "fourth quarter" is a change, like 2 vs 4
+            toks.append(f"⟨ord:{_ORDINAL_WORDS[lw]}⟩")
+            raws.append(w)
+            continue
         if lw in _WORD_NUM and w[0].islower():
             toks.append(f"⟨q:count:{float(_WORD_NUM[lw]):.12g}⟩")
             raws.append(w)
@@ -560,6 +573,14 @@ def compare_sentences(a: str, b: str, aliases: dict[str, str] | None = None,
     # a different named role or entity is a change even when the words around it are the same
     gone = [p for p in dict.fromkeys(ca.participants) if p not in cb.participants]
     came = [p for p in dict.fromkeys(cb.participants) if p not in ca.participants]
+    # "CRO" and "Chief Risk Officer" are one role: drop pairs where one is the other's initials
+    for g in list(gone):
+        for c in list(came):
+            short, full = (g, c) if len(g.split()) == 1 else (c, g)
+            if len(short.split()) == 1 and short.replace(".", "").lower() == _initials(full.split()) and len(short) >= 2:
+                gone.remove(g)
+                came.remove(c)
+                break
     if gone and came:
         changes.append(f"{', '.join(gone)} became {', '.join(came)}")
     # a word removed in one place and added in another moved; it is not a change by itself
@@ -572,9 +593,13 @@ def compare_sentences(a: str, b: str, aliases: dict[str, str] | None = None,
         changes.append("the named parties appear in a different order")
     if _roles_reversed(ca, cb, a, b, moved):
         changes.append("who does what to whom is reversed")
-    # a swap of two domain terms, or of two words both plans use elsewhere, is a change
+    # a swap of two domain terms, or of two words both plans use elsewhere, is a change; so is a swap
+    # of names (Polish -> Czech, Bank AG -> Bank Holdings Ltd), unless one spells out the other
     real_swaps = []
     for wa, wb in swaps:
+        if _names_differ(wa, wb, a, b):
+            changes.append(f"\"{wa}\" became \"{wb}\"")
+            continue
         sa = [stem(w.lower()) for w in wa.split()]
         sb = [stem(w.lower()) for w in wb.split()]
         dom = [w for w in sa if _is_domain(w)] and [w for w in sb if _is_domain(w)] and set(sa) != set(sb)
@@ -606,6 +631,42 @@ def compare_sentences(a: str, b: str, aliases: dict[str, str] | None = None,
         return Verdict("changed", swaps=swaps, restated=restated, changes=_dedupe(changes),
                        old_figures=old_q, new_figures=new_q)
     return Verdict("reworded" if swaps or moved else "restated", swaps=swaps, restated=restated)
+
+
+# legal forms written out or abbreviated (general corporate-law usage, not from any plan)
+_LEGAL_FORMS = {"ag": "aktiengesellschaft", "plc": "public limited company", "ltd": "limited", "inc": "incorporated",
+                "corp": "corporation", "co": "company", "llc": "limited liability company", "sa": "société anonyme",
+                "nv": "naamloze vennootschap", "bv": "besloten vennootschap", "gmbh": "gesellschaft mit beschränkter haftung",
+                "se": "societas europaea", "spa": "società per azioni", "na": "national association"}
+
+
+def _initials(words: list[str]) -> str:
+    return "".join(w[0] for w in words if w and w[0].isalpha() and w.lower() not in ("of", "and", "the", "for")).lower()
+
+
+def _names_differ(wa: str, wb: str, a: str, b: str) -> bool:
+    """A swap whose words include a name (capitalised, not first in the sentence) on either side, where
+    neither side is the abbreviation or legal form of the other."""
+    def names(span: str, sent: str) -> list[str]:
+        out = []
+        for w in span.split():
+            i = sent.find(w)
+            if w[:1].isupper() and not (i >= 0 and _sentence_start(sent, i)):
+                out.append(w)
+        return out
+
+    na, nb = names(wa, a), names(wb, b)
+    if not (na or nb):
+        return False
+    xa, xb = [w.strip(".,") for w in wa.split()], [w.strip(".,") for w in wb.split()]
+    ja, jb = " ".join(xa).lower(), " ".join(xb).lower()
+    for short, long in ((ja, jb), (jb, ja)):
+        if short.replace(".", "") in _LEGAL_FORMS and _LEGAL_FORMS[short.replace(".", "")] == long:
+            return False
+    for short, long_words in ((xa, xb), (xb, xa)):
+        if len(short) == 1 and short[0].isupper() and 2 <= len(short[0]) <= 6 and short[0].lower() == _initials(long_words):
+            return False
+    return True
 
 
 # characters that scanners commonly confuse (a general OCR fact, not a list from these plans)

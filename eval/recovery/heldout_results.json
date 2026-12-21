@@ -102,5 +102,48 @@
     "domain noun swapped"
    ]
   }
+ },
+ "set3": {
+  "_note": "heldout_pairs_3.json: written and frozen 2026-12-21, run once on main before any change ('before'). The fixes were then made with this set in view, so its 'after' is in-sample. Sets 1 and 2 are unchanged by the fixes.",
+  "before": {
+   "same_n": 20,
+   "same_flagged": 3,
+   "changed_n": 20,
+   "changed_caught": 16,
+   "false_alarms": [
+    "abbreviation expanded",
+    "in accordance with",
+    "basis points"
+   ],
+   "missed": [
+    "entity changed",
+    "quarter in words",
+    "opposite verb outside list",
+    "market changed"
+   ]
+  },
+  "after": {
+   "same_n": 20,
+   "same_flagged": 1,
+   "changed_n": 20,
+   "changed_caught": 20,
+   "false_alarms": [
+    "in accordance with"
+   ],
+   "missed": []
+  }
+ },
+ "set2_after_dec21": {
+  "_note": "Set 2 rerun after the 21 December fixes. Its two remaining quarter cases were looked at while making the table-row fix, so this is in sample for set 2.",
+  "same_n": 20,
+  "same_flagged": 1,
+  "changed_n": 20,
+  "changed_caught": 19,
+  "false_alarms": [
+   "possessive alias"
+  ],
+  "missed": [
+   "domain noun swapped"
+  ]
  }
 }

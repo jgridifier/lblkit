@@ -7,6 +7,12 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- `recovery`: a third held-out sentence-pair set (frozen and run once on main: 3 of 20 same-meaning
+  pairs wrongly flagged, 16 of 20 real changes caught) and general fixes for what it found:
+  ordinal words compared as numbers, name swaps (capitalised words) reported unless one side is
+  the other's initials or legal form, basis points equal to hundredths of a percentage point,
+  monitor / ignore as opposites. After (in sample on set 3): 1 of 20 and 20 of 20; the earlier sets
+  and the real Capital One pair are unchanged.
 - `redline`: two meaning checks that need no duty word. `condition_changed` reports a bound,
   time order, condition or connective replaced by its opposite (at least / at most, before /
   after, if / unless, one "and" to "or"); `party_changed` reports two parties trading places, as the same words reordered or
