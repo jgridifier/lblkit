@@ -15,7 +15,8 @@ still gives it away. No fixed blend is right for both.
      decoy's co-links, paths and reading order are measured the way a real error's would be.
   2. Evidence. Seven numbers per link, each oriented so that higher means "more like an error":
      similarity no better than chance, rank of the target, missing key terms, no co-link
-     support, no two-step path support (personalised PageRank), and out of reading order.
+     support, no two-step path support (personalised PageRank), out of reading order, and the
+     source reading less like the target's other sources than like another target's (cohort).
   3. Fit. Logistic regression of decoy vs real link with every weight held >= 0 (more evidence
      of an error can never make a link look safer) and an L2 penalty, classes balanced. The
      real links include the mapping's own errors, so this is positive-unlabelled learning: the
@@ -40,9 +41,9 @@ import numpy as np
 import polars as pl
 
 from . import natlog
-from .context import colink_support, order_gap, ppr_support
+from .context import colink_support, order_gap, ppr_support, source_cohort
 
-EVIDENCE = ("chance", "rank", "missing", "context", "ppr", "order")
+EVIDENCE = ("chance", "rank", "missing", "context", "ppr", "order", "cohort")
 AUTO_MARGIN = 0.02  # combine="auto" takes the learned score only if it tells decoys apart this much better
 
 
@@ -72,6 +73,7 @@ def evidence_matrix(lt: pl.DataFrame) -> np.ndarray:
         1.0 - np.nan_to_num(col, nan=0.0),
         1.0 - ppr,
         np.nan_to_num(og, nan=0.5),
+        lt["cohort"].to_numpy().astype(float) if "cohort" in lt.columns else np.full(n, 0.5),
     ])
 
 
@@ -123,7 +125,8 @@ def swap_decoys(ctx, pairs: list[tuple[str, str]], rng: np.random.Generator, fra
     col, _ = colink_support(new)
     og = order_gap(new, ctx.s_index, ctx.t_index)
     ppr = ppr_support(new, which=which)
-    return np.column_stack([text, 1.0 - np.nan_to_num(col[which], nan=0.0), 1.0 - ppr, og[which]])
+    coh = source_cohort(new, ctx.SS, ctx.s_index, which=which)[which]
+    return np.column_stack([text, 1.0 - np.nan_to_num(col[which], nan=0.0), 1.0 - ppr, og[which], coh])
 
 
 def fit_nonneg_logistic(X: np.ndarray, y: np.ndarray, l2: float = 0.01, iters: int = 3000, lr: float = 0.5):

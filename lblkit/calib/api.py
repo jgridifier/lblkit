@@ -96,7 +96,7 @@ def calibrate(source, target, mapping, *, labelled=None, kind: str = "random", r
     x = lt[column].to_numpy()
     used = "fixed"
     if combine != "fixed" and context and lt.height >= 20 and len(ctx.tid) >= 5:
-        from ..gaps.combine import AUTO_MARGIN, DecoyGAM, fixed_from_evidence, swap_decoys
+        from ..gaps.combine import AUTO_MARGIN, EVIDENCE, DecoyGAM, fixed_from_evidence, swap_decoys
 
         fx = fixed_from_evidence(float(lt["context_lambda"][0]), float(lt["order_mu"][0])) if combine == "auto" else None
         gam = DecoyGAM(seed=seed).fit(ctx, lt, fixed_score=fx)
@@ -106,7 +106,7 @@ def calibrate(source, target, mapping, *, labelled=None, kind: str = "random", r
             pairs = list(zip(lt["source_id"].to_list(), lt["target_id"].to_list()))
             rng = np.random.default_rng(seed + 7919)  # fresh decoys, not the ones the combiner was fitted on
             need = max(5, int(np.ceil(rounds * 20 / max(1.0, 0.1 * len(pairs)))))
-            w = np.array([gam.weights[e] for e in ("chance", "rank", "missing", "context", "ppr", "order")])
+            w = np.array([gam.weights[e] for e in EVIDENCE])
             kinds = {"random": ("random",), "near": ("near",), "mixed": ("random", "near")}[kind]
             d = np.concatenate([swap_decoys(ctx, pairs, rng, kinds=kinds) @ w + gam.intercept for _ in range(min(need, 20))])
     if used == "fixed":

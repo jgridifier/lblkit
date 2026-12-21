@@ -16,6 +16,7 @@ dek: Every wrong-link score splits exactly into one push per clue, the way an ex
 - **Gaps explained too.** For an unlinked clause, `ex.gap()` shows where its closest target falls among real matches (the uncovered check's own p-value, tested equal), the similarity at which the verdict would flip, and the words each candidate shares and lacks.
 - **What would make it pass.** For every flagged link: the similarity, rank, missing words, co-link overlap or reading-order distance that would bring it under the threshold, one clue at a time.
 - **Reading order, a new clue (on by default).** Rulebooks are mostly mapped in reading order, so a link whose target jumps away from its neighbours' targets is suspect, even in a one-to-one mapping where co-links say nothing. It is weighted by how ordered the mapping is beyond chance, so it switches itself off on shuffled mappings. Held out, DFARS → FAR look-alikes (titles and numbers stripped) go from 0.35 to 0.62 AUC on this clue alone, NIST look-alikes from 0.78 to 0.82, and EU–US false alarms halve.
+- **Cohort, a new clue for category-style targets.** When many source clauses are filed under each target (CUAD's checklist categories, ATT&CK mitigations), a wrong link usually puts a clause under a category whose other clauses read nothing like it. For each link lblkit asks: does the clause read more like the clauses already filed under its target, or like those filed under another target? It is a leave-one-out nearest-neighbour check against the mapping itself. The learned combiner weighs it per pair. Held out, CUAD look-alikes go from 0.46 to 0.69 AUC, with the share of right links flagged by mistake down from 21% to 8%. ICS look-alikes go from 0.70 to 0.75, and no other cell moves by more than 0.015.
 - **A learned combiner, picked per pair (`combine="auto"`, the default).** lblkit swaps decoy targets into your own mapping (random, look-alike and next-door clauses), fits a non-negative additive model that tells them from your links, and keeps it only if it separates held-out decoys clearly better than the fixed weights. No labels. Where words mislead it switches on by itself: ATT&CK → 800-53 look-alikes go from 0.41 to 0.96 AUC, CVE → ATT&CK from 0.03 to 0.85, ICS attacks → mitigations from 0.47 to 0.73, and on both the share of right links flagged by mistake drops from 80–99% to 10–23%. Where words are reliable (NIST, EU–US) it stays off. It costs one to five points on same-section errors; the chart below shows every cell.
 
 ## The idea
@@ -77,6 +78,18 @@ The 0.4 was chosen on the dev seeds (0–4) and the dev half of the EU articles,
 
 </details>
 
+## Cohort: does the clause read like its target's other clauses?
+
+Text similarity compares a clause with its target's *wording*. When the target is a category that many clauses share, it has a better witness than its wording: the clauses already filed under it. A clause filed under "Cap on liability" by mistake may share words with that label, but it will read like the clauses filed under "Liquidated damages", not like the ones under "Cap on liability".
+
+For link (s, t), take the sources linked to each target, leave s out, and score s's fit to each target's cohort as its mean similarity to the k = 3 closest members. The clue is the share of the mapping's other targets whose cohort s fits better than t's. 0 means s reads most like its own cohort. A value near 1 means it reads like another target's. A target with no other source gives 0.5, no information. This is why the clue switches itself off on one-to-one mappings like NIST, where targets have no cohorts.
+
+The fixed score leaves cohort out. The learned combiner gives it a weight per pair, from the decoys, so it counts only where it tells decoys from real links.
+
+[[chart explain-cohort]]
+
+On CUAD it lifts every kind of error: random 0.89 → 0.95, same section 0.75 → 0.81, look-alike 0.46 → 0.69. On ICS it lifts every kind by about 0.04–0.05. On CISA KEV → ATT&CK look-alikes it costs 0.015, inside the interval. NIST, EU–US and DFARS → FAR are unchanged. Rows: `benchmarks/cohort/results.csv`.
+
 ## The learned combiner
 
 Fixed weights cannot be right everywhere. On NIST 800-171 → 800-53 the words decide; on ATT&CK → 800-53 a look-alike wrong control reads *more* like the technique than the right one, while the shape of the mapping still gives it away. `combine="learned"` lets each pair of documents choose:
@@ -101,7 +114,7 @@ What the chart says:
 - **Reading order carries DFARS → FAR.** With titles and section numbers stripped, the old score put look-alikes above right links (0.35). Reading order alone lifts that to 0.62, and `auto` keeps the fixed weights there; the learned combiner would reach 0.72 but costs more on same-section errors, which is the trade `auto` weighs.
 - **Where words work, nothing breaks.** NIST random errors stay at 0.996; `auto` keeps the fixed weights there. Reading order lifts NIST look-alikes from 0.78 to 0.82 and EU–US thinned look-alikes from 0.35 to 0.69 (with the combiner).
 - **Same-section errors are the cost.** A wrong target in the same section as the right one is next door by construction, so the order clue and the next-door decoys partly vouch for it: NIST 0.994 → 0.984, EU–US 0.974 → 0.957, DFARS → FAR 0.82 → 0.76, CUAD 0.77 → 0.76.
-- **Contract clauses stay hard.** CUAD look-alikes rise only from 0.43 to 0.47: 37 checklist categories give the mapping little shape to lean on.
+- **Contract clauses were the hardest.** Before the cohort clue, CUAD look-alikes rose only from 0.43 to 0.47: 37 checklist categories give the mapping little reading-order or co-link shape to lean on. The cohort clue (above) takes them to 0.69.
 
 ## Limits
 

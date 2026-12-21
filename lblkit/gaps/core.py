@@ -37,7 +37,7 @@ from ..io import load_corpus, load_mapping
 from ..schema import Finding, Result, severity_for
 from . import natlog
 from .calibrate import VennAbers, benjamini_hochberg, conformal_pvalues
-from .context import colink_support, context_weak, order_coherence, order_gap, ppr_support, redundancy, with_order
+from .context import colink_support, context_weak, source_cohort, order_coherence, order_gap, ppr_support, redundancy, with_order
 from .cycles import round_trip, triangle
 from .lattice import combination_gap, jsm_hypotheses, rough_neighbourhoods
 from .text import (Vectorizer, _kernel_cosine, _kernel_rank_desc, apply_synonyms, is_general, is_placeholder, key_terms,
@@ -168,7 +168,7 @@ def add_context(lt: pl.DataFrame, use: bool = True, ctx: "_Context | None" = Non
     order_mu for the mapping, and weak_score = with_order(weak_ctx, order_gap, order_mu).
     `lam` / `mu` fix the redundancy and order coherence (used when decoys are scored among the
     real links, so the decoys do not change how much each evidence counts)."""
-    cols = ("colink", "ppr", "context_lambda", "weak_ctx", "order_gap", "order_mu", "weak_score")
+    cols = ("colink", "ppr", "context_lambda", "weak_ctx", "order_gap", "order_mu", "weak_score", "cohort")
     if lt.height == 0:
         return lt.with_columns(*(pl.lit(None, dtype=pl.Float64).alias(c) for c in cols))
     pairs = list(zip(lt["source_id"], lt["target_id"]))
@@ -180,6 +180,7 @@ def add_context(lt: pl.DataFrame, use: bool = True, ctx: "_Context | None" = Non
         mu = order_coherence(og, pairs=pairs, src_pos=ctx.s_index, tgt_pos=ctx.t_index) if mu is None else mu
     else:
         og, mu = np.full(len(pairs), np.nan), 0.0
+    coh = source_cohort(pairs, ctx.SS, ctx.s_index) if ctx is not None else np.full(len(pairs), 0.5)
     final = with_order(wc, np.nan_to_num(og, nan=0.0), mu) if use else lt["weak_raw"].to_numpy()
     return lt.with_columns(
         pl.Series("colink", col, dtype=pl.Float64),
@@ -189,6 +190,7 @@ def add_context(lt: pl.DataFrame, use: bool = True, ctx: "_Context | None" = Non
         pl.Series("order_gap", og, dtype=pl.Float64),
         pl.lit(mu, dtype=pl.Float64).alias("order_mu"),
         pl.Series("weak_score", final, dtype=pl.Float64),
+        pl.Series("cohort", coh, dtype=pl.Float64),
     )
 
 

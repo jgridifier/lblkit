@@ -57,7 +57,7 @@ from ..gaps.context import W_ORDER, W_TEXT
 from ..gaps.core import WEAK_WEIGHTS
 from ..gaps.text import surface
 
-FEATURES = ("chance", "rank", "missing", "given", "context", "ppr", "order")
+FEATURES = ("chance", "rank", "missing", "given", "context", "ppr", "order", "cohort")
 LABEL = {
     "chance": "similarity vs random pairs",
     "rank": "rank of the target for this source",
@@ -66,6 +66,7 @@ LABEL = {
     "context": "no co-links with the source's other targets",
     "ppr": "no two-step paths through the mapping",
     "order": "out of reading order with neighbouring links",
+    "cohort": "reads unlike the target's other sources",
 }
 _RANK_SCALE = math.log1p(50)
 
@@ -92,6 +93,7 @@ def _evidence(lt: pl.DataFrame) -> dict[str, np.ndarray]:
         "context": 1.0 - np.nan_to_num(f("colink", np.nan), nan=0.0),
         "ppr": 1.0 - f("ppr", 0.5),
         "order": np.nan_to_num(f("order_gap", np.nan), nan=0.0),
+        "cohort": f("cohort", 0.5),
     }
 
 
@@ -109,7 +111,7 @@ def _fixed_coefficients(lt: pl.DataFrame, context: bool) -> dict[str, np.ndarray
     return {
         "chance": a * m * WEAK_WEIGHTS["chance"], "rank": a * m * WEAK_WEIGHTS["rank"], "missing": a * m * WEAK_WEIGHTS["missing"],
         "given": np.where(has_given, a * 0.2, 0.0), "context": o * lam * (1.0 - W_TEXT), "ppr": np.zeros(n),
-        "order": W_ORDER * mu,
+        "order": W_ORDER * mu, "cohort": np.zeros(n),
     }
 
 
