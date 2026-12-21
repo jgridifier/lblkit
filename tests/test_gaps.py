@@ -225,3 +225,75 @@ def test_stubs_never_named_even_when_few_real_targets_are_left():
         assert not (set(f.target) - linked) & stubs, (f.kind, f.target)  # a stub is named only as a link's own target
         for s_ in stubs:
             assert f"{s_} looks closer" not in f.reason
+def test_gap_statistic_rehearsal_picks_neighbours_when_words_do_not_help():
+    import numpy as np
+    from lblkit.gaps.gapstat import neighbour_votes, rehearse
+
+    rng = np.random.default_rng(1)
+    n_s, n_t = 80, 16
+    groups = np.repeat(np.arange(n_t // 2), n_s // (n_t // 2))  # 8 groups of 10 sources, 2 targets each
+    SS = np.where(groups[:, None] == groups[None, :], 0.8, 0.05) + rng.uniform(0, 0.05, (n_s, n_s))
+    S = rng.uniform(0.1, 0.3, (n_s, n_t))  # similarity says nothing
+    own = {i: [int(groups[i])] for i in range(60)}  # one target per group; targets 8-15 unused
+    unlinked = list(range(60, 80))
+    gs = rehearse(S, SS, own, unlinked, seed=0)
+    assert gs["statistic"] == "neighbours" and gs["rehearsal_auc"]["neighbours"] > gs["rehearsal_auc"]["similarity"]
+    assert len(gs["cal"]) == 60 and len(gs["best"]) == 20
+    V = neighbour_votes(SS, [0], np.eye(n_s, n_t))
+    assert V.shape == (1, n_t)
+    # with words that do separate, similarity stays
+    S2 = S.copy()
+    for i, js in own.items():
+        S2[i, js] = 0.9
+    assert rehearse(S2, SS, own, unlinked, seed=0)["statistic"] == "similarity"
+
+
+def test_audit_reports_gap_statistic():
+    import pytest
+    res = audit(TOY / "eu.md", TOY / "us.md", TOY / "mapping.csv", checks=("uncovered",))
+    assert res.metrics["gap_statistic"]["used"] in ("similarity", "neighbours")
+    assert res.params["gap_statistic"] == "auto"
+    with pytest.raises(ValueError):
+        audit(TOY / "eu.md", TOY / "us.md", TOY / "mapping.csv", checks=("uncovered",), gap_statistic="votes")
+
+
+def test_vote_statistic_names_the_voted_target_everywhere():
+    import numpy as np
+    from lblkit.explain import explain
+
+    rng = np.random.default_rng(3)
+    groups = [f"g{k}" for k in range(8)]
+    src, tgt, m = [], [], []
+    for k, g in enumerate(groups):  # each group: 10 source clauses in their own words, one target in other words
+        tgt.append({"clause_id": f"T{k}", "text": f"control {k} requires zq{k} and yq{k} measures"})
+        for j in range(10):
+            sid = f"{g}s{j}"
+            src.append({"clause_id": sid, "text": f"threat {g} uses wx{k} vx{k} technique variant {j} {rng.integers(1000)}"})
+            if j < 8:
+                m.append({"source_id": sid, "target_id": f"T{k}"})
+    res = audit(pl.DataFrame(src), pl.DataFrame(tgt), pl.DataFrame(m), checks=("uncovered",))
+    if res.metrics["gap_statistic"]["used"] != "neighbours":
+        import pytest
+        pytest.skip("toy pair did not pick votes")
+    ex = explain(res)
+    for f in res.findings:
+        if f.kind == "uncovered" and f.label == "missing_link":
+            assert f.target == [f.evidence["voted_target"]]
+            g = ex.gap(f.source[0])
+            assert g["p"] == f.evidence["p"] and "what the clauses that read most like it link to" in g["verdict"]
+
+
+def test_rehearse_names_no_target_when_nothing_votes():
+    import numpy as np
+    from lblkit.gaps.gapstat import rehearse
+
+    rng = np.random.default_rng(1)
+    n_s, n_t = 80, 16
+    groups = np.repeat(np.arange(n_t // 2), n_s // (n_t // 2))
+    SS = np.where(groups[:, None] == groups[None, :], 0.8, 0.05) + rng.uniform(0, 0.05, (n_s, n_s))
+    SS[79, :] = SS[:, 79] = 0.0  # a clause like no linked clause at all
+    S = rng.uniform(0.1, 0.3, (n_s, n_t))
+    own = {i: [int(groups[i])] for i in range(60)}
+    gs = rehearse(S, SS, own, list(range(60, 80)))
+    assert gs["statistic"] == "neighbours"
+    assert gs["top"][-1] == -1 and gs["best"][-1] == 0.0 and (gs["top"][:-1] >= 0).all()
