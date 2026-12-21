@@ -129,12 +129,29 @@ def compare(
         findings += change_findings(cov_a, cov_b)
         summary["requirements"] = {"catalog": cat["id"], "plan_a": _status_counts(cov_a), "plan_b": _status_counts(cov_b)}
         params["requirements"] = cat["id"]
+        warnings += _plan_type_warning(cl_b, cat, "plan B") or _plan_type_warning(cl_a, cat, "plan A")
     findings = [f for f in findings if f.score >= min_score or f.kind.startswith("requirement_")]
     res = Result(tool="recovery", findings=findings,
                  inputs={"plan_a": _describe(plan_a), "plan_b": _describe(plan_b)},
                  params=params, summary=summary, warnings=warnings)
     res.summary["by_category"] = _by_category(findings)
     return res.finalize()
+
+
+def _plan_type_warning(cl: pl.DataFrame, cat: dict[str, Any], name: str = "the plan") -> list[str]:
+    """A recovery plan checked against a resolution catalog (or the reverse) misses most requirements
+    by design. Plans name themselves, so count what this one calls itself."""
+    if cl.height == 0 or "text" not in cl.columns:
+        return []
+    t = " ".join(cl["text"].to_list()).lower()
+    rec, res = t.count("recovery plan"), t.count("resolution plan")
+    want = cat.get("plan_type")
+    says = "recovery" if rec >= 2 and rec > 3 * res else "resolution" if res >= 2 and res > 3 * rec else None
+    if says and want and says != want:
+        return [f"{name} calls itself a {says} plan ('{says} plan' {max(rec, res)} times), but {cat['id']} lists "
+                f"what a {want} plan must contain, so many requirements will read as missing by design. "
+                "describe topic=catalogs lists the catalogs with their plan type."]
+    return []
 
 
 def check(plan, requirements, doc_id: str | None = None) -> Result:
@@ -150,6 +167,7 @@ def check(plan, requirements, doc_id: str | None = None) -> Result:
                           "requirements": {"catalog": cat["id"], "plan": _status_counts(cov)}})
     if sec.height <= 1:
         res.warnings.append("no headings found, so evidence is located at whole-document level")
+    res.warnings += _plan_type_warning(cl, cat)
     return res.finalize()
 
 

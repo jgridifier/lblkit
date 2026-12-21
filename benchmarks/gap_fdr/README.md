@@ -8,3 +8,7 @@ default. `null_share_mean` is the estimated share of unlinked clauses that are n
 The cross-domain pairs (CUAD, CISA KEV, ICS, ATT&CK, DFARS -> FAR) were also run during
 development: neither version calls any gap there, because a gap's closest target is as close as
 real matches are.
+
+`statistic.csv`: `python benchmarks/gap_fdr/statistic.py statistic.csv nist,cuad,kev_attack,ics_mitigation,attack_nist,dfars_far_hard 3 benchmarks/cross_domain/data`
+compares `gap_statistic="similarity"` with `"auto"` (the rehearsed choice), seeds 100-102.
+Fixed before the first run: ten neighbours, five folds, a 0.02 margin for similarity.

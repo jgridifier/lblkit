@@ -15,6 +15,25 @@ change the API.
   where they were a low `text_modified`. Synthetic CFPB 1005: deleted obligations with the right
   kind 11 -> 14 of 15. Real CFPB amendments (precision 0.992, recall 0.991) and the held-out
   CFTC/EU edits unchanged. Found by an agent trial that read only the docs.
+- Faster on large mappings, same results: `audit` on ATT&CK -> NIST 800-53 (5,263 links) 28 s ->
+  11 s, DFARS -> FAR (2,965 targets) 42 s -> 19 s; `suggest` 3x faster. The word bridge counts
+  word pairs with NumPy and scores sources in blocks, and each clause text is tokenised and
+  stemmed once per run. TF-IDF rows are normalised a block at a time, so peak memory on DFARS ->
+  FAR falls from 2.7 GB to 2.0 GB. Findings and suggestions are identical on the five cross-domain
+  pairs, and every scoreboard row is unchanged.
+- Stub targets (headings and lead-ins with sub-clauses, empty list items, placeholders;
+  `gaps.core.stub_targets`) are no longer offered as a clause's candidate, suggestion or "closer"
+  rival, and don't count when ranking a link's target. Found by an agent trial on the EU-US
+  rules, where "(2) The covered swap entity has:" was the top candidate for an EU article. Weak-link
+  reasons now say "N% of random clause pairs are at least this similar" instead of "no higher
+  than 100% of random pairs". "has", "other", "following" and "means" join the general words that
+  are never shown or counted as a missing topic.
+- `calib.calibrate`: the "confirmed right" label now tests each link against look-alike decoys
+  (`confirm_against="near"`, the default; `"random"` for the old label), whatever decoys the
+  probability is fitted on. Against random decoys a look-alike wrong link was confirmed almost
+  every time. Held out (`benchmarks/calib_confirm/`), wrong links labelled confirmed: CUAD
+  look-alikes 97% -> 31%, ICS 86% -> 22%, KEV 67% -> 18%, NIST random errors 44% -> 0%; fewer
+  right links confirmed (CUAD 97% -> 63%). Probabilities are unchanged.
 - The uncovered (gap) check now controls false gap calls with Storey's adaptive
   Benjamini-Hochberg (`audit(gap_fdr="adaptive")`, the default; `"bh"` for the old behaviour),
   valid for conformal p-values (Bates et al. 2023, Theorem 3). Plain BH held false flags at
@@ -25,6 +44,97 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- From a fourth agent trial: a filtered result (`focus`, `kinds`, `min_severity`) says how many findings it
+  left out (`filtered`); info findings only fill the slots other kinds leave in a compact result; `get_clauses`
+  with a query cuts a long clause to show the matched words (and its description says every word must match);
+  `describe topic=catalogs catalog=<id>` lists a catalog's requirements with their text, and covered requirements
+  quote it too; `lblkit tools` prints compact JSON (`--pretty` to indent), 20 KB instead of 36 KB.
+- From a fifth agent trial (through the MCP server): repeated warnings are named in `warnings_repeated`
+  instead of counted, so a later result does not read as clean; compact and reasons results keep a small
+  `params` (the schema requires it); `describe topic=kinds` names every tool that makes a kind (uncovered:
+  twosample, ot); twosample's small-concept warning names the concepts; `python -m lblkit` works; `compare_corpora method=ot`
+  without a mapping warns that its findings are an untested ranking and points to a mapping or twosample.
+- From a sixth agent trial (docs only): `compare_plans` names an unknown catalog id and lists the built-in
+  ones (it said "No such file or folder"), accepts combined ids (`a+b`) and plans given as {id: text}, and
+  `recovery.compare`/`check` warn when a plan that calls itself a recovery plan is checked against a
+  resolution catalog, or the reverse.
+- `lblkit describe [TOPIC] [--tool T] [--catalog C]` runs the describe tool from the command line (a trial
+  agent typed it before finding `lblkit call describe`).
+- `recovery`: `figure_changed` says whether the figures went up or down (`evidence["direction"]`), when
+  each old figure has one new figure of the same kind and all move the same way.
+- `twosample`: `thin_region` and `test_location` reasons in plain words ("have few close counterparts in
+  target; the nearest there are ...", "one of the spots where the two sides differ most"), the statistics
+  kept in parentheses and evidence; a thin region's `next` calls also read the closest clauses on the
+  other side.
+- `twosample.compare(near_q=0.25)`: concepts that miss the BH cut but have q at or below `near_q` come back
+  as info `thin_concept` findings labelled `not_significant_thinner_in_<side>`, saying so first. Off by default;
+  the agent tool `compare_corpora` turns it on. On NIST 800-171 vs 800-53 (97 vs 1,014 clauses) nothing passes,
+  but two topics with 0 clauses in 800-171 (automated mechanisms, 0 vs 74; security and privacy attributes,
+  0 vs 62) were invisible before and now come back to read.
+- `lblkit call` keeps audits and transport plans on disk (`~/.cache/lblkit` or `LBLKIT_CACHE_DIR`,
+  `--no-cache` to skip), keyed by each file's path, size and modification time and the lblkit version:
+  follow-up calls from a CLI agent drop from about 3 s to 0.3 s on the EU–US pair. `Workspace(cache_dir=...)`
+  does the same in Python.
+- `explain_link` adds `second_opinion` and `transport.doubts_link`: whether the transport plan also
+  puts little mass on the link (bottom quarter of the mapping). `eval/suite/agent_flow.py` plants wrong and
+  deleted links in two real mappings and runs the review workflow with a scripted agent. On EU–US
+  margin (held-out seeds), 64% of flagged links are planted errors, and 19 of the 19 that the transport plan
+  also doubts are (88-100% across earlier draws). The true target is in suggest_targets' top 3 for 61%
+  (EU–US) and 94% (NIST) of fixes. `second_opinion` says which check doubts what, and where the link ranks among the mapping's links by mass received; `transport.note` warns when the plan gives most links little of their share, so a low share alone says little.
+- From a third agent trial: `redline` findings carry `old_clause_id` / `new_clause_id`, the ids
+  `get_clauses` and the other tools use for the same text (redline reads each version its own way, so
+  its ids were `old:(c)(1)#2`), lead their reason with that id, and with `with_text` include the old and
+  new wording. Condition changes quote the text's own words ("at least" -> "at most", not "min" ->
+  "max"; the class is in `from_class` / `to_class`). Results name the files they were given and the
+  agent tool that made them (`agent_tool`). `inconsistent_coverage` findings suggest scoring the twin's
+  target for this clause and reading the clause next to its twin.
+
+### Fixed
+- `redline`: `definition_changed` only when a defined term is found; "the terms of the agreement"
+  or "refers to" alone no longer marks a clause as a changed definition (it was reported with
+  `term: null`). The planted-edit, held-out and CFPB results are unchanged.
+- `examples/agent_with_claude.py`: Claude reviews a mapping through lblkit's tools with the Anthropic
+  Messages API (tools run locally, `--dry-run` calls no API; tested against a stand-in client).
+- `gaps.suggest` reads in order: the linked clauses just before and after an unlinked one vote for
+  the spot as far along the other document as the clause is from them (`order_weight`, 0 or 0.3,
+  picked by cross-validation; `sug.order_weight`; an `order` column in `candidates`). The vote
+  counts for less the further the nearest linked clause is, and the rehearsal behind the weights
+  and the candidate sets hides linked clauses in stretches shaped like the clauses being asked
+  about, so a whole unmapped section gets no credit from it. Held out: DFARS -> FAR (titles
+  stripped) top 3 54% -> 77%, 90% candidate sets 127 -> 23 targets on average at the same
+  coverage; KEV 72% -> 74%; EU-US units 83% -> 80% and ATT&CK 96.6% -> 95.9% (small losses).
+  With a whole section hidden instead, top 3 is unchanged on DFARS and within a point elsewhere
+  (EU-US units +7, on 15 clauses).
+- Conformal candidate sets for unlinked clauses (`suggest(..., set_alpha=0.1, set_rule="auto")`
+  -> `sets`, `set_rule`, `set_rule_sizes`, `set_margin`, `set_calibration`; `audit` evidence
+  `candidate_set`). The cut-off is the split-conformal quantile of how far down the right target
+  sits for the mapping's linked clauses with their links hidden, measured as a score gap, a gap
+  scaled by the clause's top-20 spread, or a rank; "auto" rehearses the three on halves of the
+  linked clauses and keeps the shortest sets. `set_exact=True` holds a fifth of the linked
+  clauses out of the sets' model for an exact split-conformal guarantee (longer sets). Held out
+  (`benchmarks/conformal_sets/`): 90% sets cover 90-100% on seven pairs (KEV checked on 40 seeds:
+  90.3%, exact 90.1%); against the score gap alone, mean set size falls KEV 48 -> 8 and
+  DFARS -> FAR 976 -> 127, other pairs similar or smaller.
+- The uncovered check picks its statistic per pair (`audit(gap_statistic="auto")`, the default;
+  `"similarity"` for the old test): it rehearses on the mapping (hides each credible clause's
+  links in turn, as a forgotten link and as a gap) and uses the votes of the ten most similar
+  linked clauses (`lblkit.gaps.gapstat`) where they separate gaps from forgotten links clearly
+  better than similarity. Held out: CUAD from no gap calls to 65% of gaps found at 1.7% false
+  calls, ATT&CK -> 800-53 to 23% at 2.4%; KEV ranks gaps better (AUC 0.47 -> 0.59); NIST, ICS and
+  DFARS keep similarity. In `metrics["gap_statistic"]`, each finding's `evidence["statistic"]`,
+  and `explain(...).gap()`.
+- `lblkit mcp`: four workflow prompts (`review_mapping`, `find_gaps`, `compare_versions`,
+  `check_plan`) over `prompts/list` and `prompts/get`, and the server instructions now point to
+  `redline` and `compare_plans`. `suggest_targets` reports its blend weights and names the
+  linked look-alike source clauses behind a candidate (`linked_lookalikes`) when the look-alike
+  term is in use. Its note no longer says a score of about 2 "stands well clear": top candidates
+  score 5 to 10 even when nothing fits, so the top one now carries `lead_over_next`, and the note says
+  how often the top candidate was right above and below a lead of 1 on held-out links. The `compare_versions`
+  prompt filters redlines at low, not medium (medium hid a deadline change and a deletion in a trial), and
+  AGENTS.md says which tool fits which job, that `describe` runs through `lblkit call`, and that severity is a guess. A call that passes another lblkit tool's arguments (the usual source, target and
+  mapping to `get_clauses`) has them dropped and named in `ignored_arguments` instead of failing;
+  a misspelt argument still fails.
+  `describe topic=workflows` gives the same workflows to clients without MCP prompts.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a
@@ -161,6 +271,14 @@ change the API.
   blames for planted wrong links and how far the counterfactuals sit from a fresh solve.
 
 ### Changed
+- The uncovered (gap) check now controls false gap calls with Storey's adaptive
+  Benjamini-Hochberg (`audit(gap_fdr="adaptive")`, the default; `"bh"` for the old behaviour),
+  valid for conformal p-values (Bates et al. 2023, Theorem 3). Plain BH held false flags at
+  10% x the share of non-gaps. Held out on NIST, paraphrased gaps found 23% -> 61% (false flags
+  10.5% -> 8.0%), same text 68% -> 89%. The estimate is in `metrics["gap_null_share"]` and each
+  finding's `evidence["null_share"]`. New helpers `gaps.calibrate.storey_pi0`, `adaptive_bh`.
+  `explain(...).gap()` now also gives the audit's own call after that step (`label`, `q`,
+  `null_share`) and says when a clause that looks like a gap alone is not called one.
 - Fixes for what an agent trial on the EU-US margin pair tripped over: placeholders for skipped
   tables or figures, and list items too short to test ("(e) other."), get an info finding
   (`placeholder`, `covered_by_parent`, `too_short`) instead of a gap verdict and stay out of the

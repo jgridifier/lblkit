@@ -110,6 +110,8 @@ _STAT_INLINE = (
     (re.compile(r"\b(similarity|overlap|score|confidence|probability)\s+(?:of\s+)?-?\d*\.\d+", re.I), r"\1"),
     (re.compile(r"[;,]?\s*\b[pq]\s*=\s*\d*\.?\d+(?:e-?\d+)?", re.I), ""),
     (re.compile(r"\bno higher than \d+% of random pairs", re.I), "no higher than for many unrelated pairs"),
+    (re.compile(r"\b\d+% of random clause pairs are at least this similar", re.I),
+     "many unrelated clause pairs are at least this similar"),
 )
 REASON_EVIDENCE = ("summary", "reasons", "conflicts", "categories", "missing", "extra", "missing_terms", "olir",
                    "direction_reasons", "related_path", "old_path", "new_path", "old_text", "new_text")
@@ -239,16 +241,20 @@ def select_findings(findings: list["Finding"], limit: int | None) -> list["Findi
 
     A plain top-k lets one plentiful kind (hundreds of `uncovered` clauses) crowd out the rest,
     so each kind first gets an even share of the slots, filled with its most severe findings;
-    slots a kind cannot use go to the next most severe findings overall."""
+    slots a kind cannot use go to the next most severe findings overall. Info findings take part only
+    in that second round."""
     if limit is None or limit >= len(findings):
         return list(findings)
     if limit <= 0:
         return []
-    kinds = list(dict.fromkeys(f.kind for f in findings))
+    # informational findings (pointers, matched sections) only get the slots the others leave
+    real = [i for i, f in enumerate(findings) if getattr(f, "severity", None) != "info"] or list(range(len(findings)))
+    kinds = list(dict.fromkeys(findings[i].kind for i in real))
     share = max(1, limit // max(1, len(kinds)))
     taken: set[int] = set()
     per: dict[str, int] = {}
-    for i, f in enumerate(findings):
+    for i in real:
+        f = findings[i]
         if per.get(f.kind, 0) < share and len(taken) < limit:
             taken.add(i)
             per[f.kind] = per.get(f.kind, 0) + 1

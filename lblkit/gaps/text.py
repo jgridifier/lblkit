@@ -44,7 +44,7 @@ GENERAL_WORDS = frozenset(
     "possible available applicable sufficient adequate above below thereof therein herein hereby thereto "
     "otherwise way ways manner matter kind type item thing things make made get give given see consider "
     "considered ensure ensures ensured like unless until whereas therefore however thus include includes included "
-    "including".split()
+    "including has have having other others following means".split()
 )
 
 _PLACEHOLDER = re.compile(r"^\s*\[(?:table|figure|image|chart|formula|equation|graphic|diagram)\b[^\]]*\]\s*$", re.IGNORECASE)
@@ -75,11 +75,19 @@ def stem(t: str) -> str:
     return t
 
 
+@lru_cache(maxsize=1 << 16)
+def _stemmed(text: str) -> tuple[tuple[str, str], ...]:
+    """(word, stem) for each token of a text; the same clause text is read many times per run."""
+    return tuple((t, stem(t)) for t in tokens(text))
+
+
 def terms(text: str) -> list[str]:
     out = []
-    for t in tokens(text):
-        st = stem(t)
-        _SURFACE.setdefault(st, Counter())[t] += 1
+    for t, st in _stemmed(text):
+        c = _SURFACE.get(st)
+        if c is None:
+            c = _SURFACE[st] = Counter()
+        c[t] += 1  # surface counts still grow per call, as before, so surface() reads the same
         out.append(st)
     return out
 
@@ -143,10 +151,16 @@ class Vectorizer:
         return _kernel_l2_normalize(X)
 
 
-def _kernel_l2_normalize(X: np.ndarray) -> np.ndarray:
-    norms = np.sqrt((X.astype(np.float64) ** 2).sum(axis=1, keepdims=True))
-    norms[norms == 0] = 1.0
-    return (X / norms).astype(np.float32)
+def _kernel_l2_normalize(X: np.ndarray, block: int = 512) -> np.ndarray:
+    """Rows scaled to unit length, a block of rows at a time (the same arithmetic as the whole
+    matrix at once, without a float64 copy of it: 30,000 features x thousands of clauses)."""
+    out = np.empty(X.shape, dtype=np.float32)
+    for i in range(0, X.shape[0], block):
+        B = X[i : i + block]
+        norms = np.sqrt((B.astype(np.float64) ** 2).sum(axis=1, keepdims=True))
+        norms[norms == 0] = 1.0
+        out[i : i + block] = (B / norms).astype(np.float32)
+    return out
 
 
 def _kernel_cosine(A: np.ndarray, B: np.ndarray, block: int = 2048) -> np.ndarray:

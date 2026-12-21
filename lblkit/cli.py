@@ -182,10 +182,21 @@ def _cmd_mcp(args: argparse.Namespace) -> int:
     return serve(Workspace(args.root, confine=not args.allow_any_path))
 
 
+def _cmd_describe(args: argparse.Namespace) -> int:
+    from .agent import call
+
+    a = ({"topic": args.topic} if args.topic else {}) | ({"tool": args.tool} if args.tool else {}) | ({"catalog": args.catalog} if args.catalog else {})
+    out = call("describe", a)
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+    return 2 if out.get("schema") == "lblkit.error/v1" else 0
+
+
 def _cmd_tools(args: argparse.Namespace) -> int:
     from .agent import tool_schemas
 
-    print(json.dumps(tool_schemas(args.format), indent=2, ensure_ascii=False))
+    # compact by default: these definitions go into a model's context (about 20 KB, against 36 KB indented)
+    print(json.dumps(tool_schemas(args.format), indent=2 if args.pretty else None, ensure_ascii=False,
+                     separators=None if args.pretty else (",", ":")))
     return 0
 
 
@@ -201,7 +212,8 @@ def _cmd_call(args: argparse.Namespace) -> int:
 
         raise LblkitError(f"Arguments are not valid JSON: {e}.", code="bad_input",
                           hint="Give one JSON object, e.g. '{\"source\": \"eu.md\"}', or @file.json.") from e
-    out = call(args.tool, payload, workspace=Workspace(args.root))
+    cache = None if args.no_cache else (os.environ.get("LBLKIT_CACHE_DIR") or Path.home() / ".cache" / "lblkit")
+    out = call(args.tool, payload, workspace=Workspace(args.root, cache_dir=cache))
     print(json.dumps(out, indent=2, ensure_ascii=False))
     return 2 if out.get("schema") == "lblkit.error/v1" else 0
 
@@ -269,14 +281,25 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--allow-any-path", action="store_true", help="also read paths outside --root")
     p.set_defaults(func=_cmd_mcp, agent_command=True)
 
+    p = sub.add_parser("describe", help="what lblkit's finding kinds mean, its workflows, catalogs and tools "
+                                        "(the describe agent tool): describe [TOPIC] [--tool T] [--catalog C]")
+    p.add_argument("topic", nargs="?", default=None,
+                   help="kinds (default), workflows, outputs, methods, catalogs or tools")
+    p.add_argument("--tool", default=None, help="with kinds: only the kinds this tool returns")
+    p.add_argument("--catalog", default=None, help="with catalogs: one catalog's requirements")
+    p.set_defaults(func=_cmd_describe, agent_command=True)
+
     p = sub.add_parser("tools", help="print the agent tool definitions (for function calling)")
     p.add_argument("--format", choices=("mcp", "anthropic", "openai"), default="mcp")
+    p.add_argument("--pretty", action="store_true", help="indent the JSON for reading")
     p.set_defaults(func=_cmd_tools, agent_command=True)
 
     p = sub.add_parser("call", help="run one agent tool with JSON arguments: TOOL '{...}' (or @args.json)")
     p.add_argument("tool", help="tool name (see `lblkit tools`)")
     p.add_argument("args", nargs="?", default=None, help="JSON object of arguments, or @file")
     p.add_argument("--root", default=None, help="folder that relative paths are read from")
+    p.add_argument("--no-cache", action="store_true",
+                   help="do not keep audits in LBLKIT_CACHE_DIR (default ~/.cache/lblkit) between calls")
     p.set_defaults(func=_cmd_call, agent_command=True)
 
     skipped: list[str] = []

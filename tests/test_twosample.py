@@ -338,3 +338,24 @@ def test_thin_concept_reports_what_the_mapping_links():
     assert "The mapping links 12 of its 12 clauses" in thin["quality"].reason
     if "margin" in thin:  # the margin clauses are not mapped at all
         assert thin["margin"].evidence["linked_in_mapping"] == 0.0
+
+
+def test_near_miss_concepts_come_back_as_info_not_findings():
+    # a topic absent from the small side; alpha set so low that nothing passes, so it can only be a near miss
+    import random
+
+    from lblkit.twosample import compare
+
+    rng = random.Random(0)
+    common = ["access control policy account review", "audit log record event", "incident response report team",
+              "configuration baseline change control", "media sanitize storage disposal"]
+    a = [f"{rng.choice(common)} {i}" for i in range(80)]
+    b = [f"{rng.choice(common)} {i}" for i in range(340)] + [f"automated mechanisms monitor alert {i}" for i in range(60)]
+    kw = dict(a_name="small", b_name="big", strata_a=[x.split()[0] for x in a], strata_b=[x.split()[0] for x in b],
+              permutations=200, alpha=1e-4)
+    res = compare(a, b, near_q=0.5, **kw)
+    near = [f for f in res.findings if (f.label or "").startswith("not_significant")]
+    assert [f.evidence["concept"] for f in near][:1] == ["automated"]
+    assert all(f.severity == "info" and f.reason.startswith("Not significant") for f in near)
+    assert res.summary["concepts_flagged"] == 0
+    assert not [f for f in compare(a, b, **kw).findings if f.kind == "thin_concept"]  # off by default
