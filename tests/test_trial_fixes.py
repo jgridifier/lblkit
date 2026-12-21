@@ -81,3 +81,13 @@ def test_gap_on_a_linked_clause_says_so():
     ex = explain(audit(src, tgt, mp, checks=("weak", "uncovered")))
     v = ex.gap("eu:Art 2")["verdict"]
     assert v.startswith("Not a gap") or v.startswith("Its only links")
+
+
+def test_gap_findings_carry_their_explanation():
+    src, tgt, mp = _pair()
+    r = audit(src, tgt, mp, checks=("weak", "uncovered"))
+    tested = [f for f in r.findings if f.kind == "uncovered" and f.label in ("likely_gap", "missing_link", "undetermined")]
+    for f in tested:
+        assert "sim_to_read_as_missing_link" in f.evidence
+        c = f.evidence["candidates"][0]
+        assert {"shared", "lacks"} <= set(c)

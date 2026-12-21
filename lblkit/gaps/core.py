@@ -545,10 +545,18 @@ def audit(
         # H0: the clause has a real match (its best similarity looks like real matches').
         p = conformal_pvalues(best, cal, higher_is_stranger=False) if len(cal) else np.ones(len(best))
         q = benjamini_hochberg(p)
+        # the similarity at which a clause stops testing as a gap (before the BH step): read off the
+        # sorted best similarities of the credibly linked clauses, as lblkit.explain's gap() does
+        cal_sorted = np.sort(cal)
+        need = int(math.ceil(alpha * (len(cal) + 1) - 1))
+        flip = float(cal_sorted[need - 1]) if 0 < need <= len(cal) else float("nan")
         for k, i in enumerate(uncovered_idx):
             gap_q[i] = float(q[k])
             top = np.argsort(-ctx.S[i])[:3]
-            cands = [{"target_id": ctx.tid[j], "sim": float(ctx.S[i, j])} for j in top]
+            key_i = [t for t in ctx.skey[i] if not is_general(t)]
+            cands = [{"target_id": ctx.tid[j], "sim": float(ctx.S[i, j]),
+                      "shared": [surface(t) for t in key_i if t in ctx.tterms[j]][:5],
+                      "lacks": [surface(t) for t in key_i if t not in ctx.tterms[j]][:5]} for j in top]
             only_weak = ctx.sid[i] in linked_any
             likely_gap = q[k] <= alpha
             too_few = 1.0 / (len(cal) + 1.0) > alpha
@@ -558,9 +566,12 @@ def audit(
                     f"{len(cal)} known matches the tool cannot yet tell a real gap from a missing link."
                 )
             elif likely_gap:
+                sh = cands[0]["shared"]
                 reason = (
                     f"No credible link, and nothing in the target resembles it as closely as real matches do "
-                    f"(best similarity {best[k]:.2f}; p={p[k]:.3f}, q={q[k]:.3f})."
+                    f"(best similarity {best[k]:.2f}; p={p[k]:.3f}, q={q[k]:.3f}). The closest, {cands[0]['target_id']}, "
+                    + (f"shares only {', '.join(sh)}" if sh else "shares none of its key words")
+                    + (f"; a target as similar as {flip:.2f} would make it read as a missing link." if flip == flip else ".")
                 )
             elif p[k] >= 0.2:
                 reason = (
@@ -587,7 +598,8 @@ def audit(
                     method="conformal+bh", reason=reason,
                     evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "candidates": cands,
                               "suggested": suggested.get(ctx.sid[i], []),
-                              "only_weak_links": only_weak, "calibration_matches": int(len(cal))},
+                              "only_weak_links": only_weak, "calibration_matches": int(len(cal)),
+                              "sim_to_read_as_missing_link": flip},
                 )
             )
 

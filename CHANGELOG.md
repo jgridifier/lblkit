@@ -62,7 +62,9 @@ change the API.
   `ot.align`'s transported shares stay in [0, 1] (a new `mass_moved_ratio` keeps the raw
   total); calibration never calls a link both confirmed right and likely wrong; clearer wording
   for inconsistent coverage, near-miss unlinked clauses, the order counterfactual and
-  `explain.gap()` on a clause that already has a link. Link scores are unchanged.
+  `explain.gap()` on a clause that already has a link. Unlinked-clause findings now carry their
+  explanation: each candidate's shared and missing key words, and `sim_to_read_as_missing_link`,
+  the similarity at which the clause would stop testing as a gap. Link scores are unchanged.
 - Faster with the same numbers: `ot_mapping_structure` (one diffusion per source for all its
   links, no n x n source operator; attack_nist 6.3 s to 3.8 s), co-link support (13x on
   attack_nist), `calibrate.auc` (vectorised tie ranks, 11x) and cached stemming. Scores match
