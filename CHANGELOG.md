@@ -36,6 +36,12 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- `explain_link` adds `second_opinion` and `transport.doubts_link`: whether the transport plan also
+  puts little mass on the link (bottom quarter of the mapping). `eval/suite/agent_flow.py` plants wrong and
+  deleted links in two real mappings and runs the review workflow with a scripted agent. On EU–US
+  margin (held-out seeds), 64% of flagged links are planted errors, and 19 of the 19 that the transport plan
+  also doubts are (88-100% across earlier draws). The true target is in suggest_targets' top 3 for 61%
+  (EU–US) and 94% (NIST) of fixes. `second_opinion` says which check doubts what, and where the link ranks among the mapping's links by mass received; `transport.note` warns when the plan gives most links little of their share, so a low share alone says little.
 - From a third agent trial: `redline` findings carry `old_clause_id` / `new_clause_id`, the ids
   `get_clauses` and the other tools use for the same text (redline reads each version its own way, so
   its ids were `old:(c)(1)#2`), lead their reason with that id, and with `with_text` include the old and

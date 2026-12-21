@@ -208,12 +208,15 @@ def test_explain_link_shows_how_the_transport_plan_treats_a_mapped_link(ws):
     assert tp["clues"]["text"] > 0 and tp["score_without"]["text"] > tp["score"]
     quiet = call("explain_link", {**TOY, "source_id": "eu:Article 11(1)", "target_id": "us:§ 23.152(a)",
                                   "output": "reasons"}, workspace=ws)
-    assert list(quiet["transport"]) == ["reason"]
+    assert set(quiet["transport"]) <= {"reason", "doubts_link", "note"}
     # a proposed link has no plan share yet
     new = call("explain_link", {**TOY, "source_id": "eu:Article 11(8)", "target_id": "us:§ 23.502(a)"}, workspace=ws)
     assert "transport" not in new
 
 
+def test_explain_link_gives_the_transport_plan_as_a_second_opinion(ws):
+    ex = call("explain_link", {**TOY, "source_id": "eu:Article 11(1)", "target_id": "us:§ 23.152(a)"}, workspace=ws)
+    assert isinstance(ex["transport"]["doubts_link"], bool) and "transport plan" in ex["second_opinion"]
 def test_redline_findings_carry_the_shared_clause_ids_and_text(ws, tmp_path):
     old = ROOT / "examples/toy/us.md"
     text = old.read_text()
