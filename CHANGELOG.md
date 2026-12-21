@@ -21,7 +21,9 @@ change the API.
   `check_plan`) over `prompts/list` and `prompts/get`, and the server instructions now point to
   `redline` and `compare_plans`. `suggest_targets` reports its blend weights and names the
   linked look-alike source clauses behind a candidate (`linked_lookalikes`) when the look-alike
-  term is in use. A call that passes another lblkit tool's arguments (the usual source, target and
+  term is in use. Its note no longer says a score of about 2 "stands well clear": top candidates
+  score 5 to 10 even when nothing fits, so the top one now carries `lead_over_next`, and the note says
+  how often the top candidate was right above and below a lead of 1 on held-out links. A call that passes another lblkit tool's arguments (the usual source, target and
   mapping to `get_clauses`) has them dropped and named in `ignored_arguments` instead of failing;
   a misspelt argument still fails.
   `describe topic=workflows` gives the same workflows to clients without MCP prompts.

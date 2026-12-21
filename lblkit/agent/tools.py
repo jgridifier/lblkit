@@ -428,6 +428,9 @@ def _suggest_targets(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         by.setdefault(r["source_id"], []).append(cand)
     limit = a.get("limit", 20)
     order = a.get("source_ids") or list(dict.fromkeys(r["source_id"] for r in rows))
+    for cands in by.values():  # how far the top candidate stands above the next one
+        if len(cands) >= 2:
+            cands[0]["lead_over_next"] = round(cands[0]["score"] - cands[1]["score"], 3)
     items = [(sid, by[sid]) for sid in order if sid in by] + [(k, v) for k, v in by.items() if k not in set(order)]
     out = {"suggestions": [{"source_id": s, "candidates": c} for s, c in items[:limit]], "warnings": w,
            "blend": {"text": round(1 - float(sug.weight) - nbw, 2), "word_bridge": round(float(sug.weight), 2),
@@ -435,8 +438,12 @@ def _suggest_targets(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
            "note": "Ranked by text similarity blended with words the mapping's own links pair up and with the "
                    "targets of linked look-alike source clauses (linked_lookalikes on a candidate names them); "
                    "blend gives the weights, chosen by cross-validation on the mapping's own links. score is "
-                   "standardised per source (about 2 or more stands well clear of the rest). A candidate is a "
-                   "lead to read, not a verified link; check it with explain_link."}
+                   "standardised over all targets for that source, so the top candidate nearly always scores high "
+                   "(5 to 10 is common even when nothing fits): a high score alone does not mean a match. "
+                   "lead_over_next (top candidate only) helps a little: when links were held out of real mappings, "
+                   "the top candidate was right for about half of sources with a lead of 1 or more and about a "
+                   "quarter below it (CFTC-EU margin; on NIST 800-171 to 800-53 it was right every time). A "
+                   "candidate is a lead to read, not a verified link; check it with explain_link."}
     if len(items) > limit:
         out["truncated"] = {"shown": limit, "total": len(items)}
     return out

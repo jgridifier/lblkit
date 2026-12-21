@@ -231,6 +231,9 @@ def test_suggest_targets_names_the_linked_lookalikes_behind_a_candidate(ws, monk
     assert d["blend"]["linked_lookalikes"] == 0.5
     top = d["suggestions"][0]["candidates"][0]
     assert top["clause_id"] == "target:T1" and top["linked_lookalikes"][0].startswith("source:s")
+    second = d["suggestions"][0]["candidates"][1]
+    assert top["lead_over_next"] == round(top["score"] - second["score"], 3) and "lead_over_next" not in second
+    assert "does not mean a match" in d["note"]
 
 
 def test_mcp_prompts_list_and_get():
