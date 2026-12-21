@@ -66,7 +66,7 @@ KINDS: dict[str, set[str]] = {
     # meanings are in each module's README.
     "redline": {
         "deontic_shift", "negation_change", "obligation_added", "obligation_removed",
-        "threshold_changed", "date_changed", "number_changed", "scope_changed",
+        "threshold_changed", "date_changed", "number_changed", "scope_changed", "condition_changed", "party_changed",
         "definition_added", "definition_removed", "definition_changed",
         "clause_added", "clause_deleted", "cross_reference_changed", "text_modified",
         "heading_changed", "clause_moved", "content_split", "content_merged",
