@@ -23,7 +23,9 @@ change the API.
   linked look-alike source clauses behind a candidate (`linked_lookalikes`) when the look-alike
   term is in use. Its note no longer says a score of about 2 "stands well clear": top candidates
   score 5 to 10 even when nothing fits, so the top one now carries `lead_over_next`, and the note says
-  how often the top candidate was right above and below a lead of 1 on held-out links. A call that passes another lblkit tool's arguments (the usual source, target and
+  how often the top candidate was right above and below a lead of 1 on held-out links. The `compare_versions`
+  prompt filters redlines at low, not medium (medium hid a deadline change and a deletion in a trial), and
+  AGENTS.md says which tool fits which job, that `describe` runs through `lblkit call`, and that severity is a guess. A call that passes another lblkit tool's arguments (the usual source, target and
   mapping to `get_clauses`) has them dropped and named in `ignored_arguments` instead of failing;
   a misspelt argument still fails.
   `describe topic=workflows` gives the same workflows to clients without MCP prompts.
