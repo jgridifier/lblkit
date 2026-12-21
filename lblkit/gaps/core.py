@@ -483,6 +483,8 @@ def audit(
             weak_keys.add((r["source_id"], r["target_id"]))
             better = None
             for j in np.argsort(-ctx.S_cand[i])[:5]:
+                if ctx.t_stub[j]:  # only stubs left: no rival
+                    break
                 if ctx.tid[j] in linked_targets.get(r["source_id"], set()):
                     continue
                 if ctx.S[i, j] > r["sim"] + 0.1:
@@ -492,7 +494,7 @@ def audit(
             if r["chance"] > 0.2:
                 bits.append(f"{r['chance']:.0%} of random clause pairs are at least this similar (similarity {r['sim']:.2f})")
             if r["rank_target"] >= 10:
-                bits.append(f"the target ranks #{r['rank_target'] + 1} of {len(ctx.tid)} for this source")
+                bits.append(f"the target ranks #{r['rank_target'] + 1} of {int((~ctx.t_stub).sum())} for this source")
             if r["missing_terms"]:
                 bits.append(f"target never mentions {r['missing_terms']}")
             if better:
@@ -602,7 +604,8 @@ def audit(
         if sg is not None and (sg.weight > 0 or sg.neighbour_weight > 0):
             stub_ids = {ctx.tid[j] for j in np.flatnonzero(ctx.t_stub)}
             cand = sg.candidates.filter(~pl.col("target_id").is_in(list(stub_ids)))
-            cand = cand.with_columns(pl.int_range(pl.len()).over("source_id").alias("_k")).filter(pl.col("_k") < 3).drop("_k")
+            cand = (cand.sort(["source_id", "rank"]).with_columns((pl.int_range(pl.len()).over("source_id") + 1).alias("rank"))
+                    .filter(pl.col("rank") <= 3))  # re-ranked among non-stub targets
             for r in cand.iter_rows(named=True):
                 why = sg.why(r["source_id"], r["target_id"], top=3) if sg.weight > 0 else []
                 nbs = sg.neighbours(r["source_id"], r["target_id"], top=3) if sg.neighbour_weight > 0 else []
@@ -629,7 +632,7 @@ def audit(
         flip = float(cal_sorted[need - 1]) if 0 < need <= len(cal) else float("nan")
         for k, i in enumerate(uncovered_idx):
             gap_q[i] = float(q[k])
-            top = np.argsort(-ctx.S_cand[i])[:3]
+            top = [j for j in np.argsort(-ctx.S_cand[i])[:3] if not ctx.t_stub[j]]
             key_i = [t for t in ctx.skey[i] if not is_general(t)]
             cands = [{"target_id": ctx.tid[j], "sim": float(ctx.S[i, j]),
                       "shared": [surface(t) for t in key_i if t in ctx.tterms[j]][:5],
@@ -746,6 +749,8 @@ def audit(
             cand: dict[str, float] = {}
             for j in nb:
                 for t in targets_of.get(ctx.sid[j], []):
+                    if ctx.t_stub[ctx.t_index[t]]:  # a neighbour's link to a heading is no candidate
+                        continue
                     cand[t] = max(cand.get(t, 0.0), float(ctx.S[i, ctx.t_index[t]]))
             cands = sorted(cand.items(), key=lambda kv: -kv[1])[:3]
             names = ", ".join(ctx.sid[j] for j in nb[:3])

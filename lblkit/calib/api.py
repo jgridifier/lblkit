@@ -27,7 +27,7 @@ def decoy_scores(ctx, links: pl.DataFrame, *, rounds: int = 20, frac: float = 0.
     out = []
     base = links.select("source_id", "target_id", "score", "label")
     for _ in range(rounds):
-        dec = make_decoys(pairs, ctx.tid, rng, n, kind, ctx.S, ctx.s_index)
+        dec = make_decoys(pairs, ctx.tid, rng, n, kind, getattr(ctx, "S_cand", ctx.S), ctx.s_index)
         if not dec:
             continue
         ddf = pl.DataFrame({"source_id": [s for s, _ in dec], "target_id": [t for _, t in dec]}).with_columns(

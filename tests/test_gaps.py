@@ -198,3 +198,30 @@ def test_short_clause_with_its_own_sentence_is_not_a_heading():
              "(b) Contents of the documentation. The margin documentation shall:", "(1) state the method."]
     keys = [["incident", "track"], ["automat", "incident"], ["margin"], ["margin", "daily"], ["document"], ["method"]]
     assert stub_targets(ids, texts, keys).tolist() == [False, False, True, False, True, False]
+
+
+def test_stubs_never_named_even_when_few_real_targets_are_left():
+    import json
+
+    tgt = pl.DataFrame({"clause_id": ["§ 1", "§ 1(a)", "§ 2", "§ 2(a)"],
+                        "text": ["Initial margin", "Collect initial margin from each counterparty daily.",
+                                 "The covered entity must post initial margin:", "(a) in cash or eligible securities held at a segregated custodian."]})
+    src = pl.DataFrame({"clause_id": ["e1", "e2", "e3"],
+                        "text": ["Collect and post initial margin daily with each counterparty.",
+                                 "Initial margin is collected from each counterparty daily.",
+                                 "Initial margin posting to each counterparty, daily."]})
+    m = pl.DataFrame({"source_id": ["e1", "e1", "e2"], "target_id": ["§ 1(a)", "§ 2(a)", "§ 2(a)"]})
+    from lblkit.gaps.core import _Context
+    ctx = _Context(src, tgt, m, "tfidf", 6, 0)
+    stubs = {ctx.tid[j] for j in np.flatnonzero(ctx.t_stub)}
+    assert stubs == {"§ 1", "§ 2"}
+    res = audit(src, tgt, m, weak_threshold=0.0)
+    linked = set(m["target_id"])
+    for f in res.findings:
+        offered = {c["target_id"] for c in f.evidence.get("candidates", [])}
+        offered |= {c["target_id"] for c in f.evidence.get("suggested", [])}
+        offered |= {c["target_id"] for c in [f.evidence.get("better_candidate")] if isinstance(c, dict)}
+        assert not offered & stubs, (f.kind, offered & stubs)
+        assert not (set(f.target) - linked) & stubs, (f.kind, f.target)  # a stub is named only as a link's own target
+        for s_ in stubs:
+            assert f"{s_} looks closer" not in f.reason
