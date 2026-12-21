@@ -10,6 +10,13 @@ plugins: venn_abers
 dek: The wrong-link score is good at ranking but is not a probability. Given some links you have already checked, Venn–Abers turns it into one, with a range that says how much the evidence allows.
 ---
 
+## What's ours
+
+- **No labels needed.** Textbook calibration (Venn–Abers, isotonic, Platt) needs checked links from the pair you are auditing, and a fit from another pair does not carry over (below). `calibrate` makes known-wrong decoy links inside your own pair, scores them like your links, and reads P(wrong) from how decoy-like each link looks (a two-groups model).
+- **The same learned score as the wrong-link check.** Calibrating the decoy-trained combiner instead of fixed weights cuts calibration error on four of five cross-domain pairs (CVE → ATT&CK 0.21 → 0.10 at random errors, 0.25 → 0.07 at look-alikes). It is worse on ICS random errors (0.18 → 0.26); the table below has every cell.
+- **"Confirmed right" means it beat a look-alike.** The confirmation test compares each link with the hardest wrong links lblkit can make, not random ones. Planted look-alike errors labelled "confirmed right" fall from 97% to 31% on CUAD and from 86% to 22% on ICS, at the cost of fewer right links confirmed.
+- **Labels, when you have them, sharpen it.** A few checked links bend the probability to them and give the mapping's error rate a prediction-powered confidence interval (`metrics["error_rate_ppi"]`).
+
 ## The idea
 
 A score of 0.8 means "worse than a 0.4", not "80% likely wrong". To turn scores into probabilities you need examples: links someone checked, each marked right or wrong. Then you can ask, among checked links that scored about 0.8, what share were wrong?
@@ -67,7 +74,26 @@ from lblkit.calib import calibrate
 
 res = calibrate("eu.md", "us.md", "mapping.csv")     # P(wrong) per link, no labels
 res.summary["estimated_wrong_share"], res.params["combine_used"]
+calibrate("eu.md", "us.md", "mapping.csv", confirm_against="random")  # the old, looser "confirmed right"
 ```
+
+### What "confirmed right" means
+
+Each link also gets a label: `confirmed right`, `likely wrong` or `unsure`. "Confirmed right" is a test: the link scores lower than wrong links do, after a Benjamini–Hochberg step at 10%. The question is *which* wrong links. Tested against random decoys, a look-alike wrong link (the most similar wrong target) easily scores lower than a random one, so it was confirmed: on EU–US and NIST look-alikes, every planted wrong link came back "confirmed right".
+
+So by default (`confirm_against="near"`), lblkit now tests each link against look-alike decoys, the hardest wrong links it can make, whatever decoys the probability itself was fitted on. A confirmation then means "this beats a plausible wrong target", not just "this beats a random one". `confirm_against="random"` gives the old label. Held out (seeds 100–102, 10% of links planted wrong; `benchmarks/calib_confirm/results.csv`):
+
+| pair | wrong links labelled "confirmed right", random → look-alike decoys | right links confirmed |
+|---|---|---|
+| NIST, random errors | 44% → **0%** | 100% → 86% |
+| EU–US, random errors | 20% → **7%** | 100% → 97% |
+| CUAD, random / look-alike errors | 39% → **3%** / 97% → **31%** | 97% → 63% / 99% → 57% |
+| CVE (KEV), random / look-alike | 14% → **3%** / 67% → **18%** | 88% → 72% / 93% → 70% |
+| ICS, random / look-alike | 45% → **6%** / 86% → **22%** | 92% → 57% / 97% → 57% |
+| NIST, EU–US look-alikes | 100% → 87% / 100% → 89% | 100% → 92% / 100% → 100% |
+| ATT&CK → 800-53 | unchanged (12% / 68%) | unchanged |
+
+The cost is fewer confirmations: more right links come back `unsure` rather than confirmed. On NIST and EU–US look-alikes the label still confirms most planted errors: there the score ranks a look-alike wrong target close to the right one, so no choice of decoys can separate them. Read `confirmed right` on those pairs as "no sign of a problem", not as proof.
 
 ## What this means for you
 
