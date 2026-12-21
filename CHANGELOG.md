@@ -30,6 +30,8 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- `examples/agent_with_claude.py`: Claude reviews a mapping through lblkit's tools with the Anthropic
+  Messages API (tools run locally, `--dry-run` calls no API; tested against a stand-in client).
 - `gaps.suggest` reads in order: the linked clauses just before and after an unlinked one vote for
   the spot as far along the other document as the clause is from them (`order_weight`, 0 or 0.3,
   picked by cross-validation; `sug.order_weight`; an `order` column in `candidates`). The vote
