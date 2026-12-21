@@ -36,7 +36,7 @@ import polars as pl
 from ..io import load_corpus, load_mapping
 from ..schema import Finding, Result, severity_for
 from . import natlog
-from .calibrate import VennAbers, benjamini_hochberg, conformal_pvalues
+from .calibrate import VennAbers, adaptive_bh, benjamini_hochberg, conformal_pvalues
 from .context import colink_support, context_weak, source_cohort, order_coherence, order_gap, ppr_support, redundancy, with_order
 from .cycles import round_trip, triangle
 from .lattice import combination_gap, jsm_hypotheses, rough_neighbourhoods
@@ -287,6 +287,7 @@ def audit(
     combine: str = "auto",
     shapes: str = "linear",
     bridge: bool = True,
+    gap_fdr: str = "adaptive",
     seed: int = 0,
 ) -> Result:
     """Audit `mapping` (source -> target links) and return a Result of findings.
@@ -330,6 +331,11 @@ def audit(
                      learned from the mapping's credible links (lblkit.gaps.suggest), in the
                      finding's evidence["suggested"] with the word pairs behind each; used only
                      where cross-validation on the mapping says the bridge helps.
+    gap_fdr          how the uncovered check controls false gap calls across clauses.
+                     "adaptive" (default): Benjamini-Hochberg relaxed by Storey's estimate of the
+                     share of unlinked clauses that are not gaps (summary metric
+                     gap_null_share); still FDR <= alpha for these conformal p-values (Bates et
+                     al. 2023, Theorem 3). "bh": plain Benjamini-Hochberg.
     vocabulary       "shared" (default): direction and partial-coverage checks only count
                      key terms the other corpus uses somewhere, so drafting-style words
                      ('competent authority' vs 'Commission') do not read as missing scope.
@@ -340,6 +346,8 @@ def audit(
         raise ValueError("vocabulary must be 'shared' or 'all'")
     if combine not in ("fixed", "learned", "auto"):
         raise ValueError("combine must be 'fixed', 'learned' or 'auto'")
+    if gap_fdr not in ("adaptive", "bh"):
+        raise ValueError("gap_fdr must be 'adaptive' or 'bh'")
     checks = set(checks)
     unknown = checks - set(ALL_CHECKS)
     if unknown:
@@ -558,9 +566,15 @@ def audit(
         best = np.array([float(ctx.S[i].max()) for i in uncovered_idx])
         # H0: the clause has a real match (its best similarity looks like real matches').
         p = conformal_pvalues(best, cal, higher_is_stranger=False) if len(cal) else np.ones(len(best))
-        q = benjamini_hochberg(p)
-        # the similarity at which a clause stops testing as a gap (before the BH step): read off the
-        # sorted best similarities of the credibly linked clauses, as lblkit.explain's gap() does
+        if gap_fdr == "adaptive":
+            # Storey: if most unlinked clauses are real gaps, BH is needlessly strict; estimate the
+            # share that are not and relax by it. Still FDR <= alpha for conformal p-values.
+            q, pi0 = adaptive_bh(p, len(cal))
+        else:
+            q, pi0 = benjamini_hochberg(p), 1.0
+        metrics["gap_null_share"] = round(float(pi0), 4)
+        # the similarity at which a clause stops testing as a gap (before the multiple-testing step):
+        # read off the sorted best similarities of the credibly linked clauses, as lblkit.explain's gap() does
         cal_sorted = np.sort(cal)
         need = int(math.ceil(alpha * (len(cal) + 1) - 1))
         flip = float(cal_sorted[need - 1]) if 0 < need <= len(cal) else float("nan")
@@ -614,7 +628,7 @@ def audit(
                     label="undetermined" if too_few else ("likely_gap" if likely_gap else "missing_link"),
                     source=[ctx.sid[i]], target=[c["target_id"] for c in cands[:1]] if not likely_gap else [],
                     method="conformal+bh", reason=reason,
-                    evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "candidates": cands,
+                    evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "null_share": float(pi0), "candidates": cands,
                               "suggested": suggested.get(ctx.sid[i], []),
                               "only_weak_links": only_weak, "calibration_matches": int(len(cal)),
                               "sim_to_read_as_missing_link": flip},
@@ -784,7 +798,7 @@ def audit(
         params={
             "checks": sorted(checks), "similarity": ctx.similarity_name, "alpha": alpha, "weak_threshold": weak_threshold,
             "partial_threshold": partial_threshold, "rough_delta": rough_delta, "k_terms": k_terms, "direction": direction,
-            "weak_weights": WEAK_WEIGHTS, "combine": combine, "shapes": shapes, "combine_used": combine_used, "seed": seed,
+            "weak_weights": WEAK_WEIGHTS, "combine": combine, "shapes": shapes, "gap_fdr": gap_fdr, "combine_used": combine_used, "seed": seed,
         },
         summary={
             "source_clauses": len(ctx.sid),

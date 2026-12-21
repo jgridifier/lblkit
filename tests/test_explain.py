@@ -229,6 +229,10 @@ def test_gap_explanation_matches_the_uncovered_check():
     m = ex.gap("s55")
     assert m["verdict"].startswith("Reads as a missing link") and m["candidates"][0]["target_id"] == "t55"
     assert m["candidates"][0]["shared"]
+    # the audit's own call after the multiple-testing step rides along
+    assert g["label"] == found["s99"].label and g["q"] == pytest.approx(found["s99"].evidence["q"])
+    assert ("likely gap" in g["verdict"]) == (g["label"] == "likely_gap") and "unlinked clauses at once" in g["verdict"]
+    assert m["label"] == found["s55"].label
 
 
 def test_report_writes_one_page(setup, tmp_path):
