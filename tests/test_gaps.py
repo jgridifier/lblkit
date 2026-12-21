@@ -187,3 +187,14 @@ def test_stub_targets_are_never_candidates_or_rivals():
     res = audit(src, tgt, pl.DataFrame({"source_id": ["e2"], "target_id": ["§1(a)(2)"]}), checks=("uncovered",))
     for f in res.findings:
         assert all(c["target_id"] not in ("§1(a)", "§1(b)", "§2(e)") for c in f.evidence.get("candidates", []))
+
+
+def test_short_clause_with_its_own_sentence_is_not_a_heading():
+    from lblkit.gaps.core import stub_targets
+
+    ids = ["IR-5", "IR-5.1", "Art 4", "Art 4(1)", "Art 5", "Art 5(1)"]
+    texts = ["Incident Monitoring. Track and document incidents.", "Automated tracking of incidents.",
+             "Margin requirements", "Collect initial margin daily.",
+             "(b) Contents of the documentation. The margin documentation shall:", "(1) state the method."]
+    keys = [["incident", "track"], ["automat", "incident"], ["margin"], ["margin", "daily"], ["document"], ["method"]]
+    assert stub_targets(ids, texts, keys).tolist() == [False, False, True, False, True, False]

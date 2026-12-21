@@ -272,7 +272,10 @@ def stub_targets(ids: list[str], texts: list[str], keys: list[list[str]]) -> np.
         body = re.sub(r"^\s*(\([^()]{1,6}\)\s*)+", "", t).strip()
         n_terms = len([k for k in keys[j] if not is_general(k)])
         words = len(body.split())
-        if c in has_child and (words <= HEADING_WORDS or (body.endswith(":") and words <= LEADIN_WORDS)):
+        # a bare title is one phrase: "Incident Monitoring. Track and document incidents." has a
+        # sentence of its own and is a real (short) clause, not a heading
+        title_only = len([x for x in re.split(r"[.;]\s+", body.rstrip(". ")) if x.strip()]) <= 1
+        if c in has_child and ((words <= HEADING_WORDS and title_only) or (body.endswith(":") and words <= LEADIN_WORDS)):
             out[j] = True
         elif c in parent and n_terms == 0:  # "(e) other.": no topic at all
             out[j] = True
