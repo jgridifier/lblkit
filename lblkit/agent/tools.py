@@ -338,23 +338,27 @@ def _explain_link(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         if tp:
             out["transport"] = tp
             flagged_here = "likely wrong" in str(out.get("link_check", ""))
+            def pct(x: float) -> str:
+                return f"{x:.1%}" if x < 0.1 else f"{x:.0%}"
+
+            where = (f"{tp['links_receiving_less']:.0%} of the mapping's links get less of their fair share than this "
+                     f"one does (it gets {pct(tp['fair_share_received'])}, the median link "
+                     f"{pct(tp['typical_fair_share'])})")
             if tp["doubts_link"] and flagged_here:
-                out["second_opinion"] = ("Both checks doubt this link: the transport plan also puts little of the "
-                                         "source's mass on it (bottom quarter of the mapping).")
+                out["second_opinion"] = f"Both checks doubt this link. In the transport plan, only {where}."
             elif tp["doubts_link"]:
-                out["second_opinion"] = ("The audit's check passes this link, but the transport plan puts little of "
-                                         "the source's mass on it (bottom quarter of the mapping): read both texts "
-                                         "before relying on it.")
+                out["second_opinion"] = (f"The audit's check passes this link, but in the transport plan only {where}. "
+                                         "Read both texts before relying on it.")
             elif flagged_here:
-                out["second_opinion"] = ("The transport plan gives this link a typical share of the source's mass, so "
-                                         "the doubt rests on the audit's check alone.")
+                out["second_opinion"] = (f"The transport plan does not single this link out: {where}. The doubt "
+                                         "rests on the audit's check alone.")
             else:
-                out["second_opinion"] = "The transport plan agrees: it gives this link a typical share of the source's mass."
+                out["second_opinion"] = f"The transport plan does not single this link out either: {where}."
     if hypothetical:
         out["note"] = "This pair is not in the mapping; its score is what it would get if it were added."
     if a.get("output") == "reasons":
         if "transport" in out:
-            out["transport"] = {"reason": out["transport"]["reason"], "doubts_link": out["transport"]["doubts_link"]}
+            out["transport"] = {k: out["transport"][k] for k in ("reason", "doubts_link", "note") if k in out["transport"]}
         out.pop("score", None)
         out.pop("pushes", None)
     return out
@@ -384,6 +388,7 @@ def _transport(ws: Workspace, a: dict[str, Any], s: str, t: str) -> dict[str, An
     all_got = (df["share"] / df["fair"] * df["sent"]).to_numpy()
     below = float((all_got < got).mean()) if len(all_got) else 0.0
     rival = r["rival_share"] / max(r["share"], 1e-300)
+    med = float(np.median(all_got)) if len(all_got) else 1.0
     return {
         "reason": r["reason"],
         "fair_share_received": round(float(min(got, 9.99)), 3),
@@ -392,6 +397,9 @@ def _transport(ws: Workspace, a: dict[str, Any], s: str, t: str) -> dict[str, An
         # a second opinion that does not reuse the audit's score: the plan puts this link in the bottom
         # quarter of the mapping's links by mass received (rule set before measuring it, Dec 21)
         "doubts_link": bool(below < 0.25),
+        **({"note": (f"In this mapping the plan gives most links little of their fair share (the median "
+                     f"link gets {med:.1%}), so a low share or a large 'times more' on its own says little; "
+                     "links_receiving_less is the comparison that counts.")} if med < 0.25 else {}),
         "rival": {"target_id": r["rival_id"], "times_more": round(float(min(rival, 1e6)), 2)},
         "clues": {p: round(float(r[f"d_{p}"]), 3) for p in ("text", "structure", "demand")},
         "score": round(float(r["score"]), 3),

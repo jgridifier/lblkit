@@ -22,7 +22,7 @@ change the API.
   deleted links in two real mappings and runs the review workflow with a scripted agent. On EU–US
   margin (held-out seeds), 64% of flagged links are planted errors, and 19 of the 19 that the transport plan
   also doubts are (88-100% across earlier draws). The true target is in suggest_targets' top 3 for 61%
-  (EU–US) and 94% (NIST) of fixes. `second_opinion` says which check doubts what.
+  (EU–US) and 94% (NIST) of fixes. `second_opinion` says which check doubts what, and where the link ranks among the mapping's links by mass received; `transport.note` warns when the plan gives most links little of their share, so a low share alone says little.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a
