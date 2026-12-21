@@ -165,8 +165,9 @@ def bridge_results():
     return alt.Chart(df).mark_circle(size=80, opacity=1).encode(
         x=alt.X("value:Q", title="share of hidden clauses", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format="%")),
         y=alt.Y("pair:N", title=None, axis=alt.Axis(labelExpr="slice(datum.label, 2)", labelLimit=240)),
-        color=alt.Color("method:N", scale=alt.Scale(domain=["tf-idf only", "suggest (bridge, weight by CV)"], range=[MUTED, TEAL]),
-                        title=None),
+        color=alt.Color("method:N", scale=alt.Scale(domain=["tf-idf only", "bridge only (weight by CV)",
+                                                            "suggest (bridge + neighbours, weights by CV)"],
+                                                    range=[MUTED, "#7fb3ad", TEAL]), title=None),
         column=alt.Column("m:N", title=None, header=alt.Header(labelExpr="slice(datum.label, 1)")),
         tooltip=["dataset", "method", "metric", alt.Tooltip("value:Q", format=".0%")],
     ).properties(width=200, height=200)

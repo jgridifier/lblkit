@@ -7,6 +7,13 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- `gaps.suggest` asks the neighbours: each unlinked clause's 10 most similar linked clauses vote
+  for their targets (nearest-neighbour collaborative filtering on the mapping), blended with
+  tf-idf and the word bridge at weights picked per pair by cross-validation
+  (`neighbour_weight`, `cv_grid`, a `neighbours` column, `Suggestions.neighbours()`); `audit()`
+  names the linked look-alikes in unlinked-clause findings. Held out (`benchmarks/bridge/`):
+  hit@3 ATT&CK -> 800-53 0.48 -> 0.96, CVE -> ATT&CK 0.32 -> 0.72, ICS 0.75 -> 0.88, CUAD
+  0.82 -> 0.86; NIST and DFARS unchanged; EU-US 0.83 -> 0.80.
 - `lblkit.agent`: lblkit as tools for AI agents. Thirteen read-only tools (audit_mapping,
   explain_link, explain_gap, suggest_targets, get_links, compare_pair, locate_quote, get_clauses,
   compare_corpora, calibrate_links, redline, list_files, describe) with JSON Schemas for MCP,
