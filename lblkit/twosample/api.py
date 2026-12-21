@@ -101,7 +101,9 @@ def _as_corpus(x, doc_id: str) -> pl.DataFrame:
         return x
     from ..io import load_corpus
 
-    return load_corpus(x, doc_id=doc_id)
+    # a path keeps the ids every other tool gives it (file-name prefix), so findings can be looked
+    # up with lblkit split / gaps / the agent tools; compare() re-prefixes only if the two collide
+    return load_corpus(x)
 
 
 # ----------------------------------------------------------------------------- analysis
@@ -241,6 +243,107 @@ def analyse(Za: np.ndarray, Zb: np.ndarray, ids_a: list[str], ids_b: list[str], 
 # ----------------------------------------------------------------------------- findings
 
 
+def _side_vocabulary(texts: list[str], is_b: np.ndarray) -> dict:
+    """Per word: the share of each side's clauses that use it. A word one side uses across the
+    board and the other side almost never ("swap" vs "derivative") is drafting vocabulary; a
+    concept made of such words may differ in style rather than in content."""
+    from collections import Counter
+
+    from ..gaps.text import terms, unigram_idf
+
+    sets = [set(terms(t)) for t in texts]
+    na, nb = max(1, int((~is_b).sum())), max(1, int(is_b.sum()))
+    da, db = Counter(), Counter()
+    for st, b in zip(sets, is_b):
+        (db if b else da).update(st)
+    return {"sets": sets, "share_a": {w: c / na for w, c in da.items()}, "share_b": {w: c / nb for w, c in db.items()},
+            "idf": unigram_idf(texts)}
+
+
+def _one_sided(w: str, vocab: dict, side: str, floor: float = 0.03, ratio: float = 8.0) -> bool:
+    """`side` uses w in at least `floor` of its clauses, `ratio` times as often as the other side."""
+    mine = vocab["share_" + side].get(w, 0.0)
+    other = vocab["share_" + ("a" if side == "b" else "b")].get(w, 0.0)
+    return mine >= floor and mine >= ratio * max(other, 1e-3)
+
+
+def _shared_word_coverage(in_c: np.ndarray, thick_side: np.ndarray, vocab: dict) -> float:
+    """Share of the concept's thicker-side clauses that have a match on the thinner side at least as
+    close as a typical thicker-side clause does, comparing only words both sides use."""
+    sets = vocab["sets"]
+    shared = [w for w in set(vocab["share_a"]) & set(vocab["share_b"])
+              if not _one_sided(w, vocab, "a") and not _one_sided(w, vocab, "b") and not w.isdigit()]
+    if not shared:
+        return 0.0
+    col = {w: j for j, w in enumerate(shared)}
+    idf = vocab["idf"]
+    X = np.zeros((len(sets), len(shared)))
+    for i, st in enumerate(sets):
+        for w in st:
+            j = col.get(w)
+            if j is not None:
+                X[i, j] = idf.get(w, 1.0)
+    X /= np.linalg.norm(X, axis=1, keepdims=True) + 1e-12
+    thick_idx, thin_idx = np.flatnonzero(thick_side), np.flatnonzero(~thick_side)
+    if not thin_idx.size or not thick_idx.size:
+        return 0.0
+    best = (X[thick_idx] @ X[thin_idx].T).max(1)
+    typical = float(np.median(best))
+    mem = in_c[thick_idx]
+    if not mem.any():
+        return 0.0
+    return float((best[mem] >= typical).mean())
+
+
+def _describe_concept(in_c: np.ndarray, an: Analysis, texts: list[str], vocab: dict, thick: str) -> dict:
+    """Words that set a concept apart (in it more than outside it, lift x idf), the ones only the
+    thicker side uses inside it, how many of those are side-wide drafting words, and the clauses
+    nearest the concept's centre on each side, so a reader can check the claim."""
+    from collections import Counter
+
+    from ..gaps.text import EXTRA_STOP, surface
+
+    idf, sets = vocab["idf"], vocab["sets"]
+    n_in, n_out = max(1, int(in_c.sum())), max(1, int((~in_c).sum()))
+    cin, cout = Counter(), Counter()
+    for st, inside in zip(sets, in_c):
+        (cin if inside else cout).update(w for w in st if not w.isdigit() and w not in EXTRA_STOP)
+    scored = []
+    for w, k in cin.items():
+        if k < 2 and n_in > 3:
+            continue
+        lift = (k / n_in) / ((cout.get(w, 0) + 1) / (n_out + 1))
+        scored.append((lift * idf.get(w, 1.0) * (k / n_in), w))
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    top = [w for _, w in scored[:8]]
+    thick_side = an.is_b if thick == "b" else ~an.is_b
+    thin_side = ~thick_side
+    k_thick, k_thin = Counter(), Counter()
+    for st, inside, tk in zip(sets, in_c, thick_side):
+        if inside:
+            (k_thick if tk else k_thin).update(st)
+    n_thick, n_thin = max(1, int((in_c & thick_side).sum())), max(1, int((in_c & thin_side).sum()))
+    thick_only = [w for w in top if k_thick[w] / n_thick >= 0.25 and k_thin[w] / n_thin <= 0.05]
+    # drafting vocabulary: words one side uses and the other does not. Whether the concept is style
+    # or content is then decided on the shared words alone: if the thinner side has clauses as close
+    # to the concept's clauses as it has to the rest of the thicker side, the topic is there in other
+    # words (style); if not, it is missing (content).
+    style = [w for w in top[:5] if _one_sided(w, vocab, thick)]
+    covered = _shared_word_coverage(in_c, thick_side, vocab)
+    central: dict[str, list[str]] = {}
+    for key, side_mask in (("a", ~an.is_b), ("b", an.is_b)):
+        idx = np.flatnonzero(in_c & side_mask)
+        if idx.size:
+            centre = an.Z[np.flatnonzero(in_c)].mean(0)
+            order = idx[np.argsort(-(an.Z[idx] @ centre))]
+            central[key] = [an.ids[i] for i in order[:5]]
+        else:
+            central[key] = []
+    return {"terms": [surface(w) for w in top[:6]], "thick_only_terms": [surface(w) for w in thick_only[:6]],
+            "style_words": [surface(w) for w in style], "style_share": covered,
+            "central": central["a"] + central["b"], "central_a": central["a"], "central_b": central["b"]}
+
+
 def _themes(an: Analysis, texts: list[str]) -> list[dict]:
     """Group reported peaks into themes: same side, same concept (tag or cluster), or close in
     the kernel (k >= 0.5)."""
@@ -286,9 +389,10 @@ def _themes(an: Analysis, texts: list[str]) -> list[dict]:
 
 
 def _pairs(mapping, ids_a: list[str], ids_b: list[str]) -> list[tuple[int, int]]:
-    from ..io import load_mapping
+    from ..io import load_mapping, reconcile_ids
 
     mp = mapping if isinstance(mapping, pl.DataFrame) else load_mapping(mapping)
+    mp = reconcile_ids(mp, ids_a, ids_b, strict=False)  # 'eu:Article 5' finds 'eu_paraphrase:Article 5'
     pa = {c: i for i, c in enumerate(ids_a)}
     pb = {c: j for j, c in enumerate(ids_b)}
     return [(pa[s_], pb[t_]) for s_, t_ in zip(mp["source_id"].to_list(), mp["target_id"].to_list())
@@ -312,6 +416,9 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
     """
     o = replace(options or DEFAULT, **overrides)
     A, B = _as_corpus(a, "a"), _as_corpus(b, "b")
+    if set(A["clause_id"].to_list()) & set(B["clause_id"].to_list()):  # e.g. two versions with one file name
+        A = A.with_columns(("a:" + pl.col("clause_id").str.replace(r"^[^:]*:", "")).alias("clause_id"))
+        B = B.with_columns(("b:" + pl.col("clause_id").str.replace(r"^[^:]*:", "")).alias("clause_id"))
     ta, tb = A["text"].to_list(), B["text"].to_list()
     ids_a, ids_b = A["clause_id"].to_list(), B["clause_id"].to_list()
     if embeddings is None:
@@ -349,19 +456,50 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
             label=f"only_in_{side}", calibrated=False,
             evidence={"side": names[side], "terms": g["terms"], "witness": g["best"], "adjusted_p": p,
                       "nearest_on_other_side": near, "clauses": mem}))
-    for c in an.concepts:
-        if not c["flagged"]:
-            continue
+    flagged = [c for c in an.concepts if c["flagged"]]
+    vocab = _side_vocabulary(texts, an.is_b) if flagged else None
+    linked_a: set[str] | None = None
+    linked_b: set[str] | None = None
+    if mapping is not None and flagged:
+        pp = _pairs(mapping, ids_a, ids_b)
+        linked_a, linked_b = {ids_a[i] for i, _ in pp}, {ids_b[j] for _, j in pp}
+    for c in flagged:
         side = c["thinner_on"]
         thick = "a" if side == "b" else "b"
+        # strata hold the concept labels as given (tags) or as cluster numbers; compare as text
+        in_c = np.array([str(x) == str(c["concept"]) for x in an.strata], bool)
+        desc = _describe_concept(in_c, an, texts, vocab, thick)
+        topic = ", ".join(desc["terms"][:4]) or f"concept {c['concept']}"
+        style_like = desc["style_share"] >= 0.5  # most of the topic has close matches in shared words
+        reason = (f"The topic '{topic}' is {c['share_a']:.1%} of {a_name} and {c['share_b']:.1%} of {b_name} "
+                  f"({c['n_a']} vs {c['n_b']} clauses): thinner in {names[side]} than in {names[thick]} "
+                  f"(q={c['q']:.3f} after BH across {len(an.concepts)} concepts).")
+        if desc["thick_only_terms"]:
+            reason += f" Words here that {names[side]} hardly uses: {', '.join(desc['thick_only_terms'][:4])}."
+        if style_like:
+            reason += (f" Compared on the words both sides use, most of it has close matches in {names[side]}, "
+                       "so this may be drafting style rather than missing content: read the clauses first.")
+        linked_share = None
+        if linked_a is not None and linked_b is not None:
+            thick_ids = [an.ids[i] for i in np.flatnonzero(in_c & (an.is_b if thick == "b" else ~an.is_b))]
+            hit = linked_b if thick == "b" else linked_a
+            if thick_ids:
+                linked_share = sum(x in hit for x in thick_ids) / len(thick_ids)
+                reason += (f" The mapping links {sum(x in hit for x in thick_ids)} of its {len(thick_ids)} clauses "
+                           f"in {names[thick]} to {names[side]}"
+                           + (", so the content may be there in fewer or broader clauses." if linked_share >= 0.5
+                              else "."))
+        ev = {**c, "terms": desc["terms"], "thick_only_terms": desc["thick_only_terms"],
+              "linked_in_mapping": None if linked_share is None else round(linked_share, 3),
+              "style_words": desc["style_words"], "matched_in_shared_words": round(desc["style_share"], 3),
+              "thinner_in": names[side], "central_clauses": desc["central"]}
         findings.append(Finding(
             kind="thin_concept", score=1 - c["q"], method="stratified_mmd+bh", label=f"thinner_in_{side}",
-            reason=(f"Concept {c['concept']}: {c['share_a']:.1%} of {a_name} and {c['share_b']:.1%} of {b_name} "
-                    f"({c['n_a']} vs {c['n_b']} clauses); it is thinner in {names[side]} than in {names[thick]} "
-                    f"(q={c['q']:.3f} after BH across {len(an.concepts)} concepts)."),
-            source=[an.ids[i] for i in np.flatnonzero((an.strata == c["concept"]) & ~an.is_b)][:20],
-            target=[an.ids[i] for i in np.flatnonzero((an.strata == c["concept"]) & an.is_b)][:20],
-            evidence=c))
+            severity="medium" if style_like and c["q"] <= 0.2 else None,
+            reason=reason,
+            source=desc["central_a"] or [an.ids[i] for i in np.flatnonzero(in_c & ~an.is_b)][:20],
+            target=desc["central_b"] or [an.ids[i] for i in np.flatnonzero(in_c & an.is_b)][:20],
+            evidence=ev))
     if an.me is not None:
         for loc, d in zip(an.me.locations, an.me.diff):
             side = "b" if d > 0 else "a"
