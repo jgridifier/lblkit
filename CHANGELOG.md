@@ -7,6 +7,13 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- `gaps.suggest` asks the neighbours: each unlinked clause's 10 most similar linked clauses vote
+  for their targets (nearest-neighbour collaborative filtering on the mapping), blended with
+  tf-idf and the word bridge at weights picked per pair by cross-validation
+  (`neighbour_weight`, `cv_grid`, a `neighbours` column, `Suggestions.neighbours()`); `audit()`
+  names the linked look-alikes in unlinked-clause findings. Held out (`benchmarks/bridge/`):
+  hit@3 ATT&CK -> 800-53 0.48 -> 0.96, CVE -> ATT&CK 0.32 -> 0.72, ICS 0.75 -> 0.88, CUAD
+  0.82 -> 0.86; NIST and DFARS unchanged; EU-US 0.83 -> 0.80.
 - Cohort, a new wrong-link clue (`gaps.context.source_cohort`, column `cohort`, combiner
   evidence and an `explain` feature): does the source read like the other sources filed under
   its target, or like another target's? A leave-one-out nearest-neighbour check against the

@@ -533,12 +533,14 @@ def audit(
                           k=3, seed=seed)
         except ValueError:
             sg = None
-        if sg is not None and sg.weight > 0:
+        if sg is not None and (sg.weight > 0 or sg.neighbour_weight > 0):
             for r in sg.candidates.iter_rows(named=True):
-                why = sg.why(r["source_id"], r["target_id"], top=3)
+                why = sg.why(r["source_id"], r["target_id"], top=3) if sg.weight > 0 else []
+                nbs = sg.neighbours(r["source_id"], r["target_id"], top=3) if sg.neighbour_weight > 0 else []
                 suggested.setdefault(r["source_id"], []).append(
                     {"target_id": r["target_id"], "rank": r["rank"],
-                     "word_pairs": [f"{w['source_word']} -> {w['target_word']} ({w['links']} links)" for w in why]})
+                     "word_pairs": [f"{w['source_word']} -> {w['target_word']} ({w['links']} links)" for w in why],
+                     "linked_lookalikes": [n["source_id"] for n in nbs]})
     if "uncovered" in checks and uncovered_idx:
         cal = np.array([max(ctx.S[ctx.s_index[s], ctx.t_index[t]] for t in ts) for s, ts in targets_of.items()])
         best = np.array([float(ctx.S[i].max()) for i in uncovered_idx])
@@ -584,9 +586,13 @@ def audit(
                     f"matches (similarity {best[k]:.2f}; p={p[k]:.2f}), but not unusual enough to call a gap."
                 )
             sug = suggested.get(ctx.sid[i], [])
-            if sug and sug[0]["target_id"] != cands[0]["target_id"] and sug[0]["word_pairs"]:
-                reason += (f" The mapping's own word pairs point to {sug[0]['target_id']} "
-                           f"({'; '.join(sug[0]['word_pairs'][:2])}).")
+            if sug and sug[0]["target_id"] != cands[0]["target_id"]:
+                if sug[0].get("linked_lookalikes"):
+                    reason += (f" Look-alike clauses already link {sug[0]['target_id']} "
+                               f"({', '.join(sug[0]['linked_lookalikes'][:2])}).")
+                elif sug[0]["word_pairs"]:
+                    reason += (f" The mapping's own word pairs point to {sug[0]['target_id']} "
+                               f"({'; '.join(sug[0]['word_pairs'][:2])}).")
             if only_weak:
                 reason = "Only weak links. " + reason
             findings.append(
