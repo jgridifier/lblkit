@@ -592,10 +592,11 @@ def load_mapping(source: str | Path | pl.DataFrame) -> pl.DataFrame:
 
 # ----------------------------------------------------------------------------- id reconciliation
 def _id_key(x: str) -> str:
-    """Comparison key for a clause id: Unicode-normalised, case-folded, spaces and quote marks evened."""
+    """Comparison key for a clause id: Unicode-normalised, case-folded, without quote marks or spaces
+    (so `us:§23.151 Margin affiliate` finds `us:§ 23.151 "Margin affiliate"`)."""
     x = unicodedata.normalize("NFKC", x).casefold()
-    x = re.sub(r"[\u2018\u2019\u201c\u201d\"'`]", "'", x)
-    return re.sub(r"\s+", " ", x).strip()
+    x = re.sub(r"[\u2018\u2019\u201c\u201d\"'`]", "", x)
+    return re.sub(r"\s+", "", x)
 
 
 def _local_id(x: str) -> str:

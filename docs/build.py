@@ -66,10 +66,12 @@ import cr_gw_figs  # noqa: E402
 import sheaf_figs  # noqa: E402
 import graph_figs  # noqa: E402
 import explain_figs  # noqa: E402
+import agent_figs  # noqa: E402
 import visuals  # noqa: E402
 
 CONTENT = DOCS / "content"
 REPO = "https://github.com/jgridifier/lblkit"
+SITE = "https://jgridifier.github.io/lblkit"
 INK, AMBER, TEAL, GREEN, RED, BLUE, MUTED = "#1c150d", "#e8902e", "#1f9e8e", "#54b441", "#df5236", "#3a6ea5", "#9b8a6f"
 FONTS = ("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800"
          "&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@400;500;700&display=swap")
@@ -143,7 +145,7 @@ details.math summary{color:var(--teal)}details.math p,details.math li{color:var(
 # ----------------------------------------------------------------------------- page shell
 
 NAV = [("index.html", "Home"), ("workflow.html", "Where it fits"), ("applications.html", "Applications"),
-       ("any-corpus.html", "Any corpus"),
+       ("any-corpus.html", "Any corpus"), ("agents.html", "For agents"),
        ("techniques/index.html", "Techniques"), ("testing.html", "How we test"), ("scoreboard.html", "Scoreboard"),
        ("methods/index.html", "Plug-ins")]
 
@@ -542,10 +544,10 @@ class Renderer:
     def __call__(self, name: str, args: list[str], kw: dict) -> str:
         up = "../" * self.depth
         if name == "fig":
-            f = figures.FIGURES.get(args[0]) or VISUAL_FIGS.get(args[0]) or judges_figs.FIGURES.get(args[0]) or ot_figs.FIGURES.get(args[0]) or cr_gw_figs.FIGURES.get(args[0]) or sheaf_figs.FIGURES.get(args[0]) or graph_figs.FIGURES.get(args[0])
+            f = figures.FIGURES.get(args[0]) or VISUAL_FIGS.get(args[0]) or judges_figs.FIGURES.get(args[0]) or ot_figs.FIGURES.get(args[0]) or cr_gw_figs.FIGURES.get(args[0]) or sheaf_figs.FIGURES.get(args[0]) or graph_figs.FIGURES.get(args[0]) or agent_figs.FIGURES.get(args[0])
             return f() if f else f"<p>[missing figure {esc(args[0])}]</p>"
         if name == "chart":
-            return chart({**figures.CHARTS, **judges_figs.CHARTS, **ot_figs.CHARTS, **cr_gw_figs.CHARTS, **sheaf_figs.CHARTS, **explain_figs.CHARTS}[args[0]]())
+            return chart({**figures.CHARTS, **judges_figs.CHARTS, **ot_figs.CHARTS, **cr_gw_figs.CHARTS, **sheaf_figs.CHARTS, **explain_figs.CHARTS, **agent_figs.CHARTS}[args[0]]())
         if name == "ref":
             return self.refs.get(args[0], f"<p>[missing refresher {esc(args[0])}]</p>")
         if name == "evidence":
@@ -789,6 +791,10 @@ def main(argv=None):
     (out / "methods" / "index.html").write_text(methods_index(ms, cards))
     for m in ms:
         (out / "methods" / f"{m.name}.html").write_text(method_page(m, cards.get(m.name), techniques))
+    from lblkit.agent.llms import llms_full_txt, llms_txt
+
+    (out / "llms.txt").write_text(llms_txt(SITE))
+    (out / "llms-full.txt").write_text(llms_full_txt(SITE, CONTENT))
     (out / ".nojekyll").write_text("")
     (out / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=2))
     print(f"{len(list(out.rglob('*.html')))} pages, {len(techniques)} techniques, {len(ms)} plug-ins, {len(cards)} score cards -> {out}")

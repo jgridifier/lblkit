@@ -125,6 +125,24 @@ The toy example finds the planted problems: a link from portfolio reconciliation
 reporting (weak link, with the right US clause suggested), "shall not reuse" linked to "may
 reuse" (conflict), and two EU clauses with no US counterpart.
 
+## For AI agents
+
+lblkit ships its tools for agents: an MCP server with no extra dependencies, function-calling
+schemas, compact results whose findings say which call to make next, and coded errors with hints.
+
+```bash
+lblkit mcp --root ./docs                                   # MCP server on stdio
+lblkit tools --format anthropic                            # or openai, mcp
+lblkit call audit_mapping '{"source": "eu.md", "target": "us.md", "mapping": "map.csv"}'
+```
+
+```json
+{"mcpServers": {"lblkit": {"command": "lblkit", "args": ["mcp", "--root", "/path/to/documents"]}}}
+```
+
+Every CLI command also takes `--compact` and `--limit N`. Guide: the "For agents" docs page,
+[AGENTS.md](AGENTS.md) and `llms.txt` on the docs site.
+
 ## Inputs
 
 - **Corpora**: PDF, DOCX, HTML, Markdown/text, structured XML (USLM, Akoma Ntoso, S1000D,

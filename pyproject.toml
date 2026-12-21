@@ -68,7 +68,7 @@ lblkit = ["py.typed", "data/*"]
 [tool.mypy]
 # Strict on the shared surface (CI runs `mypy` with these files); the tool modules have a
 # known backlog of annotation fixes, tracked before 1.0.
-files = ["lblkit/__init__.py", "lblkit/_optional.py", "lblkit/cli.py", "lblkit/schema.py", "lblkit/errors.py",
+files = ["lblkit/__init__.py", "lblkit/_optional.py", "lblkit/cli.py", "lblkit/schema.py", "lblkit/errors.py", "lblkit/agent",
          "lblkit/methods/__init__.py", "lblkit/ot/backend.py"]
 ignore_missing_imports = true
 follow_imports = "silent"
