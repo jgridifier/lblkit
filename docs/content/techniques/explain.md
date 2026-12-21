@@ -13,10 +13,11 @@ dek: Every wrong-link score splits exactly into one push per clue, the way an ex
 
 - **Exact explanations, not estimates.** The wrong-link score is already a sum of one curve per clue (a generalised additive model, the shape InterpretML's EBM learns). `lblkit.explain` writes that sum out: a typical link's score plus one push per clue equals the link's score to the last decimal. Those pushes are the link's Shapley values against the average link, with no sampling. Tested: the identity holds to 1e-12 on every link.
 - **Which words carry the match.** For the default tf-idf similarity the score splits exactly over shared words and phrases. A deletion test checks the split is faithful: removing the top three words lowers the similarity more than removing three others.
-- **Gaps explained too.** For an unlinked clause, `ex.gap()` shows where its closest target falls among real matches (the uncovered check's own p-value, tested equal), the similarity at which the verdict would flip, and the words each candidate shares and lacks.
+- **Gaps explained too.** For an unlinked clause, `ex.gap()` shows where its closest target falls among real matches (the uncovered check's own p-value, tested equal), the similarity at which the verdict would flip, the words each candidate shares and lacks, and whether the clause still counts as a gap once every unlinked clause is tested together (`label`, `q`).
 - **What would make it pass.** For every flagged link: the similarity, rank, missing words, co-link overlap or reading-order distance that would bring it under the threshold, one clue at a time.
 - **Reading order, a new clue (on by default).** Rulebooks are mostly mapped in reading order, so a link whose target jumps away from its neighbours' targets is suspect, even in a one-to-one mapping where co-links say nothing. It is weighted by how ordered the mapping is beyond chance, so it switches itself off on shuffled mappings. Held out, DFARS → FAR look-alikes (titles and numbers stripped) go from 0.35 to 0.62 AUC on this clue alone, NIST look-alikes from 0.78 to 0.82, and EU–US false alarms halve.
 - **Cohort, a new clue for category-style targets.** When many source clauses are filed under each target (CUAD's checklist categories, ATT&CK mitigations), a wrong link usually puts a clause under a category whose other clauses read nothing like it. For each link lblkit asks: does the clause read more like the clauses already filed under its target, or like those filed under another target? It is a leave-one-out nearest-neighbour check against the mapping itself. The learned combiner weighs it per pair. Held out, CUAD look-alikes go from 0.46 to 0.69 AUC, with the share of right links flagged by mistake down from 21% to 8%. ICS look-alikes go from 0.70 to 0.75, and no other cell moves by more than 0.015.
+- **Bendable shapes, an EBM upgrade with a safety rule (opt-in, `shapes="monotone"`).** The learned combiner can give each clue its own curve instead of one weight, as InterpretML's EBM does, but every curve is forced to be non-decreasing (non-negative weights on quartile ramps), so more evidence of an error never makes a link look safer and every push is still exact. Held out, the hardest look-alikes rank better (DFARS → FAR 0.65 → 0.72, CUAD 0.69 → 0.73); ICS look-alikes lose 0.02, and more right links are flagged at the default threshold, which is why it is not the default.
 - **A learned combiner, picked per pair (`combine="auto"`, the default).** lblkit swaps decoy targets into your own mapping (random, look-alike and next-door clauses), fits a non-negative additive model that tells them from your links, and keeps it only if it separates held-out decoys clearly better than the fixed weights. No labels. Where words mislead it switches on by itself: ATT&CK → 800-53 look-alikes go from 0.41 to 0.96 AUC, CVE → ATT&CK from 0.03 to 0.85, ICS attacks → mitigations from 0.47 to 0.73, and on both the share of right links flagged by mistake drops from 80–99% to 10–23%. Where words are reliable (NIST, EU–US) it stays off. It costs one to five points on same-section errors; the chart below shows every cell.
 
 ## The idea
@@ -55,7 +56,7 @@ ex.gap("eu:Article 11(6)")                           # an unlinked clause: real 
 
 ## Why is this clause called a gap?
 
-An unlinked clause is either a real gap (nothing in the other document covers it) or a missing link (something does, nobody drew it). The [gaps check](gaps.html) decides by asking whether its closest target is as similar as real matches usually are. `ex.gap(clause)` shows that comparison: where the clause's closest target falls among the articles that do have credible links, the similarity at which the verdict would flip, and the words each candidate shares and lacks. Its p-value is the check's own, to the last digit (tested).
+An unlinked clause is either a real gap (nothing in the other document covers it) or a missing link (something does, nobody drew it). The [gaps check](gaps.html) decides by asking whether its closest target is as similar as real matches usually are. `ex.gap(clause)` shows that comparison: where the clause's closest target falls among the articles that do have credible links, the similarity at which the verdict would flip, the words each candidate shares and lacks, and whether the clause still counts as a gap once every unlinked clause is tested together (`label`, `q`). Its p-value is the check's own, to the last digit (tested).
 
 [[chart explain-gap]]
 
@@ -100,6 +101,26 @@ Fixed weights cannot be right everywhere. On NIST 800-171 → 800-53 the words d
 
 [[chart explain-weights]]
 
+## Bendable shapes (opt-in)
+
+The learned combiner gives each clue one weight: twice the evidence, twice the push. An explainable boosting machine (InterpretML's EBM) instead learns one *curve* per clue, so a clue can stay quiet until it reaches a level that matters and then count a lot. `audit(..., combine="learned", shapes="monotone")` does the same with one rule added: every curve must be non-decreasing, so more evidence of an error can never make a link look safer.
+
+How: each clue is cut at its quartiles into four ramps, and each ramp gets its own non-negative weight. The sum is a piecewise-linear curve that bends at the quartiles and never goes down. The fit is the same decoy-trained logistic regression, so explanations stay exact: a link's score is still the typical score plus one push per clue, and each push is now read off that clue's curve. The curves are in `result.summary["combiner"]["curves"]` and in `explain(result).shapes()`.
+
+[[chart explain-shapes-curves]]
+
+On three real pairs the curves say different things. On CUAD the cohort clue does almost all the work. On DFARS → FAR reading order and cohort lead, with similarity next. On CVE → ATT&CK the three word clues get no weight at all, and co-links, cohort and two-step paths carry it. Each pair learns its own; nothing about the curves was tuned.
+
+[[chart explain-shapes-results]]
+
+What the chart says (held out, seeds 100–102, `combine="auto"` both times):
+
+- **The hardest look-alikes rank better.** DFARS → FAR with titles stripped: 0.65 → 0.72 AUC. CUAD look-alikes 0.69 → 0.73, CUAD same-section errors 0.81 → 0.84, EU → CFTC same-section 0.96 → 0.97.
+- **ICS look-alikes lose 0.02** (0.75 → 0.73), and NIST same-section errors 0.01 (0.984 → 0.975). Every other cell moves by under 0.01.
+- **It flags more links at the default threshold, right ones included.** Curves push harder once a clue passes its quartile, so more links cross 0.6. On CUAD the share of right links flagged goes from 5% to 12% (wrong links caught: 73% → 88%); on ICS, KEV and NIST it rises by 3 to 5 points. On DFARS → FAR look-alikes the straight-line version flagged none of the wrong links at the threshold; with shapes it flags 44%, at a 6% false-alarm rate.
+
+That last trade is why shapes are opt-in rather than the default: the ranking is better where errors are hardest, but the default threshold sits in a different place. Raise `weak_threshold` if you switch them on and want the old flag rate. Rows: `benchmarks/shapes/results.csv`.
+
 ## How we know it works
 
 Same test as the [wrong-links page](wrong-links.html): take a mapping with known answers, swap a tenth of its targets for wrong ones, and check that wrong links score above right ones (AUC; 0.5 is a coin). Everything here is held out: seeds the design never saw, the EU articles not used for tuning, and five cross-domain pairs from the [cross-domain benchmark](../cross-domain.html) that no method was built on. Dots are the pooled AUC, bars its 95% bootstrap interval. Hover for the share of wrong links each version actually flags at its threshold, and the share of right links it flags by mistake.
@@ -129,6 +150,7 @@ What the chart says:
 ```python
 res = audit(src, tgt, mapping)                       # reading order on by default (context=True)
 res = audit(src, tgt, mapping, combine="learned")    # learned combiner; weights in res.summary["combiner"]
+res = audit(src, tgt, mapping, shapes="monotone")    # a bendable curve per clue for the learned combiner
 ex = explain(res)                                    # works for both
 ```
 

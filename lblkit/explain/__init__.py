@@ -46,7 +46,7 @@ Nothing here refits anything: it reads the audit's own link table, vectors and c
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -124,13 +124,26 @@ def contributions(link_table: pl.DataFrame, context: bool = True, combiner=None)
         return pl.DataFrame(schema={"source_id": pl.String, "target_id": pl.String, "score": pl.Float64,
                                     **{f"c_{f}": pl.Float64 for f in FEATURES}})
     x = _evidence(lt)
-    if combiner is not None:
+    if combiner is not None and hasattr(combiner, "contributions"):
+        # a learned shape per evidence (monotone, piecewise linear): c_<f> is the shape's value
+        # at this link's evidence, k_<f> the average slope that gets there (c / x)
+        from ..gaps.combine import EVIDENCE, evidence_matrix
+
+        X = evidence_matrix(lt)
+        C = combiner.contributions(X)
+        x.update({e: X[:, i] for i, e in enumerate(EVIDENCE)})
+        c = {f: np.zeros(lt.height) for f in FEATURES}
+        c.update({e: C[:, i] for i, e in enumerate(EVIDENCE)})
+        k = {f: np.divide(c[f], x[f], out=np.zeros(lt.height), where=np.abs(x[f]) > 1e-12) for f in FEATURES}
+        icpt = float(combiner.intercept)
+    elif combiner is not None:
         k = {f: np.full(lt.height, float(combiner.weights.get(f, 0.0))) for f in FEATURES}
         icpt = float(combiner.intercept)
+        c = {f: k[f] * x[f] for f in FEATURES}
     else:
         k = _fixed_coefficients(lt, context)
         icpt = 0.0
-    c = {f: k[f] * x[f] for f in FEATURES}
+        c = {f: k[f] * x[f] for f in FEATURES}
     score = icpt + sum(c.values())
     nul = pl.Series([None] * lt.height, dtype=pl.Float64)
     return pl.DataFrame({
@@ -180,6 +193,7 @@ class Explanation:
     calibrated: bool
     flagged: set
     combiner: Any = None          # lblkit.gaps.combine.DecoyGAM when combine="learned"
+    uncovered: dict = field(default_factory=dict)  # source_id -> the audit's uncovered verdict (label, q, null_share)
 
     @property
     def scale(self) -> str:
@@ -225,18 +239,19 @@ class Explanation:
         at the mapping's average weight, plus where the links sit (kind="link")."""
         t = self.table
         k = {f: float(t[f"k_{f}"].mean()) if t.height else 0.0 for f in FEATURES}
+        g = self._shape_fn(k)
         null = self.ctx.null
         out = []
         top = float(max(null[-1], t["sim"].max() if t.height else 1.0))
         for x in np.linspace(float(null[0]), top, points):
-            out.append(("chance", float(x), k["chance"] * float(self.ctx.chance(np.array([x]))[0]), "curve"))
+            out.append(("chance", float(x), g("chance", float(self.ctx.chance(np.array([x]))[0])), "curve"))
         for r in np.unique(np.round(np.geomspace(1, max(2, len(self.ctx.tid)), points)).astype(int)):
-            out.append(("rank", float(r), k["rank"] * float(_rank_term(np.array([r - 1.0]))[0]), "curve"))
-        for x in np.linspace(0, 1, 11):
-            out.append(("missing", float(x), k["missing"] * x, "curve"))
-            out.append(("context", float(x), k["context"] * (1 - x), "curve"))
-            out.append(("ppr", float(x), k["ppr"] * (1 - x), "curve"))
-            out.append(("order", float(x), k["order"] * x, "curve"))
+            out.append(("rank", float(r), g("rank", float(_rank_term(np.array([r - 1.0]))[0])), "curve"))
+        for x in np.linspace(0, 1, 21):
+            out.append(("missing", float(x), g("missing", x), "curve"))
+            out.append(("context", float(x), g("context", 1 - x), "curve"))
+            out.append(("ppr", float(x), g("ppr", 1 - x), "curve"))
+            out.append(("order", float(x), g("order", x), "curve"))
         for r in t.iter_rows(named=True):
             out.append(("chance", r["sim"], r["c_chance"], "link"))
             out.append(("rank", r["rank_target"] + 1.0, r["c_rank"], "link"))
@@ -247,6 +262,20 @@ class Explanation:
         df = pl.DataFrame(out, schema=["feature", "x", "contribution", "kind"], orient="row")
         used = [f for f in FEATURES if k[f] > 0 and f != "given"]
         return df.filter(pl.col("feature").is_in(used))
+
+    def _shape_fn(self, k: dict[str, float]):
+        """evidence name, evidence value -> contribution: the learned combiner's own shape when it
+        has one (monotone, piecewise linear), otherwise the mapping's average weight times the value."""
+        comb = self.combiner
+        if comb is not None and hasattr(comb, "contributions") and getattr(comb, "shape", "linear") == "monotone":
+            from ..gaps.combine import EVIDENCE
+
+            def g(f: str, e: float) -> float:
+                X = np.zeros((1, len(EVIDENCE)))
+                X[0, EVIDENCE.index(f)] = e
+                return float(comb.contributions(X)[0, EVIDENCE.index(f)])
+            return g
+        return lambda f, e: k[f] * e
 
     # ---------------------------------------------------------------- one link
 
@@ -425,8 +454,27 @@ class Explanation:
             else:
                 verdict = (f"Its only links ({', '.join(bad[:3])}) are flagged as weak, so it counts as unlinked. "
                            + verdict)
-        return {"source_id": source_id, "best_sim": best, "p": p, "calibration": n, "rank_share": below / n if n else float("nan"),
-                "to_flip": flip, "candidates": cands, "verdict": verdict}
+        out = {"source_id": source_id, "best_sim": best, "p": p, "calibration": n, "rank_share": below / n if n else float("nan"),
+               "to_flip": flip, "candidates": cands, "verdict": verdict}
+        u = self.uncovered.get(source_id)
+        if u is not None and u.get("q") is not None and n and 1.0 / (n + 1.0) <= self.alpha:
+            # the audit's own call, after the step that keeps false gap calls under alpha across
+            # all unlinked clauses at once (adaptive Benjamini-Hochberg by default)
+            out.update({"label": u["label"], "q": u["q"], "null_share": u["null_share"]})
+            share = (f"; it estimates {u['null_share']:.0%} of them are forgotten links, not gaps"
+                     if u["null_share"] < 1 else "")
+            n_u = self._n_unlinked()
+            if u["label"] == "likely_gap":
+                out["verdict"] += (f" Tested with all {n_u} unlinked clauses at once, it is still called a likely gap "
+                                   f"(q={u['q']:.3f}, at most {self.alpha:.0%} false calls expected{share}).")
+            elif p <= self.alpha:
+                out["verdict"] += (f" Tested with all {n_u} unlinked clauses at once, the evidence is not strong enough to call "
+                                   f"it a gap and keep false calls under {self.alpha:.0%} (q={u['q']:.3f}{share}), so the audit "
+                                   f"lists it as a possible missing link.")
+        return out
+
+    def _n_unlinked(self) -> int:
+        return len(self.uncovered)
 
     def to_frame(self) -> pl.DataFrame:
         """The contribution table with the typical score and each link's push per evidence."""
@@ -457,8 +505,10 @@ def explain(result, context: bool | None = None) -> Explanation:
         raise TypeError("explain() needs the Result returned by lblkit.gaps.audit in this session")
     use = flag["context"] if context is None else context
     comb = flag.get("combiner")
+    unc = {f.source[0]: {"label": f.label, "q": f.evidence.get("q"), "null_share": f.evidence.get("null_share", 1.0)}
+           for f in result.findings if f.kind == "uncovered" and f.source}
     return Explanation(contributions(result.link_table, use, comb), ctx, flag["weak_threshold"], flag["alpha"], use,
-                       flag["calibrated"], set(flag["weak_keys"]), comb)
+                       flag["calibrated"], set(flag["weak_keys"]), comb, unc)
 
 
 # ----------------------------------------------------------------------------- helpers

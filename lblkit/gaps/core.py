@@ -36,7 +36,7 @@ import polars as pl
 from ..io import load_corpus, load_mapping
 from ..schema import Finding, Result, severity_for
 from . import natlog
-from .calibrate import VennAbers, benjamini_hochberg, conformal_pvalues
+from .calibrate import VennAbers, adaptive_bh, benjamini_hochberg, conformal_pvalues
 from .context import colink_support, context_weak, source_cohort, order_coherence, order_gap, ppr_support, redundancy, with_order
 from .cycles import round_trip, triangle
 from .lattice import combination_gap, jsm_hypotheses, rough_neighbourhoods
@@ -285,7 +285,9 @@ def audit(
     vocabulary: str = "shared",
     context: bool = True,
     combine: str = "auto",
+    shapes: str = "linear",
     bridge: bool = True,
+    gap_fdr: str = "adaptive",
     seed: int = 0,
 ) -> Result:
     """Audit `mapping` (source -> target links) and return a Result of findings.
@@ -319,10 +321,21 @@ def audit(
                      and use the learned one only if it is clearly better (summary["combine_auto"]
                      says which and why). Needs >= 20 links; context=False means "fixed".
                      lblkit.explain splits every score by evidence, whichever is used.
+    shapes           for the learned model: "linear" (default) gives each evidence one weight;
+                     "monotone" gives each evidence its own bendable curve that never goes down
+                     (piecewise linear, bending at the evidence's quartiles; InterpretML's EBM
+                     shape functions with a monotonicity rule). It ranks look-alike errors better
+                     on the hardest benchmark pairs but flags more correct links at the default
+                     weak_threshold (docs: explain, "Bendable shapes"). Needs >= 60 links.
     bridge           True (default): for unlinked clauses, also suggest targets with a word bridge
                      learned from the mapping's credible links (lblkit.gaps.suggest), in the
                      finding's evidence["suggested"] with the word pairs behind each; used only
                      where cross-validation on the mapping says the bridge helps.
+    gap_fdr          how the uncovered check controls false gap calls across clauses.
+                     "adaptive" (default): Benjamini-Hochberg relaxed by Storey's estimate of the
+                     share of unlinked clauses that are not gaps (summary metric
+                     gap_null_share); still FDR <= alpha for these conformal p-values (Bates et
+                     al. 2023, Theorem 3). "bh": plain Benjamini-Hochberg.
     vocabulary       "shared" (default): direction and partial-coverage checks only count
                      key terms the other corpus uses somewhere, so drafting-style words
                      ('competent authority' vs 'Commission') do not read as missing scope.
@@ -333,6 +346,8 @@ def audit(
         raise ValueError("vocabulary must be 'shared' or 'all'")
     if combine not in ("fixed", "learned", "auto"):
         raise ValueError("combine must be 'fixed', 'learned' or 'auto'")
+    if gap_fdr not in ("adaptive", "bh"):
+        raise ValueError("gap_fdr must be 'adaptive' or 'bh'")
     checks = set(checks)
     unknown = checks - set(ALL_CHECKS)
     if unknown:
@@ -359,7 +374,12 @@ def audit(
             from .combine import AUTO_MARGIN, DecoyGAM, fixed_from_evidence
 
             fx = fixed_from_evidence(float(lt["context_lambda"][0]), float(lt["order_mu"][0])) if combine == "auto" else None
-            gam = DecoyGAM(seed=seed).fit(ctx, lt, fixed_score=fx)
+            if shapes not in ("linear", "monotone"):
+                raise ValueError(f"shapes must be 'linear' or 'monotone', got {shapes!r}")
+            shape = shapes if (shapes == "linear" or lt.height >= 60) else "linear"
+            if shape != shapes:
+                warnings.append("shapes='monotone' needs at least 60 links; used one weight per evidence")
+            gam = DecoyGAM(seed=seed, shape=shape).fit(ctx, lt, fixed_score=fx)
             if combine == "learned" or gam.decoy_auc.get("learned", 0) >= gam.decoy_auc.get("fixed", 1) + AUTO_MARGIN:
                 combiner = gam
                 lt = lt.with_columns(pl.Series("comb_logit", gam.logit(lt), dtype=pl.Float64),
@@ -367,7 +387,7 @@ def audit(
                 combine_used = "learned"
             if combine == "auto":
                 combine_why = {"decoy_auc": {k: round(v, 4) for k, v in gam.decoy_auc.items()}, "chose": combine_used,
-                               "weights": {k: round(v, 4) for k, v in gam.weights.items()}}
+                               "weights": {k: round(v, 4) for k, v in gam.weights.items()}, "shapes": gam.shape}
         else:
             warnings.append(f"combine={combine!r} needs at least 20 links and 5 target clauses; used the fixed weights")
 
@@ -533,20 +553,28 @@ def audit(
                           k=3, seed=seed)
         except ValueError:
             sg = None
-        if sg is not None and sg.weight > 0:
+        if sg is not None and (sg.weight > 0 or sg.neighbour_weight > 0):
             for r in sg.candidates.iter_rows(named=True):
-                why = sg.why(r["source_id"], r["target_id"], top=3)
+                why = sg.why(r["source_id"], r["target_id"], top=3) if sg.weight > 0 else []
+                nbs = sg.neighbours(r["source_id"], r["target_id"], top=3) if sg.neighbour_weight > 0 else []
                 suggested.setdefault(r["source_id"], []).append(
                     {"target_id": r["target_id"], "rank": r["rank"],
-                     "word_pairs": [f"{w['source_word']} -> {w['target_word']} ({w['links']} links)" for w in why]})
+                     "word_pairs": [f"{w['source_word']} -> {w['target_word']} ({w['links']} links)" for w in why],
+                     "linked_lookalikes": [n["source_id"] for n in nbs]})
     if "uncovered" in checks and uncovered_idx:
         cal = np.array([max(ctx.S[ctx.s_index[s], ctx.t_index[t]] for t in ts) for s, ts in targets_of.items()])
         best = np.array([float(ctx.S[i].max()) for i in uncovered_idx])
         # H0: the clause has a real match (its best similarity looks like real matches').
         p = conformal_pvalues(best, cal, higher_is_stranger=False) if len(cal) else np.ones(len(best))
-        q = benjamini_hochberg(p)
-        # the similarity at which a clause stops testing as a gap (before the BH step): read off the
-        # sorted best similarities of the credibly linked clauses, as lblkit.explain's gap() does
+        if gap_fdr == "adaptive":
+            # Storey: if most unlinked clauses are real gaps, BH is needlessly strict; estimate the
+            # share that are not and relax by it. Still FDR <= alpha for conformal p-values.
+            q, pi0 = adaptive_bh(p, len(cal))
+        else:
+            q, pi0 = benjamini_hochberg(p), 1.0
+        metrics["gap_null_share"] = round(float(pi0), 4)
+        # the similarity at which a clause stops testing as a gap (before the multiple-testing step):
+        # read off the sorted best similarities of the credibly linked clauses, as lblkit.explain's gap() does
         cal_sorted = np.sort(cal)
         need = int(math.ceil(alpha * (len(cal) + 1) - 1))
         flip = float(cal_sorted[need - 1]) if 0 < need <= len(cal) else float("nan")
@@ -584,9 +612,13 @@ def audit(
                     f"matches (similarity {best[k]:.2f}; p={p[k]:.2f}), but not unusual enough to call a gap."
                 )
             sug = suggested.get(ctx.sid[i], [])
-            if sug and sug[0]["target_id"] != cands[0]["target_id"] and sug[0]["word_pairs"]:
-                reason += (f" The mapping's own word pairs point to {sug[0]['target_id']} "
-                           f"({'; '.join(sug[0]['word_pairs'][:2])}).")
+            if sug and sug[0]["target_id"] != cands[0]["target_id"]:
+                if sug[0].get("linked_lookalikes"):
+                    reason += (f" Look-alike clauses already link {sug[0]['target_id']} "
+                               f"({', '.join(sug[0]['linked_lookalikes'][:2])}).")
+                elif sug[0]["word_pairs"]:
+                    reason += (f" The mapping's own word pairs point to {sug[0]['target_id']} "
+                               f"({'; '.join(sug[0]['word_pairs'][:2])}).")
             if only_weak:
                 reason = "Only weak links. " + reason
             findings.append(
@@ -596,7 +628,7 @@ def audit(
                     label="undetermined" if too_few else ("likely_gap" if likely_gap else "missing_link"),
                     source=[ctx.sid[i]], target=[c["target_id"] for c in cands[:1]] if not likely_gap else [],
                     method="conformal+bh", reason=reason,
-                    evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "candidates": cands,
+                    evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "null_share": float(pi0), "candidates": cands,
                               "suggested": suggested.get(ctx.sid[i], []),
                               "only_weak_links": only_weak, "calibration_matches": int(len(cal)),
                               "sim_to_read_as_missing_link": flip},
@@ -766,7 +798,7 @@ def audit(
         params={
             "checks": sorted(checks), "similarity": ctx.similarity_name, "alpha": alpha, "weak_threshold": weak_threshold,
             "partial_threshold": partial_threshold, "rough_delta": rough_delta, "k_terms": k_terms, "direction": direction,
-            "weak_weights": WEAK_WEIGHTS, "combine": combine, "combine_used": combine_used, "seed": seed,
+            "weak_weights": WEAK_WEIGHTS, "combine": combine, "shapes": shapes, "gap_fdr": gap_fdr, "combine_used": combine_used, "seed": seed,
         },
         summary={
             "source_clauses": len(ctx.sid),
@@ -777,7 +809,9 @@ def audit(
             "direction_labels": dict(lt.group_by("direction").len().iter_rows()) if lt.height else {},
             **({"combiner": {"weights": {k: round(v, 4) for k, v in combiner.weights.items()},
                              "weights_90ci": {k: [round(a, 4), round(c, 4)] for k, (a, c) in combiner.weights_ci.items()},
-                             "intercept": round(combiner.intercept, 4), "decoys": combiner.n_decoys}}
+                             "intercept": round(combiner.intercept, 4), "decoys": combiner.n_decoys,
+                             "shapes": combiner.shape,
+                             **({"curves": combiner.curves()} if combiner.shape == "monotone" else {})}}
                if combiner is not None else {}),
             **({"combine_auto": combine_why} if combine_why is not None else {}),
         },

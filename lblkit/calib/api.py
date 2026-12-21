@@ -108,7 +108,7 @@ def calibrate(source, target, mapping, *, labelled=None, kind: str = "random", r
             need = max(5, int(np.ceil(rounds * 20 / max(1.0, 0.1 * len(pairs)))))
             w = np.array([gam.weights[e] for e in EVIDENCE])
             kinds = {"random": ("random",), "near": ("near",), "mixed": ("random", "near")}[kind]
-            d = np.concatenate([swap_decoys(ctx, pairs, rng, kinds=kinds) @ w + gam.intercept for _ in range(min(need, 20))])
+            d = np.concatenate([gam.contributions(swap_decoys(ctx, pairs, rng, kinds=kinds)).sum(1) + gam.intercept for _ in range(min(need, 20))])
     if used == "fixed":
         d = decoy_scores(ctx, links, rounds=rounds, kind=kind, context=context, seed=seed, column=column)
     tg = TwoGroups().fit(x, d)

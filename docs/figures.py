@@ -294,6 +294,39 @@ def bh_chart():
     return c.properties(width="container", height=200, title="Benjamini–Hochberg at a 10% false discovery rate")
 
 
+def bh_adaptive_chart():
+    """Plain and adaptive Benjamini-Hochberg lines over the same p-values: half the clauses are gaps."""
+    rng = np.random.default_rng(3)
+    n_cal, a = 66, 0.10
+    p = np.sort(np.concatenate([(rng.integers(1, 7, 15)) / (n_cal + 1.0), rng.integers(1, n_cal + 2, 15) / (n_cal + 1.0)]))
+    m = len(p)
+    k = np.arange(1, m + 1)
+    lam_k = round(0.5 * (n_cal + 1))
+    lam = lam_k / (n_cal + 1.0)
+    pi0 = min(1.0, (1 + (p > lam).sum()) / (m * (1 - lam)))
+
+    def kept(level):
+        below = p <= k * level / m
+        return int(np.max(np.where(below)[0])) + 1 if below.any() else 0
+
+    kb, ka = kept(a), kept(a / pi0)
+    lab = ["flagged by both" if i < kb else ("flagged only by adaptive" if i < ka else "not flagged") for i in range(m)]
+    d = pl.DataFrame({"rank": k, "p-value": p, "kept": lab})
+    lines = pl.DataFrame({"rank": [0.0, float(m), 0.0, float(m)], "p-value": [0.0, a, 0.0, a / pi0],
+                          "line": ["plain BH: k × 10% / m"] * 2 + [f"adaptive: k × 10% / (m × {pi0:.2f})"] * 2})
+    c = (alt.Chart(lines).mark_line(strokeDash=[5, 4]).encode(
+            x="rank:Q", y="p-value:Q",
+            color=alt.Color("line:N", scale=alt.Scale(range=[RED, TEAL]), title=None, legend=alt.Legend(orient="top-left")))
+         + alt.Chart(d).mark_point(filled=True, size=70).encode(
+             x=alt.X("rank:Q", title="unlinked clauses sorted by p-value"),
+             y=alt.Y("p-value:Q", scale=alt.Scale(domain=[0, 0.3], clamp=True)),
+             fill=alt.Fill("kept:N", scale=alt.Scale(domain=["flagged by both", "flagged only by adaptive", "not flagged"],
+                                                     range=[RED, TEAL, MUTED]), title=None),
+             tooltip=["rank", alt.Tooltip("p-value:Q", format=".3f"), "kept"]))
+    return c.properties(width="container", height=220,
+                        title=f"Only {(p > lam).sum()} of {m} p-values are above {lam:.2f}, so about {pi0:.0%} of these clauses look like forgotten links, and the line can rise")
+
+
 def auc_chart():
     rng = np.random.default_rng(5)
     right = rng.beta(2, 5, 300)
@@ -387,7 +420,7 @@ FIGURES = {
     "harness": harness, "tiers": tiers, "lookalike": lookalike, "redline": redline_pic, "recovery": recovery_pic,
     "split": split_pic, "cycles": cycles_pic, "eval-steps": eval_flow_steps,
 }
-CHARTS = {"conformal": conformal_chart, "bh": bh_chart, "auc": auc_chart, "toy-weak": toy_weak_bars}
+CHARTS = {"conformal": conformal_chart, "bh": bh_chart, "bh-adaptive": bh_adaptive_chart, "auc": auc_chart, "toy-weak": toy_weak_bars}
 
 # kernel two-sample page (docs/twosample_figs.py)
 from twosample_figs import CHARTS as _TS_CHARTS  # noqa: E402

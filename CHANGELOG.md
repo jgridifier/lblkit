@@ -6,11 +6,35 @@ change the API.
 
 ## [Unreleased]
 
+### Changed
+- The uncovered (gap) check now controls false gap calls with Storey's adaptive
+  Benjamini-Hochberg (`audit(gap_fdr="adaptive")`, the default; `"bh"` for the old behaviour),
+  valid for conformal p-values (Bates et al. 2023, Theorem 3). Plain BH held false flags at
+  10% x the share of non-gaps. Held out on NIST, paraphrased gaps found 23% -> 61% (false flags
+  10.5% -> 8.0%), same text 68% -> 89%. The estimate is in `metrics["gap_null_share"]` and each
+  finding's `evidence["null_share"]`. New helpers `gaps.calibrate.storey_pi0`, `adaptive_bh`.
+  `explain(...).gap()` now also gives the audit's own call after that step (`label`, `q`,
+  `null_share`) and says when a clause that looks like a gap alone is not called one.
+
 ### Added
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a
   reasonable period). Held out (`redline_heldout --degree`, seeds 7-9): 48 of 48 and 29 of 29
   flagged, up from 1 and 0, with no rewording overstated and the CFPB benchmark unchanged.
+- `audit(..., shapes="monotone")`: the learned combiner gives each clue its own non-decreasing,
+  piecewise-linear curve (bends at the clue's quartiles) instead of one weight, after
+  InterpretML's EBM shape functions; explanations stay exact. Curves are in
+  `summary["combiner"]["curves"]` and `explain(...).shapes()`. Opt-in: held out
+  (`benchmarks/shapes/`), DFARS -> FAR look-alikes 0.65 -> 0.72 AUC and CUAD look-alikes
+  0.69 -> 0.73, ICS look-alikes -0.02, and more right links flagged at the default threshold
+  (CUAD 5% -> 12%). Needs >= 60 links.
+- `gaps.suggest` asks the neighbours: each unlinked clause's 10 most similar linked clauses vote
+  for their targets (nearest-neighbour collaborative filtering on the mapping), blended with
+  tf-idf and the word bridge at weights picked per pair by cross-validation
+  (`neighbour_weight`, `cv_grid`, a `neighbours` column, `Suggestions.neighbours()`); `audit()`
+  names the linked look-alikes in unlinked-clause findings. Held out (`benchmarks/bridge/`):
+  hit@3 ATT&CK -> 800-53 0.48 -> 0.96, CVE -> ATT&CK 0.32 -> 0.72, ICS 0.75 -> 0.88, CUAD
+  0.82 -> 0.86; NIST and DFARS unchanged; EU-US 0.83 -> 0.80.
 - Cohort, a new wrong-link clue (`gaps.context.source_cohort`, column `cohort`, combiner
   evidence and an `explain` feature): does the source read like the other sources filed under
   its target, or like another target's? A leave-one-out nearest-neighbour check against the

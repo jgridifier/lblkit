@@ -10,6 +10,10 @@ plugins: tfidf_word
 dek: A clause with no link might be a real gap, or a link someone forgot to draw. lblkit tells the two apart by comparing it with clauses we know are covered, and it keeps its false alarms to a rate you choose.
 ---
 
+## What's ours
+
+- **Adaptive false-alarm control (default, `gap_fdr="adaptive"`).** Plain Benjamini–Hochberg assumes every unlinked clause might be a forgotten link, so it spends only part of the false-alarm budget when many of them are real gaps. lblkit estimates that share (Storey's method, with the cut-off set where the proof needs it for conformal p-values) and relaxes the line by it. The 10% promise still holds (Bates et al. 2023, Theorem 3). Held out on NIST, paraphrased gaps found go from 23% to 61%, with false flags at 8% against 10.5% before.
+
 ## The idea
 
 Look at every clause that does have a right link, and note how alike it is to its partner. That gives you a picture of what "a real match looks like" in this pair of documents.
@@ -28,6 +32,24 @@ Test fifty clauses and some will look strange by luck. The Benjamini–Hochberg 
 
 [[ref fdp]]
 
+### Spending the whole budget
+
+That promise is "at most 10%", and plain Benjamini–Hochberg in fact keeps false flags at 10% times the share of tested clauses that are *not* gaps. When half the unlinked clauses really are gaps, it is holding false flags near 5% and missing gaps it could afford to call. lblkit estimates that share from the p-values themselves (Storey's estimator: a clause with a large p-value is very likely not a gap, and there are about as many of those above any cut-off as uniform p-values would give) and draws the line that much higher. The estimate is in `result.metrics["gap_null_share"]` and each finding's `evidence["null_share"]`; `gap_fdr="bh"` switches it off.
+
+[[chart bh-adaptive]]
+
+Held out (seeds 100–104, NIST 800-171 → 800-53, 15 planted gaps and 15 forgotten links per run):
+
+| Wording | Gaps found (BH → adaptive) | False flags (BH → adaptive) |
+|---|---|---|
+| Same text | 68% → 89% | 7.3% → 6.9% |
+| Paraphrased | 23% → 61% | 10.5% → 8.0% |
+| Meaning-flipped decoys | 12% → 23% | 18% → 10.5% |
+
+The estimated share of non-gaps came out at 0.52–0.56 on the plain and paraphrased runs, against a true 0.5; with decoys it was 0.80, so the method relaxes less exactly where it is less sure. Rows: `benchmarks/gap_fdr/results.csv`.
+
+On the scoreboard's own seeds the false-flag share rises from 5–9% to 9–13%, inside its intervals, which is what spending the whole budget looks like. On the cross-domain pairs neither version calls any gap: there, a gap's closest target is as close as real matches are.
+
 ## On the toy example
 
 Articles 11(6) and 11(9) have no link. lblkit flags both as uncovered, but labels them `undetermined`: with only six known matches to compare against, the smallest possible p-value is 1/7, which can never clear a 10% bar. It says so in the finding rather than guessing.
@@ -41,7 +63,9 @@ p = (1 + #{cᵢ ≤ b}) / (n + 1)
 
 Under the hypothesis "this clause has a real match that looks like the others", p is at least as likely to be large as small, whatever the distribution of similarities. This is split-conformal prediction.
 
-Benjamini–Hochberg: sort the m p-values p₍₁₎ ≤ … ≤ p₍ₘ₎, find the largest k with p₍ₖ₎ ≤ k·α/m, and flag the k smallest. With α = 0.1 the expected share of false flags is at most 10%.
+Benjamini–Hochberg: sort the m p-values p₍₁₎ ≤ … ≤ p₍ₘ₎, find the largest k with p₍ₖ₎ ≤ k·α/m, and flag the k smallest. With α = 0.1 the expected share of false flags is at most 10% (in fact at most 10% × π₀, the share of tested clauses that are not gaps; conformal p-values are PRDS, Bates et al. 2023, Theorem 2).
+
+Adaptive (the default): with λ = K/(n+1) for the K closest to (n+1)/2, estimate π̂₀ = (1 + #{pᵢ > λ}) / (m(1 − λ)), capped at 1, and run Benjamini–Hochberg at α/π̂₀. Bates, Candès, Lei, Romano and Sesia (Annals of Statistics, 2023, Theorem 3) show this keeps the expected share of false flags at most α for conformal p-values, given that λ is on the K/(n+1) grid.
 
 Because p ≥ 1/(n+1), nothing can be flagged when 1/(n+1) > α, that is, with fewer than 9 known matches at α = 0.1.
 
