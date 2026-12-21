@@ -45,7 +45,9 @@ KIND_GUIDE: dict[str, tuple[str, str]] = {
                      "Read the clauses in source/target (nearest the topic's centre) on both sides before calling it "
                      "a gap. If the reason says it may be drafting style, the topic is probably there in other words. "
                      "With a mapping, linked_in_mapping is the share of the thicker side's clauses the mapping "
-                     "already links across; near 1 means covered in fewer clauses, near 0 means look for a gap."),
+                     "already links across; near 1 means covered in fewer clauses, near 0 means look for a gap. "
+                     "A label starting not_significant (severity info) did not pass the test: treat it as a place "
+                     "to read, not as a finding."),
     "test_location": ("A clause where the two corpora differ most (informational).",
                       "Use as a starting point for reading; not a finding by itself."),
 }
@@ -199,8 +201,12 @@ def next_steps(f: Any, tool: str | None = None) -> list[dict[str, Any]]:
     elif kind in ("thin_region", "thin_concept", "unmapped_target", "inconsistent_coverage", "gap_pattern"):
         ids = (s or t)[:10]
         if ids:
-            out.append({"tool": "get_clauses", "args": {"side": "source" if s else "target", "ids": ids},
+            out.append({"tool": "get_clauses", "args": {"side": "source" if s else "target", "ids": ids[:5]},
                         "why": "read the clauses"})
+        near = (ev.get("nearest_on_other_side") or []) if isinstance(ev, dict) else []
+        if near and kind == "thin_region":
+            out.append({"tool": "get_clauses", "args": {"side": "target" if s else "source", "ids": near[:3]},
+                        "why": "the closest clauses on the other side: do they cover the same ground?"})
     return out
 
 

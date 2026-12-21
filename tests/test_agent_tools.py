@@ -214,6 +214,13 @@ def test_explain_link_shows_how_the_transport_plan_treats_a_mapped_link(ws):
     assert "transport" not in new
 
 
+def test_thin_regions_read_plainly_and_point_at_both_sides(ws):
+    texts = {f"a{i}": f"Margin shall be posted daily under schedule {i}." for i in range(30)}
+    texts |= {f"b{i}": f"Custodians shall segregate collateral in account {i}." for i in range(30)}
+    other = {f"c{i}": f"Margin shall be posted daily under schedule {i}." for i in range(30)}
+    d = call("compare_corpora", {"source": texts, "target": other, "output": "reasons"}, workspace=ws)
+    reg = [f for f in d["findings"] if f["kind"] == "thin_region"]
+    assert reg and "close counterparts" in reg[0]["reason"] and "witness 0." not in reg[0]["reason"]
 def test_a_disk_cache_lets_separate_calls_reuse_an_audit(tmp_path, monkeypatch):
     import lblkit.gaps as G
 

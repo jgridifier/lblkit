@@ -36,6 +36,15 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- `twosample`: `thin_region` and `test_location` reasons in plain words ("have few close counterparts in
+  target; the nearest there are ...", "one of the spots where the two sides differ most"), the statistics
+  kept in parentheses and evidence; a thin region's `next` calls also read the closest clauses on the
+  other side.
+- `twosample.compare(near_q=0.25)`: concepts that miss the BH cut but have q at or below `near_q` come back
+  as info `thin_concept` findings labelled `not_significant_thinner_in_<side>`, saying so first. Off by default;
+  the agent tool `compare_corpora` turns it on. On NIST 800-171 vs 800-53 (97 vs 1,014 clauses) nothing passes,
+  but two topics with 0 clauses in 800-171 (automated mechanisms, 0 vs 74; security and privacy attributes,
+  0 vs 62) were invisible before and now come back to read.
 - `lblkit call` keeps audits and transport plans on disk (`~/.cache/lblkit` or `LBLKIT_CACHE_DIR`,
   `--no-cache` to skip), keyed by each file's path, size and modification time and the lblkit version:
   follow-up calls from a CLI agent drop from about 3 s to 0.3 s on the EU–US pair. `Workspace(cache_dir=...)`
