@@ -114,10 +114,41 @@ The first eval left five failures. Each got a fix, each fix is a switch, and eac
 
 [[chart ts-fix1-fdp]]
 
+## Reading a flagged topic
+
+A flagged concept used to come back as "Concept 1: 9.9% of A and 2.5% of B", which nobody can check. Each one now says what the topic is and where to look:
+
+- **Its words.** The words that set the concept apart from the rest of both corpora (how much more often they appear inside it than outside, times how rare they are), so "Concept 7" reads as "quality, step, credit, irb".
+- **What the thinner side hardly says.** Words a quarter of the thicker side's clauses in the topic use and almost none of the thinner side's do.
+- **The clauses to read.** The clauses nearest the topic's centre on each side, as the finding's source and target ids.
+- **A style check.** Whether the thinner side has the topic in other words. Each word one side uses often and the other almost never ("swap" against "derivative") is set aside, and the topic's clauses are matched to the thinner side on the words both sides use. If most of them have a match there as close as a typical clause does, the topic is probably there in other words. The finding then says it may be drafting style and drops to medium.
+
+- **What the mapping already links.** Given a mapping (`compare(..., mapping=...)`, or `compare_corpora` with a mapping), each flagged topic also says how many of its clauses on the thicker side the mapping links to the other side, as `linked_in_mapping`. A topic whose clauses are mostly linked is probably covered there in fewer or broader clauses; one with none linked is where to look for a gap. This is shown, not used to change severity.
+
+### What's ours
+
+- **The style check on shared words.** Kernel tests cannot tell content from drafting style; the usual fix needs mapped pairs to fit a style map. This check needs no pairs: it asks the question again on the vocabulary both corpora share, one flagged topic at a time.
+- **Topic words by lift, not frequency.** A cluster's most frequent words are the corpus's most frequent words. Lift against the rest, times rarity, gives the words a reader recognises the topic by.
+
+### How well the style check works
+
+Half-split cases from the eval harness (`python -m eval.suite.twosample_style`, test seeds 0 to 4, concepts as clusters). In T2, side B is paraphrased into another rulebook's vocabulary, so most flags are false and come from style. The thresholds were written before the run.
+
+| corpus | tier | flags | called "may be style" | 95% interval |
+|---|---|---|---|---|
+| NIST 800-53 | T2, false flags | 33 | 42% | 27% to 59% |
+| CFTC/EU clauses (held out) | T2, false flags | 15 | 40% | 20% to 64% |
+| both | planted gaps (real) | 3 | 0% | 0% to 56% |
+| CFTC/EU clauses | T0, false flags | 1 | 1 of 1 | |
+
+It catches about four in ten of the false flags that style causes and has not yet demoted a real gap, but only three real gaps were flagged in these runs, so that second number is weak evidence. On the real EU–US margin pair it marks the segregation topic as possible style (the US covers it as custodian rules in other words) and keeps credit-quality assessment as a high finding. The gold mapping links those EU clauses to the US eligible-collateral rules, which judge credit quality with a different test (no rating steps), so the finding points at a real difference in approach rather than a missing rule.
+
+On that same pair the style check and the gold mapping do not agree topic by topic: the five topics called possible style have on average half of their thicker-side clauses linked, the same as the eight high ones. Thirteen topics is too few to say much either way, which is one reason `linked_in_mapping` is reported beside the style check rather than folded into it.
+
 ## What still does not work
 
 <ul class="limits">
-<li><strong>Drafting style reads as content, without a mapping.</strong> Reword one half and every global test rejects, every time. With mapped pairs, the CCA style map brings that to 11%; without any, a "they differ" verdict between two drafting traditions says almost nothing, and lblkit says so in every result that rejects.</li>
+<li><strong>Drafting style reads as content, without a mapping.</strong> Reword one half and every global test rejects, every time. With mapped pairs, the CCA style map brings that to 11%; without any, a "they differ" verdict between two drafting traditions says almost nothing, and lblkit says so in every result that rejects. The style check on flagged topics catches about four in ten of the false flags; the rest still read as gaps, and a topic reworded so fully that it keeps no shared content words is not caught.</li>
 <li><strong>The style map can hide a gap that looks like style.</strong> It is fitted to make pairs agree, so a difference that runs along the same directions as drafting style is removed with it: with two concepts gone and B reworded, the test finds them in only a third of runs. It did nothing on NIST 171 vs 53, where the texts already share their words.</li>
 <li><strong>The witness is a pointer, not a gap finder.</strong> On the whole corpus it never beat the nearest-match check on a real pair unless CCA was used. Inside a flagged concept it is the right tool (fix 3).</li>
 <li><strong>A thinned concept has no "missing part".</strong> When clauses go at random, the search inside the concept reports few of them (recall near 0.1), correctly: there is no one place to point at.</li>
