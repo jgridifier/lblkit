@@ -155,3 +155,18 @@ def test_get_links_and_review_focus(ws):
     d = call("audit_mapping", {**TOY, "focus": "review"}, workspace=ws)
     assert set(f["kind"] for f in d["findings"]) <= {"conflict", "weak_link", "uncovered", "inconsistent_coverage"}
     assert [f["rank"] for f in d["findings"]] == list(range(1, len(d["findings"]) + 1))
+
+
+def test_compare_plans_versions_and_requirements(ws):
+    d = call("compare_plans", {"plan_a": "tests/data/recovery/plan_v1.md", "plan_b": "tests/data/recovery/plan_v2.md",
+                               "requirements": "eu-brrd-annex-a", "limit": 5}, workspace=ws)
+    assert d["tool"] == "recovery" and len(d["findings"]) <= 5 and d["summary"]["requirements"]
+    one = call("compare_plans", {"plan_a": "tests/data/recovery/plan_v1.md", "requirements": "eu-brrd-annex-a"},
+               workspace=ws)
+    assert all(f["kind"].startswith("requirement_") for f in one["findings"])
+    text = call("compare_plans", {"plan_a": "Recovery indicators\nCET1 ratio below 9%.",
+                                  "plan_b": "Recovery indicators\nCET1 ratio below 8%."}, workspace=ws)
+    assert text["findings"]
+    assert _is_error(call("compare_plans", {"plan_a": "tests/data/recovery/plan_v1.md"}, workspace=ws))
+    cats = call("describe", {"topic": "catalogs"}, workspace=ws)
+    assert "eu-brrd-annex-a" in {c["id"] for c in cats["catalogs"]}
