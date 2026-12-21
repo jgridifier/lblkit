@@ -422,17 +422,33 @@ def _suggest_targets(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
     tx, hd = _texts(tgt), _headings(tgt)
     rows = sug.candidates.sort(["source_id", "rank"]).to_dicts()
     by: dict[str, list[dict[str, Any]]] = {}
+    nbw = float(getattr(sug, "neighbour_weight", 0.0) or 0.0)
     for r in rows:
-        by.setdefault(r["source_id"], []).append({**_clause(r["target_id"], tx, hd, 200), "rank": r["rank"],
-                                                  "score": round(float(r["score"]), 3),
-                                                  "already_linked": r.get("linked", False)})
+        cand = {**_clause(r["target_id"], tx, hd, 200), "rank": r["rank"], "score": round(float(r["score"]), 3),
+                "already_linked": r.get("linked", False)}
+        if nbw > 0 and hasattr(sug, "neighbours"):
+            votes = sug.neighbours(r["source_id"], r["target_id"], top=3)
+            if votes:  # linked look-alike source clauses that already point at this target
+                cand["linked_lookalikes"] = [v.get("source_id") for v in votes if v.get("source_id")]
+        by.setdefault(r["source_id"], []).append(cand)
     limit = a.get("limit", 20)
     order = a.get("source_ids") or list(dict.fromkeys(r["source_id"] for r in rows))
+    for cands in by.values():  # how far the top candidate stands above the next one
+        if len(cands) >= 2:
+            cands[0]["lead_over_next"] = round(cands[0]["score"] - cands[1]["score"], 3)
     items = [(sid, by[sid]) for sid in order if sid in by] + [(k, v) for k, v in by.items() if k not in set(order)]
     out = {"suggestions": [{"source_id": s, "candidates": c} for s, c in items[:limit]], "warnings": w,
-           "note": "Ranked by text similarity blended with words the mapping's own links pair up. score is "
-                   "standardised per source (about 2 or more stands well clear of the rest). A candidate is a "
-                   "lead to read, not a verified link; check it with explain_link."}
+           "blend": {"text": round(1 - float(sug.weight) - nbw, 2), "word_bridge": round(float(sug.weight), 2),
+                     "linked_lookalikes": round(nbw, 2)},
+           "note": "Ranked by text similarity blended with words the mapping's own links pair up and with the "
+                   "targets of linked look-alike source clauses (linked_lookalikes on a candidate names them); "
+                   "blend gives the weights, chosen by cross-validation on the mapping's own links. score is "
+                   "standardised over all targets for that source, so the top candidate nearly always scores high "
+                   "(5 to 10 is common even when nothing fits): a high score alone does not mean a match. "
+                   "lead_over_next (top candidate only) helps a little: when links were held out of real mappings, "
+                   "the top candidate was right for about half of sources with a lead of 1 or more and about a "
+                   "quarter below it (CFTC-EU margin; on NIST 800-171 to 800-53 it was right every time). A "
+                   "candidate is a lead to read, not a verified link; check it with explain_link."}
     if len(items) > limit:
         out["truncated"] = {"shown": limit, "total": len(items)}
     return out
@@ -655,6 +671,16 @@ def _describe(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         from ..methods import methods
 
         return {"methods": [{"name": x.name, "kind": x.kind, "status": x.status, "summary": x.summary} for x in methods()]}
+    if topic == "workflows":
+        from .mcp import PROMPTS, _prompt
+
+        def steps(n: str, p: dict[str, Any]) -> str:  # the prompt with <argument> in place of each file
+            filled = {x["name"]: f"<{x['name']}>" for x in p["arguments"] if x.get("required")}
+            return str(_prompt(n, filled)["messages"][0]["content"]["text"])
+
+        return {"workflows": [{"name": n, "title": p["title"], "arguments": [x["name"] for x in p["arguments"]],
+                               "steps": steps(n, p)} for n, p in PROMPTS.items()],
+                "use": "the steps are the calls to make, in order; fill in the files you were given"}
     if topic == "catalogs":
         from ..recovery.catalogs import list_catalogs
 
@@ -736,7 +762,8 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
          _explain_gap, "Explain a gap"),
     Tool("suggest_targets",
          "Rank candidate target clauses for source clauses (default: every source with no link), using text "
-         "similarity blended with a word bridge learned from the mapping's own links. Use to propose links "
+         "similarity blended with a word bridge learned from the mapping's own links and with the targets of "
+         "linked look-alike source clauses (named on each candidate as linked_lookalikes). Use to propose links "
          "for uncovered clauses; read each candidate before proposing it.",
          _obj({**_TRIPLE, "source_ids": {"type": "array", "items": {"type": "string"}},
                "k": {"type": "integer", "default": 5, "minimum": 1}, "limit": _LIMIT},
@@ -819,8 +846,10 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
     Tool("describe",
          "What lblkit's finding kinds mean and what to do about each (topic=kinds), the output modes and "
          "result schema (outputs), the pluggable methods (methods), the requirement catalogs for "
-         "compare_plans (catalogs), or the tools (tools).",
-         _obj({"topic": {"enum": ["kinds", "outputs", "methods", "catalogs", "tools"], "default": "kinds"},
+         "compare_plans (catalogs), step-by-step workflows for common jobs (workflows), or the tools (tools). "
+         "Start with topic=workflows if unsure which calls to make.",
+         _obj({"topic": {"enum": ["kinds", "outputs", "methods", "catalogs", "workflows", "tools"],
+                         "default": "kinds"},
                "tool": {"type": "string", "description": "With topic=kinds: only the kinds this tool returns (an agent tool name such as compare_plans, or gaps, ot, twosample, calib, redline, recovery)."}},
               []),
          _describe, "Describe lblkit"),
@@ -839,6 +868,12 @@ def call(name: str, args: dict[str, Any] | None = None, *, workspace: Workspace 
                                      hint=f"Tools: {', '.join(TOOLS)}."))
     a = dict(args or {})
     missing = [k for k in tool.input_schema.get("required", []) if k not in a]
+    # arguments another lblkit tool takes (an agent passing its usual source/target/mapping to every call)
+    # are dropped and named; anything else is likely a typo and stays an error
+    shared = {k for t in TOOLS.values() for k in t.input_schema["properties"]}
+    ignored = [k for k in a if k not in tool.input_schema["properties"] and k in shared]
+    for k in ignored:
+        a.pop(k)
     unknown = [k for k in a if k not in tool.input_schema["properties"]]
     if missing or unknown:
         return error_doc(LblkitError(
@@ -849,6 +884,8 @@ def call(name: str, args: dict[str, Any] | None = None, *, workspace: Workspace 
         d = tool.run(ws, a)
         if isinstance(d, dict) and d.get("schema") == "lblkit.result/v1":
             d["agent_tool"] = name  # `tool` names the module that made the findings (gaps, twosample, ...)
+        if ignored and isinstance(d, dict):
+            d["ignored_arguments"] = ignored
         if isinstance(d.get("warnings"), list) and d["warnings"]:
             # a long-lived workspace (the MCP server) says each warning once, then counts repeats
             seen = ws._shown_warnings

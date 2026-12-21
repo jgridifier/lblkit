@@ -27,7 +27,7 @@ def decoy_scores(ctx, links: pl.DataFrame, *, rounds: int = 20, frac: float = 0.
     out = []
     base = links.select("source_id", "target_id", "score", "label")
     for _ in range(rounds):
-        dec = make_decoys(pairs, ctx.tid, rng, n, kind, ctx.S, ctx.s_index)
+        dec = make_decoys(pairs, ctx.tid, rng, n, kind, getattr(ctx, "S_cand", ctx.S), ctx.s_index)
         if not dec:
             continue
         ddf = pl.DataFrame({"source_id": [s for s, _ in dec], "target_id": [t for _, t in dec]}).with_columns(
@@ -62,7 +62,8 @@ def scores_and_decoys(source, target, mapping, *, kind: str = "random", rounds: 
 
 def calibrate(source, target, mapping, *, labelled=None, kind: str = "random", rounds: int = 20,
               alpha: float = 0.1, similarity="tfidf", context: bool = True, seed: int = 0,
-              column: str = "weak_score", min_severity_prob: float = 0.5, combine: str = "auto") -> Result:
+              column: str = "weak_score", min_severity_prob: float = 0.5, combine: str = "auto",
+              confirm_against: str = "near") -> Result:
     """Turn the gaps weak-link score into P(link is wrong) on this corpus pair, with no labels.
 
     combine     "auto" (default, as in gaps.audit): fit the decoy-trained combiner
@@ -73,12 +74,18 @@ def calibrate(source, target, mapping, *, labelled=None, kind: str = "random", r
                 the mapping, as before. "learned" always uses the combiner.
 
     kind        decoys: "random" (careless wrong links), "near" (near-misses), "mixed"
+    confirm_against  decoys the "confirmed right" test compares each link with. "near"
+                (default): look-alike decoys, the hardest wrong links lblkit can make, so a
+                confirmation means the link beats a plausible wrong target. "random"/"mixed":
+                as `kind`. The probability always comes from `kind` decoys.
     labelled    optional checked links (source_id, target_id, correct). Used two ways:
                 the probability is bent to them (`recalibrate`), and the mapping's error
                 rate gets a prediction-powered interval (`ppi_mean`).
     Returns a Result: one `link_verdict` finding per link, summary with the estimated share
     of wrong links, the number confirmed at `alpha`, and the decoy count.
     """
+    if confirm_against not in ("random", "near", "mixed"):
+        raise ValueError("confirm_against must be 'random', 'near' or 'mixed'")
     if column not in SCORE_COLUMNS:
         raise ValueError(f"column must be one of {SCORE_COLUMNS}")
     src = G._as_corpus(source, "source")
@@ -109,13 +116,33 @@ def calibrate(source, target, mapping, *, labelled=None, kind: str = "random", r
             w = np.array([gam.weights[e] for e in EVIDENCE])
             kinds = {"random": ("random",), "near": ("near",), "mixed": ("random", "near")}[kind]
             d = np.concatenate([gam.contributions(swap_decoys(ctx, pairs, rng, kinds=kinds)).sum(1) + gam.intercept for _ in range(min(need, 20))])
+            if confirm_against != kind:
+                ck = {"random": ("random",), "near": ("near",), "mixed": ("random", "near")}[confirm_against]
+                d_conf = np.concatenate([gam.contributions(swap_decoys(ctx, pairs, rng, kinds=ck)).sum(1) + gam.intercept
+                                         for _ in range(min(need, 20))])
     if used == "fixed":
         d = decoy_scores(ctx, links, rounds=rounds, kind=kind, context=context, seed=seed, column=column)
+        if confirm_against != kind:
+            d_conf = decoy_scores(ctx, links, rounds=rounds, kind=confirm_against, context=context, seed=seed + 1,
+                                  column=column)
     tg = TwoGroups().fit(x, d)
     warnings += tg.diagnose()
     p = tg.predict(x)
     pv = tg.pvalues(x)
-    conf = tg.confirmed(alpha)
+    pv_conf, n_conf = pv, int(len(d))
+    if confirm_against == kind:
+        conf = tg.confirmed(alpha)
+    elif len(d_conf) < 20:
+        # a tiny pair may not yield enough look-alikes: confirm nothing rather than fall back to an
+        # easier comparison without saying so
+        conf, pv_conf, n_conf = np.zeros(len(x), bool), np.full(len(x), np.nan), int(len(d_conf))
+        warnings.append(f"only {len(d_conf)} look-alike decoys could be made (20 needed), so no link is marked "
+                        f"confirmed right; confirm_against='{kind}' tests against the probability's own decoys")
+    else:
+        # "confirmed right" claims the link beats wrong links of the hardest kind we can make:
+        # test it against look-alike decoys, whatever kind the probability was fitted on
+        tg_conf = TwoGroups().fit(x, d_conf)
+        conf, pv_conf, n_conf = tg_conf.confirmed(alpha), tg_conf.pvalues(x), int(len(d_conf))
     method = f"decoy_two_groups[{kind}]"
     metrics: dict = {}
     if labelled is not None:
@@ -146,17 +173,22 @@ def calibrate(source, target, mapping, *, labelled=None, kind: str = "random", r
             source=[r["source_id"]], target=[r["target_id"]], label=verdict, method=method,
             reason=(f"{100 * float(pv[k]):.0f}% of decoy links (known-wrong links made in this pair) score as low as "
                     f"this link; with about {100 * tg.pi0:.0f}% of the mapping estimated wrong, "
-                    f"P(wrong) = {pk:.2f}."),
-            evidence={"score": float(x[k]), "decoy_p": float(pv[k]), "confirmed_at_alpha": bool(conf[k])},
+                    f"P(wrong) = {pk:.2f}."
+                    + (f" Against look-alike decoys, {100 * float(pv_conf[k]):.0f}% score as low."
+                       if confirm_against != kind and pv_conf[k] == pv_conf[k] else "")),
+            evidence={"score": float(x[k]), "decoy_p": float(pv[k]), "confirmed_at_alpha": bool(conf[k]),
+                      # the confirmation test's own p-value: share of `confirm_against` decoys scoring as low
+                      "confirm_decoy_p": None if pv_conf[k] != pv_conf[k] else float(pv_conf[k])},
         ))
     res = Result(
         tool="calib",
         inputs={"source": G._describe(source, src), "target": G._describe(target, tgt), "mapping": G._describe(mapping, links)},
         params={"kind": kind, "rounds": rounds, "alpha": alpha, "context": context, "column": column, "seed": seed,
-                "similarity": ctx.similarity_name, "combine": combine, "combine_used": used},
+                "similarity": ctx.similarity_name, "combine": combine, "combine_used": used,
+                "confirm_against": confirm_against},
         findings=findings, metrics=metrics, warnings=warnings,
     )
-    res.summary = {"links": len(x), "decoys": int(len(d)), "separation": tg.separation, "estimated_wrong_share": tg.pi0,
+    res.summary = {"links": len(x), "decoys": int(len(d)), "confirm_decoys": n_conf, "separation": tg.separation, "estimated_wrong_share": tg.pi0,
                    "expected_wrong_links": float(p.sum()), f"confirmed_at_{alpha:g}": int(conf.sum()),
                    "likely_wrong": int((p >= 0.5).sum())}
     return res.finalize()
