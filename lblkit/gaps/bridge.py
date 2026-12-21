@@ -202,7 +202,10 @@ def _conformal_q(v: list[float], alpha: float) -> float:
 
 def _pick_set_rule(cal: list, alpha: float, seed: int) -> tuple[str, dict[str, float]]:
     """Rehearse each rule: calibrate on half the linked clauses, measure the mean set size on the
-    other half, and swap. The rule with the smallest sets wins (ties go to the earlier rule)."""
+    other half, and swap. The rule with the smallest sets wins (ties go to the earlier rule).
+    Too few rows for a half to cut below everything: "margin", unrehearsed."""
+    if len(cal) < 2 * math.ceil(1 / alpha):
+        return "margin", {}
     idx = np.random.default_rng(seed).permutation(len(cal))
     halves = [[cal[i] for i in idx[: len(cal) // 2]], [cal[i] for i in idx[len(cal) // 2:]]]
     size = {}
@@ -238,12 +241,15 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
     The threshold is the (1 - set_alpha) quantile of that measure, with the finite-sample
     correction. If the clause's right target is in the corpus and it was forgotten like those,
     the set holds it with probability about 1 - set_alpha. With plain similarity (both weights
-    0) that is exact split-conformal coverage. When the bridge or the neighbours learn from the
+    0) and a fixed `set_rule` that is exact split-conformal coverage. When the bridge or the neighbours learn from the
     links, each calibration clause is scored by a model fitted without its fold, as a forgotten
     link would be: the K-fold shortcut, which is not exact (the exact jackknife+/CV+ bound is
-    1 - 2 * set_alpha; Barber et al. 2021) but held the promise on seven held-out pairs. `set_exact=True` makes it exact: a fifth of the linked clauses (at
-    least 10) never train the model the sets are built from, and calibrate it instead; the
-    ranking still uses every link. "auto" (default) rehearses all
+    1 - 2 * set_alpha; Barber et al. 2021) but held the promise on seven held-out pairs.
+    `set_exact=True` makes it exact: a fifth of the linked clauses (at least 10; needs 20
+    linked) is set aside before the blend weights or the rule are chosen and never trains the
+    model the sets are built from; it only calibrates. The ranking still learns from every link.
+    `set_exact` on the result says whether the sets carry the exact guarantee (also true with
+    plain similarity and a fixed rule). "auto" (default) rehearses all
     three on halves of the linked clauses and keeps the one with the smallest sets; the choice
     and each rule's rehearsed size are in `set_rule` and `set_rule_sizes`. Needs at least 10
     linked clauses."""
@@ -293,13 +299,23 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
     elif neighbour_weight is not None:
         grid = [(wb, float(neighbour_weight)) for wb in WEIGHTS if wb + float(neighbour_weight) <= 1.0 + 1e-9]
     linked = sorted(gold)
-    if len(grid) > 1 and len(linked) >= 10:
+    if not 0 < set_alpha < 1:
+        raise ValueError("set_alpha must be between 0 and 1")
+    # set_exact: a fifth of the linked clauses (at least 10) is set aside before anything is
+    # learned or chosen; it only sets the candidate sets' cut-off
+    held_set: set[str] = set()
+    if set_exact and len(linked) >= 20:
+        hord = np.random.default_rng(seed + 1).permutation(len(linked))
+        held_set = {linked[i] for i in hord[: max(10, len(linked) // 5)]}
+    cv_linked = [x for x in linked if x not in held_set]
+    cv_pairs = [(a_, b_) for a_, b_ in pairs if a_ not in held_set]
+    if len(grid) > 1 and len(cv_linked) >= 10:
         rng = np.random.default_rng(seed)
-        order = list(rng.permutation(len(linked)))
+        order = list(rng.permutation(len(cv_linked)))
         hit: dict[tuple[float, float], list[bool]] = {g: [] for g in grid}
         for f in range(folds):
-            hide = {linked[i] for i in order[f::folds]}
-            train = [(a_, b_) for a_, b_ in pairs if a_ not in hide]
+            hide = {cv_linked[i] for i in order[f::folds]}
+            train = [(a_, b_) for a_, b_ in cv_pairs if a_ not in hide]
             br = Bridge(topk).fit(s_terms, t_terms, train)
             hs = sorted(hide)
             Bm = br.scores(s_terms, hs, T, wi)
@@ -353,13 +369,13 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
             return out
 
         shuffled = [linked[i] for i in order]
-        if set_exact and learned:
-            # split conformal: a fifth of the linked clauses never train the sets' model and never
+        if held_set:
+            # split conformal: the held clauses never train the sets' model, choose the blend or
             # pick the rule; they only set the cut-off
-            held = shuffled[: max(10, len(linked) // 5)]
-            set_train = [(a_, b_) for a_, b_ in pairs if a_ not in set(held)]
+            held = [x for x in shuffled if x in held_set]
+            set_train = cv_pairs
             if set_rule == "auto":
-                rule_rows = rehearse(shuffled[len(held):], set_train)
+                rule_rows = rehearse([x for x in shuffled if x not in held_set], set_train)
             sc = blend(held, set_train)
             cal = [(sc[r].copy(), [tj[t] for t in gold[x]]) for r, x in enumerate(held)]
         else:
@@ -401,4 +417,4 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
               "tfidf": pl.Float64, "bridge": pl.Float64, "neighbours": pl.Float64, "linked": pl.Boolean}
     return Suggestions(pl.DataFrame(rows, schema=schema), float(weight), cv, br, s_terms, t_terms,
                        float(neighbour_weight), cv_grid, nb_info, sets_out, float(set_alpha), margin, len(cal), rule,
-                       rule_sizes, set_train is not None or (bool(cal) and not learned))
+                       rule_sizes, bool(held_set) or (bool(cal) and not learned and set_rule != "auto"))

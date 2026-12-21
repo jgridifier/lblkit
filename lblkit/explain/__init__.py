@@ -472,7 +472,7 @@ class Explanation:
                                    f"it a gap and keep false calls under {self.alpha:.0%} (q={u['q']:.3f}{share}), so the audit "
                                    f"lists it as a possible missing link.")
         cs = (u or {}).get("candidate_set")
-        if cs and out.get("label") != "likely_gap":
+        if cs and u.get("label") != "likely_gap":
             # the conformal candidate set from suggest(): where the right target is, if a link was forgotten
             size, level = u.get("candidate_set_size", len(cs)), u.get("candidate_set_level", float("nan"))
             out.update({"candidate_set": cs, "candidate_set_size": size, "candidate_set_level": level})

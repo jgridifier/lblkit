@@ -138,6 +138,8 @@ def test_set_rules_each_keep_the_promise_and_auto_picks_one():
 
 
 def test_set_exact_holds_out_its_own_calibration_clauses():
+    import pytest
+
     rng = np.random.default_rng(0)
     src, tgt = _two_vocabularies(rng, n=200)
     mp = pl.DataFrame({"source_id": [f"s{k:02d}" for k in range(160)], "target_id": [f"t{k:02d}" for k in range(160)]})
@@ -146,8 +148,14 @@ def test_set_exact_holds_out_its_own_calibration_clauses():
     assert sg.weight > 0 and sg.set_exact and sg.set_calibration == 32  # a fifth of 160
     cov = [any(int(t[1:]) % 20 == int(s[1:]) % 20 for t in sg.sets[s]) for s in hidden]
     assert np.mean(cov) >= 0.85
-    plain = suggest(src, tgt, mp, sources=hidden, seed=1, weight=0.0, neighbour_weight=0.0)
-    assert plain.set_exact and plain.set_calibration == 160  # nothing learned: the K-fold sets are exact already
+    plain = suggest(src, tgt, mp, sources=hidden, seed=1, weight=0.0, neighbour_weight=0.0, set_rule="margin")
+    assert plain.set_exact and plain.set_calibration == 160  # nothing learned, rule fixed: exact already
+    picked = suggest(src, tgt, mp, sources=hidden, seed=1, weight=0.0, neighbour_weight=0.0)
+    assert not picked.set_exact  # the rule was picked on the calibration clauses themselves
+    small = suggest(src, tgt, mp.head(15), sources=hidden[:3], set_exact=True)
+    assert not small.set_exact and small.set_rule == "margin"  # too few links to set any aside
+    with pytest.raises(ValueError):
+        suggest(src, tgt, mp, sources=hidden, set_alpha=1.0)
 
 
 def test_explain_gap_names_the_candidate_set():

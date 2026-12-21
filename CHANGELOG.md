@@ -25,7 +25,7 @@ change the API.
   linked clauses and keeps the shortest sets. `set_exact=True` holds a fifth of the linked
   clauses out of the sets' model for an exact split-conformal guarantee (longer sets). Held out
   (`benchmarks/conformal_sets/`): 90% sets cover 90-100% on seven pairs (KEV checked on 40 seeds:
-  90.3%, exact 89.7%); against the score gap alone, mean set size falls KEV 48 -> 8 and
+  90.3%, exact 90.1%); against the score gap alone, mean set size falls KEV 48 -> 8 and
   DFARS -> FAR 976 -> 127, other pairs similar or smaller.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
