@@ -17,6 +17,10 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- `twosample`: `thin_region` and `test_location` reasons in plain words ("have few close counterparts in
+  target; the nearest there are ...", "one of the spots where the two sides differ most"), the statistics
+  kept in parentheses and evidence; a thin region's `next` calls also read the closest clauses on the
+  other side.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a

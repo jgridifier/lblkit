@@ -446,10 +446,11 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
         near = [an.ids[oth[j]] for j in np.argsort(-sims.max(0))[:3]]
         p = g["p"]
         score = (1 - p) if p is not None else min(1.0, 0.5 + g["best"])
-        why = (f"{len(mem)} clause(s) in {names[side]} about {', '.join(g['terms'][:4]) or 'this theme'} sit where "
-               f"{other[side]} has little: the witness is {g['best']:.3f} there"
-               + (f" (adjusted p={p:.3f}, family-wise level {o.alpha} per side)." if p is not None else
-                  " (no peak-level test in base mode)."))
+        why = (f"{len(mem)} clause(s) in {names[side]} about {', '.join(g['terms'][:4]) or 'this theme'} have few "
+               f"close counterparts in {other[side]}; the nearest there are {', '.join(near[:2])}. Read a few on both "
+               "sides before calling it a gap"
+               + (f" (witness {g['best']:.3f}, adjusted p={p:.3f}, family-wise level {o.alpha} per side)."
+                  if p is not None else " (no peak-level test in base mode; witness in evidence)."))
         findings.append(Finding(
             kind="thin_region", score=score, reason=why, method="mmd_witness",
             source=mem if side == "a" else [], target=mem if side == "b" else [],
@@ -505,8 +506,9 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
             side = "b" if d > 0 else "a"
             findings.append(Finding(
                 kind="test_location", score=min(1.0, abs(d) * 10), severity="info", method="me_test",
-                reason=(f"ME-test location {an.ids[loc]}: {names[side]} has more clauses like this one "
-                        f"(feature difference {d:+.3f})."),
+                reason=(f"{an.ids[loc]} is one of the spots where the two sides differ most: {names[side]} has "
+                        f"more clauses like it. A place to start reading, not a finding by itself "
+                        f"(ME-test location, feature difference {d:+.3f})."),
                 source=[an.ids[loc]] if loc < len(ids_a) else [], target=[an.ids[loc]] if loc >= len(ids_a) else [],
                 evidence={"denser_in": names[side], "diff": d}))
     warnings = []

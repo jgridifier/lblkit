@@ -190,8 +190,12 @@ def next_steps(f: Any, tool: str | None = None) -> list[dict[str, Any]]:
     elif kind in ("thin_region", "thin_concept", "unmapped_target", "inconsistent_coverage", "gap_pattern"):
         ids = (s or t)[:10]
         if ids:
-            out.append({"tool": "get_clauses", "args": {"side": "source" if s else "target", "ids": ids},
+            out.append({"tool": "get_clauses", "args": {"side": "source" if s else "target", "ids": ids[:5]},
                         "why": "read the clauses"})
+        near = (ev.get("nearest_on_other_side") or []) if isinstance(ev, dict) else []
+        if near and kind == "thin_region":
+            out.append({"tool": "get_clauses", "args": {"side": "target" if s else "source", "ids": near[:3]},
+                        "why": "the closest clauses on the other side: do they cover the same ground?"})
     return out
 
 
