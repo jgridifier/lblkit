@@ -135,3 +135,16 @@ def test_set_rules_each_keep_the_promise_and_auto_picks_one():
     assert list(_set_members("rank", row, 1.0)) == [0, 2]
     with pytest.raises(ValueError):
         suggest(src, tgt, mp, sources=hidden, set_rule="widest")
+
+
+def test_set_exact_holds_out_its_own_calibration_clauses():
+    rng = np.random.default_rng(0)
+    src, tgt = _two_vocabularies(rng, n=200)
+    mp = pl.DataFrame({"source_id": [f"s{k:02d}" for k in range(160)], "target_id": [f"t{k:02d}" for k in range(160)]})
+    hidden = [f"s{k:02d}" for k in range(160, 200)]
+    sg = suggest(src, tgt, mp, sources=hidden, seed=1, set_exact=True)
+    assert sg.weight > 0 and sg.set_exact and sg.set_calibration == 32  # a fifth of 160
+    cov = [any(int(t[1:]) % 20 == int(s[1:]) % 20 for t in sg.sets[s]) for s in hidden]
+    assert np.mean(cov) >= 0.85
+    plain = suggest(src, tgt, mp, sources=hidden, seed=1, weight=0.0, neighbour_weight=0.0)
+    assert plain.set_exact and plain.set_calibration == 160  # nothing learned: the K-fold sets are exact already

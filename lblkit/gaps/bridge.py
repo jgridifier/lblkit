@@ -143,6 +143,7 @@ class Suggestions:
     set_calibration: int = 0                          # linked clauses the threshold was calibrated on
     set_rule: str = ""                                # "margin", "scaled" or "rank" (see suggest)
     set_rule_sizes: dict = field(default_factory=dict)  # rehearsed mean set size of each rule
+    set_exact: bool = False                           # True: split conformal (exact), else K-fold
 
     def neighbours(self, source_id: str, target_id: str, top: int = 3) -> list[dict]:
         """Linked look-alike source clauses that link this target, most similar first: the
@@ -183,8 +184,9 @@ def _set_members(rule: str, row: np.ndarray, q: float) -> np.ndarray:
     """Targets in the set at threshold q, best first."""
     if not np.isfinite(q):
         keep = np.arange(len(row))
-    elif rule == "rank":
-        keep = np.argsort(-row, kind="stable")[: int(q) + 1]
+    elif rule == "rank":  # every target with at most q targets above it, so ties at the cut-off are all in
+        k = min(int(q), len(row) - 1)
+        keep = np.flatnonzero(row >= -np.partition(-row, k)[k] - 1e-12)
     else:
         cut = q * _spread(row) if rule == "scaled" else q
         keep = np.flatnonzero(row >= row.max() - cut - 1e-12)
@@ -215,7 +217,8 @@ def _pick_set_rule(cal: list, alpha: float, seed: int) -> tuple[str, dict[str, f
 
 def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int = 5,
             weight: float | None = None, neighbour_weight: float | None = None, folds: int = 5, seed: int = 0,
-            topk: int = 20, set_alpha: float = 0.1, set_rule: str = "auto") -> Suggestions:
+            topk: int = 20, set_alpha: float = 0.1, set_rule: str = "auto",
+            set_exact: bool = False) -> Suggestions:
     """Rank targets for source clauses (default: every source with no link) by tf-idf similarity
     blended with a word bridge learned from the mapping's links and with the targets of the
     clause's linked look-alikes (`neighbours`). `weight` / `neighbour_weight` = None pick the
@@ -234,7 +237,13 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
 
     The threshold is the (1 - set_alpha) quantile of that measure, with the finite-sample
     correction. If the clause's right target is in the corpus and it was forgotten like those,
-    the set holds it with probability at least 1 - set_alpha. "auto" (default) rehearses all
+    the set holds it with probability about 1 - set_alpha. With plain similarity (both weights
+    0) that is exact split-conformal coverage. When the bridge or the neighbours learn from the
+    links, each calibration clause is scored by a model fitted without its fold, as a forgotten
+    link would be: the K-fold shortcut, which is not exact (the exact jackknife+/CV+ bound is
+    1 - 2 * set_alpha; Barber et al. 2021) but held the promise on seven held-out pairs. `set_exact=True` makes it exact: a fifth of the linked clauses (at
+    least 10) never train the model the sets are built from, and calibrate it instead; the
+    ranking still uses every link. "auto" (default) rehearses all
     three on halves of the linked clauses and keeps the one with the smallest sets; the choice
     and each rule's rehearsed size are in `set_rule` and `set_rule_sizes`. Needs at least 10
     linked clauses."""
@@ -316,27 +325,49 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
     # record how far each one's best right target sits below its top score
     if set_rule not in ("auto",) + SET_RULES:
         raise ValueError(f"set_rule must be 'auto' or one of {SET_RULES}")
+    def blend(ids: list[str], train: list) -> np.ndarray:
+        """Blended scores of these source clauses with the bridge and neighbours fitted on `train`."""
+        sc = (1 - weight - neighbour_weight) * _z(S[[sidx[x] for x in ids]])
+        if weight > 0:
+            sc = sc + weight * _z(Bridge(topk).fit(s_terms, t_terms, train).scores(s_terms, ids, T, wi))
+        if neighbour_weight > 0:
+            sc = sc + neighbour_weight * _z(_neighbour_scores(SS, [sidx[x] for x in ids], ymat(train)))
+        return sc
+
+    learned = weight > 0 or neighbour_weight > 0
     cal: list = []
+    rule_rows: list = []
+    set_train = None  # links the sets' own model is fitted on, when it differs from the ranking's
     if len(linked) >= 10:
         rng = np.random.default_rng(seed + 1)
         order = list(rng.permutation(len(linked)))
-        for f in range(folds):
-            hide = {linked[i] for i in order[f::folds]}
-            if not hide:
-                continue
-            train = [(a_, b_) for a_, b_ in pairs if a_ not in hide]
-            hs = sorted(hide)
-            Sm = S[[sidx[x] for x in hs]]
-            sc = (1 - weight - neighbour_weight) * _z(Sm)
-            if weight > 0:
-                sc = sc + weight * _z(Bridge(topk).fit(s_terms, t_terms, train).scores(s_terms, hs, T, wi))
-            if neighbour_weight > 0:
-                sc = sc + neighbour_weight * _z(_neighbour_scores(SS, [sidx[x] for x in hs], ymat(train)))
-            for r, x in enumerate(hs):
-                cal.append((sc[r].copy(), [tj[t] for t in gold[x]]))
+        def rehearse(ids: list[str], links: list) -> list:
+            """Each fold of these clauses scored by a model fitted on `links` without that fold."""
+            out = []
+            for f in range(folds):
+                hide = set(ids[f::folds])
+                if hide:
+                    hs = sorted(hide)
+                    sc = blend(hs, [(a_, b_) for a_, b_ in links if a_ not in hide])
+                    out += [(sc[r].copy(), [tj[t] for t in gold[x]]) for r, x in enumerate(hs)]
+            return out
+
+        shuffled = [linked[i] for i in order]
+        if set_exact and learned:
+            # split conformal: a fifth of the linked clauses never train the sets' model and never
+            # pick the rule; they only set the cut-off
+            held = shuffled[: max(10, len(linked) // 5)]
+            set_train = [(a_, b_) for a_, b_ in pairs if a_ not in set(held)]
+            if set_rule == "auto":
+                rule_rows = rehearse(shuffled[len(held):], set_train)
+            sc = blend(held, set_train)
+            cal = [(sc[r].copy(), [tj[t] for t in gold[x]]) for r, x in enumerate(held)]
+        else:
+            cal = rehearse(shuffled, pairs)
+            rule_rows = cal
     margin, rule, rule_sizes = float("nan"), "", {}
     if cal:
-        rule, rule_sizes = _pick_set_rule(cal, set_alpha, seed + 2) if set_rule == "auto" else (set_rule, {})
+        rule, rule_sizes = _pick_set_rule(rule_rows, set_alpha, seed + 2) if set_rule == "auto" else (set_rule, {})
         margin = _conformal_q([_set_score(rule, r, g) for r, g in cal], set_alpha)
     br = Bridge(topk).fit(s_terms, t_terms, pairs)
     want = sources if sources is not None else [x for x in sids if x not in gold]
@@ -351,9 +382,11 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
         Km = _neighbour_scores(SS, [sidx[x] for x in want], Yall)
         sc = (1 - weight - neighbour_weight) * _z(Sm) + weight * _z(Bm) + neighbour_weight * _z(Km)
         has = Yall.sum(1) > 0
+        sc_set = blend(want, set_train) if (rule and set_train is not None) else None
         for r, x in enumerate(want):
             if rule:
-                sets_out[x] = [tids[j] for j in _set_members(rule, sc[r], margin)]
+                row = sc_set[r] if sc_set is not None else sc[r]
+                sets_out[x] = [tids[j] for j in _set_members(rule, row, margin)]
             i = sidx[x]
             sim = np.where(has, SS[i], -np.inf)
             sim[i] = -np.inf
@@ -368,4 +401,4 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
               "tfidf": pl.Float64, "bridge": pl.Float64, "neighbours": pl.Float64, "linked": pl.Boolean}
     return Suggestions(pl.DataFrame(rows, schema=schema), float(weight), cv, br, s_terms, t_terms,
                        float(neighbour_weight), cv_grid, nb_info, sets_out, float(set_alpha), margin, len(cal), rule,
-                       rule_sizes)
+                       rule_sizes, set_train is not None or (bool(cal) and not learned))

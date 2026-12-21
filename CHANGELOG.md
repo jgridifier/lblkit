@@ -22,9 +22,11 @@ change the API.
   `candidate_set`). The cut-off is the split-conformal quantile of how far down the right target
   sits for the mapping's linked clauses with their links hidden, measured as a score gap, a gap
   scaled by the clause's top-20 spread, or a rank; "auto" rehearses the three on halves of the
-  linked clauses and keeps the shortest sets. Held out (`benchmarks/conformal_sets/`): 90% sets
-  cover 87-100% on seven pairs (KEV short at 87%); against the score gap alone, mean set size
-  falls KEV 48 -> 8 and DFARS -> FAR 976 -> 127, other pairs similar or smaller.
+  linked clauses and keeps the shortest sets. `set_exact=True` holds a fifth of the linked
+  clauses out of the sets' model for an exact split-conformal guarantee (longer sets). Held out
+  (`benchmarks/conformal_sets/`): 90% sets cover 90-100% on seven pairs (KEV checked on 40 seeds:
+  90.3%, exact 89.7%); against the score gap alone, mean set size falls KEV 48 -> 8 and
+  DFARS -> FAR 976 -> 127, other pairs similar or smaller.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a
