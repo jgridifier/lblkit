@@ -7,7 +7,10 @@ Two audiences: agents that **use** lblkit, and agents that **work on** this repo
 - Run `lblkit mcp --root DOCS_FOLDER` and connect it as an MCP server, or call tools directly:
   `lblkit tools --format anthropic|openai|mcp` prints the definitions, `lblkit call TOOL '{json}'` runs one.
 - Start with `list_files`, then `get_clauses` to see clause ids, then `audit_mapping` (a mapping exists)
-  or `compare_corpora` (none). Follow each finding's `next` calls before reporting it.
+  or `compare_corpora` (none). Two versions of one document: `redline`. Recovery or resolution plans:
+  `compare_plans`. Follow each finding's `next` calls before reporting it.
+- `describe` with `topic=workflows` gives step-by-step call orders for the common jobs (the same ones the
+  MCP server offers as prompts).
 - Results are compact (no evidence, at most `limit` findings, `truncated` says what was left out).
   Errors are `{"schema": "lblkit.error/v1", "error": {"code", "message", "hint"}}`: follow the hint.
 - Guide: docs/content/agents.md, or https://jgridifier.github.io/lblkit/llms.txt.

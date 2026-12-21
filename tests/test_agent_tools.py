@@ -260,3 +260,10 @@ def test_other_tools_arguments_are_dropped_and_named_but_typos_still_fail(ws):
     d = call("get_clauses", {**TOY, "corpus": "examples/toy/eu.md", "limit": 2}, workspace=ws)
     assert not _is_error(d) and set(d["ignored_arguments"]) == {"source", "target", "mapping"}
     assert _is_error(call("get_clauses", {"corpus": "examples/toy/eu.md", "limt": 2}, workspace=ws))
+
+
+def test_describe_workflows_for_clients_without_mcp_prompts(ws):
+    d = call("describe", {"topic": "workflows"}, workspace=ws)
+    names = {w["name"] for w in d["workflows"]}
+    assert {"review_mapping", "check_plan"} <= names
+    assert all("{" not in w["steps"] for w in d["workflows"])  # no unfilled template fields

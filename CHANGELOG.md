@@ -24,6 +24,7 @@ change the API.
   term is in use. A call that passes another lblkit tool's arguments (the usual source, target and
   mapping to `get_clauses`) has them dropped and named in `ignored_arguments` instead of failing;
   a misspelt argument still fails.
+  `describe topic=workflows` gives the same workflows to clients without MCP prompts.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a

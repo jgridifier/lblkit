@@ -607,6 +607,16 @@ def _describe(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         from ..methods import methods
 
         return {"methods": [{"name": x.name, "kind": x.kind, "status": x.status, "summary": x.summary} for x in methods()]}
+    if topic == "workflows":
+        from .mcp import PROMPTS, _prompt
+
+        def steps(n: str, p: dict[str, Any]) -> str:  # the prompt with <argument> in place of each file
+            filled = {x["name"]: f"<{x['name']}>" for x in p["arguments"] if x.get("required")}
+            return str(_prompt(n, filled)["messages"][0]["content"]["text"])
+
+        return {"workflows": [{"name": n, "title": p["title"], "arguments": [x["name"] for x in p["arguments"]],
+                               "steps": steps(n, p)} for n, p in PROMPTS.items()],
+                "use": "the steps are the calls to make, in order; fill in the files you were given"}
     if topic == "catalogs":
         from ..recovery.catalogs import list_catalogs
 
@@ -768,8 +778,10 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
     Tool("describe",
          "What lblkit's finding kinds mean and what to do about each (topic=kinds), the output modes and "
          "result schema (outputs), the pluggable methods (methods), the requirement catalogs for "
-         "compare_plans (catalogs), or the tools (tools).",
-         _obj({"topic": {"enum": ["kinds", "outputs", "methods", "catalogs", "tools"], "default": "kinds"},
+         "compare_plans (catalogs), step-by-step workflows for common jobs (workflows), or the tools (tools). "
+         "Start with topic=workflows if unsure which calls to make.",
+         _obj({"topic": {"enum": ["kinds", "outputs", "methods", "catalogs", "workflows", "tools"],
+                         "default": "kinds"},
                "tool": {"type": "string", "description": "With topic=kinds: only the kinds this tool returns (an agent tool name such as compare_plans, or gaps, ot, twosample, calib, redline, recovery)."}},
               []),
          _describe, "Describe lblkit"),
