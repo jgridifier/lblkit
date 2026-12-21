@@ -125,3 +125,36 @@ def test_natlog_labels():
     e = PairView.of("Threshold of EUR 50 million.", ["threshold"])
     f = PairView.of("Threshold of EUR 25 million.", ["threshold"])
     assert compare(e, f, idf)["label"] == "conflict"
+
+
+def test_storey_adaptive_bh_on_conformal_pvalues():
+    import numpy as np
+    from lblkit.gaps.calibrate import adaptive_bh, benjamini_hochberg, conformal_pvalues, storey_pi0
+
+    rng = np.random.default_rng(0)
+    n_cal = 99
+    pi0, lam = storey_pi0(np.array([0.9, 0.95]), n_cal)
+    assert lam * (n_cal + 1) == round(lam * (n_cal + 1)) and 0 < lam < 1 and pi0 == 1.0  # lam on the K/(n+1) grid
+    # FDR stays under alpha over many draws, half the tests real outliers, and it calls more than BH
+    fdp_a, n_a, n_b = [], 0, 0
+    for _ in range(300):
+        cal = rng.normal(size=n_cal)
+        test = np.r_[rng.normal(size=20), rng.normal(-3.0, 1.0, size=20)]  # low = strange
+        p = conformal_pvalues(test, cal, higher_is_stranger=False)
+        q, pi0 = adaptive_bh(p, n_cal)
+        call = q <= 0.1
+        fdp_a.append(call[:20].sum() / max(1, call.sum()))
+        n_a += call.sum()
+        n_b += (benjamini_hochberg(p) <= 0.1).sum()
+    assert np.mean(fdp_a) <= 0.1 + 0.02 and n_a > n_b
+    assert np.all(adaptive_bh(np.array([]), 10)[0].shape == (0,))
+
+
+def test_audit_gap_fdr_switch():
+    import pytest
+    src, tgt, m = TOY / "eu.md", TOY / "us.md", TOY / "mapping.csv"
+    a = audit(src, tgt, m, checks=("uncovered",), gap_fdr="bh")
+    b = audit(src, tgt, m, checks=("uncovered",))
+    assert a.metrics.get("gap_null_share", 1.0) == 1.0 and b.params["gap_fdr"] == "adaptive"
+    with pytest.raises(ValueError):
+        audit(src, tgt, m, checks=("uncovered",), gap_fdr="storey")
