@@ -1,7 +1,8 @@
 """`lblkit` command line.
 
 Built-in subcommands: `split`, `graph`, `schema`, `methods`, `validate`, `doctor`, `pair natlog`,
-`pair redline`, `quotes`. Every command takes `--reasons-only` (no scores in the output).
+`pair redline`, `quotes`, and for AI agents `mcp` (MCP server), `tools` (tool definitions) and
+`call` (run one tool). Every command takes `--reasons-only` (no scores in the output).
 Tool subcommands are plugged in by modules: any module listed in TOOL_MODULES (or
 registered under the "lblkit.commands" entry-point group) that exposes
 
@@ -174,6 +175,37 @@ def _cmd_quotes(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_mcp(args: argparse.Namespace) -> int:
+    from .agent.mcp import serve
+    from .agent.tools import Workspace
+
+    return serve(Workspace(args.root, confine=not args.allow_any_path))
+
+
+def _cmd_tools(args: argparse.Namespace) -> int:
+    from .agent import tool_schemas
+
+    print(json.dumps(tool_schemas(args.format), indent=2, ensure_ascii=False))
+    return 0
+
+
+def _cmd_call(args: argparse.Namespace) -> int:
+    from .agent import call
+    from .agent.tools import Workspace
+
+    raw = _text_arg(args.args) if args.args else "{}"
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError as e:
+        from .errors import LblkitError
+
+        raise LblkitError(f"Arguments are not valid JSON: {e}.", code="bad_input",
+                          hint="Give one JSON object, e.g. '{\"source\": \"eu.md\"}', or @file.json.") from e
+    out = call(args.tool, payload, workspace=Workspace(args.root))
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+    return 2 if out.get("schema") == "lblkit.error/v1" else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="lblkit", description="Line-by-line comparison tools.")
     parser.add_argument("--version", action="version", version=f"lblkit {__version__}")
@@ -232,6 +264,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-fuzzy", action="store_true", help="exact and punctuation-insensitive matches only")
     p.set_defaults(func=_cmd_quotes)
 
+    p = sub.add_parser("mcp", help="run the MCP server on stdio (tools for AI agents; no extra dependencies)")
+    p.add_argument("--root", default=None, help="folder that relative paths are read from (default: current directory)")
+    p.add_argument("--allow-any-path", action="store_true", help="also read paths outside --root")
+    p.set_defaults(func=_cmd_mcp, agent_command=True)
+
+    p = sub.add_parser("tools", help="print the agent tool definitions (for function calling)")
+    p.add_argument("--format", choices=("mcp", "anthropic", "openai"), default="mcp")
+    p.set_defaults(func=_cmd_tools, agent_command=True)
+
+    p = sub.add_parser("call", help="run one agent tool with JSON arguments: TOOL '{...}' (or @args.json)")
+    p.add_argument("tool", help="tool name (see `lblkit tools`)")
+    p.add_argument("args", nargs="?", default=None, help="JSON object of arguments, or @file")
+    p.add_argument("--root", default=None, help="folder that relative paths are read from")
+    p.set_defaults(func=_cmd_call, agent_command=True)
+
     skipped: list[str] = []
     for name in TOOL_MODULES:
         try:
@@ -262,6 +309,8 @@ def build_parser() -> argparse.ArgumentParser:
             nested = [a for a in cmd._actions if isinstance(a, argparse._SubParsersAction)]
             for n in nested:
                 _add_reasons(n)
+            if cmd.get_default("agent_command"):
+                continue
             if not nested and not any(o == "--reasons-only" for a in cmd._actions for o in a.option_strings):
                 cmd.add_argument("--reasons-only", action="store_true",
                                  help="verdicts and plain-language reasons only; no scores, probabilities or similarity numbers")
@@ -274,6 +323,8 @@ def build_parser() -> argparse.ArgumentParser:
             nested = [a for a in cmd._actions if isinstance(a, argparse._SubParsersAction)]
             for n in nested:
                 _add_agent_flags(n)
+            if cmd.get_default("agent_command"):
+                continue
             opts = {o for a in cmd._actions for o in a.option_strings}
             if not nested and "--compact" not in opts:
                 cmd.add_argument("--compact", action="store_true",
@@ -302,6 +353,9 @@ def main(argv: list[str] | None = None) -> int:
     before, before_limit = schema.DEFAULT_OUTPUT, schema.DEFAULT_LIMIT
     if getattr(args, "compact", False):
         schema.DEFAULT_OUTPUT = "compact"
+        from .agent.guide import install
+
+        install()  # compact findings carry `next`: the follow-up tool calls
     if getattr(args, "reasons_only", False):
         schema.DEFAULT_OUTPUT = "reasons"
     if getattr(args, "limit", None) is not None:

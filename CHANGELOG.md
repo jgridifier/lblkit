@@ -13,6 +13,18 @@ change the API.
   every target.
 
 ### Added
+- `lblkit.agent`: lblkit as tools for AI agents. Thirteen read-only tools (audit_mapping,
+  explain_link, explain_gap, suggest_targets, get_links, compare_pair, locate_quote, get_clauses,
+  compare_corpora, calibrate_links, redline, list_files, describe) with JSON Schemas for MCP,
+  Anthropic and OpenAI function calling (`lblkit tools --format ...`), a runner that never raises
+  (`lblkit.agent.call`, `lblkit call`), and `lblkit mcp`, a stdio MCP server with no extra
+  dependencies that confines reads to `--root`. Compact findings carry `next`: the follow-up calls,
+  arguments filled in, that check or fix them. `explain_link` scores a proposed link as if it were
+  added. Corpora can be paths, `{id: text}` objects or lists of strings.
+- `KIND_GUIDE` (`describe` tool): what each finding kind means and what to do about it.
+- Docs: a "For agents" page with a live output-size chart, `llms.txt` and `llms-full.txt` on the
+  site, and AGENTS.md.
+- Clause ids typed without quote marks or spaces match the one clause they can mean.
 - Agent-ready output and errors. `output="compact"` (CLI `--compact`) drops `evidence` so a
   result fits a model's context; `limit=N` (CLI `--limit N`) keeps at most N findings, an even
   share per kind first, and says what it left out in `truncated` (the summary still counts all).

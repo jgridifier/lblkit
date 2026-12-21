@@ -1,0 +1,92 @@
+---
+title: For agents
+kicker: MCP server and tool calls
+dek: Hand lblkit to Claude or any other agent as a set of read-only tools. The agent audits, follows each finding's own follow-up calls, and reports clause text and reasons a person can check.
+---
+
+[[fig agent-loop]]
+
+## What's ours
+
+- **Findings that say what to call next.** Every compact finding carries `next`: the follow-up tool calls, with their arguments filled in, that confirm or fix it (`explain_link` for a weak link, `explain_gap` for an uncovered clause, `get_clauses` for a thin region). An agent never has to work out which tool comes next, and a weaker model follows the same path as a stronger one.
+- **A limit that keeps every kind.** A plain top-k on a real audit returns twenty `uncovered` rows and nothing else. `limit` gives each kind of finding an even share first, then fills by severity, and `truncated` counts what it left out by kind, so the agent sees the whole shape of the result and can ask for more of one kind.
+- **Proposed links scored on the same scale.** `explain_link` on a pair that is not in the mapping scores it as if it were added, so an agent can justify "re-point this link" with two numbers on one scale instead of one score and a guess.
+- **Ids that survive how people type them.** A clause id typed without its quote marks, spaces or document prefix (`us:§23.151 Margin affiliate`) is matched to the one clause it can mean, and never to one of two. A mapping whose ids carry another file name than the corpora is matched the same way, with a warning, instead of being silently dropped.
+
+## Connect it
+
+The server speaks the Model Context Protocol over stdio and needs nothing beyond the base install.
+
+```json
+{"mcpServers": {"lblkit": {"command": "lblkit", "args": ["mcp", "--root", "/path/to/your/documents"]}}}
+```
+
+The same block works in Claude Code (`.mcp.json` or `claude mcp add lblkit -- lblkit mcp --root .`), Claude Desktop, Cursor and other MCP clients. Paths in tool calls are read from `--root`, and the server refuses paths outside it unless you pass `--allow-any-path`. Every tool is read-only.
+
+Without MCP, hand the same tools to any model that does function calling:
+
+```python
+from lblkit.agent import call, tool_schemas
+
+tools = tool_schemas("anthropic")      # or "openai" (function tools), "mcp"
+# ... the model asks for a tool ...
+result = call(name, arguments)         # always JSON, never raises
+```
+
+or from a shell: `lblkit call audit_mapping '{"source": "eu.md", "target": "us.md", "mapping": "map.csv"}'`.
+
+## The tools
+
+| Tool | Use it to |
+|---|---|
+| `list_files` | see the documents and tables under the root, with sizes and which look like a mapping |
+| `get_clauses` | read clauses by id, by words (ranked by mentions), or page through a corpus; shows each clause's heading |
+| `audit_mapping` | audit an existing mapping: uncovered clauses, weak links, conflicts, partial coverage. `focus="review"` keeps the kinds a reviewer checks first |
+| `explain_link` | one link: both texts, the pair verdict, the score split clue by clue, what would make it pass; scores a proposed link as if added |
+| `explain_gap` | one uncovered clause: real gap or missing link, with the closest targets |
+| `suggest_targets` | rank candidate targets for unlinked clauses, with a word bridge learned from the mapping |
+| `get_links` | the links of one source or target clause, and the targets many sources point at |
+| `compare_pair` | two passages of plain text: equivalent, narrower, broader, overlap or conflict, with reasons |
+| `locate_quote` | which clause a quoted passage came from |
+| `compare_corpora` | two corpora with no mapping: thin topics (`twosample`) or gaps on both sides (`ot`) |
+| `calibrate_links` | label-free probability that each link is wrong |
+| `redline` | material changes between two versions |
+| `describe` | what each finding kind means and what to do about it; output modes; methods |
+
+Corpora can be a path, an object `{clause_id: text}` or a list of strings, so an agent that holds a few passages can audit them without writing a file.
+
+## What comes back
+
+Results are compact by default: findings without the bulky `evidence`, at most `limit` of them (20 by default), sorted by severity with an explicit `rank`. The summary counts all findings. Pass `output="reasons"` for wording with no scores or statistics, safe to quote to a person, or `output="full"` for everything.
+
+[[chart agent-size]]
+
+A finding looks like this:
+
+```json
+{"id": "gaps-000002", "kind": "weak_link", "severity": "high", "score": 0.91, "rank": 3,
+ "source": ["eu:Article 32(1)(b)"], "target": ["us:§ 23.151 \"Margin affiliate\""],
+ "reason": "Weak link: the target ranks #97 of 404 for this source ...",
+ "next": [{"tool": "explain_link", "args": {"source": "eu.md", "target": "us.md", "mapping": "map.csv",
+            "source_id": "eu:Article 32(1)(b)", "target_id": "us:§ 23.151 \"Margin affiliate\""},
+           "why": "why it scores low; what would pass"}]}
+```
+
+## When something is wrong
+
+A tool never raises at the agent. Bad input comes back as one document with a stable code and a hint that says what to change:
+
+```json
+{"schema": "lblkit.error/v1",
+ "error": {"code": "ids_not_found", "message": "None of the 296 links name clause ids found in the corpora ...",
+           "hint": "Run `lblkit split FILE` to see the ids each file gets ..."}}
+```
+
+Codes: `input_not_found`, `bad_input`, `bad_mapping`, `ids_not_found`, `missing_extra`, `unknown_tool`, `internal_error`. The command line prints the same document on stdout when a program reads it, with exit code 2 for bad input, 3 for a missing extra and 1 for a bug.
+
+## Limits
+
+- The text checks are lexical: they read words, not meaning. An agent should read the clause text before it reports a gap, which is why `explain_gap` and `with_text` return it.
+- `compare_corpora` cannot always tell content from drafting style ("uncleared swap" vs "non-centrally cleared OTC derivative"); its own warning says so. Name topics from the clauses, not from cluster numbers.
+- Scores from `audit_mapping` are not probabilities unless `calibrated` is true. Use `calibrate_links` for a probability.
+- We tested the loop with a fresh agent that had only the tool definitions, on the EU–US margin pair. It finished both tasks it was given; the friction it found in the tool layer is fixed, and the friction in the methods is listed for the methods' owners.
