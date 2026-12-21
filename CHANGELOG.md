@@ -7,6 +7,12 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- `recovery`: a third held-out sentence-pair set (frozen and run once on main: 3 of 20 same-meaning
+  pairs wrongly flagged, 16 of 20 real changes caught) and general fixes for what it found:
+  ordinal words compared as numbers, name swaps (capitalised words) reported unless one side is
+  the other's initials or legal form, basis points equal to hundredths of a percentage point,
+  monitor / ignore as opposites. After (in sample on set 3): 1 of 20 and 20 of 20; the earlier sets
+  and the real Capital One pair are unchanged.
 - `redline`: two meaning checks that need no duty word. `condition_changed` reports a bound,
   time order, condition or connective replaced by its opposite (at least / at most, before /
   after, if / unless, one "and" to "or"); `party_changed` reports two parties trading places, as the same words reordered or
@@ -103,6 +109,18 @@ change the API.
   blames for planted wrong links and how far the counterfactuals sit from a fresh solve.
 
 ### Changed
+- Fixes for what an agent trial on the EU-US margin pair tripped over: placeholders for skipped
+  tables or figures, and list items too short to test ("(e) other."), get an info finding
+  (`placeholder`, `covered_by_parent`, `too_short`) instead of a gap verdict and stay out of the
+  error control and partial-coverage checks; general words ("corresponding", "last") are never
+  reported as missing topics, gap patterns or bridge word pairs (`gaps.text.GENERAL_WORDS`);
+  `ot.align`'s transported shares stay in [0, 1] (a new `mass_moved_ratio` keeps the raw
+  total); calibration never calls a link both confirmed right and likely wrong; clearer wording
+  for inconsistent coverage, near-miss unlinked clauses, the order counterfactual and
+  `explain.gap()` on a clause that already has a link. Unlinked-clause findings now carry their
+  explanation: each candidate's shared and missing key words, and `sim_to_read_as_missing_link`,
+  the similarity at which the clause would stop testing as a gap. `twosample` thin-concept
+  evidence also names the thicker side (`thicker_in`). Link scores are unchanged.
 - Faster with the same numbers: `ot_mapping_structure` (one diffusion per source for all its
   links, no n x n source operator; attack_nist 6.3 s to 3.8 s), co-link support (13x on
   attack_nist), `calibrate.auc` (vectorised tie ranks, 11x) and cached stemming. Scores match
