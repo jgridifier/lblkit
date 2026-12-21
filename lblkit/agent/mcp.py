@@ -72,10 +72,12 @@ PROMPTS: dict[str, dict[str, Any]] = {
         "description": "Redline two versions of a document and report the changes that alter meaning.",
         "arguments": [{"name": "old", "description": "Older version (path)", "required": True},
                       {"name": "new", "description": "Newer version (path)", "required": True}],
-        "text": ("Redline {old} against {new} with the lblkit tools: redline with min_severity='medium', "
-                 "limit=25. Report each change that alters meaning (duty words, negation, thresholds, "
-                 "conditions, parties, dates) with the old and new wording quoted, most important first, then "
-                 "say how many smaller edits there were."),
+        "text": ("Redline {old} against {new} with the lblkit tools: redline with min_severity='low', "
+                 "limit=50 (info findings are moves and re-splits; severity is a rule-based guess, so a low "
+                 "finding can still matter). Report each change that alters meaning (duty words, negation, "
+                 "deletions, thresholds, conditions, parties, dates and deadlines) with the old and new wording "
+                 "quoted, most important first. Read the old and new text of each low finding before calling it "
+                 "rewording, then say how many edits were rewording only."),
     },
     "check_plan": {
         "title": "Check a recovery or resolution plan",
