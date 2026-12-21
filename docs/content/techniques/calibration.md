@@ -10,6 +10,13 @@ plugins: venn_abers
 dek: The wrong-link score is good at ranking but is not a probability. Given some links you have already checked, Venn–Abers turns it into one, with a range that says how much the evidence allows.
 ---
 
+## What's ours
+
+- **No labels needed.** Textbook calibration (Venn–Abers, isotonic, Platt) needs checked links from the pair you are auditing, and a fit from another pair does not carry over (below). `calibrate` makes known-wrong decoy links inside your own pair, scores them like your links, and reads P(wrong) from how decoy-like each link looks (a two-groups model).
+- **The same learned score as the wrong-link check.** Calibrating the decoy-trained combiner instead of fixed weights cuts calibration error on four of five cross-domain pairs (CVE → ATT&CK 0.21 → 0.10 at random errors, 0.25 → 0.07 at look-alikes). It is worse on ICS random errors (0.18 → 0.26); the table below has every cell.
+- **"Confirmed right" means it beat a look-alike.** The confirmation test compares each link with the hardest wrong links lblkit can make, not random ones. Planted look-alike errors labelled "confirmed right" fall from 97% to 31% on CUAD and from 86% to 22% on ICS, at the cost of fewer right links confirmed.
+- **Labels, when you have them, sharpen it.** A few checked links bend the probability to them and give the mapping's error rate a prediction-powered confidence interval (`metrics["error_rate_ppi"]`).
+
 ## The idea
 
 A score of 0.8 means "worse than a 0.4", not "80% likely wrong". To turn scores into probabilities you need examples: links someone checked, each marked right or wrong. Then you can ask, among checked links that scored about 0.8, what share were wrong?
