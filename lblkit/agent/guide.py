@@ -43,7 +43,9 @@ KIND_GUIDE: dict[str, tuple[str, str]] = {
     "thin_concept": ("A shared topic that is thinner on one side; the reason names its words and the words "
                      "the thinner side hardly uses.",
                      "Read the clauses in source/target (nearest the topic's centre) on both sides before calling it "
-                     "a gap. If the reason says it may be drafting style, the topic is probably there in other words."),
+                     "a gap. If the reason says it may be drafting style, the topic is probably there in other words. "
+                     "With a mapping, linked_in_mapping is the share of the thicker side's clauses the mapping "
+                     "already links across; near 1 means covered in fewer clauses, near 0 means look for a gap."),
     "test_location": ("A clause where the two corpora differ most (informational).",
                       "Use as a starting point for reading; not a finding by itself."),
 }

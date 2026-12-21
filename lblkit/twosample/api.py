@@ -389,9 +389,10 @@ def _themes(an: Analysis, texts: list[str]) -> list[dict]:
 
 
 def _pairs(mapping, ids_a: list[str], ids_b: list[str]) -> list[tuple[int, int]]:
-    from ..io import load_mapping
+    from ..io import load_mapping, reconcile_ids
 
     mp = mapping if isinstance(mapping, pl.DataFrame) else load_mapping(mapping)
+    mp = reconcile_ids(mp, ids_a, ids_b, strict=False)  # 'eu:Article 5' finds 'eu_paraphrase:Article 5'
     pa = {c: i for i, c in enumerate(ids_a)}
     pb = {c: j for j, c in enumerate(ids_b)}
     return [(pa[s_], pb[t_]) for s_, t_ in zip(mp["source_id"].to_list(), mp["target_id"].to_list())
@@ -457,6 +458,11 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
                       "nearest_on_other_side": near, "clauses": mem}))
     flagged = [c for c in an.concepts if c["flagged"]]
     vocab = _side_vocabulary(texts, an.is_b) if flagged else None
+    linked_a: set[str] | None = None
+    linked_b: set[str] | None = None
+    if mapping is not None and flagged:
+        pp = _pairs(mapping, ids_a, ids_b)
+        linked_a, linked_b = {ids_a[i] for i, _ in pp}, {ids_b[j] for _, j in pp}
     for c in flagged:
         side = c["thinner_on"]
         thick = "a" if side == "b" else "b"
@@ -473,7 +479,18 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
         if style_like:
             reason += (f" Compared on the words both sides use, most of it has close matches in {names[side]}, "
                        "so this may be drafting style rather than missing content: read the clauses first.")
+        linked_share = None
+        if linked_a is not None and linked_b is not None:
+            thick_ids = [an.ids[i] for i in np.flatnonzero(in_c & (an.is_b if thick == "b" else ~an.is_b))]
+            hit = linked_b if thick == "b" else linked_a
+            if thick_ids:
+                linked_share = sum(x in hit for x in thick_ids) / len(thick_ids)
+                reason += (f" The mapping links {sum(x in hit for x in thick_ids)} of its {len(thick_ids)} clauses "
+                           f"in {names[thick]} to {names[side]}"
+                           + (", so the content may be there in fewer or broader clauses." if linked_share >= 0.5
+                              else "."))
         ev = {**c, "terms": desc["terms"], "thick_only_terms": desc["thick_only_terms"],
+              "linked_in_mapping": None if linked_share is None else round(linked_share, 3),
               "style_words": desc["style_words"], "matched_in_shared_words": round(desc["style_share"], 3),
               "thinner_in": names[side], "central_clauses": desc["central"]}
         findings.append(Finding(

@@ -315,3 +315,26 @@ def test_ids_from_paths_match_the_other_tools(tmp_path):
     r = compare(p, q, permutations=50, me=False, stratified=False, seed=0)
     ids = {i for f in r.findings for i in f.source + f.target}
     assert all(i.startswith(("eu:", "us:")) for i in ids)
+
+
+def test_thin_concept_reports_what_the_mapping_links():
+    import polars as pl
+
+    from lblkit.twosample import compare
+
+    a = [f"Initial margin shall be collected daily from the counterparty {i}." for i in range(12)]
+    a += [f"Collateral credit quality shall be assessed using rating step {i}." for i in range(12)]
+    b = [f"Initial margin shall be collected daily from the counterparty {i}." for i in range(12)]
+    b += ["Collateral credit quality shall be assessed."]
+    A = pl.DataFrame({"clause_id": [f"x:{i}" for i in range(len(a))], "text": a})
+    B = pl.DataFrame({"clause_id": [f"y:{i}" for i in range(len(b))], "text": b})
+    tags_a = ["margin"] * 12 + ["quality"] * 12
+    tags_b = ["margin"] * 12 + ["quality"]
+    # the mapping names ids without the document prefixes; they are matched like the audit's
+    m = pl.DataFrame({"source_id": [f"src:{i}" for i in range(12, 24)], "target_id": ["tgt:12"] * 12})
+    res = compare(A, B, strata_a=tags_a, strata_b=tags_b, mapping=m, seed=0, permutations=200, me=False)
+    thin = {f.evidence["concept"]: f for f in res.findings if f.kind == "thin_concept"}
+    assert thin["quality"].evidence["linked_in_mapping"] == 1.0
+    assert "The mapping links 12 of its 12 clauses" in thin["quality"].reason
+    if "margin" in thin:  # the margin clauses are not mapped at all
+        assert thin["margin"].evidence["linked_in_mapping"] == 0.0

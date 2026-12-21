@@ -123,6 +123,8 @@ A flagged concept used to come back as "Concept 1: 9.9% of A and 2.5% of B", whi
 - **The clauses to read.** The clauses nearest the topic's centre on each side, as the finding's source and target ids.
 - **A style check.** Whether the thinner side has the topic in other words. Each word one side uses often and the other almost never ("swap" against "derivative") is set aside, and the topic's clauses are matched to the thinner side on the words both sides use. If most of them have a match there as close as a typical clause does, the topic is probably there in other words. The finding then says it may be drafting style and drops to medium.
 
+- **What the mapping already links.** Given a mapping (`compare(..., mapping=...)`, or `compare_corpora` with a mapping), each flagged topic also says how many of its clauses on the thicker side the mapping links to the other side, as `linked_in_mapping`. A topic whose clauses are mostly linked is probably covered there in fewer or broader clauses; one with none linked is where to look for a gap. This is shown, not used to change severity.
+
 ### What's ours
 
 - **The style check on shared words.** Kernel tests cannot tell content from drafting style; the usual fix needs mapped pairs to fit a style map. This check needs no pairs: it asks the question again on the vocabulary both corpora share, one flagged topic at a time.
@@ -139,7 +141,9 @@ Half-split cases from the eval harness (`python -m eval.suite.twosample_style`, 
 | both | planted gaps (real) | 3 | 0% | 0% to 56% |
 | CFTC/EU clauses | T0, false flags | 1 | 1 of 1 | |
 
-It catches about four in ten of the false flags that style causes and has not yet demoted a real gap, but only three real gaps were flagged in these runs, so that second number is weak evidence. On the real EU–US margin pair it marks the segregation topic as possible style (the US covers it as custodian rules in other words) and keeps credit-quality assessment, which the US text does not cover, as a high finding.
+It catches about four in ten of the false flags that style causes and has not yet demoted a real gap, but only three real gaps were flagged in these runs, so that second number is weak evidence. On the real EU–US margin pair it marks the segregation topic as possible style (the US covers it as custodian rules in other words) and keeps credit-quality assessment as a high finding. The gold mapping links those EU clauses to the US eligible-collateral rules, which judge credit quality with a different test (no rating steps), so the finding points at a real difference in approach rather than a missing rule.
+
+On that same pair the style check and the gold mapping do not agree topic by topic: the five topics called possible style have on average half of their thicker-side clauses linked, the same as the eight high ones. Thirteen topics is too few to say much either way, which is one reason `linked_in_mapping` is reported beside the style check rather than folded into it.
 
 ## What still does not work
 

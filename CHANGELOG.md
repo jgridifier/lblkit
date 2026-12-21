@@ -7,6 +7,10 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- `twosample`: with `mapping=`, each flagged concept reports `linked_in_mapping`, the share of its
+  thicker-side clauses the mapping already links across, and says so in its reason. Mapping ids are
+  matched to corpus ids the same way the audit matches them (`eu:Article 5` finds
+  `eu_paraphrase:Article 5`), which also lets `align="cca"` find its pairs in that case.
 - `twosample`: each flagged concept now names its topic words (lift times rarity), the words the
   thinner side hardly uses, and the clauses nearest its centre on each side (as source and target
   ids, which were empty before because concept labels and strata were compared as different types).
