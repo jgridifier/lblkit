@@ -340,11 +340,9 @@ def audit(
     warnings: list[str] = []
     links, quote_table = _as_mapping_quoted(mapping, tgt, warnings)
 
-    sset, tset = set(src["clause_id"]), set(tgt["clause_id"])
-    bad = links.filter(~pl.col("source_id").is_in(list(sset)) | ~pl.col("target_id").is_in(list(tset)))
-    if bad.height:
-        warnings.append(f"{bad.height} link(s) name clause ids not found in the corpora and were ignored")
-        links = links.filter(pl.col("source_id").is_in(list(sset)) & pl.col("target_id").is_in(list(tset)))
+    from ..io import reconcile_ids
+
+    links = reconcile_ids(links, src["clause_id"].to_list(), tgt["clause_id"].to_list(), warnings)
 
     ctx = _Context(src, tgt, links, similarity, k_terms, seed, synonyms)
     if vocabulary == "all":

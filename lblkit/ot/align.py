@@ -309,11 +309,15 @@ def align(source, target, mapping=None, config: OTConfig | None = None, *, simil
     else:
         S = tfidf_matrix(a_txt, b_txt)
     mp = None
+    id_warnings: list[str] = []
     if mapping is not None:
         from ..io import load_mapping
 
         mp = mapping if isinstance(mapping, pl.DataFrame) else load_mapping(mapping)
         mp = mp.select("source_id", "target_id")
+        from ..io import reconcile_ids
+
+        mp = reconcile_ids(mp, sids, tids, id_warnings)
     ssim = tsim = None
     if cfg.structure and cfg.structure_from == "text":
         if structure_sims is not None:
@@ -378,6 +382,7 @@ def align(source, target, mapping=None, config: OTConfig | None = None, *, simil
                  "likely_gaps_source": sum(f.label == "likely_gap" and f.kind == "uncovered" for f in findings),
                  "likely_holes_target": sum(f.label == "likely_gap" and f.kind == "unmapped_target" for f in findings)},
         metrics={"iters": al.iters, "converged": al.converged, "backend": al.backend, "spread": al.spread},
+        warnings=id_warnings,
     ).finalize()
     if keep_alignment:
         res.alignment = al  # type: ignore[attr-defined]

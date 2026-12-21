@@ -7,6 +7,46 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- `twosample`: with `mapping=`, each flagged concept reports `linked_in_mapping`, the share of its
+  thicker-side clauses the mapping already links across, and says so in its reason. Mapping ids are
+  matched to corpus ids the same way the audit matches them (`eu:Article 5` finds
+  `eu_paraphrase:Article 5`), which also lets `align="cca"` find its pairs in that case.
+- `twosample`: each flagged concept now names its topic words (lift times rarity), the words the
+  thinner side hardly uses, and the clauses nearest its centre on each side (as source and target
+  ids, which were empty before because concept labels and strata were compared as different types).
+  A style check matches the topic's clauses on the words both sides use: when most have a match on
+  the thinner side, the finding says it may be drafting style and drops to medium. On half-split
+  cases paraphrased into another vocabulary it catches about 40% of the false flags and demoted none
+  of the 3 real gaps flagged (`python -m eval.suite.twosample_style`). Paths keep their file-name
+  clause ids, as in every other tool.
+- `lblkit.agent`: lblkit as tools for AI agents. Thirteen read-only tools (audit_mapping,
+  explain_link, explain_gap, suggest_targets, get_links, compare_pair, locate_quote, get_clauses,
+  compare_corpora, calibrate_links, redline, list_files, describe) with JSON Schemas for MCP,
+  Anthropic and OpenAI function calling (`lblkit tools --format ...`), a runner that never raises
+  (`lblkit.agent.call`, `lblkit call`), and `lblkit mcp`, a stdio MCP server with no extra
+  dependencies that confines reads to `--root`. Compact findings carry `next`: the follow-up calls,
+  arguments filled in, that check or fix them. `explain_link` scores a proposed link as if it were
+  added. Corpora can be paths, `{id: text}` objects or lists of strings.
+- `KIND_GUIDE` (`describe` tool): what each finding kind means and what to do about it.
+- Docs: a "For agents" page with a live output-size chart, `llms.txt` and `llms-full.txt` on the
+  site, and AGENTS.md.
+- Clause ids typed without quote marks or spaces match the one clause they can mean.
+- Agent-ready output and errors. `output="compact"` (CLI `--compact`) drops `evidence` so a
+  result fits a model's context; `limit=N` (CLI `--limit N`) keeps at most N findings, an even
+  share per kind first, and says what it left out in `truncated` (the summary still counts all).
+  On the EU–US margin pair the audit goes from 668 KB of JSON to 8 KB with `--compact --limit 12`.
+- `lblkit.errors`: every deliberate error is an `LblkitError` (a `ValueError`) with a stable
+  `code`, a `hint` and `details`. The CLI no longer prints tracebacks: it prints one line and a
+  hint on stderr, `lblkit.error/v1` JSON on stdout when a program reads it (`LBLKIT_JSON_ERRORS`
+  forces it), and exits 2 for bad input, 3 for a missing extra, 1 for a bug. `LBLKIT_DEBUG=1`
+  shows the traceback.
+- `lblkit.io.reconcile_ids`, used by `gaps`, `calib` and `ot`: a mapping whose ids carry another
+  document prefix than the corpora (`eu:Article 5` against a file named `eu_paraphrase.md`) is
+  matched by the part after the prefix when exactly one clause fits, with a warning; unmatched
+  links are listed with the closest ids that exist; and when no link matches at all the tools
+  raise `IdMismatch` instead of auditing an empty mapping. Before this, the EU–US benchmark run
+  from the CLI ignored all 296 gold links and reported 0% coverage with exit code 0.
+- `SOURCE_DATE_EPOCH` fixes `created`, so repeated runs give byte-identical JSON.
 - Corpus graph and readers (`lblkit.graph`, `lblkit.readers`, `lblkit graph`): any corpus is
   read into one graph of text units, section tree, cross-references and defined terms, each
   edge marked `markup` or `inferred`, with a role per unit. Readers for USLM, Akoma Ntoso,
@@ -65,8 +105,7 @@ change the API.
   `explain.gap()` on a clause that already has a link. Unlinked-clause findings now carry their
   explanation: each candidate's shared and missing key words, and `sim_to_read_as_missing_link`,
   the similarity at which the clause would stop testing as a gap. `twosample` thin-concept
-  findings list their clauses again (the concept ids were compared as the wrong type) and name
-  the concept's top terms and the thinner side. Link scores are unchanged.
+  evidence also names the thicker side (`thicker_in`). Link scores are unchanged.
 - Faster with the same numbers: `ot_mapping_structure` (one diffusion per source for all its
   links, no n x n source operator; attack_nist 6.3 s to 3.8 s), co-link support (13x on
   attack_nist), `calibrate.auc` (vectorised tie ranks, 11x) and cached stemming. Scores match

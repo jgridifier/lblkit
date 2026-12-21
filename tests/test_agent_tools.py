@@ -1,0 +1,157 @@
+"""lblkit.agent: tool registry, schemas, next-step calls and the stdio MCP server."""
+
+import io
+import json
+from pathlib import Path
+
+import pytest
+
+from lblkit.agent import TOOLS, Workspace, call, tool_schemas
+from lblkit.agent.mcp import serve
+from lblkit.cli import main
+
+ROOT = Path(__file__).resolve().parents[1]
+TOY = {"source": "examples/toy/eu.md", "target": "examples/toy/us.md", "mapping": "examples/toy/mapping.csv"}
+
+
+@pytest.fixture
+def ws():
+    return Workspace(ROOT)
+
+
+def _is_error(d):
+    return d.get("schema") == "lblkit.error/v1"
+
+
+def test_every_tool_has_a_valid_schema_in_each_format():
+    for fmt in ("mcp", "anthropic", "openai"):
+        defs = tool_schemas(fmt)
+        assert len(defs) == len(TOOLS)
+    for t in tool_schemas("anthropic"):
+        s = t["input_schema"]
+        assert s["type"] == "object" and set(s["required"]) <= set(s["properties"])
+        assert len(t["description"]) > 40
+        json.dumps(t)  # serialisable
+
+
+def test_audit_is_compact_and_every_next_call_runs(ws):
+    d = call("audit_mapping", {**TOY, "limit": 10, "with_text": True}, workspace=ws)
+    assert not _is_error(d) and d["output"] == "compact"
+    assert all("evidence" not in f for f in d["findings"])
+    ids = {c["clause_id"] for c in d["clauses"]}
+    assert all(i in ids for f in d["findings"] for i in f["source"] + f["target"])
+    steps = [s for f in d["findings"] for s in f.get("next", [])]
+    assert {s["tool"] for s in steps} >= {"explain_link", "explain_gap"}
+    for s in steps:  # the follow-ups are executable as given
+        out = call(s["tool"], s["args"], workspace=ws)
+        assert not _is_error(out), (s, out)
+
+
+def test_explain_link_gives_texts_verdict_and_what_would_pass(ws):
+    d = call("audit_mapping", {**TOY, "kinds": ["weak_link"]}, workspace=ws)
+    f = d["findings"][0]
+    ex = call("explain_link", {**TOY, "source_id": f["source"][0], "target_id": f["target"][0]}, workspace=ws)
+    assert ex["in_mapping"] and ex["source"]["text"] and ex["target"]["text"]
+    assert ex["pair_verdict"]["verdict"] and ex["to_pass"] and ex["score"]["flagged"]
+    quiet = call("explain_link", {**TOY, "source_id": f["source"][0], "target_id": f["target"][0],
+                                  "output": "reasons"}, workspace=ws)
+    assert "score" not in quiet and "pushes" not in quiet
+
+
+def test_inline_corpora_and_mapping(ws):
+    d = call("audit_mapping", {"source": {"a1": "Firms must post margin daily.", "a2": "Firms must report trades."},
+                               "target": {"b1": "Firms may post margin weekly."},
+                               "mapping": [["a1", "b1"]]}, workspace=ws)
+    assert not _is_error(d)
+    assert {"uncovered", "conflict"} & set(d["summary"]["by_kind"])
+
+
+def test_errors_are_actionable(ws):
+    d = call("audit_mapping", {"source": "missing.md", "target": "x", "mapping": "y"}, workspace=ws)
+    assert d["error"]["code"] == "input_not_found" and "list_files" in d["error"]["hint"]
+    d = call("audit_mapping", {**TOY, "colour": "red"}, workspace=ws)
+    assert d["error"]["code"] == "bad_input" and "colour" in d["error"]["message"]
+    d = call("explain_link", {**TOY, "source_id": "eu:Article 11(88)", "target_id": "us:§ 23.152(a)"}, workspace=ws)
+    assert "Closest ids" in d["error"].get("hint", "")
+    assert call("no_such_tool", {})["error"]["code"] == "unknown_tool"
+
+
+def test_workspace_confines_paths(tmp_path):
+    w = Workspace(tmp_path, confine=True)
+    d = call("get_clauses", {"corpus": str(ROOT / "examples/toy/eu.md")}, workspace=w)
+    assert d["error"]["code"] == "bad_input" and "outside" in d["error"]["message"]
+
+
+def test_get_clauses_by_words_and_ids(ws):
+    d = call("get_clauses", {"corpus": TOY["target"], "query": "MARGIN initial"}, workspace=ws)
+    assert d["matched"] >= 1 and all("margin" in c["text"].lower() for c in d["clauses"])
+    d = call("get_clauses", {"corpus": TOY["source"], "ids": ["eu:Article 11(1)", "eu:nope"]}, workspace=ws)
+    assert [c["clause_id"] for c in d["clauses"]] == ["eu:Article 11(1)"] and d["not_found"] == ["eu:nope"]
+
+
+def test_the_rest_of_the_tools_answer(ws):
+    assert call("compare_pair", {"source_text": "Margin must be posted within 2 days.",
+                                 "target_text": "Margin may be posted within 10 days."})["verdict"] == "conflict"
+    q = call("locate_quote", {"corpus": TOY["target"], "quote": "portfolio reconciliation"}, workspace=ws)
+    assert "found" in q
+    assert not _is_error(call("suggest_targets", TOY, workspace=ws))
+    assert not _is_error(call("redline", {"old": ["Due daily."], "new": ["Due weekly."]}, workspace=ws))
+    assert call("describe", {"topic": "kinds", "tool": "gaps"})["kinds"]
+    files = call("list_files", {"folder": "examples"}, workspace=ws)["files"]
+    assert {"path": "examples/toy/mapping.csv", "looks_like": "mapping"}.items() <= next(f for f in files if f["path"].endswith("mapping.csv")).items()
+
+
+def _rpc(lines):
+    out = io.StringIO()
+    serve(Workspace(ROOT, confine=True), io.StringIO("\n".join(json.dumps(x) for x in lines) + "\n"), out)
+    return [json.loads(x) for x in out.getvalue().splitlines()]
+
+
+def test_mcp_handshake_list_and_call():
+    r = _rpc([
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+         "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+        {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "audit_mapping", "arguments": {**TOY, "limit": 3}}},
+        {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "get_clauses", "arguments": {"corpus": "nope.md"}}},
+        {"jsonrpc": "2.0", "id": 5, "method": "bogus"},
+        {"jsonrpc": "2.0", "id": 6, "method": "resources/read", "params": {"uri": "lblkit://guide"}},
+    ])
+    assert [x["id"] for x in r] == [1, 2, 3, 4, 5, 6]  # the notification gets no answer
+    assert r[0]["result"]["protocolVersion"] == "2025-06-18" and r[0]["result"]["serverInfo"]["name"] == "lblkit"
+    assert {t["name"] for t in r[1]["result"]["tools"]} == set(TOOLS)
+    res = r[2]["result"]
+    assert res["isError"] is False and len(res["structuredContent"]["findings"]) == 3
+    assert json.loads(res["content"][0]["text"]) == res["structuredContent"]
+    assert r[3]["result"]["isError"] is True
+    assert r[4]["error"]["code"] == -32601
+    assert "audit_mapping" in r[5]["result"]["contents"][0]["text"]
+
+
+def test_cli_tools_and_call(capsys):
+    assert main(["tools", "--format", "openai"]) == 0
+    assert json.loads(capsys.readouterr().out)[0]["type"] == "function"
+    assert main(["call", "compare_pair", '{"source_text": "a must b", "target_text": "a may b"}']) == 0
+    assert "verdict" in json.loads(capsys.readouterr().out)
+    assert main(["call", "compare_pair", "{not json"]) == 2
+
+
+def test_cli_compact_findings_carry_next(capsys):
+    ex = "examples/toy/"
+    assert main(["gaps", str(ROOT / ex / "eu.md"), str(ROOT / ex / "us.md"), str(ROOT / ex / "mapping.csv"), "--compact"]) == 0
+    d = json.loads(capsys.readouterr().out)
+    assert any(f.get("next") for f in d["findings"])
+
+
+def test_explain_link_scores_a_proposed_link_on_the_same_scale(ws):
+    ex = call("explain_link", {**TOY, "source_id": "eu:Article 11(8)", "target_id": "us:§ 23.502(a)"}, workspace=ws)
+    assert ex["in_mapping"] is False and "if it were added" in ex["link_check"] and "value" in ex["score"]
+
+
+def test_get_links_and_review_focus(ws):
+    d = call("get_links", {**TOY, "target_id": "us:§ 23.152(a)"}, workspace=ws)
+    assert d["links"] and all(x["target_id"] == "us:§ 23.152(a)" for x in d["links"])
+    d = call("audit_mapping", {**TOY, "focus": "review"}, workspace=ws)
+    assert set(f["kind"] for f in d["findings"]) <= {"conflict", "weak_link", "uncovered", "inconsistent_coverage"}
+    assert [f["rank"] for f in d["findings"]] == list(range(1, len(d["findings"]) + 1))
