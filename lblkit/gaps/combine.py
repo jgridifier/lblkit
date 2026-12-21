@@ -110,7 +110,7 @@ def swap_decoys(ctx, pairs: list[tuple[str, str]], rng: np.random.Generator, fra
         s, t0 = pairs[p]
         kind = kinds[k % len(kinds)]
         if kind == "near":  # look-alike: one of the source's most similar unlinked targets
-            order = np.argsort(-ctx.S[ctx.s_index[s]], kind="stable")[: near_k + len(linked[s])]
+            order = np.argsort(-getattr(ctx, "S_cand", ctx.S)[ctx.s_index[s]], kind="stable")[: near_k + len(linked[s])]
             pool = [ctx.tid[j] for j in order if ctx.tid[j] not in linked[s]][:near_k]
         elif kind == "next":  # neighbour: a target a few clauses from the right one (same section)
             j0 = ctx.t_index[t0]

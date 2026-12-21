@@ -158,3 +158,32 @@ def test_audit_gap_fdr_switch():
     assert a.metrics.get("gap_null_share", 1.0) == 1.0 and b.params["gap_fdr"] == "adaptive"
     with pytest.raises(ValueError):
         audit(src, tgt, m, checks=("uncovered",), gap_fdr="storey")
+
+
+def test_stub_targets_are_never_candidates_or_rivals():
+    from lblkit.gaps.core import stub_targets
+
+    ids = ["§1", "§1(a)", "§1(a)(1)", "§1(a)(2)", "§1(b)", "§1(b)(1)", "§1(b)(2)", "§2", "§2(e)"]
+    texts = ["Margin requirements for uncleared swaps and the collection of collateral by dealers.",
+             "(a) Initial margin.",
+             "(1) A covered swap entity shall collect initial margin from each covered counterparty.",
+             "(2) Initial margin shall be collected within one business day.",
+             "(b) The covered swap entity has:",
+             "(1) a written policy for collateral haircuts;",
+             "(2) independent validation of the margin model.",
+             "Eligible collateral includes cash, sovereign debt and gold held at a custodian.",
+             "(e) other."]
+    from lblkit.gaps.text import key_terms, unigram_idf
+    idf = unigram_idf(texts)
+    stub = stub_targets(ids, texts, [key_terms(t, idf, 6) for t in texts])
+    assert stub.tolist() == [False, True, False, False, True, False, False, False, True]
+    # a checklist of short titles with no sub-clauses has no stubs
+    titles = ["Governing Law.", "Exclusivity.", "Expiration Date."]
+    assert not stub_targets(["c1", "c2", "c3"], titles, [key_terms(t, unigram_idf(titles), 6) for t in titles]).any()
+    src = pl.DataFrame({"clause_id": ["e1", "e2"],
+                        "text": ["The covered swap entity has initial margin policies.",
+                                 "Initial margin is collected from counterparties within one business day."]})
+    tgt = pl.DataFrame({"clause_id": ids, "text": texts})
+    res = audit(src, tgt, pl.DataFrame({"source_id": ["e2"], "target_id": ["§1(a)(2)"]}), checks=("uncovered",))
+    for f in res.findings:
+        assert all(c["target_id"] not in ("§1(a)", "§1(b)", "§2(e)") for c in f.evidence.get("candidates", []))

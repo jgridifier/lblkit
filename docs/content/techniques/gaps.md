@@ -50,6 +50,12 @@ The estimated share of non-gaps came out at 0.52–0.56 on the plain and paraphr
 
 On the scoreboard's own seeds the false-flag share rises from 5–9% to 9–13%, inside its intervals, which is what spending the whole budget looks like. On the cross-domain pairs neither version calls any gap: there, a gap's closest target is as close as real matches are.
 
+### Headings are not partners
+
+Rulebooks are full of clauses whose content sits in their sub-clauses: a heading ("(a) Initial margin."), a lead-in ("(2) The covered swap entity has:", '"Major currencies" means:'), an empty list item ("(e) other.") or a skipped table. A short heading can share one key word with almost anything, so it used to show up as a clause's closest target, as a suggested link and as the "closer" rival that made a correct link look weak.
+
+lblkit now marks these as stubs from the structure alone: a clause with sub-clauses whose own text is at most six words, or a lead-in ending in ":" of at most twelve words, a list item with no key word of its own, and placeholders. Stubs stay linkable, but they are never a candidate, a rival or a suggestion, and they don't count when ranking a link's target. A list of short titles with no sub-clauses (a checklist's categories) has no stubs. On the EU–US paraphrased rules, 45 of 404 US clauses are stubs. On the scoreboard, NIST look-alike detection moves by 0.001 to 0.003 AUC (down) and nothing else moves.
+
 ## On the toy example
 
 Articles 11(6) and 11(9) have no link. lblkit flags both as uncovered, but labels them `undetermined`: with only six known matches to compare against, the smallest possible p-value is 1/7, which can never clear a 10% bar. It says so in the finding rather than guessing.

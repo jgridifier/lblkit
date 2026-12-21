@@ -7,6 +7,12 @@ change the API.
 ## [Unreleased]
 
 ### Changed
+- Stub targets (headings and lead-ins with sub-clauses, empty list items, placeholders;
+  `gaps.core.stub_targets`) are no longer offered as a clause's candidate, suggestion or "closer"
+  rival, and don't count when ranking a link's target. Found by an agent trial on the EU-US
+  rules, where "(2) The covered swap entity has:" was the top candidate for an EU article. Weak-link
+  reasons now say "N% of random clause pairs are at least this similar" instead of "no higher
+  than 100% of random pairs".
 - The uncovered (gap) check now controls false gap calls with Storey's adaptive
   Benjamini-Hochberg (`audit(gap_fdr="adaptive")`, the default; `"bh"` for the old behaviour),
   valid for conformal p-values (Bates et al. 2023, Theorem 3). Plain BH held false flags at
