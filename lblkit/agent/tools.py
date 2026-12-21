@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
+import numpy as np
 import polars as pl
 
 from ..errors import LblkitError, error_doc
@@ -322,12 +323,59 @@ def _explain_link(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         terms = ex.terms(s, t, top=6)
         out["shared_terms"] = [x["term"] for x in terms.get("shared", [])]
         out["missing_terms"] = [x["term"] for x in terms.get("missing", [])]
+    if linked:
+        tp = _transport(ws, a, s, t)
+        if tp:
+            out["transport"] = tp
     if hypothetical:
         out["note"] = "This pair is not in the mapping; its score is what it would get if it were added."
     if a.get("output") == "reasons":
+        if "transport" in out:
+            out["transport"] = {"reason": out["transport"]["reason"]}
         out.pop("score", None)
         out.pop("pushes", None)
     return out
+
+
+def _transport(ws: Workspace, a: dict[str, Any], s: str, t: str) -> dict[str, Any] | None:
+    """How the transport plan treats a mapped link: its share of the source's mass, the unlinked
+    target that competes hardest for it, and which clue (wording, the mapping's structure,
+    competition for targets) tips the mass. Cached per corpus pair, like the audit."""
+    from ..ot.explain import explain_links
+
+    def make() -> pl.DataFrame | None:
+        src, tgt, m, _ = ws.triple(a)
+        try:
+            return explain_links(src, tgt, m)
+        except (ValueError, MemoryError):
+            return None
+
+    df = ws._memo(ws._key("ot_explain", a["source"], a["target"], a["mapping"]), make)
+    if df is None or "reason" not in df.columns:
+        return None
+    row = df.filter((pl.col("source_id") == s) & (pl.col("target_id") == t))
+    if row.height == 0:
+        return None
+    r = row.row(0, named=True)
+    got = r["share"] / r["fair"] * r["sent"]
+    all_got = (df["share"] / df["fair"] * df["sent"]).to_numpy()
+    below = float((all_got < got).mean()) if len(all_got) else 0.0
+    rival = r["rival_share"] / max(r["share"], 1e-300)
+    return {
+        "reason": r["reason"],
+        "fair_share_received": round(float(min(got, 9.99)), 3),
+        "typical_fair_share": round(float(min(np.median(all_got), 9.99)), 3) if len(all_got) else None,
+        "links_receiving_less": round(below, 3),
+        "rival": {"target_id": r["rival_id"], "times_more": round(float(min(rival, 1e6)), 2)},
+        "clues": {p: round(float(r[f"d_{p}"]), 3) for p in ("text", "structure", "demand")},
+        "score": round(float(r["score"]), 3),
+        "score_without": {p: round(float(r[f"score_without_{p}"]), 3) for p in ("text", "structure", "demand")},
+        "meaning": ("The optimal transport view of the mapping: a link that gets well under its fair share "
+                    "of the source's mass, compared with typical_fair_share for this mapping, is one the plan would rather "
+                    "spend elsewhere. links_receiving_less is the fraction of mapped links that get less. clues are log-odds "
+                    "(nats) for this target over the rival; positive favours this link. score is 0 when the "
+                    "link gets its full share, 1 when it gets none; score_without drops one clue."),
+    }
 
 
 def _explain_gap(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
@@ -568,7 +616,8 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
     Tool("explain_link",
          "Explain one link (source clause -> target clause): both texts, the pair verdict (equivalent, "
          "narrower, broader, overlap, conflict) with reasons, its score split into clue-by-clue pushes, and what "
-         "would have to change for it to pass. A pair not in the mapping is scored as if it were added, on the "
+         "would have to change for it to pass, and for a mapped link how the optimal transport plan spends the "
+         "source's mass on it (its fair share, the rival target and which clue tips it). A pair not in the mapping is scored as if it were added, on the "
          "same scale. Use on weak_link, "
          "conflict and direction findings, or to check a candidate target before proposing it.",
          _obj({**_TRIPLE, "source_id": _SID, "target_id": _TID,

@@ -155,3 +155,18 @@ def test_get_links_and_review_focus(ws):
     d = call("audit_mapping", {**TOY, "focus": "review"}, workspace=ws)
     assert set(f["kind"] for f in d["findings"]) <= {"conflict", "weak_link", "uncovered", "inconsistent_coverage"}
     assert [f["rank"] for f in d["findings"]] == list(range(1, len(d["findings"]) + 1))
+
+
+def test_explain_link_shows_how_the_transport_plan_treats_a_mapped_link(ws):
+    ex = call("explain_link", {**TOY, "source_id": "eu:Article 11(1)", "target_id": "us:§ 23.152(a)"}, workspace=ws)
+    tp = ex["transport"]
+    assert "fair share" in tp["reason"] and set(tp["clues"]) == {"text", "structure", "demand"}
+    assert 0.0 <= tp["links_receiving_less"] <= 1.0 and tp["rival"]["target_id"].startswith("us:")
+    # wording is what holds this link: dropping it raises the score
+    assert tp["clues"]["text"] > 0 and tp["score_without"]["text"] > tp["score"]
+    quiet = call("explain_link", {**TOY, "source_id": "eu:Article 11(1)", "target_id": "us:§ 23.152(a)",
+                                  "output": "reasons"}, workspace=ws)
+    assert list(quiet["transport"]) == ["reason"]
+    # a proposed link has no plan share yet
+    new = call("explain_link", {**TOY, "source_id": "eu:Article 11(8)", "target_id": "us:§ 23.502(a)"}, workspace=ws)
+    assert "transport" not in new

@@ -132,6 +132,10 @@ def calibrate(source, target, mapping, *, labelled=None, kind: str = "random", r
             metrics["recalibration"] = {"intercept": f.params[0], "slope": f.params[1]}
         else:
             warnings.append("fewer than 5 checked links matched the mapping; probabilities left label-free")
+    # the decoy test (BH on decoy p-values) and the probability come from different parts of the
+    # model, and recalibration moves only the probability: never call a link both confirmed and
+    # likely wrong
+    conf = np.asarray(conf, bool) & (np.asarray(p) < 0.5)
     findings = []
     for k, r in enumerate(lt.iter_rows(named=True)):
         pk = float(p[k])
