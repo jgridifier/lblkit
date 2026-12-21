@@ -21,6 +21,11 @@ change the API.
   target; the nearest there are ...", "one of the spots where the two sides differ most"), the statistics
   kept in parentheses and evidence; a thin region's `next` calls also read the closest clauses on the
   other side.
+- `twosample.compare(near_q=0.25)`: concepts that miss the BH cut but have q at or below `near_q` come back
+  as info `thin_concept` findings labelled `not_significant_thinner_in_<side>`, saying so first. Off by default;
+  the agent tool `compare_corpora` turns it on. On NIST 800-171 vs 800-53 (97 vs 1,014 clauses) nothing passes,
+  but two topics with 0 clauses in 800-171 (automated mechanisms, 0 vs 74; security and privacy attributes,
+  0 vs 62) were invisible before and now come back to read.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a

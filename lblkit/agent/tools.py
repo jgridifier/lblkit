@@ -506,7 +506,8 @@ def _compare_corpora(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
     else:
         from ..twosample import compare
 
-        res = compare(src, tgt, a_name="source", b_name="target", mapping=m)
+        res = compare(src, tgt, a_name="source", b_name="target", mapping=m,
+                      near_q=0.25)  # near misses as info findings, so "0 flagged" still leaves places to read
     res.warnings[:0] = w
     return _result(_min_sev(res, a), a, (src, tgt))
 

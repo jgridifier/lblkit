@@ -45,7 +45,9 @@ KIND_GUIDE: dict[str, tuple[str, str]] = {
                      "Read the clauses in source/target (nearest the topic's centre) on both sides before calling it "
                      "a gap. If the reason says it may be drafting style, the topic is probably there in other words. "
                      "With a mapping, linked_in_mapping is the share of the thicker side's clauses the mapping "
-                     "already links across; near 1 means covered in fewer clauses, near 0 means look for a gap."),
+                     "already links across; near 1 means covered in fewer clauses, near 0 means look for a gap. "
+                     "A label starting not_significant (severity info) did not pass the test: treat it as a place "
+                     "to read, not as a finding."),
     "test_location": ("A clause where the two corpora differ most (informational).",
                       "Use as a starting point for reading; not a finding by itself."),
 }
