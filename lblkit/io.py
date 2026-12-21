@@ -25,6 +25,7 @@ import html
 import html.parser
 import json
 import re
+import unicodedata
 from pathlib import Path
 from typing import Iterable
 
@@ -565,7 +566,13 @@ def load_mapping(source: str | Path | pl.DataFrame) -> pl.DataFrame:
     s = pick("source_id", "source", "src", "from", "a", "left", "source_clause")
     t = pick("target_id", "target", "tgt", "to", "b", "right", "target_clause")
     if s is None or t is None:
-        raise ValueError(f"mapping needs source and target columns; got {df.columns}")
+        from .errors import LblkitError
+
+        raise LblkitError(f"The mapping needs a source column and a target column; it has {df.columns}.",
+                          code="bad_mapping",
+                          hint="Name them source_id and target_id (also accepted: source/from/src and target/to/tgt). "
+                               "A mapping whose target is a quoted passage needs a quote column instead.",
+                          details={"columns": list(df.columns)})
     sc = pick("score", "confidence", "weight", "similarity", "prob")
     lb = pick("label", "relation", "relationship", "type", "verdict")
     n = df.height
@@ -581,6 +588,99 @@ def load_mapping(source: str | Path | pl.DataFrame) -> pl.DataFrame:
     return out.filter(pl.col("source_id").is_not_null() & pl.col("target_id").is_not_null()).unique(
         ["source_id", "target_id"], keep="first", maintain_order=True
     )
+
+
+# ----------------------------------------------------------------------------- id reconciliation
+def _id_key(x: str) -> str:
+    """Comparison key for a clause id: Unicode-normalised, case-folded, spaces and quote marks evened."""
+    x = unicodedata.normalize("NFKC", x).casefold()
+    x = re.sub(r"[\u2018\u2019\u201c\u201d\"'`]", "'", x)
+    return re.sub(r"\s+", " ", x).strip()
+
+
+def _local_id(x: str) -> str:
+    """The part of a clause id after its document prefix: 'eu:Article 5(1)' -> 'Article 5(1)'."""
+    return x.split(":", 1)[1] if ":" in x else x
+
+
+class _IdIndex:
+    def __init__(self, ids: Iterable[str]) -> None:
+        self.ids = list(dict.fromkeys(ids))
+        self.exact = set(self.ids)
+        self.full: dict[str, list[str]] = {}
+        self.local: dict[str, list[str]] = {}
+        for i in self.ids:
+            self.full.setdefault(_id_key(i), []).append(i)
+            self.local.setdefault(_id_key(_local_id(i)), []).append(i)
+
+    def resolve(self, x: str) -> tuple[str | None, str]:
+        if x in self.exact:
+            return x, "exact"
+        hit = self.full.get(_id_key(x), [])
+        if len(hit) == 1:
+            return hit[0], "normalized"
+        hit = self.local.get(_id_key(_local_id(x)), [])
+        if len(hit) == 1:
+            return hit[0], "local"
+        return None, "ambiguous" if len(hit) > 1 else "missing"
+
+    def near(self, x: str, n: int = 3) -> list[str]:
+        import difflib
+
+        keys = {_id_key(_local_id(i)): i for i in self.ids}
+        close = difflib.get_close_matches(_id_key(_local_id(x)), list(keys), n=n, cutoff=0.6)
+        return [keys[k] for k in close]
+
+
+def reconcile_ids(links: pl.DataFrame, source_ids: Iterable[str], target_ids: Iterable[str],
+                  warnings: list[str] | None = None, *, strict: bool = True) -> pl.DataFrame:
+    """Match the clause ids a mapping names to the ids the corpora were given, and drop the rest.
+
+    Ids are matched exactly first; then ignoring case, spacing and quote style; then by the part
+    after the document prefix ('eu:Article 5(1)' finds 'eu_paraphrase:Article 5(1)'), but only
+    when exactly one clause fits, so nothing is guessed. Links still unmatched are dropped with a
+    warning that names examples and the closest ids that do exist. With strict=True and links
+    given but none matched, raises `lblkit.errors.IdMismatch` instead of auditing nothing.
+    """
+    from .errors import IdMismatch
+
+    warnings = warnings if warnings is not None else []
+    if links.height == 0:
+        return links
+    si, ti = _IdIndex(source_ids), _IdIndex(target_ids)
+    rs = [si.resolve(x) for x in links["source_id"].to_list()]
+    rt = [ti.resolve(x) for x in links["target_id"].to_list()]
+    out = links.with_columns(pl.Series("source_id", [r[0] for r in rs], dtype=pl.String),
+                             pl.Series("target_id", [r[0] for r in rt], dtype=pl.String))
+    ok = out["source_id"].is_not_null() & out["target_id"].is_not_null()
+    moved = [i for i, (a, b, good) in enumerate(zip(rs, rt, ok.to_list())) if good and (a[1] != "exact" or b[1] != "exact")]
+    if moved:
+        i = moved[0]
+        was, now = ((links["source_id"][i], rs[i][0]) if rs[i][1] != "exact" else (links["target_id"][i], rt[i][0]))
+        warnings.append(f"{len(moved)} link(s) matched clause ids after ignoring the document prefix, case or spacing "
+                        f"(e.g. {was!r} -> {now!r}); check that these are the documents the mapping meant")
+    bad_idx = [i for i, g in enumerate(ok.to_list()) if not g]
+    if bad_idx:
+        examples = []
+        for i in bad_idx[:3]:
+            side, raw, idx = (("source", links["source_id"][i], si) if rs[i][0] is None
+                              else ("target", links["target_id"][i], ti))
+            why = rs[i][1] if side == "source" else rt[i][1]
+            examples.append({"side": side, "id": raw, "problem": why, "did_you_mean": idx.near(raw)})
+        if len(bad_idx) == links.height and strict:
+            ex = examples[0]
+            raise IdMismatch(
+                f"None of the {links.height} links name clause ids found in the corpora "
+                f"(first: {ex['side']} id {ex['id']!r}; corpus ids look like {(si if ex['side'] == 'source' else ti).ids[:2]}).",
+                hint="Run `lblkit split FILE` to see the ids each file gets (the prefix before ':' is the file "
+                     "name unless you pass doc_id), then fix the mapping or the file names.",
+                details={"links": links.height, "examples": examples})
+        warnings.append(f"{len(bad_idx)} of {links.height} link(s) name clause ids not found in the corpora and "
+                        "were ignored: " + "; ".join(
+                            f"{e['side']} {e['id']!r}" + (f" (closest: {', '.join(map(repr, e['did_you_mean']))})"
+                                                         if e["did_you_mean"] else "") for e in examples)
+                        + (" ..." if len(bad_idx) > 3 else ""))
+    return out.filter(ok).unique(["source_id", "target_id"], keep="first", maintain_order=True)
 
 
 def write_clauses(df: pl.DataFrame, path: str | Path) -> None:
@@ -606,4 +706,5 @@ __all__ = [
     "tokens",
     "normalize",
     "write_clauses",
+    "reconcile_ids",
 ]
