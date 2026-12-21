@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
@@ -251,6 +252,10 @@ def _small(v: Any) -> bool:
 def _result(res: Any, a: dict[str, Any], frames: tuple[pl.DataFrame, ...] = ()) -> dict[str, Any]:
     out = a.get("output", "compact")
     d = res.to_dict(output=out, limit=a.get("limit", 20))
+    named = {k: (a[k] if isinstance(a[k], str) else f"{len(a[k])} items given inline")
+             for k in ("source", "target", "mapping") if k in a and a[k] is not None}
+    if named:  # the files the caller passed, not "DataFrame"
+        d["inputs"] = {**(d.get("inputs") or {}), **named}
     for i, f in enumerate(d["findings"], 1):
         f["rank"] = i  # reasons output has no score, so keep the order explicit
         if out != "full":  # a thin region can name 100+ clauses: keep the first few and the count
@@ -543,7 +548,59 @@ def _redline(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         return ws.path(x) if isinstance(x, str) else x
 
     res = compare(arg(a["old"]), arg(a["new"]), include_editorial=a.get("include_editorial", False))
-    return _result(_min_sev(res, a), a)
+    d = _result(_min_sev(res, a), a)
+    # redline reads each version its own way (ids like "old:(c)(1)#2"); give each finding the clause id
+    # that get_clauses and the other tools use for the same text, and the text itself on request
+    ev = {f.id: f.evidence for f in res.findings}
+    idx = {side: _clause_index(ws.corpus(a[side], side)) for side in ("old", "new")}
+    for f in d["findings"]:
+        e = ev.get(f.get("id"), {})
+        for side in ("old", "new"):
+            text = e.get(f"{side}_text")
+            if not text:
+                continue
+            cid = _match_clause(text, e.get(f"{side}_path") or "", idx[side])
+            if cid:
+                f[f"{side}_clause_id"] = cid
+            if a.get("with_text"):
+                f[f"{side}_text"] = _snippet(text, 500)
+        cid = f.get("new_clause_id") or f.get("old_clause_id")
+        label = (e.get("new_path") or e.get("old_path") or "") + ":"
+        if cid and isinstance(f.get("reason"), str) and f["reason"].startswith(label):
+            f["reason"] = cid.split(":", 1)[-1] + f["reason"][len(label) - 1:]  # "§ 23.157(c)(1): ..." not "(c)(1): ..."
+    return d
+
+
+def _clause_key(text: str, n: int | None = None) -> str:
+    t = re.sub(r"^\s*(\([0-9a-zA-Z]{1,6}\)\s*|[0-9a-zA-Z]{1,4}[.)]\s+)+", "", text)
+    w = re.findall(r"[a-z0-9]+", t.lower())
+    return " ".join(w[:n] if n else w)
+
+
+def _clause_index(df: pl.DataFrame) -> dict[str, dict[str, list[str]]]:
+    full: dict[str, list[str]] = {}
+    head: dict[str, list[str]] = {}
+    for cid, t in zip(df["clause_id"].to_list(), df["text"].to_list()):
+        full.setdefault(_clause_key(t), []).append(cid)
+        head.setdefault(_clause_key(t, 14), []).append(cid)
+    return {"full": full, "head": head}
+
+
+def _match_clause(text: str, path: str, idx: dict[str, dict[str, list[str]]]) -> str | None:
+    """The corpus clause with the same text (or, failing that, the same first 14 words), preferring
+    one whose id ends with the redline path's last label; None when it stays ambiguous."""
+    for hits in (idx["full"].get(_clause_key(text), []), idx["head"].get(_clause_key(text, 14), [])):
+        if len(hits) == 1:
+            return hits[0]
+        if hits:
+            tail = re.findall(r"\([^)]*\)", path)
+            for k in range(len(tail), 0, -1):
+                suffix = "".join(tail[-k:])
+                fit = [h for h in hits if h.endswith(suffix)]
+                if len(fit) == 1:
+                    return fit[0]
+            return None
+    return None
 
 
 def _plan_arg(ws: Workspace, x: Any) -> Any:
@@ -757,10 +814,14 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
          _calibrate_links, "Calibrate links"),
     Tool("redline",
          "Compare two versions of a document clause by clause and list material changes (obligations added "
-         "or removed, must/may shifts, changed thresholds and dates, moved or split clauses). old and new are "
-         "paths, lists of clause texts, or {clause_id: text} objects.",
+         "or removed, must/may shifts, changed thresholds, conditions, parties and dates, moved or split clauses). "
+         "old and new are paths, lists of clause texts, or {clause_id: text} objects. Each finding carries "
+         "old_clause_id / new_clause_id, the ids get_clauses uses for the same text.",
          _obj({"old": _CORPUS, "new": _CORPUS, "limit": _LIMIT, "output": _OUTPUT, "min_severity": _SEV,
-               "kinds": _KINDS, "include_editorial": {"type": "boolean", "default": False}}, ["old", "new"]),
+               "kinds": _KINDS, "include_editorial": {"type": "boolean", "default": False},
+               "with_text": {"type": "boolean", "default": False,
+                             "description": "Add old_text and new_text (up to 500 characters) to each finding, "
+                                            "to quote without another call."}}, ["old", "new"]),
          _redline, "Redline two versions"),
     Tool("compare_plans",
          "Compare two versions of a recovery or resolution plan section by section (sections added, dropped, "
@@ -821,6 +882,8 @@ def call(name: str, args: dict[str, Any] | None = None, *, workspace: Workspace 
             code="bad_input", hint=f"Arguments: {', '.join(tool.input_schema['properties'])}."))
     try:
         d = tool.run(ws, a)
+        if isinstance(d, dict) and d.get("schema") == "lblkit.result/v1":
+            d["agent_tool"] = name  # `tool` names the module that made the findings (gaps, twosample, ...)
         if ignored and isinstance(d, dict):
             d["ignored_arguments"] = ignored
         if isinstance(d.get("warnings"), list) and d["warnings"]:
