@@ -36,6 +36,24 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- From a fourth agent trial: a filtered result (`focus`, `kinds`, `min_severity`) says how many findings it
+  left out (`filtered`); info findings only fill the slots other kinds leave in a compact result; `get_clauses`
+  with a query cuts a long clause to show the matched words (and its description says every word must match);
+  `describe topic=catalogs catalog=<id>` lists a catalog's requirements with their text, and covered requirements
+  quote it too; `lblkit tools` prints compact JSON (`--pretty` to indent), 20 KB instead of 36 KB.
+- From a fifth agent trial (through the MCP server): repeated warnings are named in `warnings_repeated`
+  instead of counted, so a later result does not read as clean; compact and reasons results keep a small
+  `params` (the schema requires it); `describe topic=kinds` names every tool that makes a kind (uncovered:
+  twosample, ot); twosample's small-concept warning names the concepts; `python -m lblkit` works; `compare_corpora method=ot`
+  without a mapping warns that its findings are an untested ranking and points to a mapping or twosample.
+- From a sixth agent trial (docs only): `compare_plans` names an unknown catalog id and lists the built-in
+  ones (it said "No such file or folder"), accepts combined ids (`a+b`) and plans given as {id: text}, and
+  `recovery.compare`/`check` warn when a plan that calls itself a recovery plan is checked against a
+  resolution catalog, or the reverse.
+- `lblkit describe [TOPIC] [--tool T] [--catalog C]` runs the describe tool from the command line (a trial
+  agent typed it before finding `lblkit call describe`).
+- `recovery`: `figure_changed` says whether the figures went up or down (`evidence["direction"]`), when
+  each old figure has one new figure of the same kind and all move the same way.
 - `twosample`: `thin_region` and `test_location` reasons in plain words ("have few close counterparts in
   target; the nearest there are ...", "one of the spots where the two sides differ most"), the statistics
   kept in parentheses and evidence; a thin region's `next` calls also read the closest clauses on the

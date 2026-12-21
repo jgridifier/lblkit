@@ -220,9 +220,19 @@ class Workspace:
 
 
 # ----------------------------------------------------------------------------- helpers
-def _snippet(text: str, n: int = 300) -> str:
+def _snippet(text: str, n: int = 300, around: list[str] | None = None) -> str:
+    """The first n characters, or, with `around`, a window that reaches the latest first match."""
     text = " ".join(str(text).split())
-    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+    if len(text) <= n:
+        return text
+    if around:
+        low = text.lower()
+        hits = [m.start() for w in around for m in [re.search(r"(?:^|\W)" + re.escape(w.lower()), low)] if m]
+        if hits and max(hits) > n // 2:  # show the word that appears last, so every word is in view once
+            start = max(0, max(hits) - n // 3)
+            body = text[start:start + n - 2].strip()
+            return "…" + body + ("…" if start + n - 2 < len(text) else "")
+    return text[: n - 1].rstrip() + "…"
 
 
 def _texts(*frames: pl.DataFrame) -> dict[str, str]:
@@ -241,8 +251,9 @@ def _headings(*frames: pl.DataFrame) -> dict[str, str]:
     return out
 
 
-def _clause(cid: str, tx: dict[str, str], hd: dict[str, str], n: int = 300) -> dict[str, str]:
-    d = {"clause_id": cid, "text": _snippet(tx.get(cid, ""), n)}
+def _clause(cid: str, tx: dict[str, str], hd: dict[str, str], n: int = 300,
+            around: list[str] | None = None) -> dict[str, str]:
+    d = {"clause_id": cid, "text": _snippet(tx.get(cid, ""), n, around)}
     if cid in hd:
         d["heading"] = _snippet(hd[cid], 120)
     return d
@@ -303,6 +314,8 @@ def _result(res: Any, a: dict[str, Any], frames: tuple[pl.DataFrame, ...] = ()) 
              for k in ("source", "target", "mapping") if k in a and a[k] is not None}
     if named:  # the files the caller passed, not "DataFrame"
         d["inputs"] = {**(d.get("inputs") or {}), **named}
+    if getattr(res, "_filtered", None):
+        d["filtered"] = res._filtered
     for i, f in enumerate(d["findings"], 1):
         f["rank"] = i  # reasons output has no score, so keep the order explicit
         if out != "full":  # a thin region can name 100+ clauses: keep the first few and the count
@@ -314,7 +327,7 @@ def _result(res: Any, a: dict[str, Any], frames: tuple[pl.DataFrame, ...] = ()) 
     if out != "full":
         # counts and headline numbers only: fitted weights, intervals and timings cost tokens
         d["summary"] = {k: v for k, v in d["summary"].items() if _small(v) and k not in ("seconds",)}
-        d.pop("params", None)
+        d["params"] = {k: v for k, v in (d.get("params") or {}).items() if _small(v)}  # the schema requires it
     if out == "compact":
         _fill_next(d, a)
     if a.get("with_text") and frames:
@@ -330,10 +343,15 @@ def _min_sev(res: Any, a: dict[str, Any]) -> Any:
     kinds, sev = a.get("kinds"), a.get("min_severity")
     if a.get("focus") == "review" and not kinds:
         kinds = ["conflict", "weak_link", "uncovered", "inconsistent_coverage"]
+    before = len(res.findings)
     if kinds:
         res.findings = [f for f in res.findings if f.kind in set(kinds)]
     if sev:
         res.findings = [f for f in res.findings if _SEV_RANK[f.severity] <= _SEV_RANK[sev]]
+    if len(res.findings) < before:  # say what the filter hid, or a short list reads as all there is
+        res._filtered = {"left_out": before - len(res.findings),  # type: ignore[attr-defined]
+                         "by": {k: v for k, v in (("kinds", kinds), ("min_severity", sev)) if v},
+                         "note": "findings the filter left out; the summary counts all findings"}
     return res
 
 
@@ -577,7 +595,8 @@ def _get_clauses(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
     page = df.slice(off, lim)
     chars = a.get("max_chars", 400)
     out: dict[str, Any] = {"total_in_corpus": total, "matched": n, "offset": off,
-                           "clauses": [_clause(cid, _texts(page), _headings(page), chars)
+                           "clauses": [_clause(cid, _texts(page), _headings(page), chars,
+                                               a["query"].split() if a.get("query") else None)
                                        for cid in page["clause_id"].to_list()]}
     if missing:
         out["not_found"] = missing
@@ -595,6 +614,11 @@ def _compare_corpora(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         from ..ot import align
 
         res = align(src, tgt, m, keep_alignment=False)
+        if m is None:  # nothing to calibrate against: every clause comes back as an untested info finding
+            w.append("method=ot without a mapping only ranks clauses by how much of their mass finds no "
+                     f"counterpart; all {len(res.findings)} findings are untested (info), and short list items "
+                     "often rank first. Read the top few as leads, or pass a mapping (OT then tests its gaps), or "
+                     "use method=twosample for tested, topic-level answers.")
     else:
         from ..twosample import compare
 
@@ -676,7 +700,9 @@ def _match_clause(text: str, path: str, idx: dict[str, dict[str, list[str]]]) ->
 
 
 def _plan_arg(ws: Workspace, x: Any) -> Any:
-    """A plan is a path, raw text (it has a line break), or a list of section texts."""
+    """A plan is a path, raw text (it has a line break), a list of section texts, or {id: text}."""
+    if isinstance(x, dict):
+        x = list(x.values())
     if isinstance(x, list):
         return "\n\n".join(str(v) for v in x)
     if isinstance(x, str) and "\n" not in x:
@@ -688,9 +714,18 @@ def _compare_plans(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
     from ..recovery import compare
     from ..recovery.catalogs import list_catalogs
 
+    from ..recovery.catalogs import ALIASES
+
     req = a.get("requirements")
-    if isinstance(req, str) and req not in {c["id"] for c in list_catalogs()}:
-        req = str(ws.path(req))
+    known = {c["id"] for c in list_catalogs()} | set(ALIASES)
+    if isinstance(req, str) and not all(p in known for p in req.split("+")):
+        if "/" in req or "\\" in req or req.endswith(".json"):
+            req = str(ws.path(req))  # a catalog file of the caller's own
+        else:
+            raise LblkitError(f"Unknown catalog {req!r}.", code="bad_input",
+                              hint="Built-in catalogs: " + ", ".join(sorted(c["id"] for c in list_catalogs()))
+                                   + " (describe topic=catalogs gives each one's plan type and jurisdiction); "
+                                     "join several with '+', or pass a path to a JSON catalog.")
     if a.get("plan_b") is None and req is None:
         raise LblkitError("compare_plans needs plan_b, requirements, or both.", code="bad_input",
                           hint="Give a second plan to compare versions, or a catalog id from describe "
@@ -754,10 +789,14 @@ def _describe(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
                                "steps": steps(n, p)} for n, p in PROMPTS.items()],
                 "use": "the steps are the calls to make, in order; fill in the files you were given"}
     if topic == "catalogs":
-        from ..recovery.catalogs import list_catalogs
+        from ..recovery.catalogs import list_catalogs, load_catalog
 
+        if a.get("catalog"):  # one catalog's requirements, to quote them
+            cat = load_catalog(a["catalog"])
+            return {"catalog": cat["id"], "title": cat.get("title"), "source": cat.get("source"),
+                    "requirements": [{"id": r["id"], "text": r["text"]} for r in cat["requirements"]]}
         return {"catalogs": list_catalogs(),
-                "use": "pass an id as compare_plans requirements"}
+                "use": "pass an id as compare_plans requirements; describe with catalog=<id> lists its requirements"}
     return {"tools": [{"name": t.name, "description": t.description} for t in TOOLS.values()]}
 
 
@@ -862,8 +901,9 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
               ["quote", "corpus"]),
          _locate_quote, "Locate a quote"),
     Tool("get_clauses",
-         "Read clauses from a corpus: by id, by words (each word must start a word in the id, heading or "
-         "text, so 'reconcil' finds reconciliation; most mentions first), or page through all of them. Use to see the ids lblkit assigns and to read the text a finding is about.",
+         "Read clauses from a corpus: by id, by words (a clause must contain every word, each at the start of "
+         "a word in the id, heading or text, so 'reconcil' finds reconciliation; most mentions first, and a long "
+         "clause's text is cut to show the match), or page through all of them. Use to see the ids lblkit assigns and to read the text a finding is about.",
          _obj({"corpus": _CORPUS, "ids": {"type": "array", "items": {"type": "string"}},
                "query": {"type": "string"}, "offset": {"type": "integer", "default": 0, "minimum": 0},
                "limit": {"type": "integer", "default": 50, "minimum": 1},
@@ -922,6 +962,8 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
          "Start with topic=workflows if unsure which calls to make.",
          _obj({"topic": {"enum": ["kinds", "outputs", "methods", "catalogs", "workflows", "tools"],
                          "default": "kinds"},
+               "catalog": {"type": "string", "description": "With topic=catalogs: one catalog's requirements, "
+                                                            "with their text."},
                "tool": {"type": "string", "description": "With topic=kinds: only the kinds this tool returns (an agent tool name such as compare_plans, or gaps, ot, twosample, calib, redline, recovery)."}},
               []),
          _describe, "Describe lblkit"),
@@ -963,7 +1005,9 @@ def call(name: str, args: dict[str, Any] | None = None, *, workspace: Workspace 
             seen = ws._shown_warnings
             fresh = [w for w in d["warnings"] if w not in seen]
             if len(fresh) < len(d["warnings"]):
-                d["warnings_repeated"] = len(d["warnings"]) - len(fresh)
+                # still say what they were, in a few words: a bare count reads as a clean result
+                d["warnings_repeated"] = [w.split(". ")[0].rstrip(".")[:120] + " (as before)"
+                                          for w in d["warnings"] if w in seen]
             d["warnings"] = fresh
             seen.update(fresh)
         return d

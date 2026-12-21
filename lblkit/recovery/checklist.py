@@ -203,7 +203,8 @@ def coverage_findings(cov: list[Coverage], catalog, plan_label: str) -> list[Fin
         req = text_of.get(c.requirement_id, "")
         short = req if len(req) <= 140 else req[:139].rstrip() + "…"
         if c.status == "covered":
-            score, reason = 0.1 * (1 - c.confidence) + 0.05, f"{plan_label} covers {c.requirement_id} in \"{'; '.join(c.section_titles)}\"."
+            score = 0.1 * (1 - c.confidence) + 0.05
+            reason = f"{plan_label} covers {c.requirement_id} (\"{short}\") in \"{'; '.join(c.section_titles)}\"."
         elif c.status == "partial":
             terms = [t for t in c.missing_terms if t != "described, not just mentioned"][:4]
             score = 0.45 + 0.2 * c.confidence

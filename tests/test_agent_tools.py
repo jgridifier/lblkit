@@ -198,7 +198,7 @@ def test_a_workspace_says_each_warning_once(ws):
             "mapping": [["Article 11(1)", "§ 23.152(a)"], ["eu:Article 99(9)", "us:§ 23.152(a)"]]}
     first = call("audit_mapping", args, workspace=ws)
     again = call("audit_mapping", args, workspace=ws)
-    assert first["warnings"] and not again["warnings"] and again["warnings_repeated"] == len(first["warnings"])
+    assert first["warnings"] and not again["warnings"] and len(again["warnings_repeated"]) == len(first["warnings"]) and all(w.endswith("(as before)") for w in again["warnings_repeated"])
 def test_explain_link_shows_how_the_transport_plan_treats_a_mapped_link(ws):
     ex = call("explain_link", {**TOY, "source_id": "eu:Article 11(1)", "target_id": "us:§ 23.152(a)"}, workspace=ws)
     tp = ex["transport"]
@@ -214,6 +214,72 @@ def test_explain_link_shows_how_the_transport_plan_treats_a_mapped_link(ws):
     assert "transport" not in new
 
 
+def test_a_filter_says_how_many_findings_it_left_out(ws):
+    d = call("audit_mapping", {**TOY, "focus": "review"}, workspace=ws)
+    allf = call("audit_mapping", TOY, workspace=ws)
+    assert d["filtered"]["left_out"] == len(allf["findings"]) - len(d["findings"]) > 0
+
+
+def test_info_findings_only_fill_slots_the_others_leave():
+    from lblkit.schema import Finding, select_findings
+
+    fs = ([Finding(kind="pointer", score=0.9, reason="p", method="m", severity="info") for _ in range(5)]
+          + [Finding(kind="thin", score=0.5, reason="t", method="m", severity="medium") for _ in range(5)])
+    fs.sort(key=lambda f: f.severity != "medium")  # medium first, as results are ordered
+    got = select_findings(fs, 5)
+    assert [f.kind for f in got] == ["thin"] * 5
+
+
+def test_query_snippets_show_the_matched_words(ws):
+    long = "Opening words. " * 60 + "The custodian must segregate collateral."
+    d = call("get_clauses", {"corpus": {"x": long, "y": "Nothing here."}, "query": "segregate", "max_chars": 120},
+             workspace=ws)
+    assert d["matched"] == 1 and "segregate" in d["clauses"][0]["text"]
+
+
+def test_describe_lists_one_catalogs_requirements(ws):
+    d = call("describe", {"topic": "catalogs", "catalog": "us-165d-public"}, workspace=ws)
+    assert d["requirements"] and all(r["text"] for r in d["requirements"])
+
+
+def test_kinds_table_names_every_tool_that_makes_a_kind():
+    from lblkit.agent.guide import kinds_table
+
+    unc = [r for r in kinds_table("compare_corpora") if r["kind"] == "uncovered"]
+    assert len(unc) == 1 and unc[0]["tool"] == "twosample, ot"
+
+
+def test_python_dash_m_runs_the_cli():
+    import subprocess
+    import sys
+
+    p = subprocess.run([sys.executable, "-m", "lblkit", "--version"], capture_output=True, text=True)
+    assert p.returncode == 0 and p.stdout.strip()
+
+
+def test_compare_corpora_ot_without_mapping_says_its_findings_are_untested(ws):
+    d = call("compare_corpora", {"source": TOY["source"], "target": TOY["target"], "method": "ot"}, workspace=ws)
+    assert not _is_error(d)
+    assert any("without a mapping" in x for x in d["warnings"])
+
+
+def test_compare_plans_names_unknown_catalogs_and_takes_combined_ids(ws):
+    plan = {"s1": "Recovery plan. The recovery plan sets out indicators.", "s2": "This recovery plan has options."}
+    bad = call("compare_plans", {"plan_a": plan, "requirements": "us-recovery"}, workspace=ws)
+    assert _is_error(bad) and "Unknown catalog" in bad["error"]["message"] and "us-165d-full" in bad["error"]["hint"]
+    ok = call("compare_plans", {"plan_a": plan, "requirements": "eu-brrd-annex-a+eu-eba-gl-2021-11"}, workspace=ws)
+    assert not _is_error(ok)
+    wrong = call("compare_plans", {"plan_a": plan, "requirements": "us-165d-full"}, workspace=ws)
+    assert any("calls itself a recovery plan" in w for w in wrong["warnings"])
+
+
+def test_describe_is_also_a_cli_command(capsys):
+    from lblkit.cli import main
+
+    assert main(["describe", "catalogs"]) == 0
+    assert "us-165d-full" in capsys.readouterr().out
+    assert main(["describe", "kinds", "--tool", "redline"]) == 0
+    assert "deontic_shift" in capsys.readouterr().out
 def test_thin_regions_read_plainly_and_point_at_both_sides(ws):
     texts = {f"a{i}": f"Margin shall be posted daily under schedule {i}." for i in range(30)}
     texts |= {f"b{i}": f"Custodians shall segregate collateral in account {i}." for i in range(30)}
