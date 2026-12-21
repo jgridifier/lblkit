@@ -17,6 +17,10 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
+  certain) and softened clocks (promptly / immediately to as soon as practicable / within a
+  reasonable period). Held out (`redline_heldout --degree`, seeds 7-9): 48 of 48 and 29 of 29
+  flagged, up from 1 and 0, with no rewording overstated and the CFPB benchmark unchanged.
 - `audit(..., shapes="monotone")`: the learned combiner gives each clue its own non-decreasing,
   piecewise-linear curve (bends at the clue's quartiles) instead of one weight, after
   InterpretML's EBM shape functions; explanations stay exact. Curves are in

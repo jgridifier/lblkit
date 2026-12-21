@@ -62,7 +62,7 @@ document split once can be compared many times.
 | `threshold_changed` | high | a number next to a comparative changed ("at least 4.5 percent", "within 30 days", "$10 billion or more"); evidence has old, new, ratio and direction |
 | `date_changed` | medium | a calendar date changed |
 | `number_changed` | medium | any other number changed |
-| `condition_changed` | high | a bound, time order, condition or connective flipped to its opposite: at least / at most, before / after, if / unless, a single "and" to "or" |
+| `condition_changed` | high | a bound, time order, condition, quantifier, deadline or connective flipped to its opposite: at least / at most, before / after, if / unless, all / some, promptly / within a reasonable period, a single "and" to "or" |
 | `party_changed` | high | two parties traded places (who must do what to whom): the same words in a new order, or two names swapping slots, and not a list reorder |
 | `scope_changed` | medium | narrowing words added (except, other than, only, provided that, solely...) or broadening ones (including, any, every, regardless, without limitation) |
 | `definition_added` / `_removed` / `_changed` | medium | a defined term ("X means...") appeared, disappeared or changed |

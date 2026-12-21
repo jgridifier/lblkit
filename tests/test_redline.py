@@ -225,3 +225,20 @@ def test_party_swaps_and_list_reorders():
     assert party_change("Prepaid account acting as a vehicle. A prepaid account must hold funds. Such a product "
                         "is not a prepaid account.", "Product acting as a vehicle. A prepaid account must hold "
                         "funds. Such a product is not a prepaid account.") is None
+
+
+def test_weakened_quantifier_and_softened_clock_are_condition_changes():
+    from lblkit.redline.classify import classify_modified
+
+    f = classify_modified("The firm shall report all breaches to the authority.",
+                          "The firm shall report some breaches to the authority.")
+    assert "condition_changed" in f.categories
+    f = classify_modified("The firm shall notify the authority promptly of any breach.",
+                          "The firm shall notify the authority within a reasonable period of any breach.")
+    assert "condition_changed" in f.categories
+    # "any" is not a quantifier here, and adding "certain" without losing "all" is not a flip
+    f = classify_modified("The firm shall report any of the following breaches.",
+                          "The firm shall report some of the following breaches.")
+    assert "condition_changed" not in f.categories
+    f = classify_modified("The firm shall report all breaches.", "The firm shall report all breaches in certain markets.")
+    assert "condition_changed" not in f.categories
