@@ -27,6 +27,12 @@ straight off (`weights`), and every link's score splits exactly into per-evidenc
 (lblkit.explain). The weights themselves are a finding: they say which evidence the mapping
 supports and which it does not.
 
+With shape="monotone" each evidence gets a curve instead of a weight: the column is cut at its
+quartiles into ramps, clip((x - k_i) / (k_i+1 - k_i), 0, 1), and each ramp gets its own
+non-negative weight, so the curve is piecewise linear, bends at the quartiles and never goes
+down (InterpretML's EBM shape functions, with a monotonicity rule). Same fit, same exact
+explanations (`contributions`, `curves`).
+
 What it does not do: it cannot learn evidence that no decoy shows. If the mapping's real errors
 look like neither random nor look-alike swaps (a systematic shift, say), the weights are tuned
 for the wrong error.
@@ -129,6 +135,30 @@ def swap_decoys(ctx, pairs: list[tuple[str, str]], rng: np.random.Generator, fra
     return np.column_stack([text, 1.0 - np.nan_to_num(col[which], nan=0.0), 1.0 - ppr, og[which], coh])
 
 
+SHAPE_KNOTS = (0.0, 0.25, 0.5, 0.75, 1.0)  # quantiles of the pooled evidence where a shape may bend
+
+
+def shape_knots(X: np.ndarray, qs=SHAPE_KNOTS) -> list[np.ndarray]:
+    """Per evidence column, the distinct quantiles where its shape function may change slope."""
+    out = []
+    for c in range(X.shape[1]):
+        k = np.unique(np.quantile(X[:, c], qs))
+        out.append(k if len(k) >= 2 else np.array([k[0] - 0.5, k[0] + 0.5]))
+    return out
+
+
+def ramps(X: np.ndarray, knots: list[np.ndarray]) -> tuple[np.ndarray, list[int]]:
+    """Expand each column into ramps clip((x - k_i) / (k_i+1 - k_i), 0, 1). Non-negative weights on
+    the ramps make a non-decreasing, piecewise-linear shape per column. Returns the expanded
+    matrix and, per expanded column, the evidence column it came from."""
+    cols, owner = [], []
+    for c, k in enumerate(knots):
+        for a, b in zip(k[:-1], k[1:]):
+            cols.append(np.clip((X[:, c] - a) / (b - a), 0.0, 1.0))
+            owner.append(c)
+    return np.column_stack(cols), owner
+
+
 def fit_nonneg_logistic(X: np.ndarray, y: np.ndarray, l2: float = 0.01, iters: int = 3000, lr: float = 0.5):
     """Class-balanced logistic regression with weights >= 0, by projected gradient descent on
     standardised columns. Returns (weights on the raw columns, intercept)."""
@@ -165,6 +195,14 @@ class DecoyGAM:
     decoy_auc: dict[str, float] = field(default_factory=dict)
     weights_ci: dict[str, tuple[float, float]] = field(default_factory=dict)
     boot: int = 40  # bootstrap refits for the weights' 90% intervals (0: none)
+    shape: str = "linear"  # "monotone": one bendable, never-decreasing curve per evidence (EBM-style)
+    knots: list = field(default_factory=list)
+    ramp_weights: np.ndarray | None = None
+
+    def _basis(self, X: np.ndarray) -> np.ndarray:
+        if self.shape != "monotone":
+            return X
+        return ramps(X, self.knots)[0]
 
     def fit(self, ctx, lt: pl.DataFrame, fixed_score=None) -> "DecoyGAM":
         """Fit on the mapping's links and decoys swapped into it. With `fixed_score` (a function
@@ -178,8 +216,11 @@ class DecoyGAM:
         Xd = np.vstack(parts)
         X = np.vstack([Xr, Xd])
         y = np.r_[np.zeros(len(Xr)), np.ones(len(Xd))]
-        w, b = fit_nonneg_logistic(X, y, self.l2)
-        self.weights = dict(zip(EVIDENCE, map(float, w)))
+        if self.shape == "monotone":
+            self.knots = shape_knots(X)
+        w, b = fit_nonneg_logistic(self._basis(X), y, self.l2)
+        self.ramp_weights = w
+        self.weights = dict(zip(EVIDENCE, map(float, self._per_evidence(w))))
         self.intercept = b
         self.n_decoys = len(Xd)
         if self.boot:
@@ -190,8 +231,8 @@ class DecoyGAM:
             brng = np.random.default_rng(self.seed + 104729)  # own stream: the auto choice below must not move
             for _ in range(self.boot):
                 ir, idd = brng.integers(0, nr, nr), brng.integers(0, nd, nd)
-                wb, _ = fit_nonneg_logistic(np.vstack([Xr[ir], Xd[idd]]), y, self.l2, iters=800)
-                W.append(wb)
+                wb, _ = fit_nonneg_logistic(self._basis(np.vstack([Xr[ir], Xd[idd]])), y, self.l2, iters=800)
+                W.append(self._per_evidence(wb))
             lo, hi = np.percentile(np.array(W), [5, 95], axis=0)
             self.weights_ci = {e: (float(a), float(c)) for e, a, c in zip(EVIDENCE, lo, hi)}
         if fixed_score is not None:
@@ -211,16 +252,46 @@ class DecoyGAM:
             te_d = np.vstack([p for p, k in zip(parts, rd) if k != (fold == 0)] or [np.zeros((0, Xr.shape[1]))])
             if not len(tr_d) or not len(te_d):
                 continue
-            w, b = fit_nonneg_logistic(np.vstack([Xr[tr_r], tr_d]), np.r_[np.zeros(tr_r.sum()), np.ones(len(tr_d))], self.l2)
+            w, b = fit_nonneg_logistic(self._basis(np.vstack([Xr[tr_r], tr_d])), np.r_[np.zeros(tr_r.sum()), np.ones(len(tr_d))], self.l2)
             Xte = np.vstack([Xr[te_r], te_d])
             yte = np.r_[np.zeros(te_r.sum()), np.ones(len(te_d))]
-            learned.append(auc(Xte @ w + b, yte))
+            learned.append(auc(self._basis(Xte) @ w + b, yte))
             fixed.append(auc(fixed_score(Xte), yte))
         return {"learned": float(np.mean(learned)) if learned else float("nan"),
                 "fixed": float(np.mean(fixed)) if fixed else float("nan")}
 
+    def _per_evidence(self, w: np.ndarray) -> np.ndarray:
+        """Ramp weights -> one number per evidence: its shape's full rise (linear: the weight)."""
+        if self.shape != "monotone":
+            return w
+        owner = ramps(np.zeros((1, len(self.knots))), self.knots)[1]
+        return np.bincount(owner, weights=w, minlength=len(self.knots))
+
+    def contributions(self, X: np.ndarray) -> np.ndarray:
+        """Per link and evidence, that evidence's push on the logit (rows sum to logit - intercept)."""
+        if self.shape != "monotone":
+            return X * np.array([self.weights[e] for e in EVIDENCE])
+        Phi, owner = ramps(X, self.knots)
+        out = np.zeros_like(X, dtype=float)
+        for c in range(X.shape[1]):
+            m = np.array(owner) == c
+            out[:, c] = Phi[:, m] @ self.ramp_weights[m]
+        return out
+
+    def curves(self) -> dict[str, list[list[float]]]:
+        """Each evidence's learned curve as its bend points [[evidence, contribution], ...]
+        (straight lines between them, flat outside)."""
+        out = {}
+        if self.shape != "monotone":
+            return out
+        for c, e in enumerate(EVIDENCE):
+            X = np.zeros((len(self.knots[c]), len(EVIDENCE)))
+            X[:, c] = self.knots[c]
+            out[e] = [[round(float(a), 4), round(float(b), 4)] for a, b in zip(self.knots[c], self.contributions(X)[:, c])]
+        return out
+
     def logit(self, lt: pl.DataFrame) -> np.ndarray:
-        return evidence_matrix(lt) @ np.array([self.weights[e] for e in EVIDENCE]) + self.intercept
+        return self.contributions(evidence_matrix(lt)).sum(1) + self.intercept
 
     def prob(self, lt: pl.DataFrame) -> np.ndarray:
         return 1.0 / (1.0 + np.exp(-np.clip(self.logit(lt), -30, 30)))

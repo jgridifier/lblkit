@@ -3,6 +3,7 @@
     python benchmarks/explain/run.py OUT.csv PAIRS TIERS SEEDS [XDOMAIN_DATA_DIR]
     python benchmarks/explain/run.py results_new.csv nist,cftc_units T0,T3,T4,T4b,T4s,T0s 3
     python benchmarks/explain/run.py results_xd.csv ics_mitigation,kev_attack T0,T3,T4,T4b 2 benchmarks/cross_domain/data
+    BENCH_SHAPES=monotone python benchmarks/explain/run.py ...   # the learned combiner with bendable shapes
 
 Held out: seeds 100+ (the order weight and the combiner's design were chosen on seeds 0-4), and on
 the EU-US units only the articles outside eval.suite.lookalike.dev_articles are scored. The
@@ -26,6 +27,8 @@ from eval.suite.methods import similarity
 from lblkit.gaps import audit
 from lblkit.gaps.calibrate import auc
 NEW = "combine" in audit.__code__.co_varnames
+import os
+SHAPES = os.environ.get("BENCH_SHAPES")  # "monotone": the learned combiner's bendable shapes (audit(shapes=...))
 
 
 # same families as benchmarks/cross_domain (eval/suite/data.py on its branch)
@@ -79,6 +82,8 @@ for nm in PAIRS:
             ys = None
             for vname, kw in variants.items():
                 t1 = time.time()
+                if SHAPES and kw.get("combine") in ("learned", "auto"):
+                    kw = {**kw, "shapes": SHAPES}
                 res = audit(src, tgt, mc.select("source_id", "target_id"), checks=("weak",), seed=seed, **kw)
                 lt = res.link_table.join(mc, on=["source_id", "target_id"], how="left")
                 k = np.ones(lt.height, bool) if dev is None else np.array([s not in dev for s in lt["source_id"]])

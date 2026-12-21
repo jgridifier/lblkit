@@ -285,6 +285,7 @@ def audit(
     vocabulary: str = "shared",
     context: bool = True,
     combine: str = "auto",
+    shapes: str = "linear",
     bridge: bool = True,
     seed: int = 0,
 ) -> Result:
@@ -319,6 +320,12 @@ def audit(
                      and use the learned one only if it is clearly better (summary["combine_auto"]
                      says which and why). Needs >= 20 links; context=False means "fixed".
                      lblkit.explain splits every score by evidence, whichever is used.
+    shapes           for the learned model: "linear" (default) gives each evidence one weight;
+                     "monotone" gives each evidence its own bendable curve that never goes down
+                     (piecewise linear, bending at the evidence's quartiles; InterpretML's EBM
+                     shape functions with a monotonicity rule). It ranks look-alike errors better
+                     on the hardest benchmark pairs but flags more correct links at the default
+                     weak_threshold (docs: explain, "Bendable shapes"). Needs >= 60 links.
     bridge           True (default): for unlinked clauses, also suggest targets with a word bridge
                      learned from the mapping's credible links (lblkit.gaps.suggest), in the
                      finding's evidence["suggested"] with the word pairs behind each; used only
@@ -359,7 +366,12 @@ def audit(
             from .combine import AUTO_MARGIN, DecoyGAM, fixed_from_evidence
 
             fx = fixed_from_evidence(float(lt["context_lambda"][0]), float(lt["order_mu"][0])) if combine == "auto" else None
-            gam = DecoyGAM(seed=seed).fit(ctx, lt, fixed_score=fx)
+            if shapes not in ("linear", "monotone"):
+                raise ValueError(f"shapes must be 'linear' or 'monotone', got {shapes!r}")
+            shape = shapes if (shapes == "linear" or lt.height >= 60) else "linear"
+            if shape != shapes:
+                warnings.append("shapes='monotone' needs at least 60 links; used one weight per evidence")
+            gam = DecoyGAM(seed=seed, shape=shape).fit(ctx, lt, fixed_score=fx)
             if combine == "learned" or gam.decoy_auc.get("learned", 0) >= gam.decoy_auc.get("fixed", 1) + AUTO_MARGIN:
                 combiner = gam
                 lt = lt.with_columns(pl.Series("comb_logit", gam.logit(lt), dtype=pl.Float64),
@@ -367,7 +379,7 @@ def audit(
                 combine_used = "learned"
             if combine == "auto":
                 combine_why = {"decoy_auc": {k: round(v, 4) for k, v in gam.decoy_auc.items()}, "chose": combine_used,
-                               "weights": {k: round(v, 4) for k, v in gam.weights.items()}}
+                               "weights": {k: round(v, 4) for k, v in gam.weights.items()}, "shapes": gam.shape}
         else:
             warnings.append(f"combine={combine!r} needs at least 20 links and 5 target clauses; used the fixed weights")
 
@@ -772,7 +784,7 @@ def audit(
         params={
             "checks": sorted(checks), "similarity": ctx.similarity_name, "alpha": alpha, "weak_threshold": weak_threshold,
             "partial_threshold": partial_threshold, "rough_delta": rough_delta, "k_terms": k_terms, "direction": direction,
-            "weak_weights": WEAK_WEIGHTS, "combine": combine, "combine_used": combine_used, "seed": seed,
+            "weak_weights": WEAK_WEIGHTS, "combine": combine, "shapes": shapes, "combine_used": combine_used, "seed": seed,
         },
         summary={
             "source_clauses": len(ctx.sid),
@@ -783,7 +795,9 @@ def audit(
             "direction_labels": dict(lt.group_by("direction").len().iter_rows()) if lt.height else {},
             **({"combiner": {"weights": {k: round(v, 4) for k, v in combiner.weights.items()},
                              "weights_90ci": {k: [round(a, 4), round(c, 4)] for k, (a, c) in combiner.weights_ci.items()},
-                             "intercept": round(combiner.intercept, 4), "decoys": combiner.n_decoys}}
+                             "intercept": round(combiner.intercept, 4), "decoys": combiner.n_decoys,
+                             "shapes": combiner.shape,
+                             **({"curves": combiner.curves()} if combiner.shape == "monotone" else {})}}
                if combiner is not None else {}),
             **({"combine_auto": combine_why} if combine_why is not None else {}),
         },

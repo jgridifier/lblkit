@@ -199,4 +199,49 @@ def cohort_chart():
         column=alt.Column("error:N", title=None, sort=list(tiers.values())), spacing=10).properties(
         title="Held out, seeds 100-102: the cohort clue lifts the category-style pairs and leaves the rest alone")
 
-CHARTS = {"explain-cohort": cohort_chart, "bridge-results": bridge_results, "explain-gap": gap, "explain-waterfall": waterfall, "explain-terms": terms, "explain-results": results, "explain-weights": weights}
+
+def shapes_results():
+    """Held-out AUC, auto with one weight per clue against auto with bendable shapes."""
+    f = ROOT / "benchmarks" / "shapes" / "results.csv"
+    if not f.exists():
+        return alt.Chart(pl.DataFrame({"x": [0]})).mark_text(text="run benchmarks/shapes")
+    names = {"nist": "NIST 800-171 to 800-53", "cftc_units": "EU to CFTC margin", "cuad": "CUAD contracts",
+             "dfars_far_hard": "DFARS to FAR (no titles)", "kev_attack": "CISA KEV to ATT&CK",
+             "ics_mitigation": "ICS attacks to mitigations", "attack_nist": "ATT&CK to NIST 800-53"}
+    tiers = {"T0": "random", "T3": "same section", "T4": "look-alike"}
+    d = (pl.read_csv(f).filter(pl.col("method") == "auto")
+         .with_columns(pl.col("dataset").replace(names).alias("pair"), pl.col("tier").replace(tiers).alias("error")))
+    order = [names[k] for k in names]
+    base = alt.Chart(d).encode(y=alt.Y("pair:N", sort=order, title=None, axis=alt.Axis(labelLimit=260)))
+    rule = base.mark_rule(color="#999").encode(x=alt.X("min(auc):Q", scale=alt.Scale(domain=[0.6, 1.0])), x2="max(auc):Q")
+    dots = base.mark_point(filled=True, size=70).encode(
+        x=alt.X("auc:Q", title="AUC (0.5 = chance)", scale=alt.Scale(domain=[0.6, 1.0])),
+        color=alt.Color("version:N", title=None, scale=alt.Scale(domain=["one weight per clue", "bendable shapes"],
+                                                                 range=["#9aa3ad", TEAL])),
+        tooltip=["pair", "error", "version", alt.Tooltip("auc:Q", format=".3f"),
+                 alt.Tooltip("recall_at_flag:Q", format=".0%", title="wrong links flagged"),
+                 alt.Tooltip("false_alarm:Q", format=".0%", title="right links flagged")])
+    return (rule + dots).properties(width=230, height=230).facet(
+        column=alt.Column("error:N", title=None, sort=list(tiers.values())), spacing=10).properties(
+        title="Held out, seeds 100-102: shapes help the hardest look-alikes, cost ICS a little")
+
+
+def shapes_curves():
+    """The learned curve of each clue on two real pairs (EBM-style shape plots)."""
+    f = ROOT / "benchmarks" / "shapes" / "curves.csv"
+    if not f.exists():
+        return alt.Chart(pl.DataFrame({"x": [0]})).mark_text(text="run benchmarks/shapes/curves.py")
+    names = {"cuad": "CUAD contracts", "dfars_far_hard": "DFARS to FAR", "kev_attack": "CISA KEV to ATT&CK"}
+    d = pl.read_csv(f).with_columns(pl.col("dataset").replace(names).alias("pair"),
+                                    pl.col("clue").replace(FEAT).alias("label"))
+    keep = d.group_by("label").agg(pl.col("push").max()).filter(pl.col("push") > 1e-3)["label"].to_list()
+    d = d.filter(pl.col("label").is_in(keep))
+    return alt.Chart(d).mark_line(point=True, strokeWidth=2).encode(
+        x=alt.X("evidence:Q", title="evidence (0 = looks right, 1 = looks wrong)"),
+        y=alt.Y("push:Q", title="push toward wrong (log-odds)"),
+        color=alt.Color("pair:N", title=None, scale=alt.Scale(range=[AMBER, BLUE, GREEN])),
+        tooltip=["pair", "label", alt.Tooltip("evidence:Q", format=".2f"), alt.Tooltip("push:Q", format=".2f")],
+    ).properties(width=200, height=140).facet(facet=alt.Facet("label:N", title=None), columns=3).properties(
+        title="Each clue's learned curve: flat where the clue says nothing, steep where it starts to matter")
+
+CHARTS = {"explain-shapes-results": shapes_results, "explain-shapes-curves": shapes_curves, "explain-cohort": cohort_chart, "bridge-results": bridge_results, "explain-gap": gap, "explain-waterfall": waterfall, "explain-terms": terms, "explain-results": results, "explain-weights": weights}
