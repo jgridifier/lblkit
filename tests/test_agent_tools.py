@@ -198,7 +198,7 @@ def test_a_workspace_says_each_warning_once(ws):
             "mapping": [["Article 11(1)", "§ 23.152(a)"], ["eu:Article 99(9)", "us:§ 23.152(a)"]]}
     first = call("audit_mapping", args, workspace=ws)
     again = call("audit_mapping", args, workspace=ws)
-    assert first["warnings"] and not again["warnings"] and again["warnings_repeated"] == len(first["warnings"])
+    assert first["warnings"] and not again["warnings"] and len(again["warnings_repeated"]) == len(first["warnings"]) and all(w.endswith("(as before)") for w in again["warnings_repeated"])
 def test_explain_link_shows_how_the_transport_plan_treats_a_mapped_link(ws):
     ex = call("explain_link", {**TOY, "source_id": "eu:Article 11(1)", "target_id": "us:§ 23.152(a)"}, workspace=ws)
     tp = ex["transport"]
@@ -240,3 +240,18 @@ def test_query_snippets_show_the_matched_words(ws):
 def test_describe_lists_one_catalogs_requirements(ws):
     d = call("describe", {"topic": "catalogs", "catalog": "us-165d-public"}, workspace=ws)
     assert d["requirements"] and all(r["text"] for r in d["requirements"])
+
+
+def test_kinds_table_names_every_tool_that_makes_a_kind():
+    from lblkit.agent.guide import kinds_table
+
+    unc = [r for r in kinds_table("compare_corpora") if r["kind"] == "uncovered"]
+    assert len(unc) == 1 and unc[0]["tool"] == "twosample, ot"
+
+
+def test_python_dash_m_runs_the_cli():
+    import subprocess
+    import sys
+
+    p = subprocess.run([sys.executable, "-m", "lblkit", "--version"], capture_output=True, text=True)
+    assert p.returncode == 0 and p.stdout.strip()

@@ -276,7 +276,7 @@ def _result(res: Any, a: dict[str, Any], frames: tuple[pl.DataFrame, ...] = ()) 
     if out != "full":
         # counts and headline numbers only: fitted weights, intervals and timings cost tokens
         d["summary"] = {k: v for k, v in d["summary"].items() if _small(v) and k not in ("seconds",)}
-        d.pop("params", None)
+        d["params"] = {k: v for k, v in (d.get("params") or {}).items() if _small(v)}  # the schema requires it
     if out == "compact":
         _fill_next(d, a)
     if a.get("with_text") and frames:
@@ -818,7 +818,9 @@ def call(name: str, args: dict[str, Any] | None = None, *, workspace: Workspace 
             seen = ws._shown_warnings
             fresh = [w for w in d["warnings"] if w not in seen]
             if len(fresh) < len(d["warnings"]):
-                d["warnings_repeated"] = len(d["warnings"]) - len(fresh)
+                # still say what they were, in a few words: a bare count reads as a clean result
+                d["warnings_repeated"] = [w.split(". ")[0].rstrip(".")[:120] + " (as before)"
+                                          for w in d["warnings"] if w in seen]
             d["warnings"] = fresh
             seen.update(fresh)
         return d

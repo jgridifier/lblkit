@@ -524,9 +524,12 @@ def compare(a, b, *, a_name: str = "A", b_name: str = "B", options: Options | No
     if min(len(ids_a), len(ids_b)) < 20:
         warnings.append("Fewer than 20 clauses on one side: the test has little power; read the witness, not the p-value.")
     if an.concepts:
-        small = sum(1 for c in an.concepts if c["n_a"] + c["n_b"] < 10)
+        small = [str(c["concept"]) for c in an.concepts if c["n_a"] + c["n_b"] < 10]
         if small:
-            warnings.append(f"{small} concept(s) have fewer than 10 clauses; their tests have little power.")
+            names = ", ".join(repr(x) for x in small[:5]) + (f" and {len(small) - 5} more" if len(small) > 5 else "")
+            warnings.append(f"{len(small)} concept(s) have fewer than 10 clauses ({names}); their tests have little "
+                            "power, so a topic missing from one side can go unflagged there. Read those concepts' "
+                            "clauses, or search the other side's text for the topic.")
     res = Result(
         tool=TOOL, findings=findings,
         inputs={"a": {"name": a_name, "clauses": len(ids_a)}, "b": {"name": b_name, "clauses": len(ids_b)}},

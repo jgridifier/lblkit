@@ -155,12 +155,15 @@ def kinds_table(tool: str | None = None) -> list[dict[str, str]]:
                           hint="Use an agent tool name (" + ", ".join(TOOL_ALIASES) + ") or one of "
                                + ", ".join(KINDS) + ".")
     tools = TOOL_ALIASES.get(tool, [tool]) if tool else list(KINDS)
-    out, seen = [], set()
+    out: list[dict[str, str]] = []
+    row: dict[str, dict[str, str]] = {}
     for t in tools:
         for k in sorted(KINDS.get(t, ())):
-            if k not in seen:
-                seen.add(k)
-                out.append({"tool": t, **describe_kind(k, t)})
+            if k in row:  # the same kind from a second tool (uncovered: gaps, ot, twosample): name both
+                row[k]["tool"] += f", {t}"
+                continue
+            row[k] = {"tool": t, **describe_kind(k, t)}
+            out.append(row[k])
     return out
 
 

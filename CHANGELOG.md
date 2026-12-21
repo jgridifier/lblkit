@@ -22,6 +22,10 @@ change the API.
   with a query cuts a long clause to show the matched words (and its description says every word must match);
   `describe topic=catalogs catalog=<id>` lists a catalog's requirements with their text, and covered requirements
   quote it too; `lblkit tools` prints compact JSON (`--pretty` to indent), 20 KB instead of 36 KB.
+- From a fifth agent trial (through the MCP server): repeated warnings are named in `warnings_repeated`
+  instead of counted, so a later result does not read as clean; compact and reasons results keep a small
+  `params` (the schema requires it); `describe topic=kinds` names every tool that makes a kind (uncovered:
+  twosample, ot); twosample's small-concept warning names the concepts; `python -m lblkit` works.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a
