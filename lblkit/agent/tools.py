@@ -337,11 +337,14 @@ def _explain_link(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         tp = _transport(ws, a, s, t)
         if tp:
             out["transport"] = tp
+            out["second_opinion"] = (
+                "the transport plan also puts little of the source's mass on this link (bottom quarter of the mapping)"
+                if tp["doubts_link"] else "the transport plan gives this link a typical share of the source's mass")
     if hypothetical:
         out["note"] = "This pair is not in the mapping; its score is what it would get if it were added."
     if a.get("output") == "reasons":
         if "transport" in out:
-            out["transport"] = {"reason": out["transport"]["reason"]}
+            out["transport"] = {"reason": out["transport"]["reason"], "doubts_link": out["transport"]["doubts_link"]}
         out.pop("score", None)
         out.pop("pushes", None)
     return out
@@ -376,6 +379,9 @@ def _transport(ws: Workspace, a: dict[str, Any], s: str, t: str) -> dict[str, An
         "fair_share_received": round(float(min(got, 9.99)), 3),
         "typical_fair_share": round(float(min(np.median(all_got), 9.99)), 3) if len(all_got) else None,
         "links_receiving_less": round(below, 3),
+        # a second opinion that does not reuse the audit's score: the plan puts this link in the bottom
+        # quarter of the mapping's links by mass received (rule set before measuring it, Dec 21)
+        "doubts_link": bool(below < 0.25),
         "rival": {"target_id": r["rival_id"], "times_more": round(float(min(rival, 1e6)), 2)},
         "clues": {p: round(float(r[f"d_{p}"]), 3) for p in ("text", "structure", "demand")},
         "score": round(float(r["score"]), 3),
