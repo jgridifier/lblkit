@@ -53,7 +53,7 @@ KIND_GUIDE: dict[str, tuple[str, str]] = {
 _REDLINE = ("A change between two versions of a document; the kind names the change "
             "(threshold_changed, obligation_added, deontic_shift, ...).",
             "Quote the old and new text from the evidence; material kinds (deontic_shift, negation_change, "
-            "obligation_*, threshold_changed, date_changed) matter most.")
+            "obligation_*, threshold_changed, condition_changed, party_changed, date_changed) matter most.")
 _RECOVERY = ("A change between two versions of a recovery or resolution plan, or a requirement's coverage.",
              "requirement_missing and requirement_partial need a person; the others describe what changed.")
 
