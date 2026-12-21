@@ -7,6 +7,12 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- `recovery`: a third held-out sentence-pair set (frozen and run once on main: 3 of 20 same-meaning
+  pairs wrongly flagged, 16 of 20 real changes caught) and general fixes for what it found:
+  ordinal words compared as numbers, name swaps (capitalised words) reported unless one side is
+  the other's initials or legal form, basis points equal to hundredths of a percentage point,
+  monitor / ignore as opposites. After (in sample on set 3): 1 of 20 and 20 of 20; the earlier sets
+  and the real Capital One pair are unchanged.
 - `lblkit.agent`: lblkit as tools for AI agents. Thirteen read-only tools (audit_mapping,
   explain_link, explain_gap, suggest_targets, get_links, compare_pair, locate_quote, get_clauses,
   compare_corpora, calibrate_links, redline, list_files, describe) with JSON Schemas for MCP,

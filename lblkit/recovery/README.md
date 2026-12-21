@@ -130,6 +130,24 @@ Results (before = main, after = this change):
 | held-out sentence pairs (run once): same meaning wrongly flagged | 19 of 20 | 2 of 20 |
 | held-out sentence pairs (run once): real changes caught | 14 of 20 | 18 of 20 |
 
+A third held-out set (`heldout_pairs_3.json`, 40 pairs, frozen 21 December 2026 and run once on
+main before any change) found what the first two had not:
+
+| set 3 | main (out of sample) | after the fixes below (in sample) |
+|---|---|---|
+| same meaning wrongly flagged | 3 of 20 | 1 of 20 |
+| real changes caught | 16 of 20 | 20 of 20 |
+
+The misses were a quarter written in words ("second quarter" / "fourth quarter"), a changed market
+or entity name ("Polish" / "Czech", "Bank AG" / "Bank Holdings Ltd") and an unlisted opposite verb
+(monitors / disregards); the false alarms were an abbreviation spelled out (CRO / Chief Risk
+Officer), basis points against percentage points, and "follows" against "is in accordance with".
+The fixes, all general: ordinal words are compared as numbers; a swap that involves a name (a
+capitalised word not opening the sentence) is a change unless one side is the other's initials or
+legal form (AG / Aktiengesellschaft, Ltd / Limited); basis points equal hundredths of a percentage
+point; monitor / ignore joined the opposite pairs. Sets 1 and 2, the synthetic pair and the real
+Capital One pair give the same results as before.
+
 Charts: `python3 eval/recovery/charts.py`. Held-out runs: `python3 eval/recovery/heldout.py
 --pairs heldout_pairs_2.json`; numbers in `eval/recovery/heldout_results.json`.
 
@@ -143,12 +161,13 @@ Charts: `python3 eval/recovery/charts.py`. Held-out runs: `python3 eval/recovery
 * PDF plans without numbered headings are aligned as one section; differences still work
   at sentence level.
 * Scores are rankings, not probabilities (`calibrated=False`).
-* Same-meaning checks: an opposite word outside the built-in list (monitors/ignores) reads as
+* Same-meaning checks: an opposite word outside the built-in list (escalates/conceals) reads as
   rewording; so does a one-word swap where only one side is a known recovery term and neither
   plan uses the other word elsewhere (mortgage/trading portfolio). "Would" to "is expected to"
   is kept as a change on purpose, since "is expected to" can be a supervisory expectation.
-  A changed quarter written in words ("third quarter" / "fourth quarter") was missed on the
-  held-out set. These show up as info findings, not hidden.
+  A verb phrase rewritten at length ("follows" / "is in accordance with") reads as a change.
+  "Q4 2025" against "the fourth quarter of 2025", and Q4 2025 against Q1 2026, are still handled
+  wrongly at plan level (set 2), though the sentence check now reads them right. These show up as info findings, not hidden.
 
 ## For a later Rust port
 
