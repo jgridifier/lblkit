@@ -50,6 +50,7 @@ from .text import Vectorizer, _kernel_cosine, is_general, surface, terms
 
 WEIGHTS = (0.0, 0.3, 0.5, 0.7)
 NEIGHBOUR_WEIGHTS = (0.0, 0.3, 0.5, 0.7)
+ORDER_WEIGHTS = (0.0, 0.3)
 NEIGHBOURS = 10  # linked look-alike sources whose targets vote for an unlinked source's target
 
 
@@ -104,6 +105,75 @@ def _z(M: np.ndarray) -> np.ndarray:
     return (M - M.mean(1, keepdims=True)) / (M.std(1, keepdims=True) + 1e-9)
 
 
+def _order_scores(rows: list[int], Y: np.ndarray, near: int = 2, spread: int = 3) -> tuple[np.ndarray, np.ndarray]:
+    """Reading order: documents are mostly mapped in order, so a clause's right target tends to sit
+    near the targets of the linked clauses just before and after it in its own document. Each of
+    the `near` linked clauses on either side (closer ones count more) votes for the target as many
+    places along from its own target as the clause is from it, and more weakly for the targets up
+    to `spread` places either side of that. Rows of Y are source
+    clauses in document order, columns target clauses in document order.
+
+    Also returns each row's trust in the vote, 1 / (distance to its nearest linked clause): a clause
+    in the middle of an unlinked stretch (a new section) gets almost no say from reading order."""
+    linked = np.flatnonzero(Y.sum(1) > 0)
+    out = np.zeros((len(rows), Y.shape[1]))
+    trust = np.zeros(len(rows))
+    if not len(linked):
+        return out, trust
+    offs = np.arange(-spread, spread + 1)
+    bump = np.exp(-np.abs(offs) / 2.0)
+    for r, i in enumerate(rows):
+        k = int(np.searchsorted(linked, i))
+        d = [abs(int(nb) - i) for nb in linked[max(0, k - 1):k + 2] if nb != i]
+        trust[r] = 1.0 / min(d) if d else 0.0
+        right = linked[int(np.searchsorted(linked, i, side="right")):][:near]
+        for nb in [*linked[max(0, k - near):k], *right]:
+            if nb == i:
+                continue
+            w = 1.0 / (1 + abs(int(nb) - i))
+            for j in np.flatnonzero(Y[nb]):
+                cols = j + (i - int(nb)) + offs  # as far along the target as the clause is from its neighbour
+                ok = (cols >= 0) & (cols < Y.shape[1])
+                out[r, cols[ok]] += w * bump[ok]
+    return out, trust
+
+
+def _z_order(rows: list[int], Y: np.ndarray) -> np.ndarray:
+    """Reading-order votes on the blend's scale, damped by how far the nearest linked clause is."""
+    O, trust = _order_scores(rows, Y)
+    return _z(O) * trust[:, None]
+
+
+def _runs(rows: list[int]) -> list[int]:
+    """Lengths of the stretches of consecutive positions among these rows (document order)."""
+    rows = sorted(set(rows))
+    out, n = [], 0
+    for a, b in zip(rows, rows[1:] + [None]):
+        n += 1
+        if b is None or b != a + 1:
+            out.append(n)
+            n = 0
+    return out or [1]
+
+
+def _run_folds(ids: list[str], pos: dict[str, int], runs: list[int], folds: int, rng) -> list[set[str]]:
+    """Split linked clauses into `folds` hide-sets made of stretches of consecutive clauses, the
+    stretch lengths drawn from `runs` (how the clauses being asked about sit in the document). If the
+    unlinked clauses are scattered, so are the hidden ones; if they come as whole new sections, the
+    rehearsal hides whole stretches too, and reading order gets no credit it would not get for real."""
+    order = sorted(ids, key=lambda x: pos[x])
+    chunks, i = [], 0
+    while i < len(order):
+        # never a stretch longer than a fold's share, so every fold hides something
+        L = min(int(runs[int(rng.integers(len(runs)))]), max(1, len(order) // folds))
+        chunks.append(order[i:i + L])
+        i += L
+    out: list[set[str]] = [set() for _ in range(folds)]
+    for f, c in zip(rng.permutation(len(chunks)) % folds, chunks):
+        out[int(f)].update(c)
+    return out
+
+
 def _neighbour_scores(SS: np.ndarray, rows: list[int], Y: np.ndarray, k: int = NEIGHBOURS) -> np.ndarray:
     """Targets voted for by each row's k most similar *linked* sources (Y: sources x targets, 0/1
     from the training links), each vote weighted by the neighbour's similarity: nearest-neighbour
@@ -133,7 +203,7 @@ class Suggestions:
     s_terms: dict[str, set[str]]
     t_terms: dict[str, set[str]]
     neighbour_weight: float = 0.0  # weight of the linked look-alikes' targets in the blend
-    cv_grid: dict[str, float] = field(default_factory=dict)  # hit@3 for every (bridge, neighbour) weight
+    cv_grid: dict[str, float] = field(default_factory=dict)  # hit@3 for every (bridge, neighbour, order) weight
     _nb: dict = field(default_factory=dict, repr=False)
     # conformal candidate sets: for a clause whose right target is in the corpus, the set holds it
     # with probability >= 1 - set_alpha (split conformal, calibrated on the mapping's own links)
@@ -144,6 +214,7 @@ class Suggestions:
     set_rule: str = ""                                # "margin", "scaled" or "rank" (see suggest)
     set_rule_sizes: dict = field(default_factory=dict)  # rehearsed mean set size of each rule
     set_exact: bool = False                           # True: split conformal (exact), else K-fold
+    order_weight: float = 0.0  # weight of reading order (targets near those of the clauses around it)
 
     def neighbours(self, source_id: str, target_id: str, top: int = 3) -> list[dict]:
         """Linked look-alike source clauses that link this target, most similar first: the
@@ -221,7 +292,7 @@ def _pick_set_rule(cal: list, alpha: float, seed: int) -> tuple[str, dict[str, f
 def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int = 5,
             weight: float | None = None, neighbour_weight: float | None = None, folds: int = 5, seed: int = 0,
             topk: int = 20, set_alpha: float = 0.1, set_rule: str = "auto",
-            set_exact: bool = False) -> Suggestions:
+            set_exact: bool = False, order_weight: float | None = None) -> Suggestions:
     """Rank targets for source clauses (default: every source with no link) by tf-idf similarity
     blended with a word bridge learned from the mapping's links and with the targets of the
     clause's linked look-alikes (`neighbours`). `weight` / `neighbour_weight` = None pick the
@@ -292,12 +363,12 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
 
     cv: dict[float, float] = {}
     cv_grid: dict[str, float] = {}
-    grid = [(wb, wk) for wb in WEIGHTS for wk in NEIGHBOUR_WEIGHTS if wb + wk <= 1.0 + 1e-9]
-    if weight is not None:
-        grid = [(float(weight), wk) for wk in (NEIGHBOUR_WEIGHTS if neighbour_weight is None else (float(neighbour_weight),))
-                if float(weight) + wk <= 1.0 + 1e-9]
-    elif neighbour_weight is not None:
-        grid = [(wb, float(neighbour_weight)) for wb in WEIGHTS if wb + float(neighbour_weight) <= 1.0 + 1e-9]
+    wbs = WEIGHTS if weight is None else (float(weight),)
+    wks = NEIGHBOUR_WEIGHTS if neighbour_weight is None else (float(neighbour_weight),)
+    # both other weights given and order left open: keep the old meaning (0.0, 0.0 = plain tf-idf)
+    wos = ((0.0,) if weight is not None and neighbour_weight is not None else ORDER_WEIGHTS) \
+        if order_weight is None else (float(order_weight),)
+    grid = [(wb, wk, wo) for wb in wbs for wk in wks for wo in wos if wb + wk + wo <= 1.0 + 1e-9]
     linked = sorted(gold)
     if not 0 < set_alpha < 1:
         raise ValueError("set_alpha must be between 0 and 1")
@@ -309,48 +380,58 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
         held_set = {linked[i] for i in hord[: max(10, len(linked) // 5)]}
     cv_linked = [x for x in linked if x not in held_set]
     cv_pairs = [(a_, b_) for a_, b_ in pairs if a_ not in held_set]
+    asked = [sidx[x] for x in (sources if sources is not None else [x for x in sids if x not in gold]) if x in sidx]
+    runs = _runs(asked) if asked else [1]
     if len(grid) > 1 and len(cv_linked) >= 10:
         rng = np.random.default_rng(seed)
-        order = list(rng.permutation(len(cv_linked)))
-        hit: dict[tuple[float, float], list[bool]] = {g: [] for g in grid}
+        fold_sets = _run_folds(cv_linked, sidx, runs, folds, rng)
+        hit: dict[tuple[float, float, float], list[bool]] = {g: [] for g in grid}
         for f in range(folds):
-            hide = {cv_linked[i] for i in order[f::folds]}
+            hide = fold_sets[f]
+            if not hide:
+                continue
             train = [(a_, b_) for a_, b_ in cv_pairs if a_ not in hide]
             br = Bridge(topk).fit(s_terms, t_terms, train)
             hs = sorted(hide)
             Bm = br.scores(s_terms, hs, T, wi)
             Sm = S[[sidx[x] for x in hs]]
-            Km = _neighbour_scores(SS, [sidx[x] for x in hs], ymat(train))
+            Ytr = ymat(train)
+            Km = _neighbour_scores(SS, [sidx[x] for x in hs], Ytr)
+            zO = _z_order([sidx[x] for x in hs], Ytr) if any(g[2] for g in grid) else np.zeros_like(Sm)
             zS, zB, zK = _z(Sm), _z(Bm), _z(Km)
-            for wb, wk in grid:
-                sc = (1 - wb - wk) * zS + wb * zB + wk * zK
+            for wb, wk, wo in grid:
+                sc = (1 - wb - wk - wo) * zS + wb * zB + wk * zK + wo * zO
                 top3 = np.argsort(-sc, axis=1)[:, :3]
-                hit[(wb, wk)] += [len({tids[j] for j in row} & gold[x]) > 0 for x, row in zip(hs, top3)]
+                hit[(wb, wk, wo)] += [len({tids[j] for j in row} & gold[x]) > 0 for x, row in zip(hs, top3)]
         score = {g: float(np.mean(v)) for g, v in hit.items()}
-        cv_grid = {f"bridge={wb:g},neighbours={wk:g}": v for (wb, wk), v in score.items()}
-        for (wb, wk), v in score.items():
+        cv_grid = {f"bridge={wb:g},neighbours={wk:g}" + (f",order={wo:g}" if wo else ""): v
+                   for (wb, wk, wo), v in score.items()}
+        for (wb, wk, wo), v in score.items():
             cv[wb] = max(cv.get(wb, 0.0), v)
         best = max(score.values())
-        weight, neighbour_weight = min((g for g, v in score.items() if v >= best - 1e-9),
-                                       key=lambda g: (g[0] + g[1], g[1]))  # ties: the least added, text first
+        weight, neighbour_weight, order_weight = min(
+            (g for g, v in score.items() if v >= best - 1e-9),
+            key=lambda g: (g[0] + g[1] + g[2], g[1], g[2]))  # ties: the least added, text first
     elif len(grid) == 1:
-        weight, neighbour_weight = grid[0]
+        weight, neighbour_weight, order_weight = grid[0]
     else:
-        weight, neighbour_weight = 0.0, 0.0
+        weight, neighbour_weight, order_weight = 0.0, 0.0, 0.0
     # conformal calibration: hide each fold of linked clauses, score them with the chosen blend, and
     # record how far each one's best right target sits below its top score
     if set_rule not in ("auto",) + SET_RULES:
         raise ValueError(f"set_rule must be 'auto' or one of {SET_RULES}")
     def blend(ids: list[str], train: list) -> np.ndarray:
         """Blended scores of these source clauses with the bridge and neighbours fitted on `train`."""
-        sc = (1 - weight - neighbour_weight) * _z(S[[sidx[x] for x in ids]])
+        sc = (1 - weight - neighbour_weight - order_weight) * _z(S[[sidx[x] for x in ids]])
         if weight > 0:
             sc = sc + weight * _z(Bridge(topk).fit(s_terms, t_terms, train).scores(s_terms, ids, T, wi))
         if neighbour_weight > 0:
             sc = sc + neighbour_weight * _z(_neighbour_scores(SS, [sidx[x] for x in ids], ymat(train)))
+        if order_weight > 0:
+            sc = sc + order_weight * _z_order([sidx[x] for x in ids], ymat(train))
         return sc
 
-    learned = weight > 0 or neighbour_weight > 0
+    learned = weight > 0 or neighbour_weight > 0 or order_weight > 0
     cal: list = []
     rule_rows: list = []
     set_train = None  # links the sets' own model is fitted on, when it differs from the ranking's
@@ -360,8 +441,7 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
         def rehearse(ids: list[str], links: list) -> list:
             """Each fold of these clauses scored by a model fitted on `links` without that fold."""
             out = []
-            for f in range(folds):
-                hide = set(ids[f::folds])
+            for hide in _run_folds(ids, sidx, runs, folds, np.random.default_rng(seed + 3)):
                 if hide:
                     hs = sorted(hide)
                     sc = blend(hs, [(a_, b_) for a_, b_ in links if a_ not in hide])
@@ -396,7 +476,10 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
         Sm = S[[sidx[x] for x in want]]
         Yall = ymat(pairs)
         Km = _neighbour_scores(SS, [sidx[x] for x in want], Yall)
-        sc = (1 - weight - neighbour_weight) * _z(Sm) + weight * _z(Bm) + neighbour_weight * _z(Km)
+        Om, trust = _order_scores([sidx[x] for x in want], Yall)  # shown in `candidates` either way
+        zO = _z(Om) * trust[:, None]
+        sc = ((1 - weight - neighbour_weight - order_weight) * _z(Sm) + weight * _z(Bm) + neighbour_weight * _z(Km)
+              + order_weight * zO)
         has = Yall.sum(1) > 0
         sc_set = blend(want, set_train) if (rule and set_train is not None) else None
         for r, x in enumerate(want):
@@ -412,9 +495,11 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
             for rank, j in enumerate(np.argsort(-sc[r])[:k]):
                 rows.append({"source_id": x, "target_id": tids[j], "rank": rank + 1, "score": float(sc[r, j]),
                              "tfidf": float(Sm[r, j]), "bridge": float(Bm[r, j]), "neighbours": float(Km[r, j]),
-                             "linked": tids[j] in gold.get(x, set())})
+                             "order": float(Om[r, j]), "linked": tids[j] in gold.get(x, set())})
     schema = {"source_id": pl.String, "target_id": pl.String, "rank": pl.Int64, "score": pl.Float64,
-              "tfidf": pl.Float64, "bridge": pl.Float64, "neighbours": pl.Float64, "linked": pl.Boolean}
+              "tfidf": pl.Float64, "bridge": pl.Float64, "neighbours": pl.Float64,
+              "order": pl.Float64, "linked": pl.Boolean}
     return Suggestions(pl.DataFrame(rows, schema=schema), float(weight), cv, br, s_terms, t_terms,
                        float(neighbour_weight), cv_grid, nb_info, sets_out, float(set_alpha), margin, len(cal), rule,
-                       rule_sizes, bool(held_set) or (bool(cal) and not learned and set_rule != "auto"))
+                       rule_sizes, bool(held_set) or (bool(cal) and not learned and set_rule != "auto"),
+                       float(order_weight))

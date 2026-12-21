@@ -616,7 +616,7 @@ def audit(
             drop = {ctx.tid[j] for j in np.flatnonzero(stub)} if stub is not None else set()
             cand_sets = {k: [t for t in v if t not in drop] for k, v in sg.sets.items()}
             set_level = 1.0 - sg.set_alpha
-        if sg is not None and (sg.weight > 0 or sg.neighbour_weight > 0):
+        if sg is not None and (sg.weight > 0 or sg.neighbour_weight > 0 or getattr(sg, "order_weight", 0) > 0):
             stub_ids = {ctx.tid[j] for j in np.flatnonzero(ctx.t_stub)}
             cand = sg.candidates.filter(~pl.col("target_id").is_in(list(stub_ids)))
             cand = (cand.sort(["source_id", "rank"]).with_columns((pl.int_range(pl.len()).over("source_id") + 1).alias("rank"))
