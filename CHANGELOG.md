@@ -23,9 +23,10 @@ change the API.
   counts for less the further the nearest linked clause is, and the rehearsal behind the weights
   and the candidate sets hides linked clauses in stretches shaped like the clauses being asked
   about, so a whole unmapped section gets no credit from it. Held out: DFARS -> FAR (titles
-  stripped) top 3 54% -> 75%, 90% candidate sets 127 -> 24 targets on average at the same
-  coverage; KEV 72% -> 75%; EU-US units 83% -> 80% and ATT&CK 96.6% -> 95.9% (small losses).
-  With a whole section hidden instead, top 3 is unchanged on DFARS and within a few points elsewhere.
+  stripped) top 3 54% -> 77%, 90% candidate sets 127 -> 23 targets on average at the same
+  coverage; KEV 72% -> 74%; EU-US units 83% -> 80% and ATT&CK 96.6% -> 95.9% (small losses).
+  With a whole section hidden instead, top 3 is unchanged on DFARS and within a point elsewhere
+  (EU-US units +7, on 15 clauses).
 - Conformal candidate sets for unlinked clauses (`suggest(..., set_alpha=0.1, set_rule="auto")`
   -> `sets`, `set_rule`, `set_rule_sizes`, `set_margin`, `set_calibration`; `audit` evidence
   `candidate_set`). The cut-off is the split-conformal quantile of how far down the right target

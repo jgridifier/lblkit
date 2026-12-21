@@ -126,7 +126,8 @@ def _order_scores(rows: list[int], Y: np.ndarray, near: int = 2, spread: int = 3
         k = int(np.searchsorted(linked, i))
         d = [abs(int(nb) - i) for nb in linked[max(0, k - 1):k + 2] if nb != i]
         trust[r] = 1.0 / min(d) if d else 0.0
-        for nb in [*linked[max(0, k - near):k], *linked[k:k + near + 1]]:
+        right = linked[int(np.searchsorted(linked, i, side="right")):][:near]
+        for nb in [*linked[max(0, k - near):k], *right]:
             if nb == i:
                 continue
             w = 1.0 / (1 + abs(int(nb) - i))
@@ -145,7 +146,7 @@ def _z_order(rows: list[int], Y: np.ndarray) -> np.ndarray:
 
 def _runs(rows: list[int]) -> list[int]:
     """Lengths of the stretches of consecutive positions among these rows (document order)."""
-    rows = sorted(rows)
+    rows = sorted(set(rows))
     out, n = [], 0
     for a, b in zip(rows, rows[1:] + [None]):
         n += 1
@@ -163,7 +164,8 @@ def _run_folds(ids: list[str], pos: dict[str, int], runs: list[int], folds: int,
     order = sorted(ids, key=lambda x: pos[x])
     chunks, i = [], 0
     while i < len(order):
-        L = int(runs[int(rng.integers(len(runs)))])
+        # never a stretch longer than a fold's share, so every fold hides something
+        L = min(int(runs[int(rng.integers(len(runs)))]), max(1, len(order) // folds))
         chunks.append(order[i:i + L])
         i += L
     out: list[set[str]] = [set() for _ in range(folds)]
@@ -363,7 +365,9 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
     cv_grid: dict[str, float] = {}
     wbs = WEIGHTS if weight is None else (float(weight),)
     wks = NEIGHBOUR_WEIGHTS if neighbour_weight is None else (float(neighbour_weight),)
-    wos = ORDER_WEIGHTS if order_weight is None else (float(order_weight),)
+    # both other weights given and order left open: keep the old meaning (0.0, 0.0 = plain tf-idf)
+    wos = ((0.0,) if weight is not None and neighbour_weight is not None else ORDER_WEIGHTS) \
+        if order_weight is None else (float(order_weight),)
     grid = [(wb, wk, wo) for wb in wbs for wk in wks for wo in wos if wb + wk + wo <= 1.0 + 1e-9]
     linked = sorted(gold)
     if not 0 < set_alpha < 1:
@@ -472,8 +476,8 @@ def suggest(source, target, mapping, *, sources: list[str] | None = None, k: int
         Sm = S[[sidx[x] for x in want]]
         Yall = ymat(pairs)
         Km = _neighbour_scores(SS, [sidx[x] for x in want], Yall)
-        Om, _ = _order_scores([sidx[x] for x in want], Yall) if order_weight > 0 else (np.zeros_like(Sm), None)
-        zO = _z_order([sidx[x] for x in want], Yall) if order_weight > 0 else np.zeros_like(Sm)
+        Om, trust = _order_scores([sidx[x] for x in want], Yall)  # shown in `candidates` either way
+        zO = _z(Om) * trust[:, None]
         sc = ((1 - weight - neighbour_weight - order_weight) * _z(Sm) + weight * _z(Bm) + neighbour_weight * _z(Km)
               + order_weight * zO)
         has = Yall.sum(1) > 0

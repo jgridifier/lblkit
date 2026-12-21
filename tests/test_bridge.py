@@ -213,3 +213,26 @@ def test_rehearsal_hides_stretches_like_the_clauses_asked_about():
     for f in folds:  # whole stretches of ten
         ks = sorted(pos[x] for x in f)
         assert len(ks) % 10 == 0 and all(k // 10 == ks[i - i % 10] // 10 for i, k in enumerate(ks))
+
+
+def test_order_voters_and_folds_edge_cases():
+    from lblkit.gaps.bridge import _order_scores, _run_folds, _runs
+
+    Y = np.zeros((20, 20))
+    for k in (2, 4, 6, 8, 12, 14, 16):
+        Y[k, k] = 1
+    O, trust = _order_scores([10], Y)
+    # two voters each side (6, 8 and 12, 14), each predicting column 10
+    assert int(np.argmax(O[0])) == 10 and trust[0] == 0.5
+    assert _runs([3, 3, 4]) == [2]
+    ids = [f"s{k:02d}" for k in range(25)]
+    folds = _run_folds(ids, {x: k for k, x in enumerate(ids)}, [30], 5, np.random.default_rng(0))
+    assert all(folds) and sorted(x for f in folds for x in f) == ids
+
+
+def test_both_weights_zero_still_means_plain_tfidf():
+    rng = np.random.default_rng(0)
+    src, tgt = _two_vocabularies(rng, n=80)
+    mp = pl.DataFrame({"source_id": [f"s{k:02d}" for k in range(60)], "target_id": [f"t{k:02d}" for k in range(60)]})
+    sg = suggest(src, tgt, mp, k=3, weight=0.0, neighbour_weight=0.0)
+    assert sg.order_weight == 0.0 and sg.cv_grid == {}
