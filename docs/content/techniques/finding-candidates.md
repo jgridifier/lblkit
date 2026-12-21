@@ -31,23 +31,26 @@ But if you are auditing a mapping, someone has already drawn most of the links, 
 - **It explains itself.** `sug.why(source, target)` lists the word pairs behind each suggestion and how many of your links taught each one: on the EU–US margin rules, Article 11 is pointed to § 23.154 because "model" on the EU side went with "model" and "approved" on the US side in 13 and 9 links.
 - **It decides for itself how much to trust the bridge.** It hides a fifth of your linked clauses, learns from the rest, and checks which blend of bridge and plain similarity finds their real targets best; repeated five times. Where the two sides already share words (NIST 800-171 and 800-53) the blend falls to zero and nothing changes.
 
+**Ask the neighbours too.** Clauses that read alike tend to be filed under the same targets: a sub-technique and its siblings, a contract clause and the other clauses of its category. So each unlinked clause also asks its ten most similar *linked* clauses where they were filed, each vote weighted by how alike the two read. This is nearest-neighbour collaborative filtering, the method behind "people who bought this also bought", with the mapping as the purchase history. Cross-validation picks its weight next to the bridge's. On one-to-one mappings like NIST, a look-alike's target is never yours, so the weight falls to zero. `sug.neighbours(source, target)` names the look-alikes behind a suggestion.
+
 ```python
 from lblkit.gaps import suggest
 
 sug = suggest("attack.md", "800-53.md", "mapping.csv")   # every source clause with no link
-sug.candidates                                           # source_id, target_id, rank, score, tfidf, bridge
-sug.weight, sug.cv                                       # the blend it chose, and each blend's cross-validated hit rate
+sug.candidates                                           # source_id, target_id, rank, score, tfidf, bridge, neighbours
+sug.weight, sug.neighbour_weight, sug.cv_grid            # the blend it chose, and each blend's cross-validated hit rate
 sug.why("T1566.001", "AT-2")                             # word pairs behind the suggestion
+sug.neighbours("T1566.001", "AT-2")                      # linked look-alikes that link AT-2
 ```
 
-`audit()` uses it too: every unlinked clause's finding carries the bridge's suggestions in `evidence["suggested"]` with the word pairs behind each, and its reason names the suggestion when it differs from the closest target by plain similarity (`bridge=False` turns this off).
+`audit()` uses it too: every unlinked clause's finding carries the suggestions in `evidence["suggested"]` with the word pairs and linked look-alikes behind each. Its reason names the suggestion when it differs from the closest target by plain similarity (`bridge=False` turns this off).
 
-**Held out:** for each pair, a fifth of the linked clauses lose their links; the bridge learns from the rest and ranks targets for them. Five seeds that no choice was made on.
+**Held out:** for each pair, a fifth of the linked clauses lose their links; suggest learns from the rest and ranks targets for them. Five seeds that no choice was made on (seeds 100-104; the neighbour count of 10 and the weight grid were set before the first run).
 
 [[chart bridge-results]]
 
-- **Where the two sides speak different languages, it finds far more.** CVE → ATT&CK: right technique in the top 3 for 32% of hidden vulnerabilities against 8%. ATT&CK → 800-53: right control ranked first for 30% against 14%. Contract clauses → CUAD checklist: top 3 for 82% against 69%. ICS attacks → mitigations: 75% against 60%.
-- **Where they already share words, it stays out.** NIST is unchanged (the blend picked 0 on every run). DFARS → FAR with titles stripped loses about one point (top 3: 53% against 55%), where the cross-validation sometimes picked a small blend that did not carry over.
+- **Where clauses come in families, the neighbours find almost everything.** ATT&CK → 800-53: right control in the top 3 for 96% of hidden techniques, against 48% with the bridge alone and 37% with plain similarity (ranked first: 83% against 30% and 14%). CVE → ATT&CK: 72% against 32% and 8%. ICS attacks → mitigations: 88% against 75% and 60%. Contract clauses → CUAD checklist: 86% against 82% and 69%.
+- **Where the two sides already share words, it stays out.** NIST is unchanged (both weights picked 0 on every run). DFARS → FAR with titles stripped is the same as the bridge alone (top 3: 54% against 55% for plain similarity). On the EU–US units, top 3 goes from 83% to 80% with the neighbours: cross-validation picked a small neighbour weight that did not carry over on a pair with 30 hidden clauses (one clause per seed). Ranked first goes up, from 60% to 63%.
 - **It needs a mapping to learn from.** With fewer than ten linked clauses it falls back to plain similarity. It learns word pairs seen in at least two links, so a topic the mapping never links teaches it nothing.
 
 ## Four ways to measure "alike"

@@ -26,6 +26,7 @@ Checks (each can be switched off with `checks=`):
 from __future__ import annotations
 
 import math
+import re
 from pathlib import Path
 from typing import Callable, Iterable, Sequence
 
@@ -36,10 +37,11 @@ from ..io import load_corpus, load_mapping
 from ..schema import Finding, Result, severity_for
 from . import natlog
 from .calibrate import VennAbers, adaptive_bh, benjamini_hochberg, conformal_pvalues
-from .context import colink_support, context_weak, order_coherence, order_gap, ppr_support, redundancy, with_order
+from .context import colink_support, context_weak, source_cohort, order_coherence, order_gap, ppr_support, redundancy, with_order
 from .cycles import round_trip, triangle
 from .lattice import combination_gap, jsm_hypotheses, rough_neighbourhoods
-from .text import Vectorizer, _kernel_cosine, _kernel_rank_desc, apply_synonyms, key_terms, surface, terms, unigram_idf
+from .text import (Vectorizer, _kernel_cosine, _kernel_rank_desc, apply_synonyms, is_general, is_placeholder, key_terms,
+                   surface, terms, unigram_idf)
 
 ALL_CHECKS = ("uncovered", "partial", "combination", "rough", "jsm", "weak", "direction", "conflict", "cycles")
 SimilarityFn = Callable[[list[str], list[str]], np.ndarray]
@@ -166,7 +168,7 @@ def add_context(lt: pl.DataFrame, use: bool = True, ctx: "_Context | None" = Non
     order_mu for the mapping, and weak_score = with_order(weak_ctx, order_gap, order_mu).
     `lam` / `mu` fix the redundancy and order coherence (used when decoys are scored among the
     real links, so the decoys do not change how much each evidence counts)."""
-    cols = ("colink", "ppr", "context_lambda", "weak_ctx", "order_gap", "order_mu", "weak_score")
+    cols = ("colink", "ppr", "context_lambda", "weak_ctx", "order_gap", "order_mu", "weak_score", "cohort")
     if lt.height == 0:
         return lt.with_columns(*(pl.lit(None, dtype=pl.Float64).alias(c) for c in cols))
     pairs = list(zip(lt["source_id"], lt["target_id"]))
@@ -178,6 +180,7 @@ def add_context(lt: pl.DataFrame, use: bool = True, ctx: "_Context | None" = Non
         mu = order_coherence(og, pairs=pairs, src_pos=ctx.s_index, tgt_pos=ctx.t_index) if mu is None else mu
     else:
         og, mu = np.full(len(pairs), np.nan), 0.0
+    coh = source_cohort(pairs, ctx.SS, ctx.s_index) if ctx is not None else np.full(len(pairs), 0.5)
     final = with_order(wc, np.nan_to_num(og, nan=0.0), mu) if use else lt["weak_raw"].to_numpy()
     return lt.with_columns(
         pl.Series("colink", col, dtype=pl.Float64),
@@ -187,6 +190,7 @@ def add_context(lt: pl.DataFrame, use: bool = True, ctx: "_Context | None" = Non
         pl.Series("order_gap", og, dtype=pl.Float64),
         pl.lit(mu, dtype=pl.Float64).alias("order_mu"),
         pl.Series("weak_score", final, dtype=pl.Float64),
+        pl.Series("cohort", coh, dtype=pl.Float64),
     )
 
 
@@ -239,6 +243,27 @@ def annotate_links(ctx: _Context) -> pl.DataFrame:
     return df.with_columns(pl.Series("chance", chance), pl.Series("weak_raw", raw))
 
 
+MIN_TESTABLE_TERMS = 2  # fewer key terms than this (general words aside): too short to test alone
+
+
+def _parents(ids: list[str]) -> dict[str, str]:
+    """Each clause id's nearest parent among the ids: the longest other id that it extends, as
+    "Article 4(1)(e)" extends "Article 4(1)" or "...(2) ¶1" extends "...(2)"."""
+    have = set(ids)
+    out: dict[str, str] = {}
+    for c in ids:
+        cut = c
+        while True:
+            m = re.search(r"(\s*¶\s*\d+|\([^()]*\)|[.-][^.\-()\s]+)$", cut)
+            if not m:
+                break
+            cut = cut[: m.start()].rstrip()
+            if cut in have and cut != c:
+                out[c] = cut
+                break
+    return out
+
+
 def audit(
     source,
     target,
@@ -260,6 +285,7 @@ def audit(
     vocabulary: str = "shared",
     context: bool = True,
     combine: str = "auto",
+    shapes: str = "linear",
     bridge: bool = True,
     gap_fdr: str = "adaptive",
     gap_statistic: str = "auto",
@@ -296,6 +322,12 @@ def audit(
                      and use the learned one only if it is clearly better (summary["combine_auto"]
                      says which and why). Needs >= 20 links; context=False means "fixed".
                      lblkit.explain splits every score by evidence, whichever is used.
+    shapes           for the learned model: "linear" (default) gives each evidence one weight;
+                     "monotone" gives each evidence its own bendable curve that never goes down
+                     (piecewise linear, bending at the evidence's quartiles; InterpretML's EBM
+                     shape functions with a monotonicity rule). It ranks look-alike errors better
+                     on the hardest benchmark pairs but flags more correct links at the default
+                     weak_threshold (docs: explain, "Bendable shapes"). Needs >= 60 links.
     bridge           True (default): for unlinked clauses, also suggest targets with a word bridge
                      learned from the mapping's credible links (lblkit.gaps.suggest), in the
                      finding's evidence["suggested"] with the word pairs behind each; used only
@@ -350,7 +382,12 @@ def audit(
             from .combine import AUTO_MARGIN, DecoyGAM, fixed_from_evidence
 
             fx = fixed_from_evidence(float(lt["context_lambda"][0]), float(lt["order_mu"][0])) if combine == "auto" else None
-            gam = DecoyGAM(seed=seed).fit(ctx, lt, fixed_score=fx)
+            if shapes not in ("linear", "monotone"):
+                raise ValueError(f"shapes must be 'linear' or 'monotone', got {shapes!r}")
+            shape = shapes if (shapes == "linear" or lt.height >= 60) else "linear"
+            if shape != shapes:
+                warnings.append("shapes='monotone' needs at least 60 links; used one weight per evidence")
+            gam = DecoyGAM(seed=seed, shape=shape).fit(ctx, lt, fixed_score=fx)
             if combine == "learned" or gam.decoy_auc.get("learned", 0) >= gam.decoy_auc.get("fixed", 1) + AUTO_MARGIN:
                 combiner = gam
                 lt = lt.with_columns(pl.Series("comb_logit", gam.logit(lt), dtype=pl.Float64),
@@ -358,7 +395,7 @@ def audit(
                 combine_used = "learned"
             if combine == "auto":
                 combine_why = {"decoy_auc": {k: round(v, 4) for k, v in gam.decoy_auc.items()}, "chose": combine_used,
-                               "weights": {k: round(v, 4) for k, v in gam.weights.items()}}
+                               "weights": {k: round(v, 4) for k, v in gam.weights.items()}, "shapes": gam.shape}
         else:
             warnings.append(f"combine={combine!r} needs at least 20 links and 5 target clauses; used the fixed weights")
 
@@ -488,6 +525,31 @@ def audit(
 
     # ---------------------------------------------------------------- uncovered (conformal + BH)
     uncovered_idx = [i for i, c in enumerate(ctx.sid) if not covered[i]]
+    # clauses with nothing to test: a reader's placeholder for a skipped table or figure, or a list
+    # item too short to carry a topic ("(e) other."). They get an info finding, not a p-value, so
+    # they neither rank as gaps nor shift the other clauses' error control.
+    placeholder = {i for i, c in enumerate(ctx.stext) if is_placeholder(c)}
+    short = {i for i in range(len(ctx.sid)) if i not in placeholder
+             and len([t for t in ctx.skey[i] if not is_general(t)]) < MIN_TESTABLE_TERMS}
+    parent_of = _parents(ctx.sid)
+    if "uncovered" in checks:
+        for i in [i for i in uncovered_idx if i in placeholder or i in short]:
+            par = parent_of.get(ctx.sid[i])
+            par_ok = par is not None and covered[ctx.s_index[par]]
+            if i in placeholder:
+                label, reason = "placeholder", ("A placeholder for content the reader skipped (a table or figure), so "
+                                                "there is no text to compare. Check the original document.")
+            elif par_ok:
+                label, reason = "covered_by_parent", (f"Too little text to test on its own; its parent clause {par} "
+                                                      f"has a credible link.")
+            else:
+                label, reason = "too_short", ("Too little text to test on its own"
+                                              + (f", and its parent clause {par} has no credible link either."
+                                                 if par is not None else "."))
+            findings.append(Finding(kind="uncovered", score=0.0, severity="info", label=label, source=[ctx.sid[i]],
+                                    target=[], method="conformal+bh", reason=reason,
+                                    evidence={"best_sim": float(ctx.S[i].max()), "parent": par}))
+    uncovered_idx = [i for i in uncovered_idx if i not in placeholder and i not in short]
     gap_q: dict[int, float] = {}
     suggested: dict[str, list[dict]] = {}
     if "uncovered" in checks and uncovered_idx and strong.height and bridge:
@@ -499,12 +561,14 @@ def audit(
                           k=3, seed=seed)
         except ValueError:
             sg = None
-        if sg is not None and sg.weight > 0:
+        if sg is not None and (sg.weight > 0 or sg.neighbour_weight > 0):
             for r in sg.candidates.iter_rows(named=True):
-                why = sg.why(r["source_id"], r["target_id"], top=3)
+                why = sg.why(r["source_id"], r["target_id"], top=3) if sg.weight > 0 else []
+                nbs = sg.neighbours(r["source_id"], r["target_id"], top=3) if sg.neighbour_weight > 0 else []
                 suggested.setdefault(r["source_id"], []).append(
                     {"target_id": r["target_id"], "rank": r["rank"],
-                     "word_pairs": [f"{w['source_word']} -> {w['target_word']} ({w['links']} links)" for w in why]})
+                     "word_pairs": [f"{w['source_word']} -> {w['target_word']} ({w['links']} links)" for w in why],
+                     "linked_lookalikes": [n["source_id"] for n in nbs]})
     if "uncovered" in checks and uncovered_idx:
         own = {ctx.s_index[s]: [ctx.t_index[t] for t in ts] for s, ts in targets_of.items()}
         if gap_statistic == "auto":
@@ -527,10 +591,20 @@ def audit(
         else:
             q, pi0 = benjamini_hochberg(p), 1.0
         metrics["gap_null_share"] = round(float(pi0), 4)
+        # the similarity at which a clause stops testing as a gap (before the multiple-testing step):
+        # read off the sorted best similarities of the credibly linked clauses, as lblkit.explain's gap() does
+        cal_sorted = np.sort(cal)
+        need = int(math.ceil(alpha * (len(cal) + 1) - 1))
+        flip = float(cal_sorted[need - 1]) if 0 < need <= len(cal) else float("nan")
+        if gs["statistic"] != "similarity":
+            flip = float("nan")  # the reference is votes, not similarities
         for k, i in enumerate(uncovered_idx):
             gap_q[i] = float(q[k])
             top = np.argsort(-ctx.S[i])[:3]
-            cands = [{"target_id": ctx.tid[j], "sim": float(ctx.S[i, j])} for j in top]
+            key_i = [t for t in ctx.skey[i] if not is_general(t)]
+            cands = [{"target_id": ctx.tid[j], "sim": float(ctx.S[i, j]),
+                      "shared": [surface(t) for t in key_i if t in ctx.tterms[j]][:5],
+                      "lacks": [surface(t) for t in key_i if t not in ctx.tterms[j]][:5]} for j in top]
             only_weak = ctx.sid[i] in linked_any
             likely_gap = q[k] <= alpha
             too_few = 1.0 / (len(cal) + 1.0) > alpha
@@ -545,26 +619,44 @@ def audit(
                     f"would: their strongest shared target gets a vote of {stat_best[k]:.2f}, lower than real matches "
                     f"get (p={p[k]:.3f}, q={q[k]:.3f}). Best similarity {best[k]:.2f}."
                 )
-            elif gs["statistic"] == "neighbours":
+            elif gs["statistic"] == "neighbours" and p[k] >= 0.2:
                 reason = (
                     f"No credible link, but the clauses that read most like it are linked to "
                     f"{ctx.tid[int(gs['top'][k])]} (vote {stat_best[k]:.2f}, typical of real matches; p={p[k]:.2f}). "
                     f"Probably a missing link."
                 )
+            elif gs["statistic"] == "neighbours":
+                reason = (
+                    f"No credible link. The clauses that read most like it point to {ctx.tid[int(gs['top'][k])]} less "
+                    f"strongly than real matches usually are (vote {stat_best[k]:.2f}; p={p[k]:.2f}), but not unusually "
+                    f"enough to call a gap."
+                )
             elif likely_gap:
+                sh = cands[0]["shared"]
                 reason = (
                     f"No credible link, and nothing in the target resembles it as closely as real matches do "
-                    f"(best similarity {best[k]:.2f}; p={p[k]:.3f}, q={q[k]:.3f})."
+                    f"(best similarity {best[k]:.2f}; p={p[k]:.3f}, q={q[k]:.3f}). The closest, {cands[0]['target_id']}, "
+                    + (f"shares only {', '.join(sh)}" if sh else "shares none of its key words")
+                    + (f"; a target as similar as {flip:.2f} would make it read as a missing link." if flip == flip else ".")
                 )
-            else:
+            elif p[k] >= 0.2:
                 reason = (
                     f"No credible link, but {cands[0]['target_id']} looks like a match "
                     f"(similarity {best[k]:.2f}, typical of real matches; p={p[k]:.2f}). Probably a missing link."
                 )
+            else:
+                reason = (
+                    f"No credible link. The closest target, {cands[0]['target_id']}, is less similar than most real "
+                    f"matches (similarity {best[k]:.2f}; p={p[k]:.2f}), but not unusual enough to call a gap."
+                )
             sug = suggested.get(ctx.sid[i], [])
-            if sug and sug[0]["target_id"] != cands[0]["target_id"] and sug[0]["word_pairs"]:
-                reason += (f" The mapping's own word pairs point to {sug[0]['target_id']} "
-                           f"({'; '.join(sug[0]['word_pairs'][:2])}).")
+            if sug and sug[0]["target_id"] != cands[0]["target_id"]:
+                if sug[0].get("linked_lookalikes"):
+                    reason += (f" Look-alike clauses already link {sug[0]['target_id']} "
+                               f"({', '.join(sug[0]['linked_lookalikes'][:2])}).")
+                elif sug[0]["word_pairs"]:
+                    reason += (f" The mapping's own word pairs point to {sug[0]['target_id']} "
+                               f"({'; '.join(sug[0]['word_pairs'][:2])}).")
             if only_weak:
                 reason = "Only weak links. " + reason
             findings.append(
@@ -579,7 +671,8 @@ def audit(
                               **({"voted_target": ctx.tid[int(gs["top"][k])]} if gs["statistic"] == "neighbours" else {}),
                               "candidates": cands,
                               "suggested": suggested.get(ctx.sid[i], []),
-                              "only_weak_links": only_weak, "calibration_matches": int(len(cal))},
+                              "only_weak_links": only_weak, "calibration_matches": int(len(cal)),
+                              "sim_to_read_as_missing_link": flip},
                 )
             )
 
@@ -588,9 +681,11 @@ def audit(
     if "partial" in checks:
         for s, ts in targets_of.items():
             i = ctx.s_index[s]
+            if i in placeholder or i in short:
+                continue
             union = frozenset().union(*(ctx.tterms[ctx.t_index[t]] for t in ts))
-            absent = [t for t in ctx.skey[i] if ctx.tvocab is not None and t not in ctx.tvocab]
-            key = [t for t in ctx.skey[i] if t not in absent]
+            absent = [t for t in ctx.skey[i] if not is_general(t) and ctx.tvocab is not None and t not in ctx.tvocab]
+            key = [t for t in ctx.skey[i] if t not in absent and not is_general(t)]
             miss = [t for t in key if t not in union]
             shown = [surface(t) for t in miss]
             if not key:
@@ -651,7 +746,8 @@ def audit(
                     kind="inconsistent_coverage", score=0.5 + 0.4 * item["neighbour_covered_fraction"] * float(SS[i, nb].max()),
                     source=[ctx.sid[i]], target=[c for c, _ in cands[:1]], method="rough_sets",
                     reason=(
-                        f"Look-alike source clauses ({names}) are mapped, this one is not"
+                        f"Look-alike source clauses ({names}) are mapped, this one "
+                        + ("has only weak links" if ctx.sid[i] in linked_any else "has no link")
                         + (f"; their target {cands[0][0]} is a candidate." if cands else ".")
                     ),
                     evidence={"neighbours": [ctx.sid[j] for j in nb], "neighbour_covered_fraction": item["neighbour_covered_fraction"],
@@ -662,7 +758,7 @@ def audit(
     # ---------------------------------------------------------------- JSM gap patterns
     if "jsm" in checks:
         pos_idx = sorted(set(uncovered_idx))
-        positives = [frozenset(ctx.skey[i]) for i in pos_idx]
+        positives = [frozenset(t for t in ctx.skey[i] if not is_general(t)) for i in pos_idx]
         negatives = [ctx.sterms[i] for i in range(len(ctx.sid)) if covered[i]]
         for h in jsm_hypotheses(positives, negatives):
             h["attributes"] = [surface(a) for a in h["attributes"]]
@@ -743,7 +839,7 @@ def audit(
         params={
             "checks": sorted(checks), "similarity": ctx.similarity_name, "alpha": alpha, "weak_threshold": weak_threshold,
             "partial_threshold": partial_threshold, "rough_delta": rough_delta, "k_terms": k_terms, "direction": direction,
-            "weak_weights": WEAK_WEIGHTS, "combine": combine, "gap_fdr": gap_fdr, "gap_statistic": gap_statistic, "combine_used": combine_used, "seed": seed,
+            "weak_weights": WEAK_WEIGHTS, "combine": combine, "shapes": shapes, "gap_fdr": gap_fdr, "gap_statistic": gap_statistic, "combine_used": combine_used, "seed": seed,
         },
         summary={
             "source_clauses": len(ctx.sid),
@@ -754,7 +850,9 @@ def audit(
             "direction_labels": dict(lt.group_by("direction").len().iter_rows()) if lt.height else {},
             **({"combiner": {"weights": {k: round(v, 4) for k, v in combiner.weights.items()},
                              "weights_90ci": {k: [round(a, 4), round(c, 4)] for k, (a, c) in combiner.weights_ci.items()},
-                             "intercept": round(combiner.intercept, 4), "decoys": combiner.n_decoys}}
+                             "intercept": round(combiner.intercept, 4), "decoys": combiner.n_decoys,
+                             "shapes": combiner.shape,
+                             **({"curves": combiner.curves()} if combiner.shape == "monotone" else {})}}
                if combiner is not None else {}),
             **({"combine_auto": combine_why} if combine_why is not None else {}),
         },

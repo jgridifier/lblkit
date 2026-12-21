@@ -112,9 +112,14 @@ def test_identical():
 
 # ----------------------------------------------------------------- known limits (documented, not hidden)
 
+def test_monitor_ignore_now_listed():
+    v = verdict("The committee monitors the indicators.", "The committee ignores the indicators.")
+    assert not v.same_substance
+
+
 @pytest.mark.xfail(reason="known limit: an opposite word outside the built-in pole list reads as a swap", strict=True)
 def test_known_limit_unlisted_opposite():
-    v = verdict("The committee monitors the indicators.", "The committee ignores the indicators.")
+    v = verdict("The committee escalates the breach.", "The committee conceals the breach.")
     assert not v.same_substance
 
 
@@ -162,3 +167,24 @@ def test_compare_still_flags_a_changed_figure():
     b = _plan("The firm holds a liquidity buffer of $6.4 billion. The treasurer must restore it within 45 days.")
     kinds = {f.kind for f in _non_info(compare(a, b))}
     assert kinds & {"figure_changed", "threshold_changed", "text_modified"}
+
+
+def test_heldout3_generalisations():
+    from lblkit.recovery.equivalence import compare_sentences as cs
+
+    same = [
+        ("The early warning threshold sits 150 basis points above the minimum.",
+         "The early warning threshold sits 1.5 percentage points above the minimum."),
+        ("The CRO chairs the RMC.", "The Chief Risk Officer chairs the RMC."),
+        ("Bank AG transfers liquidity to its branch.", "Bank Aktiengesellschaft transfers liquidity to its branch."),
+    ]
+    changed = [
+        ("The playbook is tested in the second quarter.", "The playbook is tested in the fourth quarter."),
+        ("The bank would sell its Polish retail business.", "The bank would sell its Czech retail business."),
+        ("Liquidity is held at Bank AG.", "Liquidity is held at Bank Holdings Ltd."),
+        ("The Risk function monitors breaches.", "The Risk function disregards breaches."),
+    ]
+    for a, b in same:
+        assert cs(a, b).same_substance, (a, b, cs(a, b))
+    for a, b in changed:
+        assert not cs(a, b).same_substance, (a, b)

@@ -1,0 +1,6 @@
+dataset,tier,flag,flags,style_rate,lo,hi
+cftc_clause_eu,T0,false flag,1,1.0,0.207,1.0
+cftc_clause_eu,T0,planted gap,1,0.0,0.0,0.793
+cftc_clause_eu,T2,false flag,15,0.4,0.198,0.643
+nist53,T2,false flag,33,0.42424242424242425,0.272,0.592
+nist53,T2,planted gap,2,0.0,0.0,0.658
