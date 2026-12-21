@@ -7,6 +7,14 @@ change the API.
 ## [Unreleased]
 
 ### Changed
+- `redline`: a deleted clause is reported as merged into another only if the words that set it apart
+  from that clause's old text arrived there (splits likewise). Deleting one of two near-identical
+  sibling provisions was reported as `content_merged` info ("folded into (a), text still there");
+  it is now `obligation_removed`. Ordinal deadlines ("the business day after" -> "the third
+  business day after") are `date_changed`, saying whether the deadline moved later or earlier,
+  where they were a low `text_modified`. Synthetic CFPB 1005: deleted obligations with the right
+  kind 11 -> 14 of 15. Real CFPB amendments (precision 0.992, recall 0.991) and the held-out
+  CFTC/EU edits unchanged. Found by an agent trial that read only the docs.
 - Faster on large mappings, same results: `audit` on ATT&CK -> NIST 800-53 (5,263 links) 28 s ->
   11 s, DFARS -> FAR (2,965 targets) 42 s -> 19 s; `suggest` 3x faster. The word bridge counts
   word pairs with NumPy and scores sources in blocks, and each clause text is tokenised and

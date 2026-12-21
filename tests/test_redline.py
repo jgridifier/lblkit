@@ -242,3 +242,37 @@ def test_weakened_quantifier_and_softened_clock_are_condition_changes():
     assert "condition_changed" not in f.categories
     f = classify_modified("The firm shall report all breaches.", "The firm shall report all breaches in certain markets.")
     assert "condition_changed" not in f.categories
+
+
+SIBLINGS = ("§ 23.157 Custodial arrangements.\n\n"
+            "(a) Initial margin posted. Each covered swap entity that posts initial margin with respect to an uncleared "
+            "swap shall require that all funds or other property that it provides as initial margin be held by one or "
+            "more custodians that are not the covered swap entity or the counterparty.\n\n"
+            "(b) Initial margin collected. Each covered swap entity that collects initial margin with respect to an "
+            "uncleared swap shall require that such initial margin be held by one or more custodians that are not the "
+            "covered swap entity or the counterparty.\n\n"
+            "(c) Custodial agreement. Each covered swap entity shall enter into an agreement with each custodian.\n")
+
+
+def test_deleting_a_sibling_clause_is_a_removal_not_a_merge():
+    # (b) shares nearly every word with (a), which is unchanged: (b)'s duty is gone, not folded into (a)
+    new = SIBLINGS.replace(SIBLINGS[SIBLINGS.index("(b)"):SIBLINGS.index("(c)")], "")
+    r = compare(SIBLINGS, new)
+    kinds = {f.kind for f in r.findings}
+    assert "obligation_removed" in kinds and "content_merged" not in kinds
+
+
+def test_a_real_merge_is_still_a_merge():
+    a, b = SIBLINGS.index("(a)"), SIBLINGS.index("(b)")
+    end_b = SIBLINGS.index("(c)")
+    merged = (SIBLINGS[:a] + SIBLINGS[a:b].rstrip() + " " + SIBLINGS[b:end_b].split(". ", 1)[1].strip()
+              + "\n\n" + SIBLINGS[end_b:])
+    r = compare(SIBLINGS, merged)
+    assert "content_merged" in {f.kind for f in r.findings}
+
+
+def test_an_ordinal_deadline_change_is_a_date_change():
+    old = "§ 1 Timing.\n\n(a) On or before the business day after execution, the entity shall collect margin.\n"
+    new = old.replace("the business day after", "the third business day after")
+    f = next(f for f in compare(old, new).findings if f.kind == "date_changed")
+    assert "later" in f.reason and f.severity in ("medium", "high")
