@@ -565,8 +565,17 @@ def is_table_row(sentence: str) -> bool:
     if not body or not body[0].isalpha() or _VERB.search(body):
         return False
     words = body.lower().split()
+    # a year closing a date ("in Q4 2025", "by June 2027") is part of the sentence, not a row value
+    if re.fullmatch(r"(?:19|20)\d\d\.?", _ROW_END.search(s).group(0).strip()) and \
+            (words[-1] in _DATE_LEADS or re.fullmatch(r"[1-4]q|q[1-4]|h[12]|fy", words[-1])):
+        return False
     # prose with a number at the end ("The Company issued debt of 500 million.") is not a row
     return words[0] not in _PROSE_START and words[-1] not in _LEADS_INTO_NUMBER
+
+
+_DATE_LEADS = {"in", "of", "since", "by", "until", "before", "after", "during", "from", "january", "february", "march",
+               "april", "may", "june", "july", "august", "september", "october", "november", "december", "jan", "feb",
+               "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec", "quarter", "half", "year"}
 
 
 _PROSE_START = {"the", "this", "that", "these", "those", "it", "we", "our", "its", "they", "a", "an", "in", "as", "at", "on", "for"}

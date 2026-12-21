@@ -40,7 +40,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import polars as pl
 
-from .text import Vectorizer, _kernel_cosine, surface, terms
+from .text import Vectorizer, _kernel_cosine, is_general, surface, terms
 
 WEIGHTS = (0.0, 0.3, 0.5, 0.7)
 
@@ -110,8 +110,10 @@ class Suggestions:
         how many of the mapping's links taught each pair."""
         out = []
         for x in self.s_terms[source_id]:
+            if is_general(x):
+                continue
             for y, (w, c) in self.bridge.pairs.get(x, {}).items():
-                if y in self.t_terms[target_id]:
+                if y in self.t_terms[target_id] and not is_general(y):
                     out.append({"source_word": surface(x), "target_word": surface(y), "weight": w, "links": c})
         return sorted(out, key=lambda d: -d["weight"])[:top]
 
