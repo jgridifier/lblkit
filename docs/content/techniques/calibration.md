@@ -67,7 +67,26 @@ from lblkit.calib import calibrate
 
 res = calibrate("eu.md", "us.md", "mapping.csv")     # P(wrong) per link, no labels
 res.summary["estimated_wrong_share"], res.params["combine_used"]
+calibrate("eu.md", "us.md", "mapping.csv", confirm_against="random")  # the old, looser "confirmed right"
 ```
+
+### What "confirmed right" means
+
+Each link also gets a label: `confirmed right`, `likely wrong` or `unsure`. "Confirmed right" is a test: the link scores lower than wrong links do, after a Benjamini–Hochberg step at 10%. The question is *which* wrong links. Tested against random decoys, a look-alike wrong link (the most similar wrong target) easily scores lower than a random one, so it was confirmed: on EU–US and NIST look-alikes, every planted wrong link came back "confirmed right".
+
+So by default (`confirm_against="near"`), lblkit now tests each link against look-alike decoys, the hardest wrong links it can make, whatever decoys the probability itself was fitted on. A confirmation then means "this beats a plausible wrong target", not just "this beats a random one". `confirm_against="random"` gives the old label. Held out (seeds 100–102, 10% of links planted wrong; `benchmarks/calib_confirm/results.csv`):
+
+| pair | wrong links labelled "confirmed right", random → look-alike decoys | right links confirmed |
+|---|---|---|
+| NIST, random errors | 44% → **0%** | 100% → 86% |
+| EU–US, random errors | 20% → **7%** | 100% → 97% |
+| CUAD, random / look-alike errors | 39% → **3%** / 97% → **31%** | 97% → 63% / 99% → 57% |
+| CVE (KEV), random / look-alike | 14% → **3%** / 67% → **18%** | 88% → 72% / 93% → 70% |
+| ICS, random / look-alike | 45% → **6%** / 86% → **22%** | 92% → 57% / 97% → 57% |
+| NIST, EU–US look-alikes | 100% → 87% / 100% → 89% | 100% → 92% / 100% → 100% |
+| ATT&CK → 800-53 | unchanged (12% / 68%) | unchanged |
+
+The cost is fewer confirmations: more right links come back `unsure` rather than confirmed. On NIST and EU–US look-alikes the label still confirms most planted errors: there the score ranks a look-alike wrong target close to the right one, so no choice of decoys can separate them. Read `confirmed right` on those pairs as "no sign of a problem", not as proof.
 
 ## What this means for you
 
