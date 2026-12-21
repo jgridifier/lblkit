@@ -255,3 +255,9 @@ def test_python_dash_m_runs_the_cli():
 
     p = subprocess.run([sys.executable, "-m", "lblkit", "--version"], capture_output=True, text=True)
     assert p.returncode == 0 and p.stdout.strip()
+
+
+def test_compare_corpora_ot_without_mapping_says_its_findings_are_untested(ws):
+    d = call("compare_corpora", {"source": TOY["source"], "target": TOY["target"], "method": "ot"}, workspace=ws)
+    assert not _is_error(d)
+    assert any("without a mapping" in x for x in d["warnings"])

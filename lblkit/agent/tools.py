@@ -523,6 +523,11 @@ def _compare_corpora(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
         from ..ot import align
 
         res = align(src, tgt, m, keep_alignment=False)
+        if m is None:  # nothing to calibrate against: every clause comes back as an untested info finding
+            w.append("method=ot without a mapping only ranks clauses by how much of their mass finds no "
+                     f"counterpart; all {len(res.findings)} findings are untested (info), and short list items "
+                     "often rank first. Read the top few as leads, or pass a mapping (OT then tests its gaps), or "
+                     "use method=twosample for tested, topic-level answers.")
     else:
         from ..twosample import compare
 

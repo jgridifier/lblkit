@@ -25,7 +25,8 @@ change the API.
 - From a fifth agent trial (through the MCP server): repeated warnings are named in `warnings_repeated`
   instead of counted, so a later result does not read as clean; compact and reasons results keep a small
   `params` (the schema requires it); `describe topic=kinds` names every tool that makes a kind (uncovered:
-  twosample, ot); twosample's small-concept warning names the concepts; `python -m lblkit` works.
+  twosample, ot); twosample's small-concept warning names the concepts; `python -m lblkit` works; `compare_corpora method=ot`
+  without a mapping warns that its findings are an untested ranking and points to a mapping or twosample.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a
