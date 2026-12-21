@@ -99,6 +99,32 @@ TERM_RX = re.compile(r'"([^"]{2,60})"')
 LEAD_TERM_RX = re.compile(r"^\s*(?:\(?[a-zA-Z0-9]{1,4}[.)]\s*)*([A-Z][\w'’-]*(?:\s+[\w'’-]+){0,5}?)\s+(?:means|shall\s+mean|is\s+defined\s+as|has\s+the\s+meaning)\b")
 
 
+_ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
+             "ninth": 9, "tenth": 10, "fifteenth": 15, "twentieth": 20, "thirtieth": 30, "next": 1}
+# a deadline counted as "the Nth (business) day after/of ...", or "the (business) day after ..." (that is, N = 1).
+# Cardinal periods ("within two business days") are numbers already; these carry no digit, so a change from
+# "the business day after execution" to "the third business day after execution" was only "inserted 'third'".
+PERIOD_RX = re.compile(
+    r"\bthe\s+(?:(?P<ord>" + "|".join(_ORDINALS) + r"|\d{1,3}(?:st|nd|rd|th))\s+)?"
+    r"(?P<kind>business\s+|calendar\s+|trading\s+|banking\s+)?(?P<unit>day|week|month|quarter|year)\b"
+    r"(?=\s+(?:after|following|of|before|preceding|prior\s+to|from|on\s+which|that))",
+    re.I,
+)
+
+
+def find_periods(text: str) -> list[dict]:
+    """Ordinal deadlines: "the third business day after" -> {"n": 3, "unit": "business day"}."""
+    out = []
+    for m in PERIOD_RX.finditer(text):
+        o = (m.group("ord") or "").lower()
+        n = _ORDINALS.get(o) if o in _ORDINALS else (int(re.sub(r"\D", "", o)) if o else 1)
+        if m.group("unit").lower() in ("week", "month", "quarter", "year") and not o:
+            continue  # "the month of ..." names a period, not a count
+        unit = ((m.group("kind") or "").strip().lower() + " " + m.group("unit").lower()).strip()
+        out.append({"n": n, "unit": unit, "raw": m.group(0)})
+    return out
+
+
 def defined_terms(text: str) -> list[str]:
     """Terms a clause defines: quoted terms next to a definition verb, or a leading term."""
     if not DEF_RX.search(text):
@@ -496,6 +522,16 @@ def classify_modified(old: str, new: str) -> ChangeFacts:
         came = [d for d in dn if d not in do]
         f.add("date_changed", {"old": gone, "new": came})
 
+    # ---- ordinal deadlines ("the business day after" -> "the third business day after")
+    po_, pn_ = find_periods(ctx_old), find_periods(ctx_new)
+    if sorted((x["n"], x["unit"]) for x in po_) != sorted((x["n"], x["unit"]) for x in pn_) and "date_changed" not in f.categories:
+        gone = [x for x in po_ if (x["n"], x["unit"]) not in [(y["n"], y["unit"]) for y in pn_]]
+        came = [x for x in pn_ if (x["n"], x["unit"]) not in [(y["n"], y["unit"]) for y in po_]]
+        trig = {"old": [x["raw"] for x in gone], "new": [x["raw"] for x in came]}
+        if len(gone) == 1 and len(came) == 1 and gone[0]["unit"] == came[0]["unit"]:
+            trig["direction"] = "later" if came[0]["n"] > gone[0]["n"] else "earlier"
+        f.add("date_changed", trig)
+
     # ---- numbers (compare the multisets in the changed context)
     no_ = find_numbers(ctx_old)
     nn_ = find_numbers(ctx_new)
@@ -644,7 +680,8 @@ def _describe(cat: str, trig, segs: list[Segment]) -> str:
     if cat in ("number_changed", "threshold_changed") and trig:
         return f"{', '.join(trig['old']) or '—'} → {', '.join(trig['new']) or '—'}"
     if cat == "date_changed" and trig:
-        return f"{', '.join(trig['old']) or '—'} → {', '.join(trig['new']) or '—'}"
+        d = f" (deadline {trig['direction']})" if trig.get("direction") else ""
+        return f"{', '.join(trig['old']) or '—'} → {', '.join(trig['new']) or '—'}{d}"
     if cat == "scope_changed" and trig:
         bits = []
         if trig["added"]:

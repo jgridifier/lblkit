@@ -94,6 +94,10 @@ legal advice.
    for staying near the position the anchors predict; a one-to-one greedy assignment; moves
    are the pairs off the longest increasing subsequence; leftover clauses are checked for
    split and merge; text that was only re-split between two anchors is recognised as such.
+   A deleted clause counts as merged only if the words that set it apart from its neighbour's old
+   text arrived in that neighbour (likewise for splits), so deleting one of two near-identical
+   sibling provisions ("margin posted by ..." / "margin collected by ...") is a removal, not
+   "folded into (a), text still there".
 4. **Classify.** Token diff of each pair, then rules on the changed spans with their
    context: modal classes (structural "shall mean / shall apply to" is not an obligation),
    negation, dates, numbers with units and comparatives, scope words, definitions, references.

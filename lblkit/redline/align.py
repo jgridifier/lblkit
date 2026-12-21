@@ -127,6 +127,29 @@ def _predict_positions(anchors: list[tuple[int, int]], n_old: int) -> np.ndarray
     return np.interp(np.arange(n_old, dtype=float), xs, ys)
 
 
+def _moved_across(w: list[str], host: list[str], other_side: list[list[str]], host_was: int | None,
+                  share: float = 0.5) -> bool:
+    """Did an unmatched clause's text really move into (or out of) `host`, or does `host` only look like it?
+
+    Containment alone says a deleted clause was merged whenever its words are inside some new clause.
+    Two sibling provisions ("margin posted by ..." / "margin collected by ...") share nearly every word,
+    so deleting one read as "folded into the other (text still there)". Compare instead with what the
+    host was in the other version (`host_was`, its aligned counterpart): the words that set the unmatched
+    clause apart from that counterpart must have arrived in (or left) the host. If the clause adds nothing
+    over the counterpart, the merge claim stands: its text really is still there."""
+    if host_was is None:
+        return True
+    from collections import Counter
+
+    before = Counter(other_side[host_was])
+    distinct = Counter(w) - before  # what the unmatched clause says that the host's counterpart did not
+    if not distinct:
+        return True
+    change = Counter(host) - before  # what the host gained (merge) or what moved out of it (split)
+    got = sum(min(k, change[t]) for t, k in distinct.items())
+    return got >= share * sum(distinct.values())
+
+
 def align(old: pl.DataFrame, new: pl.DataFrame, params: AlignParams | None = None) -> pl.DataFrame:
     """Align two structured clause tables (output of structure.add_structure)."""
     p = params or AlignParams()
@@ -266,6 +289,9 @@ def align(old: pl.DataFrame, new: pl.DataFrame, params: AlignParams | None = Non
                 c = _kernel_containment(w, old_words_all[i])
                 if c > best:
                     best, rel = c, i
+        if rel is not None and best >= p.containment and not _moved_across(w, old_words_all[rel],
+                                                                             new_words_all, new_of_old.get(rel)):
+            best = min(best, p.containment - 1e-9)  # its words were in an old clause, but that clause kept them
         rows.append(
             {"old_idx": None, "new_idx": j, "op": "added", "score": best if rel is not None else 0.0, "certainty": None, "method": "none",
              "moved": False, "renumbered": False,
@@ -282,6 +308,9 @@ def align(old: pl.DataFrame, new: pl.DataFrame, params: AlignParams | None = Non
                 c = _kernel_containment(w, new_words_all[j])
                 if c > best:
                     best, rel = c, j
+        if rel is not None and best >= p.containment and not _moved_across(w, new_words_all[rel],
+                                                                             old_words_all, old_of_new.get(rel)):
+            best = min(best, p.containment - 1e-9)  # the new clause holds words like these, but it held them before too
         rows.append(
             {"old_idx": i, "new_idx": None, "op": "deleted", "score": best if rel is not None else 0.0, "certainty": None, "method": "none",
              "moved": False, "renumbered": False,
