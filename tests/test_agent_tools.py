@@ -271,3 +271,12 @@ def test_compare_plans_names_unknown_catalogs_and_takes_combined_ids(ws):
     assert not _is_error(ok)
     wrong = call("compare_plans", {"plan_a": plan, "requirements": "us-165d-full"}, workspace=ws)
     assert any("calls itself a recovery plan" in w for w in wrong["warnings"])
+
+
+def test_describe_is_also_a_cli_command(capsys):
+    from lblkit.cli import main
+
+    assert main(["describe", "catalogs"]) == 0
+    assert "us-165d-full" in capsys.readouterr().out
+    assert main(["describe", "kinds", "--tool", "redline"]) == 0
+    assert "deontic_shift" in capsys.readouterr().out

@@ -182,6 +182,15 @@ def _cmd_mcp(args: argparse.Namespace) -> int:
     return serve(Workspace(args.root, confine=not args.allow_any_path))
 
 
+def _cmd_describe(args: argparse.Namespace) -> int:
+    from .agent import call
+
+    a = ({"topic": args.topic} if args.topic else {}) | ({"tool": args.tool} if args.tool else {}) | ({"catalog": args.catalog} if args.catalog else {})
+    out = call("describe", a)
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+    return 2 if out.get("schema") == "lblkit.error/v1" else 0
+
+
 def _cmd_tools(args: argparse.Namespace) -> int:
     from .agent import tool_schemas
 
@@ -270,6 +279,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", default=None, help="folder that relative paths are read from (default: current directory)")
     p.add_argument("--allow-any-path", action="store_true", help="also read paths outside --root")
     p.set_defaults(func=_cmd_mcp, agent_command=True)
+
+    p = sub.add_parser("describe", help="what lblkit's finding kinds mean, its workflows, catalogs and tools "
+                                        "(the describe agent tool): describe [TOPIC] [--tool T] [--catalog C]")
+    p.add_argument("topic", nargs="?", default=None,
+                   help="kinds (default), workflows, outputs, methods, catalogs or tools")
+    p.add_argument("--tool", default=None, help="with kinds: only the kinds this tool returns")
+    p.add_argument("--catalog", default=None, help="with catalogs: one catalog's requirements")
+    p.set_defaults(func=_cmd_describe, agent_command=True)
 
     p = sub.add_parser("tools", help="print the agent tool definitions (for function calling)")
     p.add_argument("--format", choices=("mcp", "anthropic", "openai"), default="mcp")

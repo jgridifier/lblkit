@@ -31,6 +31,8 @@ change the API.
   ones (it said "No such file or folder"), accepts combined ids (`a+b`) and plans given as {id: text}, and
   `recovery.compare`/`check` warn when a plan that calls itself a recovery plan is checked against a
   resolution catalog, or the reverse.
+- `lblkit describe [TOPIC] [--tool T] [--catalog C]` runs the describe tool from the command line (a trial
+  agent typed it before finding `lblkit call describe`).
 - `recovery`: `figure_changed` says whether the figures went up or down (`evidence["direction"]`), when
   each old figure has one new figure of the same kind and all move the same way.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
