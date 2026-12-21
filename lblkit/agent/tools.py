@@ -74,9 +74,13 @@ class Workspace:
     confine  refuse paths outside root (the MCP server turns this on by default)
     """
 
-    def __init__(self, root: str | Path | None = None, *, confine: bool = False, cache_size: int = 8) -> None:
+    def __init__(self, root: str | Path | None = None, *, confine: bool = False, cache_size: int = 8,
+                 cache_dir: str | Path | None = None) -> None:
         self.root = Path(root or os.getcwd()).resolve()
         self.confine = confine
+        # cache_dir: also keep audits on disk, so separate `lblkit call` processes reuse them. Keys hold
+        # each file's path, size and modification time and the lblkit version, so an edit is a new key.
+        self.cache_dir = Path(cache_dir).expanduser() if cache_dir else None
         self._cache: OrderedDict[str, Any] = OrderedDict()
         self._shown_warnings: set[str] = set()
         self._size = cache_size
@@ -107,15 +111,58 @@ class Workspace:
         raw = json.dumps([norm(p) for p in parts], sort_keys=True, default=str, ensure_ascii=False)
         return hashlib.sha1(raw.encode()).hexdigest()
 
-    def _memo(self, key: str, make: Callable[[], Any]) -> Any:
+    def _memo(self, key: str, make: Callable[[], Any], disk: bool = False) -> Any:
         if key in self._cache:
             self._cache.move_to_end(key)
             return self._cache[key]
-        val = make()
+        val = self._disk_get(key) if disk else None
+        if val is None:
+            val = make()
+            if disk:
+                self._disk_put(key, val)
         self._cache[key] = val
         if len(self._cache) > self._size:
             self._cache.popitem(last=False)
         return val
+
+    _DISK_KEEP = 64  # newest files kept in cache_dir
+
+    def _disk_file(self, key: str) -> Path | None:
+        from .. import __version__
+
+        return self.cache_dir / f"{key}-{__version__}.pkl" if self.cache_dir else None
+
+    def _disk_get(self, key: str) -> Any:
+        import pickle
+
+        f = self._disk_file(key)
+        if f is None or not f.exists():
+            return None
+        try:
+            with f.open("rb") as fh:
+                val = pickle.load(fh)  # noqa: S301  files this workspace wrote, in the user's own cache folder
+            os.utime(f)
+            return val
+        except Exception:  # noqa: BLE001  a broken cache file is just a miss
+            return None
+
+    def _disk_put(self, key: str, val: Any) -> None:
+        import pickle
+        import tempfile
+
+        f = self._disk_file(key)
+        if f is None:
+            return
+        try:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile("wb", dir=f.parent, delete=False, suffix=".tmp") as tmp:
+                pickle.dump(val, tmp, protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(tmp.name, f)
+            old = sorted(f.parent.glob("*.pkl"), key=lambda p: p.stat().st_mtime, reverse=True)[self._DISK_KEEP:]
+            for p in old:
+                p.unlink(missing_ok=True)
+        except Exception:  # noqa: BLE001  caching is best effort
+            pass
 
     # inputs -------------------------------------------------------------
     def corpus(self, x: Any, doc_id: str) -> pl.DataFrame:
@@ -168,7 +215,7 @@ class Workspace:
             res._frames = (src, tgt, m)  # type: ignore[attr-defined]
             return res
 
-        return self._memo(self._key("audit", a["source"], a["target"], a["mapping"], checks), make)
+        return self._memo(self._key("audit", a["source"], a["target"], a["mapping"], checks), make, disk=True)
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -360,7 +407,7 @@ def _transport(ws: Workspace, a: dict[str, Any], s: str, t: str) -> dict[str, An
         except (ValueError, MemoryError):
             return None
 
-    df = ws._memo(ws._key("ot_explain", a["source"], a["target"], a["mapping"]), make)
+    df = ws._memo(ws._key("ot_explain", a["source"], a["target"], a["mapping"]), make, disk=True)
     if df is None or "reason" not in df.columns:
         return None
     row = df.filter((pl.col("source_id") == s) & (pl.col("target_id") == t))
