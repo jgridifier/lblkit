@@ -7,6 +7,13 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- `audit(..., shapes="monotone")`: the learned combiner gives each clue its own non-decreasing,
+  piecewise-linear curve (bends at the clue's quartiles) instead of one weight, after
+  InterpretML's EBM shape functions; explanations stay exact. Curves are in
+  `summary["combiner"]["curves"]` and `explain(...).shapes()`. Opt-in: held out
+  (`benchmarks/shapes/`), DFARS -> FAR look-alikes 0.65 -> 0.72 AUC and CUAD look-alikes
+  0.69 -> 0.73, ICS look-alikes -0.02, and more right links flagged at the default threshold
+  (CUAD 5% -> 12%). Needs >= 60 links.
 - Cohort, a new wrong-link clue (`gaps.context.source_cohort`, column `cohort`, combiner
   evidence and an `explain` feature): does the source read like the other sources filed under
   its target, or like another target's? A leave-one-out nearest-neighbour check against the
