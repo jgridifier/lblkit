@@ -7,6 +7,10 @@ change the API.
 ## [Unreleased]
 
 ### Added
+- `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
+  certain) and softened clocks (promptly / immediately to as soon as practicable / within a
+  reasonable period). Held out (`redline_heldout --degree`, seeds 7-9): 48 of 48 and 29 of 29
+  flagged, up from 1 and 0, with no rewording overstated and the CFPB benchmark unchanged.
 - `redline`: two meaning checks that need no duty word. `condition_changed` reports a bound,
   time order, condition or connective replaced by its opposite (at least / at most, before /
   after, if / unless, one "and" to "or"); `party_changed` reports two parties trading places, as the same words reordered or

@@ -263,6 +263,16 @@ CONDITION_CLASSES = {
              "after": ["after", "following", "no earlier than", "not earlier than", "later than", "subsequent to"]},
     "condition": {"if": ["if", "provided that", "only if", "in the event that"],
                   "unless": ["unless", "except where", "except when", "except if"]},
+    # every case -> some cases. "any" is left out: "any of the following" is a list, not a quantifier
+    "quantifier": {"all": ["all", "every", "each", "all of the", "in all cases", "in every case"],
+                   "some": ["some", "certain", "most", "some of the", "in some cases", "in certain cases",
+                            "where appropriate", "as appropriate"]},
+    # a hard clock -> a soft one
+    "urgency": {"without delay": ["immediately", "promptly", "without delay", "without undue delay", "forthwith",
+                                  "timely", "at once"],
+                "when practicable": ["as soon as practicable", "as soon as reasonably practicable",
+                                     "within a reasonable period", "within a reasonable time", "when practicable",
+                                     "in due course", "eventually", "eventual"]},
 }
 
 
@@ -280,7 +290,8 @@ def _phrase_classes(text: str, group: dict[str, list[str]]) -> Counter:
 
 
 def condition_change(seg_old: str, seg_new: str) -> dict | None:
-    """A flipped bound, time order, condition or connective between the text around the edits on
+    """A flipped bound, time order, condition, quantifier (all -> some), urgency (promptly ->
+    within a reasonable period) or connective between the text around the edits on
     each side (`ctx`, so "at least" -> "at most" is seen whole, not as "least" -> "most"), or None."""
     changes = []
     for name, group in CONDITION_CLASSES.items():
