@@ -185,7 +185,9 @@ def _cmd_mcp(args: argparse.Namespace) -> int:
 def _cmd_tools(args: argparse.Namespace) -> int:
     from .agent import tool_schemas
 
-    print(json.dumps(tool_schemas(args.format), indent=2, ensure_ascii=False))
+    # compact by default: these definitions go into a model's context (about 20 KB, against 36 KB indented)
+    print(json.dumps(tool_schemas(args.format), indent=2 if args.pretty else None, ensure_ascii=False,
+                     separators=None if args.pretty else (",", ":")))
     return 0
 
 
@@ -271,6 +273,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("tools", help="print the agent tool definitions (for function calling)")
     p.add_argument("--format", choices=("mcp", "anthropic", "openai"), default="mcp")
+    p.add_argument("--pretty", action="store_true", help="indent the JSON for reading")
     p.set_defaults(func=_cmd_tools, agent_command=True)
 
     p = sub.add_parser("call", help="run one agent tool with JSON arguments: TOOL '{...}' (or @args.json)")

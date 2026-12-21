@@ -212,3 +212,31 @@ def test_explain_link_shows_how_the_transport_plan_treats_a_mapped_link(ws):
     # a proposed link has no plan share yet
     new = call("explain_link", {**TOY, "source_id": "eu:Article 11(8)", "target_id": "us:§ 23.502(a)"}, workspace=ws)
     assert "transport" not in new
+
+
+def test_a_filter_says_how_many_findings_it_left_out(ws):
+    d = call("audit_mapping", {**TOY, "focus": "review"}, workspace=ws)
+    allf = call("audit_mapping", TOY, workspace=ws)
+    assert d["filtered"]["left_out"] == len(allf["findings"]) - len(d["findings"]) > 0
+
+
+def test_info_findings_only_fill_slots_the_others_leave():
+    from lblkit.schema import Finding, select_findings
+
+    fs = ([Finding(kind="pointer", score=0.9, reason="p", method="m", severity="info") for _ in range(5)]
+          + [Finding(kind="thin", score=0.5, reason="t", method="m", severity="medium") for _ in range(5)])
+    fs.sort(key=lambda f: f.severity != "medium")  # medium first, as results are ordered
+    got = select_findings(fs, 5)
+    assert [f.kind for f in got] == ["thin"] * 5
+
+
+def test_query_snippets_show_the_matched_words(ws):
+    long = "Opening words. " * 60 + "The custodian must segregate collateral."
+    d = call("get_clauses", {"corpus": {"x": long, "y": "Nothing here."}, "query": "segregate", "max_chars": 120},
+             workspace=ws)
+    assert d["matched"] == 1 and "segregate" in d["clauses"][0]["text"]
+
+
+def test_describe_lists_one_catalogs_requirements(ws):
+    d = call("describe", {"topic": "catalogs", "catalog": "us-165d-public"}, workspace=ws)
+    assert d["requirements"] and all(r["text"] for r in d["requirements"])

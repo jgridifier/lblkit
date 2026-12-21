@@ -17,6 +17,11 @@ change the API.
   `null_share`) and says when a clause that looks like a gap alone is not called one.
 
 ### Added
+- From a fourth agent trial: a filtered result (`focus`, `kinds`, `min_severity`) says how many findings it
+  left out (`filtered`); info findings only fill the slots other kinds leave in a compact result; `get_clauses`
+  with a query cuts a long clause to show the matched words (and its description says every word must match);
+  `describe topic=catalogs catalog=<id>` lists a catalog's requirements with their text, and covered requirements
+  quote it too; `lblkit tools` prints compact JSON (`--pretty` to indent), 20 KB instead of 36 KB.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a

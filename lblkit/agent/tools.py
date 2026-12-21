@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
@@ -172,9 +173,19 @@ class Workspace:
 
 
 # ----------------------------------------------------------------------------- helpers
-def _snippet(text: str, n: int = 300) -> str:
+def _snippet(text: str, n: int = 300, around: list[str] | None = None) -> str:
+    """The first n characters, or, with `around`, a window that reaches the latest first match."""
     text = " ".join(str(text).split())
-    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+    if len(text) <= n:
+        return text
+    if around:
+        low = text.lower()
+        hits = [m.start() for w in around for m in [re.search(r"(?:^|\W)" + re.escape(w.lower()), low)] if m]
+        if hits and max(hits) > n // 2:  # show the word that appears last, so every word is in view once
+            start = max(0, max(hits) - n // 3)
+            body = text[start:start + n - 2].strip()
+            return "…" + body + ("…" if start + n - 2 < len(text) else "")
+    return text[: n - 1].rstrip() + "…"
 
 
 def _texts(*frames: pl.DataFrame) -> dict[str, str]:
@@ -193,8 +204,9 @@ def _headings(*frames: pl.DataFrame) -> dict[str, str]:
     return out
 
 
-def _clause(cid: str, tx: dict[str, str], hd: dict[str, str], n: int = 300) -> dict[str, str]:
-    d = {"clause_id": cid, "text": _snippet(tx.get(cid, ""), n)}
+def _clause(cid: str, tx: dict[str, str], hd: dict[str, str], n: int = 300,
+            around: list[str] | None = None) -> dict[str, str]:
+    d = {"clause_id": cid, "text": _snippet(tx.get(cid, ""), n, around)}
     if cid in hd:
         d["heading"] = _snippet(hd[cid], 120)
     return d
@@ -251,6 +263,8 @@ def _small(v: Any) -> bool:
 def _result(res: Any, a: dict[str, Any], frames: tuple[pl.DataFrame, ...] = ()) -> dict[str, Any]:
     out = a.get("output", "compact")
     d = res.to_dict(output=out, limit=a.get("limit", 20))
+    if getattr(res, "_filtered", None):
+        d["filtered"] = res._filtered
     for i, f in enumerate(d["findings"], 1):
         f["rank"] = i  # reasons output has no score, so keep the order explicit
         if out != "full":  # a thin region can name 100+ clauses: keep the first few and the count
@@ -278,10 +292,15 @@ def _min_sev(res: Any, a: dict[str, Any]) -> Any:
     kinds, sev = a.get("kinds"), a.get("min_severity")
     if a.get("focus") == "review" and not kinds:
         kinds = ["conflict", "weak_link", "uncovered", "inconsistent_coverage"]
+    before = len(res.findings)
     if kinds:
         res.findings = [f for f in res.findings if f.kind in set(kinds)]
     if sev:
         res.findings = [f for f in res.findings if _SEV_RANK[f.severity] <= _SEV_RANK[sev]]
+    if len(res.findings) < before:  # say what the filter hid, or a short list reads as all there is
+        res._filtered = {"left_out": before - len(res.findings),  # type: ignore[attr-defined]
+                         "by": {k: v for k, v in (("kinds", kinds), ("min_severity", sev)) if v},
+                         "note": "findings the filter left out; the summary counts all findings"}
     return res
 
 
@@ -485,7 +504,8 @@ def _get_clauses(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
     page = df.slice(off, lim)
     chars = a.get("max_chars", 400)
     out: dict[str, Any] = {"total_in_corpus": total, "matched": n, "offset": off,
-                           "clauses": [_clause(cid, _texts(page), _headings(page), chars)
+                           "clauses": [_clause(cid, _texts(page), _headings(page), chars,
+                                               a["query"].split() if a.get("query") else None)
                                        for cid in page["clause_id"].to_list()]}
     if missing:
         out["not_found"] = missing
@@ -599,10 +619,14 @@ def _describe(ws: Workspace, a: dict[str, Any]) -> dict[str, Any]:
 
         return {"methods": [{"name": x.name, "kind": x.kind, "status": x.status, "summary": x.summary} for x in methods()]}
     if topic == "catalogs":
-        from ..recovery.catalogs import list_catalogs
+        from ..recovery.catalogs import list_catalogs, load_catalog
 
+        if a.get("catalog"):  # one catalog's requirements, to quote them
+            cat = load_catalog(a["catalog"])
+            return {"catalog": cat["id"], "title": cat.get("title"), "source": cat.get("source"),
+                    "requirements": [{"id": r["id"], "text": r["text"]} for r in cat["requirements"]]}
         return {"catalogs": list_catalogs(),
-                "use": "pass an id as compare_plans requirements"}
+                "use": "pass an id as compare_plans requirements; describe with catalog=<id> lists its requirements"}
     return {"tools": [{"name": t.name, "description": t.description} for t in TOOLS.values()]}
 
 
@@ -706,8 +730,9 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
               ["quote", "corpus"]),
          _locate_quote, "Locate a quote"),
     Tool("get_clauses",
-         "Read clauses from a corpus: by id, by words (each word must start a word in the id, heading or "
-         "text, so 'reconcil' finds reconciliation; most mentions first), or page through all of them. Use to see the ids lblkit assigns and to read the text a finding is about.",
+         "Read clauses from a corpus: by id, by words (a clause must contain every word, each at the start of "
+         "a word in the id, heading or text, so 'reconcil' finds reconciliation; most mentions first, and a long "
+         "clause's text is cut to show the match), or page through all of them. Use to see the ids lblkit assigns and to read the text a finding is about.",
          _obj({"corpus": _CORPUS, "ids": {"type": "array", "items": {"type": "string"}},
                "query": {"type": "string"}, "offset": {"type": "integer", "default": 0, "minimum": 0},
                "limit": {"type": "integer", "default": 50, "minimum": 1},
@@ -760,6 +785,8 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
          "result schema (outputs), the pluggable methods (methods), the requirement catalogs for "
          "compare_plans (catalogs), or the tools (tools).",
          _obj({"topic": {"enum": ["kinds", "outputs", "methods", "catalogs", "tools"], "default": "kinds"},
+               "catalog": {"type": "string", "description": "With topic=catalogs: one catalog's requirements, "
+                                                            "with their text."},
                "tool": {"type": "string", "description": "With topic=kinds: only the kinds this tool returns (an agent tool name such as compare_plans, or gaps, ot, twosample, calib, redline, recovery)."}},
               []),
          _describe, "Describe lblkit"),
