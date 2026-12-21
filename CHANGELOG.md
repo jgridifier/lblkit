@@ -21,7 +21,9 @@ change the API.
   `check_plan`) over `prompts/list` and `prompts/get`, and the server instructions now point to
   `redline` and `compare_plans`. `suggest_targets` reports its blend weights and names the
   linked look-alike source clauses behind a candidate (`linked_lookalikes`) when the look-alike
-  term is in use.
+  term is in use. A call that passes another lblkit tool's arguments (the usual source, target and
+  mapping to `get_clauses`) has them dropped and named in `ignored_arguments` instead of failing;
+  a misspelt argument still fails.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,
 - `redline`: `condition_changed` also covers weakened quantifiers (all / every / each to some or
   certain) and softened clocks (promptly / immediately to as soon as practicable / within a

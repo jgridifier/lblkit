@@ -788,6 +788,12 @@ def call(name: str, args: dict[str, Any] | None = None, *, workspace: Workspace 
                                      hint=f"Tools: {', '.join(TOOLS)}."))
     a = dict(args or {})
     missing = [k for k in tool.input_schema.get("required", []) if k not in a]
+    # arguments another lblkit tool takes (an agent passing its usual source/target/mapping to every call)
+    # are dropped and named; anything else is likely a typo and stays an error
+    shared = {k for t in TOOLS.values() for k in t.input_schema["properties"]}
+    ignored = [k for k in a if k not in tool.input_schema["properties"] and k in shared]
+    for k in ignored:
+        a.pop(k)
     unknown = [k for k in a if k not in tool.input_schema["properties"]]
     if missing or unknown:
         return error_doc(LblkitError(
@@ -796,6 +802,8 @@ def call(name: str, args: dict[str, Any] | None = None, *, workspace: Workspace 
             code="bad_input", hint=f"Arguments: {', '.join(tool.input_schema['properties'])}."))
     try:
         d = tool.run(ws, a)
+        if ignored and isinstance(d, dict):
+            d["ignored_arguments"] = ignored
         if isinstance(d.get("warnings"), list) and d["warnings"]:
             # a long-lived workspace (the MCP server) says each warning once, then counts repeats
             seen = ws._shown_warnings

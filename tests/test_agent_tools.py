@@ -254,3 +254,9 @@ def test_mcp_prompts_list_and_get():
                      "compare_corpora", "get_clauses", "redline", "compare_plans"):
             if word in p["text"]:
                 assert word in TOOLS
+
+
+def test_other_tools_arguments_are_dropped_and_named_but_typos_still_fail(ws):
+    d = call("get_clauses", {**TOY, "corpus": "examples/toy/eu.md", "limit": 2}, workspace=ws)
+    assert not _is_error(d) and set(d["ignored_arguments"]) == {"source", "target", "mapping"}
+    assert _is_error(call("get_clauses", {"corpus": "examples/toy/eu.md", "limt": 2}, workspace=ws))
