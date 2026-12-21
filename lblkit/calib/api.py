@@ -129,12 +129,20 @@ def calibrate(source, target, mapping, *, labelled=None, kind: str = "random", r
     warnings += tg.diagnose()
     p = tg.predict(x)
     pv = tg.pvalues(x)
+    pv_conf, n_conf = pv, int(len(d))
     if confirm_against == kind:
         conf = tg.confirmed(alpha)
+    elif len(d_conf) < 20:
+        # a tiny pair may not yield enough look-alikes: confirm nothing rather than fall back to an
+        # easier comparison without saying so
+        conf, pv_conf, n_conf = np.zeros(len(x), bool), np.full(len(x), np.nan), int(len(d_conf))
+        warnings.append(f"only {len(d_conf)} look-alike decoys could be made (20 needed), so no link is marked "
+                        f"confirmed right; confirm_against='{kind}' tests against the probability's own decoys")
     else:
         # "confirmed right" claims the link beats wrong links of the hardest kind we can make:
         # test it against look-alike decoys, whatever kind the probability was fitted on
-        conf = TwoGroups().fit(x, d_conf).confirmed(alpha)
+        tg_conf = TwoGroups().fit(x, d_conf)
+        conf, pv_conf, n_conf = tg_conf.confirmed(alpha), tg_conf.pvalues(x), int(len(d_conf))
     method = f"decoy_two_groups[{kind}]"
     metrics: dict = {}
     if labelled is not None:
@@ -165,8 +173,12 @@ def calibrate(source, target, mapping, *, labelled=None, kind: str = "random", r
             source=[r["source_id"]], target=[r["target_id"]], label=verdict, method=method,
             reason=(f"{100 * float(pv[k]):.0f}% of decoy links (known-wrong links made in this pair) score as low as "
                     f"this link; with about {100 * tg.pi0:.0f}% of the mapping estimated wrong, "
-                    f"P(wrong) = {pk:.2f}."),
-            evidence={"score": float(x[k]), "decoy_p": float(pv[k]), "confirmed_at_alpha": bool(conf[k])},
+                    f"P(wrong) = {pk:.2f}."
+                    + (f" Against look-alike decoys, {100 * float(pv_conf[k]):.0f}% score as low."
+                       if confirm_against != kind and pv_conf[k] == pv_conf[k] else "")),
+            evidence={"score": float(x[k]), "decoy_p": float(pv[k]), "confirmed_at_alpha": bool(conf[k]),
+                      # the confirmation test's own p-value: share of `confirm_against` decoys scoring as low
+                      "confirm_decoy_p": None if pv_conf[k] != pv_conf[k] else float(pv_conf[k])},
         ))
     res = Result(
         tool="calib",
@@ -176,7 +188,7 @@ def calibrate(source, target, mapping, *, labelled=None, kind: str = "random", r
                 "confirm_against": confirm_against},
         findings=findings, metrics=metrics, warnings=warnings,
     )
-    res.summary = {"links": len(x), "decoys": int(len(d)), "separation": tg.separation, "estimated_wrong_share": tg.pi0,
+    res.summary = {"links": len(x), "decoys": int(len(d)), "confirm_decoys": n_conf, "separation": tg.separation, "estimated_wrong_share": tg.pi0,
                    "expected_wrong_links": float(p.sum()), f"confirmed_at_{alpha:g}": int(conf.sum()),
                    "likely_wrong": int((p >= 0.5).sum())}
     return res.finalize()
