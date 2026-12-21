@@ -118,3 +118,62 @@ def test_plugin_registered_and_scores_text_corpora():
     assert out["score"].is_between(0, 1).all()
     assert m.fn(src, tgt, mp).height == 4
     assert score_links(src, tgt, mp, rewire_seed=0).height == 4
+
+
+def _gw_rows_reference(A, rows, cfg):
+    """The plain per-row computation (n x n source operator, one row at a time) that gw_rows
+    batches; kept here so the fast path is checked against the definition."""
+    from lblkit.ot.mapstruct import _cos, _rownorm
+
+    n, m = A.shape
+    out = np.zeros((len(rows), m))
+    for r, (i, ctx) in enumerate(rows):
+        B = A.copy()
+        if cfg.loo == "link":
+            B[i] = 0.0
+        L = np.flatnonzero(B.sum(0) > 0)
+        BL = B[:, L]
+        P_st, P_ts = _rownorm(BL), _rownorm(BL.T)
+        Q_t, Q_s = P_ts @ P_st, P_st @ P_ts
+
+        def walk(Y, Q):
+            Z, acc = Y, Y.copy()
+            for _ in range(cfg.steps):
+                Z = cfg.walk * (Z @ Q)
+                acc = acc + Z
+            return acc
+
+        XL = walk(BL.T, Q_s)
+        Kt = np.zeros((m, L.size))
+        Kt[L] = _cos(XL, XL)
+        Kt[L, np.arange(L.size)] = 1.0
+        Dt = 1.0 - np.clip(Kt, 0, 1)
+        T = BL / B.sum()
+        p, q = T.sum(1), T.sum(0)
+        Yb = walk(BL, Q_t)
+        yL = walk(np.asarray(ctx, float)[L][None, :], Q_t)[0]
+        rest = np.sum(ctx) - np.sum(np.asarray(ctx)[L])
+        ny, nb = np.sqrt(yL @ yL + rest), np.linalg.norm(Yb, axis=1)
+        ks = np.divide(Yb @ yL, ny * nb, out=np.zeros(n), where=(ny * nb) > 0)
+        ds = 1.0 - np.clip(ks, 0, 1)
+        ds[i] = 0.0
+        out[r] = (ds ** 2) @ p + (Dt ** 2) @ q - 2.0 * (ds @ T) @ Dt.T
+    return out
+
+
+@pytest.mark.parametrize("steps,loo", [(0, "link"), (1, "link"), (2, "link"), (3, "none")])
+def test_batched_gw_rows_match_the_definition(steps, loo):
+    from lblkit.ot.mapstruct import gw_rows
+
+    rng = np.random.default_rng(steps)
+    A = (rng.random((30, 22)) < 0.15).astype(float)
+    A[0, :3] = 1.0
+    cfg = MapStructConfig(steps=steps, walk=0.7, loo=loo)
+    rows = []
+    for i, j in np.argwhere(A)[:60]:
+        c = A[i].copy()
+        if loo == "link":
+            c[j] = 0.0
+        rows.append((int(i), c))
+    rows.append((5, np.zeros(22)))
+    np.testing.assert_allclose(gw_rows(A, rows, cfg), _gw_rows_reference(A, rows, cfg), atol=1e-12)

@@ -7,6 +7,11 @@ change the API.
 ## [Unreleased]
 
 ### Changed
+- Faster with the same numbers: `ot_mapping_structure` (one diffusion per source for all its
+  links, no n x n source operator; attack_nist 6.3 s to 3.8 s), co-link support (13x on
+  attack_nist), `calibrate.auc` (vectorised tie ranks, 11x) and cached stemming. Scores match
+  the previous code to 3e-14. `colink_support` builds its explanation dicts only with
+  `explain=True`.
 - Sheaf consistency is about 15x faster on large mappings (CVE -> ATT&CK: 61 s -> 4.5 s), same
   scores to 1e-14: the co-link graph between sources is built once instead of per source, and
   the harmonic extension is solved for the one landing vector each link needs instead of for

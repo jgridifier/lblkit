@@ -20,7 +20,7 @@ def _swap(pairs, old, new):
 
 def test_colink_marks_the_out_of_block_link():
     pairs = _swap(BLOCKS, ("a1", "x3"), ("a1", "y1"))  # a1's x3 swapped for a target in the other block
-    sup, why = colink_support(pairs)
+    sup, why = colink_support(pairs, explain=True)
     k = pairs.index(("a1", "y1"))
     assert sup[k] == 0.0
     assert all(sup[i] > 0.4 for i in range(len(pairs)) if i != k)
