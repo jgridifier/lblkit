@@ -10,6 +10,7 @@ import math
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 import numpy as np
 
@@ -35,6 +36,7 @@ EXTRA_STOP = frozenset(
 _SURFACE: dict[str, Counter] = {}
 
 
+@lru_cache(maxsize=1 << 18)
 def stem(t: str) -> str:
     """Very light suffix stripping; good enough to match 'reports'/'reporting'/'reported'."""
     if len(t) <= 4 or t[0].isdigit() or t.endswith(("ss", "us", "is")):

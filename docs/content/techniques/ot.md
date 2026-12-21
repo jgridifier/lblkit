@@ -134,6 +134,30 @@ At larger sizes the Rust core (PyO3) is what makes this practical. On a 4-core m
 
 On CFTC → EU this is the best look-alike checker in lblkit, and both kill tests pass: scramble the mapping or swap in text geometry and the gain is gone. Leave-one-out matters (without it, about 0.65). It is behind the default on random wrong links. On NIST the mapping is close to one-to-one, so there is no structure to use and it falls back to text. Co-link support alone scores about the same on CFTC, so most of the gain is the mapping's structure; transport adds little on top.
 
+### Why did the plan starve this link?
+
+`lblkit.ot.explain.explain_links(src, tgt, mapping)` gives every link the plan's own reason, split exactly into three parts.
+
+**The idea.** For each source clause, the plan is a vote over targets. Three things decide how the source's mass is shared out: how alike the wording is, whether the target sits where the rest of the mapping says it should (structure), and how many other sources are competing for that target. A link gets flagged when a rival target takes the mass that should have gone to it. The explanation says which of the three moved it there.
+
+**Why it is exact.** An entropic plan is a softmax for each source. With the reference lblkit uses, the share of source *i*'s mass that goes to target *j* is softmax over *j* of
+
+u_ij = − (1 − α) C_text[i, j] / ε − α Z[i, j] / ε + (g_j + ε log b_j) / ε
+
+The source's own potential cancels out. That leaves three additive utilities: wording, structure, and the target's dual price *g_j*, which is low for a contested target. For a link and its strongest rival, log(share of the link / share of the rival) is exactly the sum of the three differences, so nothing is approximated. The score is 1 − k · share · sent (clipped), so the split carries straight over to it. This is the same idea as reading a multinomial logit's coefficients, applied to a transport plan.
+
+An example from the CUAD pair, with a look-alike wrong target planted (seed 100): clause 0007 was moved to *license grant*. Its score is 1.0, with this reason: "The plan gives this link 0% of its fair share of the source's mass. competitive restriction exception takes over 1000x more; what tips it there: 95% the mapping's structure, 5% competition for the targets (the wording favours this link)." With the structure term dropped, the score is 0.0. The wording alone would have passed it.
+
+**Does it name the right clue?** We planted wrong links two ways, swapping in a random target (T0) or the most similar target the source does not link (T4). Then we recorded which clue the explanation blames for each planted link the plan flags (`benchmarks/ot_explain`, seeds 100–102):
+
+[[chart ot-explain]]
+
+- **The explanation describes the method, not the world.** Where the mapping is redundant, the method gives structure almost all the weight: α is 0.85–0.99 on ATT&CK, KEV, ICS and CFTC. There, structure gets the blame for random swaps too, because it is what catches them. On NIST (α 0.03) the wording catches nearly everything.
+- **Where both clues carry weight, the blame follows the plant.** On CUAD (α 0.42), the wording is blamed for 52% of flagged random swaps but only 31% of look-alikes. Structure and competition take over for the look-alikes.
+- **Should the structure weight be capped? No.** At α near 0.99, `ot_mapping_structure` hardly reads the text, so we tried capping α at 0.5, 0.7 and 0.85 (`benchmarks/ot_explain/structure_cap.py`, same seeds). It is a trade, not a fix. A cap of 0.5 helps random and same-section swaps a little (ATT&CK same-section 0.83 → 0.86, ICS 0.76 → 0.79), but it costs look-alikes much more (ATT&CK 0.88 → 0.61, ICS 0.67 → 0.51, CFTC 0.96 → 0.89). The redundancy weight stays.
+
+**Counterfactuals are approximate.** `score_without_structure` drops one clue but keeps the dual prices fixed. A fresh solve with the structure weight at 0 also moves the prices. Compared with a fresh solve, the two agree on the direction of the change for 55–92% of links (Spearman 0.51–0.73) on the five pairs where structure carries weight. On NIST the structure weight is near 0, so both changes are near 0 and the comparison means nothing. Use the counterfactual to see what a clue did inside this plan, not as a prediction of a rerun.
+
 **Transport between concept clusters** (`lblkit.ot.hier`, plug-in `ot_concept_clusters`). Cluster each corpus, transport between clusters, then within matched pairs. It lifts CFTC → EU look-alikes from below chance to chance (0.50; random clusters of the same sizes 0.28). It never beats nearest neighbour on gaps, and on NIST it is worse (look-alikes 0.81).
 
 ## Where it breaks
