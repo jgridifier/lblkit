@@ -189,6 +189,15 @@ def next_steps(f: Any, tool: str | None = None) -> list[dict[str, Any]]:
     elif kind in ("uncovered", "partial_coverage", "combination_gap") and s and tool in (None, "gaps", "ot", "twosample"):
         out.append({"tool": "explain_gap", "args": {"source_id": s[0]},
                     "why": "real gap or missing link"})
+    elif kind == "inconsistent_coverage" and s:
+        cands = [c.get("target_id") for c in (ev.get("candidates") or []) if isinstance(c, dict)] if isinstance(ev, dict) else []
+        target = next((c for c in cands if c), None) or (t[0] if t else None)
+        if target:
+            out.append({"tool": "explain_link", "args": {"source_id": s[0], "target_id": target},
+                        "why": "would the twin's target fit this clause too (scored as if added)"})
+        twins = (ev.get("neighbours") or []) if isinstance(ev, dict) else []
+        out.append({"tool": "get_clauses", "args": {"side": "source", "ids": [s[0], *twins[:2]]},
+                    "why": "read the clause next to its linked twin" if twins else "read the clause"})
     elif kind in ("thin_region", "thin_concept", "unmapped_target", "inconsistent_coverage", "gap_pattern"):
         ids = (s or t)[:10]
         if ids:

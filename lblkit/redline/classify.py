@@ -276,31 +276,42 @@ CONDITION_CLASSES = {
 }
 
 
-def _phrase_classes(text: str, group: dict[str, list[str]]) -> Counter:
+def _phrase_hits(text: str, group: dict[str, list[str]]) -> tuple[Counter, Counter]:
+    """Counts by class, and by (class, phrase) so a finding can quote the text's own words."""
     t = " " + re.sub(r"[^a-z ]+", " ", text.lower()) + " "
     out: Counter = Counter()
+    words: Counter = Counter()
     # longest phrase first across all classes, so "no earlier than" (after) is not read as
     # "earlier than" (before)
     for p, cls in sorted(((p, c) for c, ps in group.items() for p in ps), key=lambda x: len(x[0]), reverse=True):
         n = t.count(f" {p} ")
         if n:
             out[cls] += n
+            words[(cls, p)] += n
             t = t.replace(f" {p} ", " | ")
-    return out
+    return out, words
+
+
+def _phrase_classes(text: str, group: dict[str, list[str]]) -> Counter:
+    return _phrase_hits(text, group)[0]
 
 
 def condition_change(seg_old: str, seg_new: str) -> dict | None:
     """A flipped bound, time order, condition, quantifier (all -> some), urgency (promptly ->
     within a reasonable period) or connective between the text around the edits on
-    each side (`ctx`, so "at least" -> "at most" is seen whole, not as "least" -> "most"), or None."""
+    each side (`ctx`, so "at least" -> "at most" is seen whole, not as "least" -> "most"), or None.
+    `from` / `to` are the text's own words; `from_class` / `to_class` the meaning they stand for."""
     changes = []
     for name, group in CONDITION_CLASSES.items():
-        o, n = _phrase_classes(seg_old, group), _phrase_classes(seg_new, group)
+        (o, wo), (n, wn) = _phrase_hits(seg_old, group), _phrase_hits(seg_new, group)
         if o != n and (o or n):
             lost = sorted((o - n).elements())
             got = sorted((n - o).elements())
             if lost and got:  # one meaning replaced by its opposite, not just a phrase added
-                changes.append({"what": name, "from": lost[0], "to": got[0]})
+                gone = [p for (c, p) in (wo - wn).elements() if c == lost[0]] or [lost[0]]
+                came = [p for (c, p) in (wn - wo).elements() if c == got[0]] or [got[0]]
+                changes.append({"what": name, "from": gone[0], "to": came[0],
+                                "from_class": lost[0], "to_class": got[0]})
     return {"changes": changes} if changes else None
 
 
@@ -551,7 +562,8 @@ def classify_modified(old: str, new: str) -> ChangeFacts:
     # ---- definitions
     if DEF_RX.search(old) or DEF_RX.search(new):
         terms = defined_terms(new) or defined_terms(old)
-        f.add("definition_changed", {"term": terms[0] if terms else None})
+        if terms:  # "the terms of the agreement" or "refers to" alone is not a definition
+            f.add("definition_changed", {"term": terms[0]})
 
     f.add("text_modified")
     f.score = max(_score(c, frac) for c in f.categories)
