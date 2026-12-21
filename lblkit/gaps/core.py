@@ -338,7 +338,7 @@ def audit(
                      gap_null_share); still FDR <= alpha for these conformal p-values (Bates et
                      al. 2023, Theorem 3). "bh": plain Benjamini-Hochberg.
     gap_statistic    what the uncovered check compares. "auto" (default): rehearse on the
-                     mapping (hide a fifth of the credible links at a time, as forgotten links
+                     mapping (hide each credible clause's links in turn, as a forgotten link
                      and as gaps) and use the look-alike clauses' votes (lblkit.gaps.gapstat)
                      where they tell gaps from forgotten links clearly better than similarity
                      does; summary metric gap_statistic says which. "similarity": best similarity.
@@ -574,7 +574,7 @@ def audit(
         if gap_statistic == "auto":
             from .gapstat import rehearse
 
-            gs = rehearse(ctx.S, ctx.SS, own, uncovered_idx, seed=seed)
+            gs = rehearse(ctx.S, ctx.SS, own, uncovered_idx, seed=seed, S_cand=getattr(ctx, "S_cand", None))
         else:
             gs = {"statistic": "similarity", "rehearsal_auc": {},
                   "cal": np.array([max(ctx.S[i, j] for j in js) for i, js in own.items()], dtype=float),
@@ -582,7 +582,8 @@ def audit(
         cal, stat_best = gs["cal"], gs["best"]
         best = np.array([float(ctx.S[i].max()) for i in uncovered_idx])
         metrics["gap_statistic"] = {"used": gs["statistic"], "rehearsal_auc": {k: round(v, 4) for k, v in gs["rehearsal_auc"].items()}}
-        # H0: the clause has a real match (its best similarity looks like real matches').
+        # H0: the clause has a real match: its statistic (best similarity, or the look-alikes' strongest
+        # vote when the rehearsal chose votes) looks like real matches'.
         p = conformal_pvalues(stat_best, cal, higher_is_stranger=False) if len(cal) else np.ones(len(best))
         if gap_fdr == "adaptive":
             # Storey: if most unlinked clauses are real gaps, BH is needlessly strict; estimate the
@@ -592,7 +593,7 @@ def audit(
             q, pi0 = benjamini_hochberg(p), 1.0
         metrics["gap_null_share"] = round(float(pi0), 4)
         # the similarity at which a clause stops testing as a gap (before the multiple-testing step):
-        # read off the sorted best similarities of the credibly linked clauses, as lblkit.explain's gap() does
+        # read off the sorted reference scores, as lblkit.explain's gap() does (NaN when they are votes)
         cal_sorted = np.sort(cal)
         need = int(math.ceil(alpha * (len(cal) + 1) - 1))
         flip = float(cal_sorted[need - 1]) if 0 < need <= len(cal) else float("nan")
@@ -650,7 +651,8 @@ def audit(
                     f"matches (similarity {best[k]:.2f}; p={p[k]:.2f}), but not unusual enough to call a gap."
                 )
             sug = suggested.get(ctx.sid[i], [])
-            if sug and sug[0]["target_id"] != cands[0]["target_id"]:
+            lead = ctx.tid[int(gs["top"][k])] if gs["statistic"] == "neighbours" else cands[0]["target_id"]
+            if sug and sug[0]["target_id"] != lead:
                 if sug[0].get("linked_lookalikes"):
                     reason += (f" Look-alike clauses already link {sug[0]['target_id']} "
                                f"({', '.join(sug[0]['linked_lookalikes'][:2])}).")
@@ -664,7 +666,7 @@ def audit(
                     kind="uncovered", score=1 - q[k] if likely_gap else max(0.2, 1 - p[k]) * 0.6,
                     severity="high" if likely_gap else "medium",
                     label="undetermined" if too_few else ("likely_gap" if likely_gap else "missing_link"),
-                    source=[ctx.sid[i]], target=[c["target_id"] for c in cands[:1]] if not likely_gap else [],
+                    source=[ctx.sid[i]], target=[lead] if not likely_gap else [],
                     method="conformal+bh", reason=reason,
                     evidence={"best_sim": float(best[k]), "p": float(p[k]), "q": float(q[k]), "null_share": float(pi0), "statistic": gs["statistic"],
                               "statistic_value": float(stat_best[k]),

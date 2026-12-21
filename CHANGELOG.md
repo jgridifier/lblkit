@@ -8,11 +8,11 @@ change the API.
 
 ### Added
 - The uncovered check picks its statistic per pair (`audit(gap_statistic="auto")`, the default;
-  `"similarity"` for the old test): it rehearses on the mapping (hides a fifth of the credible
-  links at a time, as forgotten links and as gaps) and uses the votes of the ten most similar
+  `"similarity"` for the old test): it rehearses on the mapping (hides each credible clause's
+  links in turn, as a forgotten link and as a gap) and uses the votes of the ten most similar
   linked clauses (`lblkit.gaps.gapstat`) where they separate gaps from forgotten links clearly
-  better than similarity. Held out: CUAD from no gap calls to 54% of gaps found at 1.7% false
-  calls; ATT&CK and KEV rank gaps better (AUC 0.45 -> 0.74, 0.47 -> 0.59); NIST, ICS and
+  better than similarity. Held out: CUAD from no gap calls to 65% of gaps found at 1.7% false
+  calls, ATT&CK -> 800-53 to 23% at 2.4%; KEV ranks gaps better (AUC 0.47 -> 0.59); NIST, ICS and
   DFARS keep similarity. In `metrics["gap_statistic"]`, each finding's `evidence["statistic"]`,
   and `explain(...).gap()`.
 - `lblkit.agent`: lblkit as tools for AI agents. Fourteen read-only tools (audit_mapping,

@@ -462,12 +462,21 @@ class Explanation:
             # all unlinked clauses at once (adaptive Benjamini-Hochberg by default)
             out.update({"label": u["label"], "q": u["q"], "null_share": u["null_share"],
                         "statistic": u.get("statistic", "similarity")})
-            if u.get("statistic") == "neighbours":
-                # on this pair the audit compared what look-alike clauses link to, not similarity
-                out["audit_p"] = u.get("p")
-                out["verdict"] += (f" On this pair the audit tests what the clauses most like it link to rather than "
-                                   f"similarity, since that told gaps from forgotten links better here"
-                                   + (f" (they point to {u['voted_target']}; p={u['p']:.3f})." if u.get("voted_target") and u.get("p") is not None else "."))
+            if u.get("statistic") == "neighbours" and u.get("p") is not None:
+                # on this pair the audit tested what the look-alike clauses link to, not similarity: the
+                # verdict and p follow that test; the similarity view is kept under `similarity_p`
+                out["similarity_p"], out["p"], out["to_flip"] = p, float(u["p"]), float("nan")
+                p = float(u["p"])
+                pointer = f" They point to {u['voted_target']}." if u.get("voted_target") else ""
+                prefix = (out["verdict"].split(" Reads as")[0] + " ") if out["verdict"].startswith("Its only links") else ""
+                if p <= self.alpha:
+                    out["verdict"] = prefix + (f"Reads as a real gap: on this pair the audit tests what the clauses that read most "
+                                      f"like it link to (that told gaps from forgotten links better than similarity here), "
+                                      f"and their votes are weaker than real matches get (p={p:.3f}).{pointer}")
+                else:
+                    out["verdict"] = prefix + (f"Reads as a missing link: on this pair the audit tests what the clauses that read "
+                                      f"most like it link to (that told gaps from forgotten links better than similarity "
+                                      f"here), and their votes look like a real match's (p={p:.2f}).{pointer}")
             share = (f"; it estimates {u['null_share']:.0%} of them are forgotten links, not gaps"
                      if u["null_share"] < 1 else "")
             n_u = self._n_unlinked()

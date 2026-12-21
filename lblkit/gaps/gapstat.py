@@ -7,8 +7,8 @@ partner often shares few words, so a real gap and a forgotten link look alike by
 There, the mapping itself knows more: the clauses that read most like this one are linked
 somewhere, and a forgotten link's clause usually has look-alikes pointing at its target.
 
-`rehearse` decides per pair, from the mapping alone. It hides the links of a fifth of the
-credibly linked clauses at a time and scores each two ways: as a forgotten link (everything
+`rehearse` decides per pair, from the mapping alone. It hides each credibly linked clause's
+own links in turn (leave-one-out) and scores it two ways: as a forgotten link (everything
 still there) and as a gap (its own targets taken away). Whichever statistic tells the two apart
 better (AUC, with a 0.02 margin in favour of plain similarity) is used, and the forgotten-link
 rehearsal scores become the conformal reference, so p-values compare like with like.
@@ -25,7 +25,6 @@ import numpy as np
 from .calibrate import auc
 
 NEIGHBOURS = 10   # look-alike clauses that vote (as in lblkit.gaps.bridge)
-FOLDS = 5
 MARGIN = 0.02     # neighbours must beat similarity by this much in the rehearsal
 MIN_LINKED = 20
 
@@ -49,43 +48,42 @@ def neighbour_votes(SS: np.ndarray, rows: list[int], Y: np.ndarray, k: int = NEI
     return out
 
 
-def rehearse(S: np.ndarray, SS: np.ndarray, own: dict[int, list[int]], unlinked: list[int], seed: int = 0) -> dict:
+def rehearse(S: np.ndarray, SS: np.ndarray, own: dict[int, list[int]], unlinked: list[int], seed: int = 0,
+             S_cand: np.ndarray | None = None) -> dict:
     """own: source row -> its credible target columns. Returns the chosen statistic ("similarity"
     or "neighbours"), the reference scores (`cal`), the scores of the `unlinked` rows (`best`,
-    higher = looks like it has a match) and the rehearsal AUC of each statistic."""
+    higher = looks like it has a match), the voted target per unlinked row (`top`, neighbours
+    only) and the rehearsal AUC of each statistic. `S_cand`: similarities with non-candidate
+    targets (stubs) at -inf, used wherever a best match is taken.
+
+    Each linked clause is rehearsed leave-one-out: its own links are hidden and every other linked
+    clause votes, exactly as for an unlinked clause at test time (a clause never votes for itself)."""
+    Sc = S if S_cand is None else S_cand
     rows = sorted(own)
     sim_cal = np.array([max(S[i, j] for j in own[i]) for i in rows], dtype=float)
-    sim_best = np.array([float(S[i].max()) for i in unlinked], dtype=float)
+    sim_best = np.array([float(Sc[i].max()) for i in unlinked], dtype=float)
     out = {"statistic": "similarity", "cal": sim_cal, "best": sim_best, "rehearsal_auc": {}}
     if len(rows) < MIN_LINKED or not unlinked:
         return out
     Y = np.zeros((S.shape[0], S.shape[1]))
     for i, js in own.items():
         Y[i, js] = 1.0
-    rng = np.random.default_rng(seed)
-    perm = rng.permutation(rows)
+    V = neighbour_votes(SS, rows, Y)
     miss = {"similarity": [], "neighbours": []}
     gap = {"similarity": [], "neighbours": []}
-    for f in range(FOLDS):
-        fold = [int(i) for i in perm[f::FOLDS]]
-        if not fold:
-            continue
-        Ytr = Y.copy()
-        Ytr[fold] = 0.0
-        V = neighbour_votes(SS, fold, Ytr)
-        for r, i in enumerate(fold):
-            mask = np.zeros(S.shape[1], bool)
-            mask[own[i]] = True
-            miss["similarity"].append(float(S[i].max()))
-            gap["similarity"].append(float(S[i][~mask].max()) if (~mask).any() else 0.0)
-            miss["neighbours"].append(float(V[r].max()))
-            gap["neighbours"].append(float(V[r][~mask].max()) if (~mask).any() else 0.0)
+    for r, i in enumerate(rows):
+        mask = np.zeros(S.shape[1], bool)
+        mask[own[i]] = True
+        miss["similarity"].append(float(Sc[i].max()))
+        gap["similarity"].append(float(Sc[i][~mask].max()) if (~mask).any() else 0.0)
+        miss["neighbours"].append(float(V[r].max()))
+        gap["neighbours"].append(float(V[r][~mask].max()) if (~mask).any() else 0.0)
     for k in miss:
         x = np.r_[gap[k], miss[k]]
         y = np.r_[np.ones(len(gap[k])), np.zeros(len(miss[k]))]
         out["rehearsal_auc"][k] = float(auc(-x, y))
     ra = out["rehearsal_auc"]
     if ra["neighbours"] >= ra["similarity"] + MARGIN:
-        V = neighbour_votes(SS, unlinked, Y)
-        out.update(statistic="neighbours", cal=np.array(miss["neighbours"]), best=V.max(1), top=V.argmax(1))
+        Vu = neighbour_votes(SS, unlinked, Y)
+        out.update(statistic="neighbours", cal=np.array(miss["neighbours"]), best=Vu.max(1), top=Vu.argmax(1))
     return out

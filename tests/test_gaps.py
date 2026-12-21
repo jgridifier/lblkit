@@ -190,3 +190,29 @@ def test_audit_reports_gap_statistic():
     assert res.params["gap_statistic"] == "auto"
     with pytest.raises(ValueError):
         audit(TOY / "eu.md", TOY / "us.md", TOY / "mapping.csv", checks=("uncovered",), gap_statistic="votes")
+
+
+def test_vote_statistic_names_the_voted_target_everywhere():
+    import numpy as np
+    from lblkit.explain import explain
+
+    rng = np.random.default_rng(3)
+    groups = [f"g{k}" for k in range(8)]
+    src, tgt, m = [], [], []
+    for k, g in enumerate(groups):  # each group: 10 source clauses in their own words, one target in other words
+        tgt.append({"clause_id": f"T{k}", "text": f"control {k} requires zq{k} and yq{k} measures"})
+        for j in range(10):
+            sid = f"{g}s{j}"
+            src.append({"clause_id": sid, "text": f"threat {g} uses wx{k} vx{k} technique variant {j} {rng.integers(1000)}"})
+            if j < 8:
+                m.append({"source_id": sid, "target_id": f"T{k}"})
+    res = audit(pl.DataFrame(src), pl.DataFrame(tgt), pl.DataFrame(m), checks=("uncovered",))
+    if res.metrics["gap_statistic"]["used"] != "neighbours":
+        import pytest
+        pytest.skip("toy pair did not pick votes")
+    ex = explain(res)
+    for f in res.findings:
+        if f.kind == "uncovered" and f.label == "missing_link":
+            assert f.target == [f.evidence["voted_target"]]
+            g = ex.gap(f.source[0])
+            assert g["p"] == f.evidence["p"] and "what the clauses that read most like it link to" in g["verdict"]

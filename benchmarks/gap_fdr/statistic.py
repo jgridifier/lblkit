@@ -40,7 +40,7 @@ for nm in PAIRS:
             for seed in range(100, 100 + NS):
                 src, tgt, m, truth = L.uncovered_setup(d, tier, seed, n, n)
                 res = audit(src, tgt, m, checks=("uncovered",), seed=seed, gap_statistic=mode)
-                un = [f for f in res.findings if f.kind == "uncovered"]
+                un = [f for f in res.findings if f.kind == "uncovered" and "p" in f.evidence]
                 y = np.array([len(truth.get(f.source[0], set())) == 0 for f in un])
                 f = np.array([f.label == "likely_gap" for f in un])
                 calls += f.sum(); false += (f & ~y).sum(); found += (f & y).sum(); gaps += y.sum()
