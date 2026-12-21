@@ -6,6 +6,22 @@ change the API.
 
 ## [Unreleased]
 
+### Changed
+- `calib.calibrate`: the "confirmed right" label now tests each link against look-alike decoys
+  (`confirm_against="near"`, the default; `"random"` for the old label), whatever decoys the
+  probability is fitted on. Against random decoys a look-alike wrong link was confirmed almost
+  every time. Held out (`benchmarks/calib_confirm/`), wrong links labelled confirmed: CUAD
+  look-alikes 97% -> 31%, ICS 86% -> 22%, KEV 67% -> 18%, NIST random errors 44% -> 0%; fewer
+  right links confirmed (CUAD 97% -> 63%). Probabilities are unchanged.
+- The uncovered (gap) check now controls false gap calls with Storey's adaptive
+  Benjamini-Hochberg (`audit(gap_fdr="adaptive")`, the default; `"bh"` for the old behaviour),
+  valid for conformal p-values (Bates et al. 2023, Theorem 3). Plain BH held false flags at
+  10% x the share of non-gaps. Held out on NIST, paraphrased gaps found 23% -> 61% (false flags
+  10.5% -> 8.0%), same text 68% -> 89%. The estimate is in `metrics["gap_null_share"]` and each
+  finding's `evidence["null_share"]`. New helpers `gaps.calibrate.storey_pi0`, `adaptive_bh`.
+  `explain(...).gap()` now also gives the audit's own call after that step (`label`, `q`,
+  `null_share`) and says when a clause that looks like a gap alone is not called one.
+
 ### Added
 - The uncovered check picks its statistic per pair (`audit(gap_statistic="auto")`, the default;
   `"similarity"` for the old test): it rehearses on the mapping (hides each credible clause's
