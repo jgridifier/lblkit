@@ -241,3 +241,11 @@ def test_passing_mention_is_partial_not_covered():
     r = check(text, "us-165d-public")
     st = {f.evidence["requirement_id"]: f.evidence["status"] for f in r.findings}
     assert st["243.11(c)(2)(vii)"] != "covered"
+
+
+def test_a_year_closing_a_date_is_not_a_table_row():
+    from lblkit.recovery.extract import is_table_row
+
+    assert not is_table_row("Testing finished in Q4 2025.")
+    assert not is_table_row("The next full test is planned for June 2027.")
+    assert is_table_row("Total assets 658,968.")
