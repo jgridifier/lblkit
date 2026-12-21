@@ -68,28 +68,65 @@ def redundancy(pairs: Iterable[tuple[str, str]]) -> float:
     return float(np.mean([len(M[s]) > 1 and len(R[t]) > 1 for s, t in pairs]))
 
 
-def colink_support(pairs: Iterable[tuple[str, str]]) -> tuple[np.ndarray, list[dict]]:
+def colink_support(pairs: Iterable[tuple[str, str]], explain: bool = False) -> tuple[np.ndarray, list[dict]]:
     """Per link: mean Jaccard of co-linking sources with the source's other targets (NaN if
-    the source has no other target), plus an explanation dict (siblings, sharing sources)."""
+    the source has no other target). With ``explain=True`` also an explanation dict per link
+    (siblings, sharing sources); otherwise the list is empty.
+
+    For link (s, t) and a sibling x (another target of s), both t and x are linked by s, so the
+    sources they share once s is left out number |R(t) & R(x)| - 1 and the Jaccard is that over
+    (deg t - 1) + (deg x - 1) - shared. The overlaps are column dot products of the 0/1 link
+    matrix, taken only for (t, x) pairs that occur, in chunks."""
     pairs = list(pairs)
-    M, R = _index(dict.fromkeys(pairs))
-    out, why = [], []
+    uniq = list(dict.fromkeys(pairs))
+    M, R = _index(uniq)
+    out = _colink_fast(pairs, uniq, M)
+    if not explain:
+        return out, []
+    why = []
     for s, t in pairs:
         sib = sorted(M[s] - {t})
-        if not sib:
-            out.append(np.nan)
-            why.append({"siblings": 0, "shared_with": []})
-            continue
+        shared: set[str] = set()
         rt = R[t] - {s}
-        js, shared = [], set()
         for x in sib:
-            rx = R[x] - {s}
-            u = rt | rx
-            js.append(len(rt & rx) / len(u) if u else 0.0)
-            shared |= rt & rx
-        out.append(float(np.mean(js)))
+            shared |= rt & (R[x] - {s})
         why.append({"siblings": len(sib), "shared_with": sorted(shared)})
-    return np.array(out, dtype=float), why
+    return out, why
+
+
+def _colink_fast(pairs, uniq, M, chunk: int = 50_000) -> np.ndarray:
+    srcs = list(dict.fromkeys(s for s, _ in uniq))
+    tgts = list(dict.fromkeys(t for _, t in uniq))
+    si = {s: i for i, s in enumerate(srcs)}
+    tj = {t: j for j, t in enumerate(tgts)}
+    At = np.zeros((len(tgts), len(srcs)), dtype=np.float32)  # target x source, 0/1
+    for s, t in uniq:
+        At[tj[t], si[s]] = 1.0
+    deg = At.sum(1)
+    sib_j = {s: np.array(sorted(tj[x] for x in ts), dtype=np.int64) for s, ts in M.items()}
+    L, T, X = [], [], []
+    for k, (s, t) in enumerate(pairs):
+        xs = sib_j[s]
+        xs = xs[xs != tj[t]]
+        if xs.size:
+            L.append(np.full(xs.size, k))
+            T.append(np.full(xs.size, tj[t]))
+            X.append(xs)
+    out = np.full(len(pairs), np.nan)
+    if not L:
+        return out
+    Lk, Tk, Xk = np.concatenate(L), np.concatenate(T), np.concatenate(X)
+    jac = np.empty(Lk.size)
+    for a in range(0, Lk.size, chunk):
+        t_, x_ = Tk[a:a + chunk], Xk[a:a + chunk]
+        inter = np.einsum("ij,ij->i", At[t_], At[x_]).astype(np.float64) - 1.0
+        union = (deg[t_] - 1.0) + (deg[x_] - 1.0) - inter
+        jac[a:a + chunk] = np.divide(inter, union, out=np.zeros_like(inter), where=union > 0)
+    cnt = np.bincount(Lk, minlength=len(pairs))
+    tot = np.bincount(Lk, weights=jac, minlength=len(pairs))
+    has = cnt > 0
+    out[has] = tot[has] / cnt[has]
+    return out
 
 
 def ppr_support(pairs: Iterable[tuple[str, str]], alpha: float = 0.5, iters: int = 30,

@@ -144,16 +144,10 @@ def auc(scores, labels) -> float:
     if len(pos) == 0 or len(neg) == 0:
         return float("nan")
     allv = np.concatenate([pos, neg])
-    order = allv.argsort(kind="mergesort")
-    ranks = np.empty(len(allv))
-    sv = allv[order]
-    i = 0
-    while i < len(sv):  # average ranks for ties
-        j = i
-        while j + 1 < len(sv) and sv[j + 1] == sv[i]:
-            j += 1
-        ranks[order[i : j + 1]] = (i + j) / 2 + 1
-        i = j + 1
+    # average ranks for ties: rank of a value = mean of the positions it occupies once sorted
+    _, inv, cnt = np.unique(allv, return_inverse=True, return_counts=True)
+    upper = np.cumsum(cnt)
+    ranks = (upper - (cnt - 1) / 2.0)[inv]
     return float((ranks[: len(pos)].sum() - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg)))
 
 

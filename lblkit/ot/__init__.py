@@ -17,8 +17,9 @@ Kernels: NumPy reference in lblkit.ot.core; the optional Rust extension lblkit_o
 from .align import Alignment, OTConfig, align, bh, breadth_marginals, cocluster_strata, conformal_gap_pvalues, transport
 from .backend import available as rust_available
 from .gw import GWConfig, align_spaces, fused_gw
+from .explain import explain_links
 from .plans import balanced, partial, unbalanced
 
 __all__ = ["align", "transport", "OTConfig", "Alignment", "breadth_marginals", "cocluster_strata",
            "conformal_gap_pvalues", "bh", "rust_available", "balanced", "unbalanced", "partial",
-           "GWConfig", "align_spaces", "fused_gw"]
+           "GWConfig", "align_spaces", "fused_gw", "explain_links"]
