@@ -16,6 +16,8 @@ So this benchmark changes three things at once:
 
 [[fig xdomain-pairs]]
 
+**Which code these numbers come from.** The scores on this page were run on Dec 20, 2026, before the method changes merged after it. A rerun on Dec 23 gave identical finding and link-checking scores on the pairs checked so far. The gap test has changed since Dec 20 (contract clauses went up, from 0.53 to 0.71; the industrial pair went down, from 0.69 to 0.48), so treat the gap rows below as the Dec 20 version until the board is rerun.
+
 The full list of documents, licences and pinned commits is in `benchmarks/cross_domain/SOURCES.md`.
 
 ## The short answer
