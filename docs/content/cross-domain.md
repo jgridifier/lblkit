@@ -16,7 +16,7 @@ So this benchmark changes three things at once:
 
 [[fig xdomain-pairs]]
 
-**Which code these numbers come from.** The scores on this page were run on Dec 20, 2026, before the method changes merged after it. A rerun on Dec 23 gave identical finding and link-checking scores on the pairs checked so far. The gap test has changed since Dec 20 (contract clauses went up, from 0.53 to 0.71; the industrial pair went down, from 0.69 to 0.48), so treat the gap rows below as the Dec 20 version until the board is rerun.
+**Which code these numbers come from.** The scores on this page were run on Dec 20, 2026. A quick rerun (1 seed) on Dec 23 code, in `benchmarks/cross_domain/results_quick/`, gave identical finding and link-checking scores on all six pairs. Only the gap test moved, after the gap changes merged since: ATT&CK → 800-53 real gaps rose from 0.49 to 0.83 and contract clauses from 0.53 to 0.71, while the industrial pair fell from 0.69 to 0.48 and the CVE pair from 0.52 to 0.46. Treat the gap rows below as the Dec 20 version.
 
 The full list of documents, licences and pinned commits is in `benchmarks/cross_domain/SOURCES.md`.
 
@@ -90,7 +90,7 @@ A probability that a link is wrong is only useful if it means the same thing on 
 One command fetches the pinned sources, runs every pair in parallel and writes the leaderboard (`benchmarks/cross_domain/results/leaderboard.html`): each method's mean score per tier group, with a 95% interval, cells won and lost against today's default, and how long each method took.
 
 ```bash
-python benchmarks/cross_domain/suite.py --quick    # 1 seed, shared tiers only: about 15 minutes on 4 cores
+python benchmarks/cross_domain/suite.py --quick    # 1 seed, shared tiers only: about 30 minutes on 4 cores
 python benchmarks/cross_domain/suite.py            # 3 seeds, every registered method
 ```
 

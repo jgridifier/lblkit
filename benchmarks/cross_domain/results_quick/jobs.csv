@@ -1,7 +1,7 @@
 part,method,pair,seconds,status,seeds
-core,shared tiers,attack_nist,862.1,ok,1
-core,shared tiers,dfars_far_hard,593.9,ok,1
-core,shared tiers,dfars_far,610.2,ok,1
-core,shared tiers,kev_attack,191.8,ok,1
-core,shared tiers,cuad,134.9,ok,1
-core,shared tiers,ics_mitigation,34.3,ok,1
+core,shared tiers,attack_nist,1773.8,ok,1
+core,shared tiers,dfars_far_hard,1509.7,ok,1
+core,shared tiers,dfars_far,1536.7,ok,1
+core,shared tiers,kev_attack,493.3,ok,1
+core,shared tiers,cuad,449.9,ok,1
+core,shared tiers,ics_mitigation,147.2,ok,1
