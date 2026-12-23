@@ -103,6 +103,28 @@ def benjamini_hochberg(p) -> np.ndarray:
     return out
 
 
+def storey_pi0(p, n_cal: int, lam: float = 0.5) -> tuple[float, float]:
+    """Storey's estimate of the share of true nulls among the tested p-values, for conformal
+    p-values from `n_cal` calibration scores: (1 + #{p > lam}) / (m (1 - lam)), capped at 1, with
+    lam moved to the nearest K / (n_cal + 1). With that lam, BH at alpha / pi0 on marginal
+    conformal p-values keeps the FDR at alpha (Bates, Candes, Lei, Romano and Sesia, "Testing
+    for outliers with conformal p-values", Ann. Statist. 2023, Theorem 3). Returns (pi0, lam)."""
+    p = np.asarray(p, dtype=np.float64)
+    m = len(p)
+    if m == 0 or n_cal < 1:
+        return 1.0, lam
+    k = int(min(n_cal, max(1, round(lam * (n_cal + 1)))))
+    lam = k / (n_cal + 1.0)
+    return float(min(1.0, (1.0 + (p > lam).sum()) / (m * (1.0 - lam)))), lam
+
+
+def adaptive_bh(p, n_cal: int, lam: float = 0.5) -> tuple[np.ndarray, float]:
+    """Storey-adjusted BH q-values (BH q-values times pi0, capped at 1) and pi0. A clause is
+    called at level alpha when its q <= alpha, the same as BH at alpha / pi0."""
+    pi0, _ = storey_pi0(p, n_cal, lam)
+    return np.minimum(1.0, benjamini_hochberg(p) * pi0), pi0
+
+
 # ----------------------------------------------------------------------------- logistic (IRLS)
 
 
@@ -144,16 +166,10 @@ def auc(scores, labels) -> float:
     if len(pos) == 0 or len(neg) == 0:
         return float("nan")
     allv = np.concatenate([pos, neg])
-    order = allv.argsort(kind="mergesort")
-    ranks = np.empty(len(allv))
-    sv = allv[order]
-    i = 0
-    while i < len(sv):  # average ranks for ties
-        j = i
-        while j + 1 < len(sv) and sv[j + 1] == sv[i]:
-            j += 1
-        ranks[order[i : j + 1]] = (i + j) / 2 + 1
-        i = j + 1
+    # average ranks for ties: rank of a value = mean of the positions it occupies once sorted
+    _, inv, cnt = np.unique(allv, return_inverse=True, return_counts=True)
+    upper = np.cumsum(cnt)
+    ranks = (upper - (cnt - 1) / 2.0)[inv]
     return float((ranks[: len(pos)].sum() - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg)))
 
 

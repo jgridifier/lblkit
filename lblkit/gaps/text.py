@@ -10,6 +10,7 @@ import math
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 import numpy as np
 
@@ -34,7 +35,35 @@ EXTRA_STOP = frozenset(
 
 _SURFACE: dict[str, Counter] = {}
 
+# General words: frequent in any formal text and rare enough in a small corpus to look like key
+# terms. They stay in the similarity scores but are never reported as a missing topic or a gap
+# pattern, because a reviewer cannot act on "never mentions corresponding". (Stems: see stem().)
+GENERAL_WORDS = frozenset(
+    "associated corresponding equal equivalent last first second third new same similar various certain "
+    "particular general specific main further additional respective respectively appropriate necessary "
+    "possible available applicable sufficient adequate above below thereof therein herein hereby thereto "
+    "otherwise way ways manner matter kind type item thing things make made get give given see consider "
+    "considered ensure ensures ensured like unless until whereas therefore however thus include includes included "
+    "including has have having other others following means".split()
+)
 
+_PLACEHOLDER = re.compile(r"^\s*\[(?:table|figure|image|chart|formula|equation|graphic|diagram)\b[^\]]*\]\s*$", re.IGNORECASE)
+
+
+def is_placeholder(text: str) -> bool:
+    """A reader's stand-in for content it skipped ("[Table skipped: Table 1 ...]"): nothing to compare."""
+    return bool(_PLACEHOLDER.match(text or ""))
+
+
+def is_general(term: str) -> bool:
+    """True for a stem of a GENERAL_WORDS word (see above)."""
+    return term in _GENERAL_STEMS
+
+
+
+
+
+@lru_cache(maxsize=1 << 18)
 def stem(t: str) -> str:
     """Very light suffix stripping; good enough to match 'reports'/'reporting'/'reported'."""
     if len(t) <= 4 or t[0].isdigit() or t.endswith(("ss", "us", "is")):
@@ -46,11 +75,19 @@ def stem(t: str) -> str:
     return t
 
 
+@lru_cache(maxsize=1 << 16)
+def _stemmed(text: str) -> tuple[tuple[str, str], ...]:
+    """(word, stem) for each token of a text; the same clause text is read many times per run."""
+    return tuple((t, stem(t)) for t in tokens(text))
+
+
 def terms(text: str) -> list[str]:
     out = []
-    for t in tokens(text):
-        st = stem(t)
-        _SURFACE.setdefault(st, Counter())[t] += 1
+    for t, st in _stemmed(text):
+        c = _SURFACE.get(st)
+        if c is None:
+            c = _SURFACE[st] = Counter()
+        c[t] += 1  # surface counts still grow per call, as before, so surface() reads the same
         out.append(st)
     return out
 
@@ -114,10 +151,16 @@ class Vectorizer:
         return _kernel_l2_normalize(X)
 
 
-def _kernel_l2_normalize(X: np.ndarray) -> np.ndarray:
-    norms = np.sqrt((X.astype(np.float64) ** 2).sum(axis=1, keepdims=True))
-    norms[norms == 0] = 1.0
-    return (X / norms).astype(np.float32)
+def _kernel_l2_normalize(X: np.ndarray, block: int = 512) -> np.ndarray:
+    """Rows scaled to unit length, a block of rows at a time (the same arithmetic as the whole
+    matrix at once, without a float64 copy of it: 30,000 features x thousands of clauses)."""
+    out = np.empty(X.shape, dtype=np.float32)
+    for i in range(0, X.shape[0], block):
+        B = X[i : i + block]
+        norms = np.sqrt((B.astype(np.float64) ** 2).sum(axis=1, keepdims=True))
+        norms[norms == 0] = 1.0
+        out[i : i + block] = (B / norms).astype(np.float32)
+    return out
 
 
 def _kernel_cosine(A: np.ndarray, B: np.ndarray, block: int = 2048) -> np.ndarray:
@@ -294,3 +337,6 @@ _QTY_STOP = frozenset(
 
 # natural-logic strength order of deontic operators (higher = stronger obligation)
 MODAL_STRENGTH = {"must": 3, "should": 2, "may": 1, "none": 0}
+
+
+_GENERAL_STEMS = frozenset(stem(w) for w in GENERAL_WORDS) | GENERAL_WORDS

@@ -231,6 +231,9 @@ def text_differences(
             elif (old or new) and lcs >= 0.6:
                 kind = "figure_changed"
                 reason = f"Figures changed from {', '.join(old) or 'none'} to {', '.join(new) or 'none'} in a sentence about {_about(cat)}."
+                direction = _direction(old, new)
+                if direction:  # higher or lower only: whether that is stronger depends on what the figure is
+                    reason = reason[:-1] + f" ({'the figure is' if len(old) == 1 else 'all are'} {direction})."
             else:
                 kind = "text_modified"
                 reason = f"Sentence about {_about(cat)} changed: {what}." if what else \
@@ -240,7 +243,9 @@ def text_differences(
                     score = max(score, 0.55)
             out.append(Finding(kind=kind, score=min(score, 1.0), reason=reason, method="sentence_align+equivalence",
                                source=[s1.clause_id], target=[s2.clause_id], label=cat,
-                               evidence={**base_ev, "changes": v.changes, "old_figures": old, "new_figures": new}))
+                               evidence={**base_ev, "changes": v.changes, "old_figures": old, "new_figures": new,
+                                         **({"direction": _direction(old, new)} if kind == "figure_changed"
+                                            and _direction(old, new) else {})}))
         for p, n in enumerate(ia):
             if p in matched_a:
                 continue
@@ -387,12 +392,12 @@ def item_differences(cl_a: pl.DataFrame, cl_b: pl.DataFrame) -> list[Finding]:
         for item in sorted(set(ia) - set(ib)):
             ev = ia[item]
             out.append(Finding(kind=f"{prefix}_removed", score=min(0.95, 0.55 + 0.1 * len(ev)), method="lexicon", label=cat,
-                               reason=f"The {noun} \"{item.replace('_', ' ')}\" appears in plan A ({len(ev)} mention(s)) and nowhere in plan B.",
+                               reason=f"The {noun} \"{item.replace('_', ' ')}\" appears in plan A ({len(ev)} mention(s)); plan B never uses these words, though it may say the same in others.",
                                source=sorted({c for c, _ in ev})[:10], target=[], evidence={"item": item, "category": cat, "a_examples": [s for _, s in ev[:3]]}))
         for item in sorted(set(ib) - set(ia)):
             ev = ib[item]
             out.append(Finding(kind=f"{prefix}_added", score=min(0.95, 0.55 + 0.1 * len(ev)), method="lexicon", label=cat,
-                               reason=f"The {noun} \"{item.replace('_', ' ')}\" appears in plan B ({len(ev)} mention(s)) and nowhere in plan A.",
+                               reason=f"The {noun} \"{item.replace('_', ' ')}\" appears in plan B ({len(ev)} mention(s)); plan A never uses these words, though it may say the same in others.",
                                source=[], target=sorted({c for c, _ in ev})[:10], evidence={"item": item, "category": cat, "b_examples": [s for _, s in ev[:3]]}))
     # thresholds: indicators named in both, with different figures in trigger-context sentences
     ma = _threshold_values(cl_a)
@@ -443,3 +448,19 @@ def _entities_by_clause(clauses: pl.DataFrame) -> dict[str, tuple[str, list[str]
             if cid not in out[k][1]:
                 out[k][1].append(cid)
     return out
+
+
+def _direction(old: list[str], new: list[str]) -> str | None:
+    """'higher' / 'lower' when figures became others of the same kind, in the same order, all one way
+    (EUR 800 million -> EUR 650 million; 11.5%, 10.5% -> 12%, 11%)."""
+    from .equivalence import quantities
+
+    if not old or len(old) != len(new):
+        return None
+    ways = set()
+    for x, y in zip(old, new):
+        qa, qb = quantities(x), quantities(y)
+        if len(qa) != 1 or len(qb) != 1 or qa[0].dim != qb[0].dim or qa[0].value == qb[0].value:
+            return None
+        ways.add("higher" if qb[0].value > qa[0].value else "lower")
+    return ways.pop() if len(ways) == 1 else None

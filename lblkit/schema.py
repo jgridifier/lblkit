@@ -66,7 +66,7 @@ KINDS: dict[str, set[str]] = {
     # meanings are in each module's README.
     "redline": {
         "deontic_shift", "negation_change", "obligation_added", "obligation_removed",
-        "threshold_changed", "date_changed", "number_changed", "scope_changed",
+        "threshold_changed", "date_changed", "number_changed", "scope_changed", "condition_changed", "party_changed",
         "definition_added", "definition_removed", "definition_changed",
         "clause_added", "clause_deleted", "cross_reference_changed", "text_modified",
         "heading_changed", "clause_moved", "content_split", "content_merged",
@@ -74,7 +74,7 @@ KINDS: dict[str, set[str]] = {
     },
     "recovery": {
         "section_matched", "section_added", "section_removed", "section_split", "section_merged",
-        "text_added", "text_removed", "text_modified", "text_moved", "figure_changed",
+        "text_added", "text_removed", "text_modified", "text_restated", "text_reworded", "text_moved", "figure_changed",
         "responsibility_changed", "table_changed",
         "option_added", "option_removed", "indicator_added", "indicator_removed",
         "scenario_added", "scenario_removed", "strategy_added", "strategy_removed",
@@ -96,14 +96,22 @@ KINDS: dict[str, set[str]] = {
 # output="reasons" gives verdicts and plain-language reasons with no scores, probabilities,
 # intervals or similarity numbers, for reviewers and agents that must not show confidence
 # figures. Numbers that are facts of the text ("10 days", "EUR 50 million") are kept.
-OUTPUT_MODES = ("full", "reasons")
-DEFAULT_OUTPUT = "full"  # the CLI's --reasons-only sets this
+# output="compact" keeps what an agent needs to act (id, kind, severity, score, clause ids,
+# reason) and drops `evidence`, so a result fits in a model's context; `limit` caps the
+# findings (see `Result.to_dict`).
+OUTPUT_MODES = ("full", "reasons", "compact")
+DEFAULT_OUTPUT = "full"  # the CLI's --reasons-only / --compact set this
+DEFAULT_LIMIT: int | None = None  # the CLI's --limit sets this
+# Hooks that add fields to a compact finding (lblkit.agent adds `next`: follow-up tool calls).
+COMPACT_HOOKS: list = []
 _STAT = r"(?:similarity|similar|overlap|score|confidence|probability|p\s*=|q\s*=|chance)"
 _STAT_PAREN = re.compile(r"\s*\((?=[^()]*" + _STAT + r")[^()]*\)", re.I)
 _STAT_INLINE = (
     (re.compile(r"\b(similarity|overlap|score|confidence|probability)\s+(?:of\s+)?-?\d*\.\d+", re.I), r"\1"),
     (re.compile(r"[;,]?\s*\b[pq]\s*=\s*\d*\.?\d+(?:e-?\d+)?", re.I), ""),
     (re.compile(r"\bno higher than \d+% of random pairs", re.I), "no higher than for many unrelated pairs"),
+    (re.compile(r"\b\d+% of random clause pairs are at least this similar", re.I),
+     "many unrelated clause pairs are at least this similar"),
 )
 REASON_EVIDENCE = ("summary", "reasons", "conflicts", "categories", "missing", "extra", "missing_terms", "olir",
                    "direction_reasons", "related_path", "old_path", "new_path", "old_text", "new_text")
@@ -191,15 +199,70 @@ class Finding:
             d["details"] = details
         return d
 
+    def to_compact(self, tool: str | None = None) -> dict[str, Any]:
+        """What an agent needs to act, without `evidence` (see OUTPUT_MODES)."""
+        d: dict[str, Any] = {"id": self.id, "kind": self.kind, "severity": self.severity,
+                             "score": round(self.score, 3), "source": list(self.source), "target": list(self.target)}
+        if self.label is not None:
+            d["label"] = self.label
+        d["reason"] = self.reason
+        for hook in COMPACT_HOOKS:
+            try:
+                d.update(hook(self, tool) or {})
+            except Exception:  # noqa: BLE001  a hook must never break the result
+                pass
+        return d
+
     def to_dict(self, output: str | None = "full") -> dict[str, Any]:
-        if _resolve_output(output) == "reasons":
+        out = _resolve_output(output)
+        if out == "reasons":
             return self.to_reasons()
+        if out == "compact":
+            return self.to_compact()
         d = _clean(asdict(self))
         if d.get("interval") is None:
             d.pop("interval", None)
         if d.get("label") is None:
             d.pop("label", None)
         return d
+
+
+def _now() -> str:
+    """UTC now, or SOURCE_DATE_EPOCH when set, so repeated runs can give byte-identical JSON."""
+    import os
+
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    t = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch and epoch.isdigit() else datetime.now(timezone.utc)
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def select_findings(findings: list["Finding"], limit: int | None) -> list["Finding"]:
+    """The `limit` most useful findings, in the usual order (severity, then score).
+
+    A plain top-k lets one plentiful kind (hundreds of `uncovered` clauses) crowd out the rest,
+    so each kind first gets an even share of the slots, filled with its most severe findings;
+    slots a kind cannot use go to the next most severe findings overall. Info findings take part only
+    in that second round."""
+    if limit is None or limit >= len(findings):
+        return list(findings)
+    if limit <= 0:
+        return []
+    # informational findings (pointers, matched sections) only get the slots the others leave
+    real = [i for i, f in enumerate(findings) if getattr(f, "severity", None) != "info"] or list(range(len(findings)))
+    kinds = list(dict.fromkeys(findings[i].kind for i in real))
+    share = max(1, limit // max(1, len(kinds)))
+    taken: set[int] = set()
+    per: dict[str, int] = {}
+    for i in real:
+        f = findings[i]
+        if per.get(f.kind, 0) < share and len(taken) < limit:
+            taken.add(i)
+            per[f.kind] = per.get(f.kind, 0) + 1
+    for i in range(len(findings)):
+        if len(taken) >= limit:
+            break
+        taken.add(i)
+    return [f for i, f in enumerate(findings) if i in taken]
 
 
 def severity_for(score: float, high: float = 0.8, medium: float = 0.5, low: float = 0.2) -> str:
@@ -221,7 +284,7 @@ class Result:
     summary: dict[str, Any] = field(default_factory=dict)
     metrics: dict[str, Any] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
-    created: str = field(default_factory=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    created: str = field(default_factory=lambda: _now())
 
     def finalize(self) -> "Result":
         """Sort findings, assign ids, fill the per-kind summary."""
@@ -239,14 +302,46 @@ class Result:
         self.summary.setdefault("by_severity", sev)
         return self
 
-    def to_dict(self, output: str | None = None) -> dict[str, Any]:
-        """The result as JSON-ready data. output="reasons" (or the CLI's --reasons-only):
-        verdicts and plain reasons only, with no scores, intervals, metrics or other figures
-        that read as confidence; counts stay."""
+    def to_dict(self, output: str | None = None, limit: int | None = None) -> dict[str, Any]:
+        """The result as JSON-ready data.
+
+        output="full" (default): everything, with each finding's `evidence`.
+        output="reasons" (CLI --reasons-only): verdicts and plain reasons only, with no scores,
+            intervals, metrics or other figures that read as confidence; counts stay.
+        output="compact" (CLI --compact): findings without `evidence`, for a model's context.
+        limit (CLI --limit N): keep at most N findings (see `select_findings`); `summary` still
+            counts all of them and `truncated` says how many were left out, by kind."""
         from . import __version__
 
-        if _resolve_output(output) == "reasons":
-            return {
+        out = _resolve_output(output)
+        limit = DEFAULT_LIMIT if limit is None else limit
+        shown = select_findings(self.findings, limit)
+        truncated = None
+        if len(shown) < len(self.findings):
+            kept = {f.id for f in shown}
+            left: dict[str, int] = {}
+            for f in self.findings:
+                if f.id not in kept:
+                    left[f.kind] = left.get(f.kind, 0) + 1
+            truncated = {"shown": len(shown), "total": len(self.findings), "left_out_by_kind": dict(sorted(left.items()))}
+        if out == "compact":
+            d = {
+                "schema": SCHEMA_ID,
+                "tool": self.tool,
+                "output": "compact",
+                "lblkit_version": __version__,
+                "created": self.created,
+                "inputs": _clean(self.inputs),
+                "params": _clean(self.params),
+                "summary": _clean(self.summary),
+                "findings": [f.to_compact(self.tool) for f in shown],
+                "warnings": list(self.warnings),
+            }
+            if truncated:
+                d["truncated"] = truncated
+            return d
+        if out == "reasons":
+            d = {
                 "schema": SCHEMA_ID,
                 "tool": self.tool,
                 "output": "reasons",
@@ -255,10 +350,13 @@ class Result:
                 "inputs": _clean(self.inputs),
                 "params": _clean(self.params),
                 "summary": _words_only(_clean(self.summary)),
-                "findings": [f.to_reasons() for f in self.findings],
+                "findings": [f.to_reasons() for f in shown],
                 "warnings": [plain_reason(w) for w in self.warnings],
             }
-        return {
+            if truncated:
+                d["truncated"] = truncated
+            return d
+        d = {
             "schema": SCHEMA_ID,
             "tool": self.tool,
             "lblkit_version": __version__,
@@ -266,16 +364,19 @@ class Result:
             "inputs": _clean(self.inputs),
             "params": _clean(self.params),
             "summary": _clean(self.summary),
-            "findings": [f.to_dict() for f in self.findings],
+            "findings": [f.to_dict() for f in shown],
             "metrics": _clean(self.metrics),
             "warnings": list(self.warnings),
         }
+        if truncated:
+            d["truncated"] = truncated
+        return d
 
-    def to_json(self, indent: int | None = 2, output: str | None = None) -> str:
-        return json.dumps(self.to_dict(output), indent=indent, ensure_ascii=False)
+    def to_json(self, indent: int | None = 2, output: str | None = None, limit: int | None = None) -> str:
+        return json.dumps(self.to_dict(output, limit), indent=indent, ensure_ascii=False)
 
-    def write(self, path: str | Path, output: str | None = None) -> None:
-        Path(path).write_text(self.to_json(output=output), encoding="utf-8")
+    def write(self, path: str | Path, output: str | None = None, limit: int | None = None) -> None:
+        Path(path).write_text(self.to_json(output=output, limit=limit), encoding="utf-8")
 
     def to_frame(self, output: str | None = None):
         """Findings as a Polars table (one row per finding, lists joined with '; ').
@@ -319,7 +420,11 @@ def validate(doc: dict[str, Any]) -> list[str]:
             problems.append(f"missing {key}")
     known = KINDS.get(doc.get("tool", ""), set())
     reasons_only = doc.get("output") == "reasons"
-    need = ("id", "kind", "severity", "reason", "method", "source", "target") + (() if reasons_only else ("score", "calibrated"))
+    compact = doc.get("output") == "compact"
+    if compact:
+        need: tuple[str, ...] = ("id", "kind", "severity", "score", "reason", "source", "target")
+    else:
+        need = ("id", "kind", "severity", "reason", "method", "source", "target") + (() if reasons_only else ("score", "calibrated"))
     for i, f in enumerate(doc.get("findings", [])):
         for key in need:
             if key not in f:
@@ -342,7 +447,9 @@ def json_schema() -> dict[str, Any]:
     """JSON Schema (draft 2020-12) for agents that validate tool output."""
     finding = {
         "type": "object",
-        "required": ["id", "kind", "severity", "score", "calibrated", "reason", "method", "source", "target"],
+        # score, calibrated and method are always present in full output; reasons-only output
+        # drops score and calibrated, compact output drops calibrated, method and evidence.
+        "required": ["id", "kind", "severity", "reason", "source", "target"],
         "properties": {
             "id": {"type": "string"},
             "kind": {"type": "string"},
@@ -356,6 +463,9 @@ def json_schema() -> dict[str, Any]:
             "method": {"type": "string"},
             "reason": {"type": "string"},
             "evidence": {"type": "object"},
+            "details": {"type": "object", "description": "reasons-only output: words from the evidence"},
+            "next": {"type": "array", "items": {"type": "object"},
+                     "description": "compact output via lblkit.agent: follow-up tool calls that check or fix this finding"},
         },
     }
     return {
@@ -366,6 +476,10 @@ def json_schema() -> dict[str, Any]:
         "properties": {
             "schema": {"const": SCHEMA_ID},
             "tool": {"type": "string"},
+            "output": {"enum": list(OUTPUT_MODES), "description": "absent means full"},
+            "truncated": {"type": "object", "description": "present when `limit` left findings out",
+                          "properties": {"shown": {"type": "integer"}, "total": {"type": "integer"},
+                                         "left_out_by_kind": {"type": "object"}}},
             "lblkit_version": {"type": "string"},
             "created": {"type": "string"},
             "inputs": {"type": "object"},

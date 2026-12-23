@@ -99,6 +99,32 @@ TERM_RX = re.compile(r'"([^"]{2,60})"')
 LEAD_TERM_RX = re.compile(r"^\s*(?:\(?[a-zA-Z0-9]{1,4}[.)]\s*)*([A-Z][\w'’-]*(?:\s+[\w'’-]+){0,5}?)\s+(?:means|shall\s+mean|is\s+defined\s+as|has\s+the\s+meaning)\b")
 
 
+_ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
+             "ninth": 9, "tenth": 10, "fifteenth": 15, "twentieth": 20, "thirtieth": 30, "next": 1}
+# a deadline counted as "the Nth (business) day after/of ...", or "the (business) day after ..." (that is, N = 1).
+# Cardinal periods ("within two business days") are numbers already; these carry no digit, so a change from
+# "the business day after execution" to "the third business day after execution" was only "inserted 'third'".
+PERIOD_RX = re.compile(
+    r"\bthe\s+(?:(?P<ord>" + "|".join(_ORDINALS) + r"|\d{1,3}(?:st|nd|rd|th))\s+)?"
+    r"(?P<kind>business\s+|calendar\s+|trading\s+|banking\s+)?(?P<unit>day|week|month|quarter|year)\b"
+    r"(?=\s+(?:after|following|of|before|preceding|prior\s+to|from|on\s+which|that))",
+    re.I,
+)
+
+
+def find_periods(text: str) -> list[dict]:
+    """Ordinal deadlines: "the third business day after" -> {"n": 3, "unit": "business day"}."""
+    out = []
+    for m in PERIOD_RX.finditer(text):
+        o = (m.group("ord") or "").lower()
+        n = _ORDINALS.get(o) if o in _ORDINALS else (int(re.sub(r"\D", "", o)) if o else 1)
+        if m.group("unit").lower() in ("week", "month", "quarter", "year") and not o:
+            continue  # "the month of ..." names a period, not a count
+        unit = ((m.group("kind") or "").strip().lower() + " " + m.group("unit").lower()).strip()
+        out.append({"n": n, "unit": unit, "raw": m.group(0)})
+    return out
+
+
 def defined_terms(text: str) -> list[str]:
     """Terms a clause defines: quoted terms next to a definition verb, or a leading term."""
     if not DEF_RX.search(text):
@@ -161,6 +187,8 @@ SCORES = {
     "threshold_changed": 0.85,
     "date_changed": 0.75,
     "number_changed": 0.72,
+    "condition_changed": 0.80,
+    "party_changed": 0.80,
     "scope_changed": 0.68,
     "definition_changed": 0.65,
     "definition_added": 0.60,
@@ -247,6 +275,207 @@ def _short(s: str, n: int = 80) -> str:
     return s if len(s) <= n else s[: n - 1] + "…"
 
 
+# Meaning changes that carry no modal, number or scope word: the bound, the time order, the
+# connective joining conditions, or who acts on whom. Each list pairs words by what they mean,
+# so "at least" -> "at most" reads as a flipped bound, not as a rewording.
+CONDITION_CLASSES = {
+    "bound": {"min": ["at least", "not less than", "no less than", "minimum", "or more", "or greater", "no fewer than",
+                      "not fewer than"],
+              "max": ["at most", "not more than", "no more than", "maximum", "or less", "or fewer", "up to",
+                      "not exceeding", "no greater than"]},
+    # words that are also everyday prepositions ("from", "until", "where", "when") are left out: the
+    # window around an edit catches them too often for their count to mean anything
+    "time": {"before": ["before", "prior to", "no later than", "not later than", "earlier than", "preceding"],
+             "after": ["after", "following", "no earlier than", "not earlier than", "later than", "subsequent to"]},
+    "condition": {"if": ["if", "provided that", "only if", "in the event that"],
+                  "unless": ["unless", "except where", "except when", "except if"]},
+    # every case -> some cases. "any" is left out: "any of the following" is a list, not a quantifier
+    "quantifier": {"all": ["all", "every", "each", "all of the", "in all cases", "in every case"],
+                   "some": ["some", "certain", "most", "some of the", "in some cases", "in certain cases",
+                            "where appropriate", "as appropriate"]},
+    # a hard clock -> a soft one
+    "urgency": {"without delay": ["immediately", "promptly", "without delay", "without undue delay", "forthwith",
+                                  "timely", "at once"],
+                "when practicable": ["as soon as practicable", "as soon as reasonably practicable",
+                                     "within a reasonable period", "within a reasonable time", "when practicable",
+                                     "in due course", "eventually", "eventual"]},
+}
+
+
+def _phrase_hits(text: str, group: dict[str, list[str]]) -> tuple[Counter, Counter]:
+    """Counts by class, and by (class, phrase) so a finding can quote the text's own words."""
+    t = " " + re.sub(r"[^a-z ]+", " ", text.lower()) + " "
+    out: Counter = Counter()
+    words: Counter = Counter()
+    # longest phrase first across all classes, so "no earlier than" (after) is not read as
+    # "earlier than" (before)
+    for p, cls in sorted(((p, c) for c, ps in group.items() for p in ps), key=lambda x: len(x[0]), reverse=True):
+        n = t.count(f" {p} ")
+        if n:
+            out[cls] += n
+            words[(cls, p)] += n
+            t = t.replace(f" {p} ", " | ")
+    return out, words
+
+
+def _phrase_classes(text: str, group: dict[str, list[str]]) -> Counter:
+    return _phrase_hits(text, group)[0]
+
+
+def condition_change(seg_old: str, seg_new: str) -> dict | None:
+    """A flipped bound, time order, condition, quantifier (all -> some), urgency (promptly ->
+    within a reasonable period) or connective between the text around the edits on
+    each side (`ctx`, so "at least" -> "at most" is seen whole, not as "least" -> "most"), or None.
+    `from` / `to` are the text's own words; `from_class` / `to_class` the meaning they stand for."""
+    changes = []
+    for name, group in CONDITION_CLASSES.items():
+        (o, wo), (n, wn) = _phrase_hits(seg_old, group), _phrase_hits(seg_new, group)
+        if o != n and (o or n):
+            lost = sorted((o - n).elements())
+            got = sorted((n - o).elements())
+            if lost and got:  # one meaning replaced by its opposite, not just a phrase added
+                gone = [p for (c, p) in (wo - wn).elements() if c == lost[0]] or [lost[0]]
+                came = [p for (c, p) in (wn - wo).elements() if c == got[0]] or [got[0]]
+                changes.append({"what": name, "from": gone[0], "to": came[0],
+                                "from_class": lost[0], "to_class": got[0]})
+    return {"changes": changes} if changes else None
+
+
+def connective_change(segs: list) -> dict | None:
+    """One edit that replaces "and" with "or" or the reverse: all conditions -> any of them. Only a
+    direct swap counts; an "or" added at the end of a list item is the list growing, not a flip."""
+    for sg in segs:
+        o, n = sg.old.strip().lower().strip(",;"), sg.new.strip().lower().strip(",;")
+        if {o, n} == {"and", "or"} or {o, n} == {"and", "and/or"} or {o, n} == {"or", "and/or"}:
+            return {"changes": [{"what": "connective", "from": o, "to": n}]}
+    return None
+
+
+_PUNCT = {",", ";"}
+_LIST_WORDS = {"and", "or", "nor", "the", "a", "an", "any", "its"} | _PUNCT
+
+
+def party_change(old: str, new: str) -> dict | None:
+    """Parties trade roles: who must do what to whom changed. Two shapes: the same words in a
+    different order ("The bank shall notify the customer" -> "The customer shall notify the bank"),
+    or two names swapping some of their slots ("Each covered swap entity ... the counterparty" ->
+    "Each counterparty ... the covered swap entity"). A reordered list ("A, B and C" -> "C, A and
+    B", "the A or the B" -> "the B or the A") is not a change of roles."""
+    def toks(x: str) -> list[str]:  # possessives off: "the counterparty's accounts" names the same party
+        return [re.sub(r"['’]s$", "", w.lower()) for w in re.findall(r"[A-Za-z][A-Za-z'’-]*|[,;]", x)]
+
+    fo, fn = toks(old), toks(new)
+    ao, an = [w for w in fo if w not in _PUNCT], [w for w in fn if w not in _PUNCT]
+    if ao == an:
+        return None
+    if Counter(ao) != Counter(an):
+        return _slot_swap(fo, fn)
+    i = 0
+    while i < min(len(fo), len(fn)) and fo[i] == fn[i]:
+        i += 1
+    j = 0
+    while j < min(len(fo), len(fn)) - i and fo[-1 - j] == fn[-1 - j]:
+        j += 1
+    moved_old, moved_new = fo[i:len(fo) - j], fn[i:len(fn) - j]
+
+    # two names swapped around a stretch that stays: A mid B -> B mid A. A list reorder only if the
+    # stretch between them is just list words ("A, the B", "A or the B")
+    L = len(moved_old)
+    for la in range(1, L):
+        for lb in range(1, L - la + 1):
+            A, B, mid = moved_old[:la], moved_old[L - lb:], moved_old[la:L - lb]
+            if A != B and moved_new == B + mid + A:
+                if set(mid) <= _LIST_WORDS and set(mid) & {"and", "or", "nor", ",", ";"}:
+                    return None
+                names = [" ".join(w for w in x if w not in _PUNCT) for x in (A, B)]
+                return {"moved": names, "old": " … ".join(names), "new": " … ".join(names[::-1])}
+
+    def items(t: list[str]) -> Counter:
+        out, cur = Counter(), []
+        for w in t + ["and"]:
+            if w in _LIST_WORDS:
+                if cur:
+                    out[tuple(cur)] += 1
+                cur = []
+            else:
+                cur.append(w)
+        return out
+
+    if items(moved_old) == items(moved_new) and any(w in ("and", "or", "nor", ",", ";") for w in moved_old):
+        return None
+    moved_old, moved_new = [w for w in moved_old if w not in _PUNCT], [w for w in moved_new if w not in _PUNCT]
+    words = [w for w in dict.fromkeys(moved_old) if len(w) > 3][:4]
+    return {"moved": words, "old": " ".join(moved_old[:12]), "new": " ".join(moved_new[:12])}
+
+
+def _slot_swap(fo: list[str], fn: list[str]) -> dict | None:
+    """Two names trade places in some of their slots and nothing else changed: with both names
+    blanked out the texts read the same (punctuation aside), but the names fill the blanks in a
+    different order. Slots that only swap inside one list don't count."""
+    to, tn = [w for w in fo if w not in _PUNCT], [w for w in fn if w not in _PUNCT]
+    diff = {w for w in set(to) | set(tn) if to.count(w) != tn.count(w)}
+
+    def runs(t: list[str]) -> set[tuple[str, ...]]:
+        out, cur = set(), []
+        for w in t + [""]:
+            if w in diff:
+                cur.append(w)
+            elif cur:
+                out.add(tuple(cur))
+                cur = []
+        return out
+
+    names = runs(to) | runs(tn)
+
+    def inside(a: tuple[str, ...], b: tuple[str, ...]) -> bool:
+        return a != b and any(b[i:i + len(a)] == a for i in range(len(b) - len(a) + 1))
+
+    names = {n for n in names if not any(inside(n, m) for m in names)}  # "covered swap" of "covered swap entities"
+    if len(names) != 2 or not all(any(len(w) > 3 for w in n) for n in names):
+        return None
+    by_len = sorted(names, key=len, reverse=True)
+
+    def slots(t: list[str]) -> tuple[list[str], list[tuple[str, ...]], list[int]]:
+        sk: list[str] = []
+        seq: list[tuple[str, ...]] = []
+        pos: list[int] = []
+        k = 0
+        while k < len(t):
+            hit = next((n for n in by_len if tuple(t[k:k + len(n)]) == n), None)
+            if hit:
+                pos.append(len(sk))
+                sk.append("\0")
+                seq.append(hit)
+                k += len(hit)
+            else:
+                sk.append(t[k])
+                k += 1
+        return sk, seq, pos
+
+    sk_o, seq_o, pos = slots(fo)
+    sk_n, seq_n, _ = slots(fn)
+    if [w for w in sk_o if w not in _PUNCT] != [w for w in sk_n if w not in _PUNCT] or seq_o == seq_n \
+            or any(seq_o.count(n) == 0 or seq_n.count(n) == 0 for n in names):
+        return None
+    changed = [k for k in range(len(seq_o)) if seq_o[k] != seq_n[k]]
+    if len({seq_o[k] for k in changed}) < 2:  # one name renamed to the other is a substitution, not a swap
+        return None
+
+    def in_list(k: int) -> bool:  # slot k sits next to another changed slot, joined by list words only
+        for m in (k - 1, k + 1):
+            if 0 <= m < len(pos) and m in changed:
+                between = sk_o[min(pos[k], pos[m]) + 1:max(pos[k], pos[m])]
+                if set(between) <= _LIST_WORDS and set(between) & {"and", "or", "nor", ",", ";"}:
+                    return True
+        return False
+
+    if all(in_list(k) for k in changed):
+        return None
+    a, b = (" ".join(n) for n in sorted(names))
+    return {"moved": [a, b], "old": " / ".join(" ".join(x) for x in seq_o[:6]),
+            "new": " / ".join(" ".join(x) for x in seq_n[:6])}
+
+
 def classify_modified(old: str, new: str) -> ChangeFacts:
     f = ChangeFacts()
     ops, segs, frac = inline_diff(old, new)
@@ -304,6 +533,16 @@ def classify_modified(old: str, new: str) -> ChangeFacts:
         came = [d for d in dn if d not in do]
         f.add("date_changed", {"old": gone, "new": came})
 
+    # ---- ordinal deadlines ("the business day after" -> "the third business day after")
+    po_, pn_ = find_periods(ctx_old), find_periods(ctx_new)
+    if sorted((x["n"], x["unit"]) for x in po_) != sorted((x["n"], x["unit"]) for x in pn_) and "date_changed" not in f.categories:
+        gone = [x for x in po_ if (x["n"], x["unit"]) not in [(y["n"], y["unit"]) for y in pn_]]
+        came = [x for x in pn_ if (x["n"], x["unit"]) not in [(y["n"], y["unit"]) for y in po_]]
+        trig = {"old": [x["raw"] for x in gone], "new": [x["raw"] for x in came]}
+        if len(gone) == 1 and len(came) == 1 and gone[0]["unit"] == came[0]["unit"]:
+            trig["direction"] = "later" if came[0]["n"] > gone[0]["n"] else "earlier"
+        f.add("date_changed", trig)
+
     # ---- numbers (compare the multisets in the changed context)
     no_ = find_numbers(ctx_old)
     nn_ = find_numbers(ctx_new)
@@ -340,6 +579,16 @@ def classify_modified(old: str, new: str) -> ChangeFacts:
         )
         f.add("scope_changed", {"direction": direction, "added": nar_in2 + br_in2, "removed": nar_out2 + br_out2})
 
+    # ---- conditions: bound, time order, if/unless, and/or
+    cond = condition_change(ctx_old, ctx_new) or connective_change(segs)
+    if cond and not ({"deontic_shift", "negation_change"} & set(f.categories)):
+        f.add("condition_changed", cond)
+
+    # ---- parties: same words, different roles
+    party = party_change(old, new)
+    if party:
+        f.add("party_changed", party)
+
     # ---- cross references
     xo = set(m.group(0) for m in XREF_RX.finditer(seg_old))
     xn = set(m.group(0) for m in XREF_RX.finditer(seg_new))
@@ -349,7 +598,8 @@ def classify_modified(old: str, new: str) -> ChangeFacts:
     # ---- definitions
     if DEF_RX.search(old) or DEF_RX.search(new):
         terms = defined_terms(new) or defined_terms(old)
-        f.add("definition_changed", {"term": terms[0] if terms else None})
+        if terms:  # "the terms of the agreement" or "refers to" alone is not a definition
+            f.add("definition_changed", {"term": terms[0]})
 
     f.add("text_modified")
     f.score = max(_score(c, frac) for c in f.categories)
@@ -442,7 +692,8 @@ def _describe(cat: str, trig, segs: list[Segment]) -> str:
     if cat in ("number_changed", "threshold_changed") and trig:
         return f"{', '.join(trig['old']) or '—'} → {', '.join(trig['new']) or '—'}"
     if cat == "date_changed" and trig:
-        return f"{', '.join(trig['old']) or '—'} → {', '.join(trig['new']) or '—'}"
+        d = f" (deadline {trig['direction']})" if trig.get("direction") else ""
+        return f"{', '.join(trig['old']) or '—'} → {', '.join(trig['new']) or '—'}{d}"
     if cat == "scope_changed" and trig:
         bits = []
         if trig["added"]:
@@ -452,6 +703,11 @@ def _describe(cat: str, trig, segs: list[Segment]) -> str:
         return f"scope {trig['direction']}: " + "; ".join(bits)
     if cat == "cross_reference_changed" and trig:
         return f"reference {', '.join(trig['old']) or '—'} → {', '.join(trig['new']) or '—'}"
+    if cat == "condition_changed" and trig:
+        c = trig["changes"][0]
+        return f'{c["what"]} changed: "{c["from"]}" → "{c["to"]}"'
+    if cat == "party_changed" and trig:
+        return f'parties swapped places: "{_short(trig["old"], 50)}" → "{_short(trig["new"], 50)}"' 
     if cat == "negation_change" and trig:
         return "negation " + ("added" if trig["added"] else "removed")
     if cat in ("obligation_added", "obligation_removed") and trig:

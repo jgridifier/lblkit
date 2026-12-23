@@ -120,22 +120,15 @@ def _cos(X, Y):
     return np.divide(K, nx * ny.T, out=np.zeros_like(K), where=(nx * ny.T) > 0)
 
 
-def _diffuse(P_st, P_ts, steps: int, walk: float):
-    """Operators that extend a profile over targets and a profile over sources by `steps`
-    two-hop walks (target -> source -> target, source -> target -> source) of weight `walk`."""
-    Q_t = P_ts @ P_st  # (targets, targets)
-    Q_s = P_st @ P_ts  # (sources, sources)
-
-    def walk_on(Q):
-        def f(Y):
-            Z, acc = Y, Y.copy()
-            for _ in range(steps):
-                Z = walk * (Z @ Q)
-                acc = acc + Z
-            return acc
-        return f
-
-    return walk_on(Q_t), walk_on(Q_s)
+def _walk(Q, steps: int, walk: float):
+    """Y -> Y + walk Y Q + walk^2 Y Q^2 + ... (`steps` terms): a profile extended by two-hop walks."""
+    def f(Y):
+        Z, acc = Y, Y.copy()
+        for _ in range(steps):
+            Z = walk * (Z @ Q)
+            acc = acc + Z
+        return acc
+    return f
 
 
 def gw_rows(A: np.ndarray, rows: list[tuple[int, np.ndarray]], cfg: MapStructConfig,
@@ -148,7 +141,7 @@ def gw_rows(A: np.ndarray, rows: list[tuple[int, np.ndarray]], cfg: MapStructCon
 
     Only targets the coupling links (L) carry mapping geometry: a walk on the link graph never
     reaches the others, so everything is computed on the n x |L| block."""
-    n, m = A.shape
+    _, m = A.shape
     out = np.zeros((len(rows), m))
     beta = cfg.beta
     if beta > 0 and (text_src is None or text_tgt is None):
@@ -165,8 +158,20 @@ def gw_rows(A: np.ndarray, rows: list[tuple[int, np.ndarray]], cfg: MapStructCon
         tot = B.sum()
         L = np.flatnonzero(B.sum(0) > 0)  # targets the coupling puts mass on
         BL = B[:, L]
-        tgt_side, src_side = _diffuse(_rownorm(BL), _rownorm(BL.T), cfg.steps, cfg.walk)
-        XL = src_side(BL.T)  # linked targets' profiles over sources (|L| x n)
+        P_st, P_ts = _rownorm(BL), _rownorm(BL.T)
+        # two-hop operator on the linked targets, and the diffusion of a target profile
+        Q_t = P_ts @ P_st
+        tgt_side = _walk(Q_t, cfg.steps, cfg.walk)
+        # the linked targets' source profiles diffused over sources, without forming the n x n
+        # source operator: BL.T Q_s^k = (BL.T P_st) Q_t^(k-1) P_ts for k >= 1
+        XL = BL.T.copy()
+        if cfg.steps > 0:
+            Mk, acc = BL.T @ P_st, np.zeros((L.size, L.size))
+            for k in range(cfg.steps):
+                acc += cfg.walk ** (k + 1) * Mk
+                if k + 1 < cfg.steps:
+                    Mk = Mk @ Q_t
+            XL += acc @ P_ts
         Kt = np.zeros((m, L.size))  # affinity of every target to each linked target
         Kt[L] = _cos(XL, XL)
         Kt[L, np.arange(L.size)] = 1.0
@@ -177,26 +182,34 @@ def gw_rows(A: np.ndarray, rows: list[tuple[int, np.ndarray]], cfg: MapStructCon
         p, q = T.sum(1), T.sum(0)
         term2 = (Dt ** 2) @ q  # (m,)
         Yb = tgt_side(BL)  # sources' profiles over linked targets
-        cache[key] = (L, Yb, tgt_side, Dt, T, p, term2)
+        nb = np.linalg.norm(Yb, axis=1)
+        cache[key] = (L, Yb, nb, tgt_side, Dt, T, p, term2)
         return cache[key]
 
-    for r, (i, ctx) in enumerate(rows):
-        L, Yb, tgt_side, Dt, T, p, term2 = geometry(i)
+    # rows that share a geometry (the same source under loo="link", all of them otherwise) are
+    # done together: one diffusion and one product with the coupling per group
+    groups: dict[int, list[int]] = {}
+    for r, (i, _) in enumerate(rows):
+        groups.setdefault(i if cfg.loo == "link" else -1, []).append(r)
+    for rs in groups.values():
+        i0 = rows[rs[0]][0]
+        L, Yb, nb, tgt_side, Dt, T, p, term2 = geometry(i0)
         if L.size == 0:
             continue
-        ctx = np.asarray(ctx, float)
-        yL = tgt_side(ctx[L][None, :])[0]
-        rest = ctx.sum() - ctx[L].sum()  # i's own targets nobody else links: in its norm only
-        ny = np.sqrt(yL @ yL + rest)
-        nb = np.linalg.norm(Yb, axis=1)
-        ks = np.divide(Yb @ yL, ny * nb, out=np.zeros(n), where=(ny * nb) > 0)
+        idx = np.array([rows[r][0] for r in rs])
+        C = np.array([np.asarray(rows[r][1], float) for r in rs])  # contexts (g x m)
+        YL = tgt_side(C[:, L])
+        rest = C.sum(1) - C[:, L].sum(1)  # i's own targets nobody else links: in its norm only
+        ny = np.sqrt(np.einsum("gl,gl->g", YL, YL) + rest)
+        den = ny[:, None] * nb[None, :]
+        KS = np.divide(YL @ Yb.T, den, out=np.zeros_like(den), where=den > 0)  # (g x n)
         if beta > 0:
-            ks = (1 - beta) * ks + beta * np.clip(text_src[i], 0, 1)
-        ds = 1.0 - np.clip(ks, 0, 1)
-        ds[i] = 0.0
-        term1 = float((ds ** 2) @ p)
-        term3 = (ds @ T) @ Dt.T  # (m,)
-        out[r] = term1 + term2 - 2.0 * term3
+            KS = (1 - beta) * KS + beta * np.clip(text_src[idx], 0, 1)
+        DS = 1.0 - np.clip(KS, 0, 1)
+        DS[np.arange(len(rs)), idx] = 0.0
+        term1 = (DS ** 2) @ p
+        term3 = (DS @ T) @ Dt.T  # (g x m)
+        out[rs] = term1[:, None] + term2[None, :] - 2.0 * term3
     return out
 
 
@@ -210,12 +223,15 @@ def _z(G):
 
 
 def mapstruct_scores(S: np.ndarray, sids, tids, mapping: pl.DataFrame, cfg: MapStructConfig | None = None, *,
-                     geometry_mapping: np.ndarray | None = None, text_src=None, text_tgt=None):
+                     geometry_mapping: np.ndarray | None = None, text_src=None, text_tgt=None,
+                     keep_parts: bool = False):
     """Wrong-link scores for the links of `mapping` (in its row order, unknown ids dropped).
 
     S                 (n, m) text similarity, higher = more alike
     geometry_mapping  optional 0/1 (n, m) graph to build geometry and coupling from instead of the
                       mapping (the rewiring kill test passes a rewired copy)
+    keep_parts        also return, in info["parts"], what lblkit.ot.explain needs to split each
+                      link's plan mass exactly into text, structure and target demand
     Returns (pairs DataFrame[source_id, target_id], scores, info dict)."""
     cfg = cfg or MapStructConfig()
     S = np.asarray(S, float)
@@ -248,6 +264,7 @@ def mapstruct_scores(S: np.ndarray, sids, tids, mapping: pl.DataFrame, cfg: MapS
         return c
 
     scores = np.zeros(len(I))
+    link_rows = None
     if al <= 0 or len(I) == 0:
         F_rounds = [(C, np.arange(len(I)))] if len(I) else []
     else:
@@ -274,16 +291,29 @@ def mapstruct_scores(S: np.ndarray, sids, tids, mapping: pl.DataFrame, cfg: MapS
         a, b = np.ones(n), np.full(m, n / m)
     tau_b = ot.tau if ot.tau_b is None else ot.tau_b
     iters = 0
+    h_rounds, row_mass = [], np.zeros(len(I))
     for F, ks in F_rounds:
         if cfg.score == "cost":
             scores[ks] = F[I[ks], J[ks]] - F[I[ks]].min(1)
             continue
         T, P = _solve(F, a, b, ot.eps, ot.tau, tau_b, ot)
         iters += P.iters
+        if keep_parts:  # the plan is T_ij = a_i b_j exp((f_i + g_j - F_ij) / eps): a softmax over j per row
+            h_rounds.append((ks, P.g + ot.eps * np.log(b)))
+            row_mass[ks] = T[I[ks]].sum(1)
         aln = Alignment(plan=T, a=a, b=b, source_gap=1 - T.sum(1) / a, target_gap=1 - T.sum(0) / b,
                         spread=spread, eps=ot.eps, iters=P.iters, converged=P.converged, backend=P.backend)
         scores[ks] = aln.link_score(I, J)[ks]  # fair share uses each source's full link count
-    return mp, scores, {"alpha_effective": al, "redundancy": rho, "rounds": R, "iters": iters}
+    info = {"alpha_effective": al, "redundancy": rho, "rounds": R, "iters": iters}
+    if keep_parts:
+        demand = np.zeros((len(I), m))
+        for ks, h in h_rounds:
+            demand[ks] = h
+        info["parts"] = {"I": I, "J": J, "text_cost": C, "alpha": al, "eps": ot.eps, "a": a,
+                         "structure": link_rows if link_rows is not None else np.zeros((len(I), m)),
+                         "demand": demand, "row_mass": row_mass, "score_kind": cfg.score,
+                         "topk": ot.topk, "mode": ot.mode}
+    return mp, scores, info
 
 
 def score_links(src: pl.DataFrame, tgt: pl.DataFrame, mapping: pl.DataFrame, cfg: MapStructConfig | None = None,

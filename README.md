@@ -125,6 +125,24 @@ The toy example finds the planted problems: a link from portfolio reconciliation
 reporting (weak link, with the right US clause suggested), "shall not reuse" linked to "may
 reuse" (conflict), and two EU clauses with no US counterpart.
 
+## For AI agents
+
+lblkit ships its tools for agents: an MCP server with no extra dependencies, function-calling
+schemas, compact results whose findings say which call to make next, and coded errors with hints.
+
+```bash
+lblkit mcp --root ./docs                                   # MCP server on stdio
+lblkit tools --format anthropic                            # or openai, mcp
+lblkit call audit_mapping '{"source": "eu.md", "target": "us.md", "mapping": "map.csv"}'
+```
+
+```json
+{"mcpServers": {"lblkit": {"command": "lblkit", "args": ["mcp", "--root", "/path/to/documents"]}}}
+```
+
+Every CLI command also takes `--compact` and `--limit N`. Guide: the "For agents" docs page,
+[AGENTS.md](AGENTS.md) and `llms.txt` on the docs site.
+
 ## Inputs
 
 - **Corpora**: PDF, DOCX, HTML, Markdown/text, structured XML (USLM, Akoma Ntoso, S1000D,
@@ -173,6 +191,19 @@ on NIST, so nothing changes there; about 0.93 on the EU–CFTC article mapping).
 catches look-alike wrong links (a target swapped for one that reads like the source): on
 held-out EU articles the AUC goes from 0.19 to 0.92. It needs a many-to-many mapping; on a
 one-target-per-clause mapping or a thinned one it does not help (see `eval/suite/README.md`).
+
+Reading order (also part of context): a link whose target sits far from the targets of the
+neighbouring source clauses is out of place, weighted by how much more ordered the mapping is
+than chance (μ), so it switches itself off on shuffled mappings: weak = (1 − 0.4 μ) × weak +
+0.4 μ × order gap.
+
+Learned combiner (`combine="auto"`, the default): lblkit swaps decoy targets into the mapping
+(random, look-alike and next-door clauses), fits a non-negative additive model that tells them
+from the real links, and uses it instead of the fixed weights only when it separates held-out
+decoys clearly better. `summary["combine_auto"]` says which was used and why;
+`combine="fixed"` or `"learned"` forces one. `lblkit.explain` splits any score exactly into one
+push per clue, finds the shared words a similarity rests on, and says what would make a flagged
+link pass (docs: "Why was this link flagged?").
 
 Calibration on a pair nobody labelled (`lblkit.calib.calibrate`, experimental): Venn-Abers
 fitted on one corpus pair does not carry over (ECE 0.35 on EU–CFTC when fitted on NIST),

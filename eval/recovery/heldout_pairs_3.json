@@ -1,0 +1,245 @@
+{
+ "_note": "Third held-out sentence-pair set for lblkit.recovery's restatement check. Invented plan-style sentences (no real plan text). Written and frozen on 2026-12-21 BEFORE it was run, without reading the equivalence code's word lists, and run once on main before any change. 'same' = a reviewer would not need to see it; 'changed' = a real difference that must be reported. Written by Claude, not by a person.",
+ "pairs": [
+  {
+   "label": "same",
+   "what": "passive rewrite",
+   "a": "The Board approves the recovery plan each year.",
+   "b": "The recovery plan is approved by the Board each year."
+  },
+  {
+   "label": "same",
+   "what": "clause reorder",
+   "a": "If the CET1 ratio falls below 11%, the CFO escalates to the Recovery Committee.",
+   "b": "The CFO escalates to the Recovery Committee if the CET1 ratio falls below 11%."
+  },
+  {
+   "label": "same",
+   "what": "synonym noun",
+   "a": "Management reviews the playbook quarterly.",
+   "b": "Management reviews the handbook quarterly."
+  },
+  {
+   "label": "same",
+   "what": "percent wording",
+   "a": "The leverage ratio trigger is set at 4.0 percent.",
+   "b": "The leverage ratio trigger is set at 4.0%."
+  },
+  {
+   "label": "same",
+   "what": "scale EUR",
+   "a": "The bank holds EUR 1.2 billion in unencumbered collateral.",
+   "b": "The bank holds EUR 1,200 million in unencumbered collateral."
+  },
+  {
+   "label": "same",
+   "what": "date format",
+   "a": "The plan was last tested on 15 March 2026.",
+   "b": "The plan was last tested on March 15, 2026."
+  },
+  {
+   "label": "same",
+   "what": "weeks days",
+   "a": "Option 4 can be executed within two weeks.",
+   "b": "Option 4 can be executed within 14 days."
+  },
+  {
+   "label": "same",
+   "what": "contraction-free rewording",
+   "a": "Treasury maintains a contingency funding plan that is refreshed monthly.",
+   "b": "Treasury keeps a contingency funding plan, refreshed monthly."
+  },
+  {
+   "label": "same",
+   "what": "list order",
+   "a": "The options cover asset sales, capital raising and liability management.",
+   "b": "The options cover capital raising, liability management and asset sales."
+  },
+  {
+   "label": "same",
+   "what": "abbreviation expanded",
+   "a": "The CRO chairs the RMC.",
+   "b": "The Chief Risk Officer chairs the RMC."
+  },
+  {
+   "label": "same",
+   "what": "article added",
+   "a": "Recovery indicators are monitored daily by Group Treasury.",
+   "b": "The recovery indicators are monitored daily by Group Treasury."
+  },
+  {
+   "label": "same",
+   "what": "in accordance with",
+   "a": "Escalation follows the governance described in Section 3.",
+   "b": "Escalation is in accordance with the governance described in Section 3."
+  },
+  {
+   "label": "same",
+   "what": "number words",
+   "a": "The plan sets out six recovery options.",
+   "b": "The plan sets out 6 recovery options."
+  },
+  {
+   "label": "same",
+   "what": "basis points",
+   "a": "The early warning threshold sits 150 basis points above the minimum.",
+   "b": "The early warning threshold sits 1.5 percentage points above the minimum."
+  },
+  {
+   "label": "same",
+   "what": "heading style",
+   "a": "Section 4 describes the communication plan for staff, clients and markets.",
+   "b": "Section 4 sets out the communication plan for staff, clients and markets."
+  },
+  {
+   "label": "same",
+   "what": "year months",
+   "a": "The scenario runs over a horizon of one year.",
+   "b": "The scenario runs over a horizon of 12 months."
+  },
+  {
+   "label": "same",
+   "what": "comma style",
+   "a": "In a severe stress, the bank would sell its custody business.",
+   "b": "In a severe stress the bank would sell its custody business."
+  },
+  {
+   "label": "same",
+   "what": "utilise use",
+   "a": "The firm would utilise its central bank facilities.",
+   "b": "The firm would use its central bank facilities."
+  },
+  {
+   "label": "same",
+   "what": "entity full name",
+   "a": "Bank AG transfers liquidity to its New York branch.",
+   "b": "Bank Aktiengesellschaft transfers liquidity to its New York branch."
+  },
+  {
+   "label": "same",
+   "what": "annual yearly",
+   "a": "The Recovery Committee meets yearly to review indicators.",
+   "b": "The Recovery Committee meets annually to review indicators."
+  },
+  {
+   "label": "changed",
+   "what": "trigger value",
+   "a": "The CET1 recovery trigger is 10.5%.",
+   "b": "The CET1 recovery trigger is 9.5%."
+  },
+  {
+   "label": "changed",
+   "what": "frequency",
+   "a": "Recovery indicators are reported to the Board monthly.",
+   "b": "Recovery indicators are reported to the Board quarterly."
+  },
+  {
+   "label": "changed",
+   "what": "owner role",
+   "a": "The CFO owns the liquidity recovery options.",
+   "b": "The Group Treasurer owns the liquidity recovery options."
+  },
+  {
+   "label": "changed",
+   "what": "option removed from list",
+   "a": "The options cover asset sales, capital raising and liability management.",
+   "b": "The options cover asset sales and capital raising."
+  },
+  {
+   "label": "changed",
+   "what": "modal weakened",
+   "a": "The bank must notify the supervisor within 24 hours.",
+   "b": "The bank should notify the supervisor within 24 hours."
+  },
+  {
+   "label": "changed",
+   "what": "time window",
+   "a": "Option 2 can be executed within three months.",
+   "b": "Option 2 can be executed within six months."
+  },
+  {
+   "label": "changed",
+   "what": "negation",
+   "a": "The sale of the insurance arm requires shareholder approval.",
+   "b": "The sale of the insurance arm does not require shareholder approval."
+  },
+  {
+   "label": "changed",
+   "what": "bound flipped",
+   "a": "The buffer must stay at least EUR 2 billion.",
+   "b": "The buffer must stay at most EUR 2 billion."
+  },
+  {
+   "label": "changed",
+   "what": "entity changed",
+   "a": "Liquidity is held at Bank AG.",
+   "b": "Liquidity is held at Bank Holdings Ltd."
+  },
+  {
+   "label": "changed",
+   "what": "quarter in words",
+   "a": "The playbook is tested in the second quarter.",
+   "b": "The playbook is tested in the fourth quarter."
+  },
+  {
+   "label": "changed",
+   "what": "condition flipped",
+   "a": "The option is used if market access is lost.",
+   "b": "The option is used unless market access is lost."
+  },
+  {
+   "label": "changed",
+   "what": "scope narrowed",
+   "a": "The plan covers all material entities.",
+   "b": "The plan covers only the EU material entities."
+  },
+  {
+   "label": "changed",
+   "what": "opposite verb outside list",
+   "a": "The Risk function monitors breaches of the early warning thresholds.",
+   "b": "The Risk function disregards breaches of the early warning thresholds."
+  },
+  {
+   "label": "changed",
+   "what": "direction reversed",
+   "a": "The parent provides liquidity to the subsidiary.",
+   "b": "The subsidiary provides liquidity to the parent."
+  },
+  {
+   "label": "changed",
+   "what": "recovery capacity",
+   "a": "Total recovery capacity is estimated at 320 basis points of CET1.",
+   "b": "Total recovery capacity is estimated at 230 basis points of CET1."
+  },
+  {
+   "label": "changed",
+   "what": "approval body",
+   "a": "The plan is approved by the Board.",
+   "b": "The plan is approved by the Executive Committee."
+  },
+  {
+   "label": "changed",
+   "what": "and to or",
+   "a": "The trigger is breached when CET1 and leverage both fall below their thresholds.",
+   "b": "The trigger is breached when CET1 or leverage falls below its threshold."
+  },
+  {
+   "label": "changed",
+   "what": "date moved",
+   "a": "The next full test is planned for June 2027.",
+   "b": "The next full test is planned for June 2028."
+  },
+  {
+   "label": "changed",
+   "what": "market changed",
+   "a": "The bank would sell its Polish retail business.",
+   "b": "The bank would sell its Czech retail business."
+  },
+  {
+   "label": "changed",
+   "what": "feasibility claim",
+   "a": "The option is assessed as feasible within the recovery horizon.",
+   "b": "The option is assessed as not feasible within the recovery horizon."
+  }
+ ]
+}

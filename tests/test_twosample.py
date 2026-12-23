@@ -274,3 +274,88 @@ def test_embeddings_extra_is_opt_in(monkeypatch, tmp_path):
     p = cli.argparse.ArgumentParser()
     cli._args(p)
     assert cli.run(p.parse_args([str(fa), str(fb), "--embed", "sentence-transformers", "--no-me"])) == 2
+
+
+def test_concept_finding_names_its_words_and_clauses():
+    rng = random.Random(1)
+    a, ta = _book(rng)
+    b, tb = _book(rng, drop=("custody",))
+    r = compare(a, b, strata_a=ta, strata_b=tb, permutations=300, seed=1, a_name="EU", b_name="US")
+    f = next(f for f in r.findings if f.kind == "thin_concept")
+    custody = set(TOPICS["custody"].split())
+    assert set(f.evidence["terms"][:4]) & custody and set(f.evidence["thick_only_terms"]) & custody
+    assert f.source and not f.target and f.evidence["thinner_in"] == "US"
+    assert "US hardly uses" in f.reason and f.severity == "high"  # a real gap is not called style
+    assert f.evidence["matched_in_shared_words"] < 0.5
+
+
+def test_style_check_tells_a_reworded_topic_from_a_missing_one():
+    """B words half of one topic's vocabulary its own way (style), or drops the topic (content).
+    The clusters flag both, but only the missing topic stays high: the reworded one is matched on
+    the words both sides use and is reported as possible style."""
+    syn = dict(zip(TOPICS["report"].split()[:5], "lodge forward inform regulator yearly".split()))
+    styled, gaps = [], []
+    for seed in (3, 4, 6, 8):
+        rng = random.Random(seed)
+        a, _ = _book(rng)
+        b = [" ".join(syn.get(w, w) for w in t.split()) if tag == "report" else t for t, tag in zip(*_book(rng))]
+        styled += [f for f in compare(a, b, permutations=300, seed=seed).findings if f.kind == "thin_concept"]
+        a2, _ = _book(random.Random(seed))
+        b2, _ = _book(random.Random(seed + 50), drop=("report",))
+        gaps += [f for f in compare(a2, b2, permutations=300, seed=seed).findings if f.kind == "thin_concept"]
+    assert styled and gaps
+    assert all(f.severity == "medium" and "drafting style" in f.reason for f in styled)
+    assert all(f.severity == "high" and f.evidence["matched_in_shared_words"] < 0.5 for f in gaps)
+
+
+def test_ids_from_paths_match_the_other_tools(tmp_path):
+    p, q = tmp_path / "eu.md", tmp_path / "us.md"
+    p.write_text("# Article 1\n\nMargin must be posted daily.\n\n# Article 2\n\nReports go to the supervisor.\n")
+    q.write_text("# Section 1\n\nMargin must be posted daily.\n")
+    r = compare(p, q, permutations=50, me=False, stratified=False, seed=0)
+    ids = {i for f in r.findings for i in f.source + f.target}
+    assert all(i.startswith(("eu:", "us:")) for i in ids)
+
+
+def test_thin_concept_reports_what_the_mapping_links():
+    import polars as pl
+
+    from lblkit.twosample import compare
+
+    a = [f"Initial margin shall be collected daily from the counterparty {i}." for i in range(12)]
+    a += [f"Collateral credit quality shall be assessed using rating step {i}." for i in range(12)]
+    b = [f"Initial margin shall be collected daily from the counterparty {i}." for i in range(12)]
+    b += ["Collateral credit quality shall be assessed."]
+    A = pl.DataFrame({"clause_id": [f"x:{i}" for i in range(len(a))], "text": a})
+    B = pl.DataFrame({"clause_id": [f"y:{i}" for i in range(len(b))], "text": b})
+    tags_a = ["margin"] * 12 + ["quality"] * 12
+    tags_b = ["margin"] * 12 + ["quality"]
+    # the mapping names ids without the document prefixes; they are matched like the audit's
+    m = pl.DataFrame({"source_id": [f"src:{i}" for i in range(12, 24)], "target_id": ["tgt:12"] * 12})
+    res = compare(A, B, strata_a=tags_a, strata_b=tags_b, mapping=m, seed=0, permutations=200, me=False)
+    thin = {f.evidence["concept"]: f for f in res.findings if f.kind == "thin_concept"}
+    assert thin["quality"].evidence["linked_in_mapping"] == 1.0
+    assert "The mapping links 12 of its 12 clauses" in thin["quality"].reason
+    if "margin" in thin:  # the margin clauses are not mapped at all
+        assert thin["margin"].evidence["linked_in_mapping"] == 0.0
+
+
+def test_near_miss_concepts_come_back_as_info_not_findings():
+    # a topic absent from the small side; alpha set so low that nothing passes, so it can only be a near miss
+    import random
+
+    from lblkit.twosample import compare
+
+    rng = random.Random(0)
+    common = ["access control policy account review", "audit log record event", "incident response report team",
+              "configuration baseline change control", "media sanitize storage disposal"]
+    a = [f"{rng.choice(common)} {i}" for i in range(80)]
+    b = [f"{rng.choice(common)} {i}" for i in range(340)] + [f"automated mechanisms monitor alert {i}" for i in range(60)]
+    kw = dict(a_name="small", b_name="big", strata_a=[x.split()[0] for x in a], strata_b=[x.split()[0] for x in b],
+              permutations=200, alpha=1e-4)
+    res = compare(a, b, near_q=0.5, **kw)
+    near = [f for f in res.findings if (f.label or "").startswith("not_significant")]
+    assert [f.evidence["concept"] for f in near][:1] == ["automated"]
+    assert all(f.severity == "info" and f.reason.startswith("Not significant") for f in near)
+    assert res.summary["concepts_flagged"] == 0
+    assert not [f for f in compare(a, b, **kw).findings if f.kind == "thin_concept"]  # off by default

@@ -159,3 +159,120 @@ def test_text_helpers():
     # case, curly quotes, spacing and in-word hyphens (line-break hyphenation) do not count
     assert norm_key("Self-testing  “program”") == norm_key('selftesting "program"')
     assert [t for _, t in leading_markers("(a)(1)(ii) Text here")[0]] == ["a", "1", "ii"]
+
+
+def test_meaning_flips_with_no_duty_word():
+    from lblkit.redline import compare
+
+    pairs = {
+        "condition_changed": [
+            ("Counterparties must apply at least the haircuts in Table 1.", "Counterparties must apply at most the haircuts in Table 1."),
+            ("Notice must be given before the transfer is made.", "Notice must be given after the transfer is made."),
+            ("Margin is posted if the counterparty defaults.", "Margin is posted unless the counterparty defaults."),
+            ("The firm is exempt when it is small and it is domestic.", "The firm is exempt when it is small or it is domestic."),
+        ],
+        "party_changed": [
+            ("Collateral is returned to the posting counterparty if the collecting counterparty defaults.",
+             "Collateral is returned to the collecting counterparty if the posting counterparty defaults."),
+        ],
+    }
+    for kind, cases in pairs.items():
+        for old, new in cases:
+            res = compare(["Unrelated first clause.", old], ["Unrelated first clause.", new])
+            kinds = {f.kind for f in res.findings}
+            assert kind in kinds, (old, new, kinds)
+            assert all(f.severity == "high" for f in res.findings if f.kind == kind)
+
+
+def test_list_reorder_and_added_list_or_are_not_flips():
+    from lblkit.redline import compare
+
+    res = compare(["Fees and taxes must be disclosed."], ["Taxes and fees must be disclosed."])
+    assert not {"party_changed", "condition_changed"} & {f.kind for f in res.findings}
+    res = compare(["(a) the account is closed;"], ["(a) the account is closed; or"])
+    assert "condition_changed" not in {f.kind for f in res.findings}
+
+
+def test_no_earlier_than_is_the_opposite_of_no_later_than():
+    from lblkit.redline.classify import condition_change
+
+    old = "calculated under Article 11 no later than the business day after the event"
+    got = condition_change(old, old.replace("no later", "no earlier"))
+    assert got and got["changes"][0]["what"] == "time"
+
+
+def test_party_swaps_and_list_reorders():
+    from lblkit.redline.classify import party_change
+
+    assert party_change("The bank shall notify the customer.", "The customer shall notify the bank.")
+    # possessives and a long stretch between the two names
+    assert party_change("across all of the counterparty's accounts with the covered swap entity.",
+                        "across all of the covered swap entity's accounts with the counterparty.")
+    assert party_change("provides the bank the right to accelerate, terminate, and close out upon default of "
+                        "the customer, provided", "provides the customer the right to accelerate, terminate, "
+                        "and close out upon default of the bank, provided")
+    # two names trading slots, with unequal word counts
+    assert party_change("Each covered swap entity shall hold margin at custodians that are not the covered swap "
+                        "entity, the counterparty, or affiliates of the covered swap entity or the counterparty.",
+                        "Each counterparty shall hold margin at custodians that are not the counterparty, the "
+                        "covered swap entity, or affiliates of the counterparty or the covered swap entity.")
+    # list reorders and a plain rename are not swaps
+    assert party_change("The bank or the dealer shall notify the customer.",
+                        "The dealer or the bank shall notify the customer.") is None
+    assert party_change("Fees, charges and penalties apply.", "Penalties, fees and charges apply.") is None
+    assert party_change("not the covered swap entity, the counterparty, or affiliates",
+                        "not the counterparty, the covered swap entity, or affiliates") is None
+    assert party_change("Prepaid account acting as a vehicle. A prepaid account must hold funds. Such a product "
+                        "is not a prepaid account.", "Product acting as a vehicle. A prepaid account must hold "
+                        "funds. Such a product is not a prepaid account.") is None
+
+
+def test_weakened_quantifier_and_softened_clock_are_condition_changes():
+    from lblkit.redline.classify import classify_modified
+
+    f = classify_modified("The firm shall report all breaches to the authority.",
+                          "The firm shall report some breaches to the authority.")
+    assert "condition_changed" in f.categories
+    f = classify_modified("The firm shall notify the authority promptly of any breach.",
+                          "The firm shall notify the authority within a reasonable period of any breach.")
+    assert "condition_changed" in f.categories
+    # "any" is not a quantifier here, and adding "certain" without losing "all" is not a flip
+    f = classify_modified("The firm shall report any of the following breaches.",
+                          "The firm shall report some of the following breaches.")
+    assert "condition_changed" not in f.categories
+    f = classify_modified("The firm shall report all breaches.", "The firm shall report all breaches in certain markets.")
+    assert "condition_changed" not in f.categories
+
+
+SIBLINGS = ("§ 23.157 Custodial arrangements.\n\n"
+            "(a) Initial margin posted. Each covered swap entity that posts initial margin with respect to an uncleared "
+            "swap shall require that all funds or other property that it provides as initial margin be held by one or "
+            "more custodians that are not the covered swap entity or the counterparty.\n\n"
+            "(b) Initial margin collected. Each covered swap entity that collects initial margin with respect to an "
+            "uncleared swap shall require that such initial margin be held by one or more custodians that are not the "
+            "covered swap entity or the counterparty.\n\n"
+            "(c) Custodial agreement. Each covered swap entity shall enter into an agreement with each custodian.\n")
+
+
+def test_deleting_a_sibling_clause_is_a_removal_not_a_merge():
+    # (b) shares nearly every word with (a), which is unchanged: (b)'s duty is gone, not folded into (a)
+    new = SIBLINGS.replace(SIBLINGS[SIBLINGS.index("(b)"):SIBLINGS.index("(c)")], "")
+    r = compare(SIBLINGS, new)
+    kinds = {f.kind for f in r.findings}
+    assert "obligation_removed" in kinds and "content_merged" not in kinds
+
+
+def test_a_real_merge_is_still_a_merge():
+    a, b = SIBLINGS.index("(a)"), SIBLINGS.index("(b)")
+    end_b = SIBLINGS.index("(c)")
+    merged = (SIBLINGS[:a] + SIBLINGS[a:b].rstrip() + " " + SIBLINGS[b:end_b].split(". ", 1)[1].strip()
+              + "\n\n" + SIBLINGS[end_b:])
+    r = compare(SIBLINGS, merged)
+    assert "content_merged" in {f.kind for f in r.findings}
+
+
+def test_an_ordinal_deadline_change_is_a_date_change():
+    old = "§ 1 Timing.\n\n(a) On or before the business day after execution, the entity shall collect margin.\n"
+    new = old.replace("the business day after", "the third business day after")
+    f = next(f for f in compare(old, new).findings if f.kind == "date_changed")
+    assert "later" in f.reason and f.severity in ("medium", "high")
