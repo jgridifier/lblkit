@@ -1,6 +1,6 @@
 """One command for the whole cross-domain eval: build, score, leaderboard.
 
-    python benchmarks/cross_domain/suite.py --quick     # 1 seed, shared tiers only, every pair (~15 min on 4 cores)
+    python benchmarks/cross_domain/suite.py --quick     # 1 seed, shared tiers only, every pair (~30 min on 4 cores)
     python benchmarks/cross_domain/suite.py             # 3 seeds, shared tiers + every method, every pair
     python benchmarks/cross_domain/suite.py --board     # rebuild the leaderboard from saved results
 

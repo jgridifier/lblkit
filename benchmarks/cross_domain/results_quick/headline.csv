@@ -41,26 +41,26 @@ retrieve,hit@3,tfidf_word,cuad,T3,"",0.6736493936052922,0.6405457552370453,0.703
 retrieve,hit@3,tfidf_word,cuad,T4,"",0.6681367144432194,0.6339581036383682,0.6979051819184123,0.09796867816220219,907,false
 uncovered,auc,lblkit_conformal,nist,T0,"",0.9582716049382716,0.9135679012345679,0.9933395061728395,0.5,90,true
 uncovered,auc,lblkit_conformal,nist,T1,"",0.9520987654320988,0.9012222222222223,0.9901358024691358,0.5,90,true
-uncovered,auc,lblkit_conformal,nist,T2,"",0.9195061728395062,0.852074074074074,0.9716234567901235,0.5,90,true
+uncovered,auc,lblkit_conformal,nist,T2,"",0.9195061728395062,0.8515925925925926,0.9713641975308642,0.5,90,true
 uncovered,auc,lblkit_conformal,nist,T4,deleted targets replaced by meaning-flipped decoys,0.7140740740740741,0.5955555555555555,0.8153209876543209,0.5,90,true
 uncovered,auc,lblkit_conformal,cftc_units,T0,"",0.6750392464678179,0.42853218210361066,0.8870486656200941,0.5,98,true
 uncovered,auc,lblkit_conformal,cftc_units,T1,"",0.6569858712715856,0.39872448979591835,0.8815345368916796,0.5,98,true
 uncovered,auc,lblkit_conformal,cftc_units,T2,"",0.6452119309262166,0.43716640502354787,0.8265502354788069,0.5,98,true
 uncovered,auc,lblkit_conformal,cftc_units,T4,deleted targets replaced by meaning-flipped decoys,0.5792778649921507,0.3853414442700157,0.7747252747252747,0.5,98,true
-uncovered,auc,lblkit_conformal,attack_nist,R1,publisher's own no-counterpart sources vs linked sources with links hidden,0.49236111111111114,0.38777083333333334,0.6037534722222222,0.5,120,false
-uncovered,auc,lblkit_conformal,attack_nist,T0,"",0.5857329842931938,0.4332378926701571,0.7336469240837696,0.5,199,false
-uncovered,auc,lblkit_conformal,attack_nist,T1,"",0.5857329842931938,0.42663612565445025,0.7428746727748691,0.5,199,false
-uncovered,auc,lblkit_conformal,attack_nist,T2,"",0.6616492146596858,0.5120909685863875,0.8023642015706807,0.5,199,false
-uncovered,auc,lblkit_conformal,attack_nist,T4,deleted targets replaced by meaning-flipped decoys,0.5382853403141361,0.38350785340314136,0.7019060863874346,0.5,199,false
-uncovered,auc,lblkit_conformal,kev_attack,T0,"",0.5207602339181286,0.38299707602339184,0.6605263157894737,0.5,181,false
-uncovered,auc,lblkit_conformal,kev_attack,T1,"",0.5125730994152047,0.36896929824561403,0.6477192982456139,0.5,181,false
-uncovered,auc,lblkit_conformal,kev_attack,T2,"",0.5406432748538011,0.3885891812865497,0.6822149122807017,0.5,181,false
-uncovered,auc,lblkit_conformal,kev_attack,T4,deleted targets replaced by meaning-flipped decoys,0.5216374269005848,0.38301169590643275,0.6611476608187135,0.5,181,false
-uncovered,auc,lblkit_conformal,ics_mitigation,R1,publisher's own no-counterpart sources vs linked sources with links hidden,0.5694444444444444,0.25,0.8614583333333331,0.5,12,false
-uncovered,auc,lblkit_conformal,ics_mitigation,T0,"",0.6941391941391941,0.45054945054945056,0.9230769230769231,0.5,46,false
-uncovered,auc,lblkit_conformal,ics_mitigation,T1,"",0.6941391941391941,0.4578296703296703,0.9194139194139194,0.5,46,false
+uncovered,auc,lblkit_conformal,attack_nist,R1,publisher's own no-counterpart sources vs linked sources with links hidden,0.8311111111111111,0.7595555555555557,0.8955625,0.5,120,false
+uncovered,auc,lblkit_conformal,attack_nist,T0,"",0.7542539267015707,0.5117555628272252,0.9564872382198952,0.5,199,false
+uncovered,auc,lblkit_conformal,attack_nist,T1,"",0.7601439790575916,0.5291066753926702,0.9542375654450261,0.5,199,false
+uncovered,auc,lblkit_conformal,attack_nist,T2,"",0.7545811518324608,0.5078206806282722,0.9577879581151832,0.5,199,false
+uncovered,auc,lblkit_conformal,attack_nist,T4,deleted targets replaced by meaning-flipped decoys,0.7552356020942408,0.5101357984293193,0.9568062827225131,0.5,199,false
+uncovered,auc,lblkit_conformal,kev_attack,T0,"",0.45526315789473687,0.3286330409356725,0.5792836257309941,0.5,181,false
+uncovered,auc,lblkit_conformal,kev_attack,T1,"",0.48391812865497075,0.3260087719298246,0.6321710526315789,0.5,181,false
+uncovered,auc,lblkit_conformal,kev_attack,T2,"",0.45263157894736844,0.3271856725146199,0.5772149122807018,0.5,181,false
+uncovered,auc,lblkit_conformal,kev_attack,T4,deleted targets replaced by meaning-flipped decoys,0.45526315789473687,0.3286330409356725,0.5792836257309941,0.5,181,false
+uncovered,auc,lblkit_conformal,ics_mitigation,R1,publisher's own no-counterpart sources vs linked sources with links hidden,0.5,0.19444444444444445,0.8197916666666664,0.5,12,false
+uncovered,auc,lblkit_conformal,ics_mitigation,T0,"",0.47802197802197804,0.25086996336996337,0.6978479853479853,0.5,46,false
+uncovered,auc,lblkit_conformal,ics_mitigation,T1,"",0.4835164835164835,0.28566849816849815,0.6886446886446886,0.5,46,false
 uncovered,auc,lblkit_conformal,ics_mitigation,T2,"",0.6556776556776557,0.439514652014652,0.8498168498168498,0.5,46,false
-uncovered,auc,lblkit_conformal,ics_mitigation,T4,deleted targets replaced by meaning-flipped decoys,0.7454212454212454,0.47802197802197804,0.945054945054945,0.5,46,false
+uncovered,auc,lblkit_conformal,ics_mitigation,T4,deleted targets replaced by meaning-flipped decoys,0.49633699633699635,0.27289377289377287,0.7180402930402929,0.5,46,false
 uncovered,auc,lblkit_conformal,dfars_far,R1,publisher's own no-counterpart sources vs linked sources with links hidden,0.6908333333333333,0.5946805555555555,0.7793749999999999,0.5,120,false
 uncovered,auc,lblkit_conformal,dfars_far,T0,"",0.6533333333333333,0.4177777777777778,0.8467222222222222,0.5,30,false
 uncovered,auc,lblkit_conformal,dfars_far,T1,"",0.6977777777777778,0.4711111111111111,0.8844444444444445,0.5,30,false
@@ -71,10 +71,10 @@ uncovered,auc,lblkit_conformal,dfars_far_hard,T0,"",0.52,0.29333333333333333,0.7
 uncovered,auc,lblkit_conformal,dfars_far_hard,T1,"",0.5911111111111111,0.35105555555555557,0.7933888888888888,0.5,30,false
 uncovered,auc,lblkit_conformal,dfars_far_hard,T2,"",0.5111111111111111,0.28,0.72,0.5,30,false
 uncovered,auc,lblkit_conformal,dfars_far_hard,T4,deleted targets replaced by meaning-flipped decoys,0.47333333333333333,0.25322222222222224,0.6933333333333334,0.5,30,false
-uncovered,auc,lblkit_conformal,cuad,T0,"",0.5291792606370611,0.30631539176935596,0.7503400372006509,0.5,402,false
-uncovered,auc,lblkit_conformal,cuad,T1,"",0.5434782608695652,0.3182835387119275,0.764627412229714,0.5,402,false
-uncovered,auc,lblkit_conformal,cuad,T2,"",0.5581260172053011,0.34049930248779353,0.7639299000232503,0.5,402,false
-uncovered,auc,lblkit_conformal,cuad,T4,deleted targets replaced by meaning-flipped decoys,0.5097651708904906,0.30364450127877235,0.7171122994652406,0.5,402,false
+uncovered,auc,lblkit_conformal,cuad,T0,"",0.7093699139734946,0.5454312950476633,0.8528394559404789,0.5,402,false
+uncovered,auc,lblkit_conformal,cuad,T1,"",0.7099511741455475,0.5467304115322018,0.8560015112764473,0.5,402,false
+uncovered,auc,lblkit_conformal,cuad,T2,"",0.708672401767031,0.5435916066031156,0.8523860730062776,0.5,402,false
+uncovered,auc,lblkit_conformal,cuad,T4,deleted targets replaced by meaning-flipped decoys,0.7094861660079052,0.5454312950476633,0.8528394559404789,0.5,402,false
 verify,auc,lblkit_weak+context,nist,T0,random wrong target,0.9966016548463357,0.9927095646178093,0.999360963356974,0.5,471,true
 verify,auc,lblkit_weak+context,nist,T1,random wrong target,0.996059889676911,0.9915767828999212,0.9992132092198581,0.5,471,true
 verify,auc,lblkit_weak+context,nist,T2,random wrong target,0.995419621749409,0.9900426024428685,0.9992612293144209,0.5,471,true
@@ -85,8 +85,8 @@ verify,auc,lblkit_weak+context,cftc_units,T1,random wrong target,0.9972424979724
 verify,auc,lblkit_weak+context,cftc_units,T2,random wrong target,0.993728034603947,0.986154366044877,0.9982184374155177,0.5,456,true
 verify,auc,lblkit_weak+context,cftc_units,T3,wrong target from the same family/section,0.9835766423357665,0.9604056071665561,0.9972378898473788,0.5,455,true
 verify,auc,lblkit_weak+context,cftc_units,T4,most similar wrong target,0.9329619669611986,0.9094586374695864,0.9540466128825714,0.5,449,true
-verify,auc,lblkit_weak+context,attack_nist,R2,all retracted links,0.8385318391234905,0.8083497158380097,0.8684650267230789,0.5,101,false
 verify,auc,lblkit_weak+context,attack_nist,R2,"retracted one by one (CA-8, SR-6 bulk removals left out)",0.7451734421597865,0.653289576948178,0.8235598807094647,0.5,23,false
+verify,auc,lblkit_weak+context,attack_nist,R2,all retracted links,0.8385318391234905,0.8083497158380097,0.8684650267230789,0.5,101,false
 verify,auc,lblkit_weak+context,attack_nist,T0,random wrong target,0.9226616611723419,0.9122001348898847,0.9330859633048142,0.5,5263,false
 verify,auc,lblkit_weak+context,attack_nist,T1,random wrong target,0.9234386525941319,0.913044686638878,0.9340247393105485,0.5,5263,false
 verify,auc,lblkit_weak+context,attack_nist,T2,random wrong target,0.9232391873376083,0.9120749072305955,0.9337558976699087,0.5,5263,false
