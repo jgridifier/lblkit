@@ -7,6 +7,8 @@
                Texts are close paraphrases of the official wording (see the benchmark README).
   cftc_clause  the same pair at clause level, with the analyst-style mapping the CFTC benchmark
                builds (best US clause inside each cited element).
+  attack_nist, kev_attack, ics_mitigation, dfars_far, dfars_far_hard, cuad   held-out cross-domain pairs with
+               published answer keys (benchmarks/cross_domain; build.py fetches them).
   cfpb         CFPB Regulation E (12 CFR 1005) as published, from the CFPB's RegML history
                (github.com/cfpb/regulations-xml). Needs CFPB_REGML pointing at a clone.
 
@@ -98,8 +100,50 @@ def cftc_clause() -> LinkData | None:
                     {"truth": "best US clause inside each CFTC-cited element (inferred)", "same_drafter": False})
 
 
+XDOMAIN = ("attack_nist", "kev_attack", "ics_mitigation", "dfars_far", "dfars_far_hard", "cuad")
+_XFAMILY = {
+    "attack_nist": lambda c: c.split(":")[1].split("-")[0],             # 800-53 control family
+    "kev_attack": lambda c: c.split(":")[1].split(".")[0],              # parent ATT&CK technique
+    "ics_mitigation": lambda c: c,                                      # 52 mitigations, no grouping
+    "dfars_far": lambda c: c.split(":")[1].split("-")[0][:-2] or c,     # FAR subpart (15.403-1 -> 15.4)
+    "dfars_far_hard": lambda c: c.split(":")[1].split("-")[0][:-2] or c,
+}
+
+
+_XDOMAIN_VOCAB = {"attack_nist": "nist", "kev_attack": "attack", "ics_mitigation": "ics", "dfars_far": "far", "dfars_far_hard": "far", "cuad": "cuad"}
+
+
+def cross_domain(name: str) -> LinkData | None:
+    """A pair from benchmarks/cross_domain (python benchmarks/cross_domain/build.py). Held out:
+    none of these documents was used to build or tune any method. Extra truth the publisher gives
+    (real_gaps, retracted) is in notes."""
+    d = BENCH / "cross_domain" / "data" / name
+    if not (d / "gold.csv").exists():
+        return None
+    src = pl.read_csv(d / "source.csv").select("clause_id", "text")
+    tgt = pl.read_csv(d / "target.csv")
+    gold = pl.read_csv(d / "gold.csv")
+    if name == "cuad":  # the checklist's own groups; ungrouped categories are their own family
+        grp = {c: (g if g not in ("-", "", None) else c) for c, g in zip(tgt["clause_id"], tgt["group"])}
+        fam = lambda c: str(grp.get(c, c))  # noqa: E731
+    else:
+        fam = _XFAMILY[name]
+    notes = {"truth": "published answer key, held out", "same_drafter": False, "dir": str(d)}
+    for extra in ("real_gaps", "retracted"):
+        if (d / f"{extra}.csv").exists():
+            notes[extra] = pl.read_csv(d / f"{extra}.csv")
+    # the shared harness sees linked sources only (as for nist and cftc); sources the publisher says
+    # have no counterpart are kept aside for the real-gap test (benchmarks/cross_domain/run.py)
+    linked = set(gold["source_id"].to_list())
+    notes["gap_src"] = src.filter(~pl.col("clause_id").is_in(list(linked)))
+    src = src.filter(pl.col("clause_id").is_in(list(linked)))
+    return LinkData(name, _XDOMAIN_VOCAB[name], src, tgt.select("clause_id", "text"),
+                    gold.select("source_id", "target_id"), fam, notes)
+
+
 def link_datasets(names=("nist", "cftc_units")) -> list[LinkData]:
     fns = {"nist": nist, "cftc_units": cftc_units, "cftc_clause": cftc_clause}
+    fns.update({n: (lambda n=n: cross_domain(n)) for n in XDOMAIN})
     out = [fns[n]() for n in names]
     return [d for d in out if d is not None]
 

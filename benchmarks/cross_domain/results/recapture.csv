@@ -1,0 +1,361 @@
+kind,dataset,tier,method,metric,value,lo,hi,n
+documents,attack_nist,"T0, no seeds",capture_recapture,coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T0, no seeds",capture_recapture,rel_error,0.11293095981134453,0.09538915809529687,0.1331797370242924,3
+documents,attack_nist,"T0, no seeds",capture_recapture,width,0.12165066139510321,0.09775348162793664,0.15483517122444815,3
+documents,attack_nist,"T0, no seeds",Chao2,coverage,1.0,1.0,1.0,3
+documents,attack_nist,"T0, no seeds",Chao2,rel_error,0.05005997644938457,0.02673267326732676,0.07620716632764823,3
+documents,attack_nist,"T0, no seeds",Chao2,width,0.15009129177431715,0.12878983821735288,0.1750321766297902,3
+documents,attack_nist,"T0, no seeds",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T0, no seeds",Mt (independent finders),rel_error,0.15495277810544023,0.14445284902406205,0.16046834237376983,3
+documents,attack_nist,"T0, no seeds",Mt (independent finders),width,0.04615912928039786,0.04472103425814037,0.04780384074550559,3
+documents,attack_nist,"T0, no seeds",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T0, no seeds",observed (nothing missed),rel_error,0.18795028749074363,0.17801047120418848,0.1930693069306931,3
+documents,attack_nist,"T0, no seeds",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,attack_nist,"T0, seeded",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,attack_nist,"T0, seeded",capture_recapture,rel_error,0.06883158986540013,0.052894353432782225,0.09626716630027438,3
+documents,attack_nist,"T0, seeded",capture_recapture,width,0.13448236613143455,0.1025163571788766,0.18270807436117606,3
+documents,attack_nist,"T0, seeded","capture_recapture, seeds ignored",coverage,0.3333333333333333,0.0,1.0,3
+documents,attack_nist,"T0, seeded","capture_recapture, seeds ignored",rel_error,0.1039638936907855,0.07048870076402014,0.1257632689167978,3
+documents,attack_nist,"T0, seeded","capture_recapture, seeds ignored",width,0.12361490634452364,0.09541582182105578,0.16110497710244695,3
+documents,attack_nist,"T0, seeded",Mills (seed ratio),coverage,1.0,1.0,1.0,3
+documents,attack_nist,"T0, seeded",Mills (seed ratio),rel_error,0.02574876927204751,0.014636803049901205,0.040342298288508556,3
+documents,attack_nist,"T0, seeded",Mills (seed ratio),width,0.3005474337148762,0.25805093447529587,0.3357829222696787,3
+documents,attack_nist,"T0, seeded",Chao2,coverage,1.0,1.0,1.0,3
+documents,attack_nist,"T0, seeded",Chao2,rel_error,0.05842967202456068,0.02515789473684211,0.07768792257722398,3
+documents,attack_nist,"T0, seeded",Chao2,width,0.13541252482106547,0.12256788609649055,0.15867307405776612,3
+documents,attack_nist,"T0, seeded",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T0, seeded",Mt (independent finders),rel_error,0.14596840084613683,0.1352732747920711,0.1522676056408253,3
+documents,attack_nist,"T0, seeded",Mt (independent finders),width,0.04768037762063778,0.04511886940981764,0.049543343562280816,3
+documents,attack_nist,"T0, seeded",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T0, seeded",observed (nothing missed),rel_error,0.18025026522752843,0.17105263157894737,0.18581907090464547,3
+documents,attack_nist,"T0, seeded",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,attack_nist,"T2, no seeds",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,attack_nist,"T2, no seeds",capture_recapture,rel_error,0.04227039978050059,0.030196984700128226,0.05878500843108992,3
+documents,attack_nist,"T2, no seeds",capture_recapture,width,0.23969917755076645,0.15252950054245765,0.35284235415660065,3
+documents,attack_nist,"T2, no seeds",Chao2,coverage,1.0,1.0,1.0,3
+documents,attack_nist,"T2, no seeds",Chao2,rel_error,0.01278887098841464,0.005473434667410379,0.01803374054682962,3
+documents,attack_nist,"T2, no seeds",Chao2,width,0.1664097804082659,0.15811407513327294,0.17403073055419602,3
+documents,attack_nist,"T2, no seeds",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T2, no seeds",Mt (independent finders),rel_error,0.1353519900649255,0.12617659785263072,0.1423727842035972,3
+documents,attack_nist,"T2, no seeds",Mt (independent finders),width,0.051038436757106086,0.04873561752122402,0.05280807253642375,3
+documents,attack_nist,"T2, no seeds",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T2, no seeds",observed (nothing missed),rel_error,0.17299243107935344,0.1649214659685864,0.17831325301204823,3
+documents,attack_nist,"T2, no seeds",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,attack_nist,"T2, seeded",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,attack_nist,"T2, seeded",capture_recapture,rel_error,0.026170137043963617,0.011214921420265742,0.04562925458167546,3
+documents,attack_nist,"T2, seeded",capture_recapture,width,0.13931646750004018,0.10912127182099456,0.18169515770578504,3
+documents,attack_nist,"T2, seeded","capture_recapture, seeds ignored",coverage,1.0,1.0,1.0,3
+documents,attack_nist,"T2, seeded","capture_recapture, seeds ignored",rel_error,0.02517428377179938,0.01088956393783149,0.04260048802509118,3
+documents,attack_nist,"T2, seeded","capture_recapture, seeds ignored",width,0.16679582012560368,0.13707198747517507,0.19539506094847878,3
+documents,attack_nist,"T2, seeded",Mills (seed ratio),coverage,1.0,1.0,1.0,3
+documents,attack_nist,"T2, seeded",Mills (seed ratio),rel_error,0.06039679355602837,0.03342637347675129,0.07769423558897241,3
+documents,attack_nist,"T2, seeded",Mills (seed ratio),width,0.23510326591927033,0.1848731013930706,0.31350860077742526,3
+documents,attack_nist,"T2, seeded",Chao2,coverage,1.0,1.0,1.0,3
+documents,attack_nist,"T2, seeded",Chao2,rel_error,0.03066678604338119,0.010442105263157793,0.04657430730478592,3
+documents,attack_nist,"T2, seeded",Chao2,width,0.14426862643338384,0.13369505392492909,0.15720155798585764,3
+documents,attack_nist,"T2, seeded",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T2, seeded",Mt (independent finders),rel_error,0.12655276012747016,0.11635690318615649,0.13319004749850277,3
+documents,attack_nist,"T2, seeded",Mt (independent finders),width,0.053096943242613624,0.04880229391118405,0.05597272891294149,3
+documents,attack_nist,"T2, seeded",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T2, seeded",observed (nothing missed),rel_error,0.16593654138981062,0.15789473684210525,0.17114914425427874,3
+documents,attack_nist,"T2, seeded",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,attack_nist,"T4, no seeds",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,attack_nist,"T4, no seeds",capture_recapture,rel_error,0.09763459223869116,0.035304450350060614,0.1293704554621079,3
+documents,attack_nist,"T4, no seeds",capture_recapture,width,0.4040883028031795,0.33852803013997396,0.5318218806362304,3
+documents,attack_nist,"T4, no seeds",Chao2,coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T4, no seeds",Chao2,rel_error,0.2511655813500096,0.25064670446491844,0.2521658415841584,3
+documents,attack_nist,"T4, no seeds",Chao2,width,0.10254185020237838,0.09875702769225987,0.10633989758559688,3
+documents,attack_nist,"T4, no seeds",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T4, no seeds",Mt (independent finders),rel_error,0.3107955249210743,0.30461786660597995,0.3158516699057622,3
+documents,attack_nist,"T4, no seeds",Mt (independent finders),width,0.03236279895784532,0.032153819303299115,0.03268341935347319,3
+documents,attack_nist,"T4, no seeds",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T4, no seeds",observed (nothing missed),rel_error,0.33125703789706545,0.32460732984293195,0.33663366336633666,3
+documents,attack_nist,"T4, no seeds",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,attack_nist,"T4, seeded",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,attack_nist,"T4, seeded",capture_recapture,rel_error,0.054500776319860694,0.03861985937731668,0.06336834755792205,3
+documents,attack_nist,"T4, seeded",capture_recapture,width,0.3282077468737317,0.26470318007166777,0.41728926172473085,3
+documents,attack_nist,"T4, seeded","capture_recapture, seeds ignored",coverage,0.6666666666666666,0.0,1.0,3
+documents,attack_nist,"T4, seeded","capture_recapture, seeds ignored",rel_error,0.11901919644764669,0.057209728688040105,0.17128817575515173,3
+documents,attack_nist,"T4, seeded","capture_recapture, seeds ignored",width,0.3679870192849761,0.28479200799628035,0.47057795410034003,3
+documents,attack_nist,"T4, seeded",Mills (seed ratio),coverage,0.6666666666666666,0.0,1.0,3
+documents,attack_nist,"T4, seeded",Mills (seed ratio),rel_error,0.11113063226057773,0.02087719298245615,0.2890428211586902,3
+documents,attack_nist,"T4, seeded",Mills (seed ratio),width,0.5480870784706228,0.4502879296550743,0.7425409118681289,3
+documents,attack_nist,"T4, seeded",Chao2,coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T4, seeded",Chao2,rel_error,0.25534906906265054,0.24054022587029925,0.2660885167464115,3
+documents,attack_nist,"T4, seeded",Chao2,width,0.09952409907995223,0.09133309228698243,0.1136386937910594,3
+documents,attack_nist,"T4, seeded",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T4, seeded",Mt (independent finders),rel_error,0.3119006960249706,0.30869652751965887,0.31431472058244464,3
+documents,attack_nist,"T4, seeded",Mt (independent finders),width,0.03127681932319218,0.030313777868887004,0.03212277174840747,3
+documents,attack_nist,"T4, seeded",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,attack_nist,"T4, seeded",observed (nothing missed),rel_error,0.3313949277065228,0.327455919395466,0.33421052631578946,3
+documents,attack_nist,"T4, seeded",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,kev_attack,"T0, no seeds",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,kev_attack,"T0, no seeds",capture_recapture,rel_error,0.14031033728164802,0.03814933787383773,0.2015574190125645,3
+documents,kev_attack,"T0, no seeds",capture_recapture,width,0.9140281251862996,0.6945499001733985,1.0379350030623393,3
+documents,kev_attack,"T0, no seeds",Chao2,coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T0, no seeds",Chao2,rel_error,0.2087827306866542,0.18735636444510337,0.23680853920515577,3
+documents,kev_attack,"T0, no seeds",Chao2,width,0.163072258347817,0.1319867053817929,0.1946673644540061,3
+documents,kev_attack,"T0, no seeds",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T0, no seeds",Mt (independent finders),rel_error,0.30214718728247725,0.28108176372507765,0.3157665654928672,3
+documents,kev_attack,"T0, no seeds",Mt (independent finders),width,0.03714386698428734,0.03347564582183635,0.04206808660313204,3
+documents,kev_attack,"T0, no seeds",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T0, no seeds",observed (nothing missed),rel_error,0.32380554469468653,0.30662020905923343,0.33584905660377357,3
+documents,kev_attack,"T0, no seeds",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,kev_attack,"T0, seeded",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,kev_attack,"T0, seeded",capture_recapture,rel_error,0.06681829007666079,0.010605823246561103,0.10626157008138948,3
+documents,kev_attack,"T0, seeded",capture_recapture,width,0.5867328973031332,0.5135888103968298,0.6479412239407124,3
+documents,kev_attack,"T0, seeded","capture_recapture, seeds ignored",coverage,1.0,1.0,1.0,3
+documents,kev_attack,"T0, seeded","capture_recapture, seeds ignored",rel_error,0.04972995588507869,0.02116973361436673,0.08427867803821237,3
+documents,kev_attack,"T0, seeded","capture_recapture, seeds ignored",width,0.7244715172472649,0.5807460067773519,0.7977257993121096,3
+documents,kev_attack,"T0, seeded",Mills (seed ratio),coverage,1.0,1.0,1.0,3
+documents,kev_attack,"T0, seeded",Mills (seed ratio),rel_error,0.038186464842143684,0.013424518743667853,0.06608884073672808,3
+documents,kev_attack,"T0, seeded",Mills (seed ratio),width,0.4861229738951154,0.43322439993938583,0.5201451593480443,3
+documents,kev_attack,"T0, seeded",Chao2,coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T0, seeded",Chao2,rel_error,0.24017347970000055,0.2269366197183098,0.24725177304964538,3
+documents,kev_attack,"T0, seeded",Chao2,width,0.1398961960869315,0.12104529646026879,0.15613301823476833,3
+documents,kev_attack,"T0, seeded",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T0, seeded",Mt (independent finders),rel_error,0.31385626798243105,0.30480044916169785,0.3295698846645652,3
+documents,kev_attack,"T0, seeded",Mt (independent finders),width,0.032802284244408494,0.03075383537241798,0.033853721012963536,3
+documents,kev_attack,"T0, seeded",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T0, seeded",observed (nothing missed),rel_error,0.33127138011764923,0.323943661971831,0.3436293436293436,3
+documents,kev_attack,"T0, seeded",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,kev_attack,"T2, no seeds",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,kev_attack,"T2, no seeds",capture_recapture,rel_error,0.09497301230660338,0.055127701388668925,0.1385857926787002,3
+documents,kev_attack,"T2, no seeds",capture_recapture,width,0.9044528522106638,0.7518366888732579,1.057668370120594,3
+documents,kev_attack,"T2, no seeds",Chao2,coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T2, no seeds",Chao2,rel_error,0.2556270896317663,0.2393692668705113,0.26502695417789757,3
+documents,kev_attack,"T2, no seeds",Chao2,width,0.13301956938031964,0.1303219396093603,0.13605564419791863,3
+documents,kev_attack,"T2, no seeds",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T2, no seeds",Mt (independent finders),rel_error,0.3260091850313611,0.307156765186877,0.3368462865739594,3
+documents,kev_attack,"T2, no seeds",Mt (independent finders),width,0.0316117911162146,0.027848200386540466,0.035399915846107785,3
+documents,kev_attack,"T2, no seeds",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T2, no seeds",observed (nothing missed),rel_error,0.34348107094704083,0.32752613240418116,0.3519736842105263,3
+documents,kev_attack,"T2, no seeds",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,kev_attack,"T2, seeded",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,kev_attack,"T2, seeded",capture_recapture,rel_error,0.07642914769071403,0.009583098529288507,0.16191643682497806,3
+documents,kev_attack,"T2, seeded",capture_recapture,width,0.7682730478784637,0.6628074921110757,0.9741512454497211,3
+documents,kev_attack,"T2, seeded","capture_recapture, seeds ignored",coverage,1.0,1.0,1.0,3
+documents,kev_attack,"T2, seeded","capture_recapture, seeds ignored",rel_error,0.10881800838652195,0.021453573568866086,0.2579721988193163,3
+documents,kev_attack,"T2, seeded","capture_recapture, seeds ignored",width,0.9326680302188151,0.7570718057905143,1.180249530477877,3
+documents,kev_attack,"T2, seeded",Mills (seed ratio),coverage,1.0,1.0,1.0,3
+documents,kev_attack,"T2, seeded",Mills (seed ratio),rel_error,0.01823610331751373,0.004603504603504553,0.03419452887538003,3
+documents,kev_attack,"T2, seeded",Mills (seed ratio),width,0.4616128081695808,0.4241038862564514,0.49014643997444796,3
+documents,kev_attack,"T2, seeded",Chao2,coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T2, seeded",Chao2,rel_error,0.25533607962492827,0.21113217768147344,0.2941221296484454,3
+documents,kev_attack,"T2, seeded",Chao2,width,0.1387351186301216,0.1206086484053786,0.17153555527640132,3
+documents,kev_attack,"T2, seeded",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T2, seeded",Mt (independent finders),rel_error,0.3299600982892883,0.31315387933454963,0.3519786723418887,3
+documents,kev_attack,"T2, seeded",Mt (independent finders),width,0.028957663609279368,0.02551189245678615,0.03211823622009736,3
+documents,kev_attack,"T2, seeded",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T2, seeded",observed (nothing missed),rel_error,0.3447819367807381,0.33098591549295775,0.36293436293436293,3
+documents,kev_attack,"T2, seeded",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,kev_attack,"T4, no seeds",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,kev_attack,"T4, no seeds",capture_recapture,rel_error,0.15929027732464998,0.10890079456950057,0.1892134118213374,3
+documents,kev_attack,"T4, no seeds",capture_recapture,width,0.973886440218552,0.9012631148631192,1.0455187144629188,3
+documents,kev_attack,"T4, no seeds",Chao2,coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T4, no seeds",Chao2,rel_error,0.21136653794236304,0.18735636444510337,0.23617721164613661,3
+documents,kev_attack,"T4, no seeds",Chao2,width,0.1631857545510815,0.13722323594854505,0.1897713224970474,3
+documents,kev_attack,"T4, no seeds",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T4, no seeds",Mt (independent finders),rel_error,0.30505654846548375,0.28108176372507765,0.3204441162623159,3
+documents,kev_attack,"T4, no seeds",Mt (independent finders),width,0.03640255291545442,0.032478256250203445,0.04206808660313204,3
+documents,kev_attack,"T4, no seeds",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T4, no seeds",observed (nothing missed),rel_error,0.32615989755797686,0.30662020905923343,0.33962264150943394,3
+documents,kev_attack,"T4, no seeds",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,kev_attack,"T4, seeded",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,kev_attack,"T4, seeded",capture_recapture,rel_error,0.08348684254747185,0.04053136064338069,0.10870592029226618,3
+documents,kev_attack,"T4, seeded",capture_recapture,width,0.5746352775236084,0.5090919865178174,0.6640169647541416,3
+documents,kev_attack,"T4, seeded","capture_recapture, seeds ignored",coverage,1.0,1.0,1.0,3
+documents,kev_attack,"T4, seeded","capture_recapture, seeds ignored",rel_error,0.06466031638849212,0.03606592227192729,0.0839203937216955,3
+documents,kev_attack,"T4, seeded","capture_recapture, seeds ignored",width,0.7311328781442473,0.5632384137328217,0.8476683519510292,3
+documents,kev_attack,"T4, seeded",Mills (seed ratio),coverage,1.0,1.0,1.0,3
+documents,kev_attack,"T4, seeded",Mills (seed ratio),rel_error,0.04379764973112291,0.018617021276595744,0.07164138678223173,3
+documents,kev_attack,"T4, seeded",Mills (seed ratio),width,0.4872561557069702,0.43094427151865206,0.5228542487196486,3
+documents,kev_attack,"T4, seeded",Chao2,coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T4, seeded",Chao2,rel_error,0.23830475119582104,0.22001173708920194,0.2536702127659574,3
+documents,kev_attack,"T4, seeded",Chao2,width,0.1401531928859029,0.11805440509741683,0.15642124194928145,3
+documents,kev_attack,"T4, seeded",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T4, seeded",Mt (independent finders),rel_error,0.3122285267187402,0.30045339247108344,0.32497332453664196,3
+documents,kev_attack,"T4, seeded",Mt (independent finders),width,0.03228150400471313,0.028783481752513922,0.034939310278129444,3
+documents,kev_attack,"T4, seeded",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,kev_attack,"T4, seeded",observed (nothing missed),rel_error,0.32999270300738687,0.3204225352112676,0.33976833976833976,3
+documents,kev_attack,"T4, seeded",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T0, no seeds",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T0, no seeds",capture_recapture,rel_error,0.22719495690019184,0.06921525592078812,0.5229675595972306,3
+documents,dfars_far_hard,"T0, no seeds",capture_recapture,width,1.9650997634879033,0.6923419524229265,3.449394315587224,3
+documents,dfars_far_hard,"T0, no seeds",Chao2,coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T0, no seeds",Chao2,rel_error,0.1265603913630229,0.02058029689608631,0.18530701754385967,3
+documents,dfars_far_hard,"T0, no seeds",Chao2,width,0.3062252027143031,0.22192378780403407,0.44563912608050127,3
+documents,dfars_far_hard,"T0, no seeds",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T0, no seeds",Mt (independent finders),rel_error,0.18223536170383914,0.12368289643024398,0.22769433917173412,3
+documents,dfars_far_hard,"T0, no seeds",Mt (independent finders),width,0.09475149303446684,0.059607345333933776,0.13175853340234506,3
+documents,dfars_far_hard,"T0, no seeds",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T0, no seeds",observed (nothing missed),rel_error,0.21637426900584797,0.17543859649122806,0.24561403508771928,3
+documents,dfars_far_hard,"T0, no seeds",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T0, seeded",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T0, seeded",capture_recapture,rel_error,0.06973530483101463,0.005701780014624141,0.1453097867753712,3
+documents,dfars_far_hard,"T0, seeded",capture_recapture,width,0.6503505071016817,0.4093277122330317,0.8664077595835481,3
+documents,dfars_far_hard,"T0, seeded","capture_recapture, seeds ignored",coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T0, seeded","capture_recapture, seeds ignored",rel_error,0.09040522220696152,0.02586577681313429,0.14610527564743728,3
+documents,dfars_far_hard,"T0, seeded","capture_recapture, seeds ignored",width,1.873260149695734,1.3468298973705861,2.4061203375706253,3
+documents,dfars_far_hard,"T0, seeded",Mills (seed ratio),coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T0, seeded",Mills (seed ratio),rel_error,0.0677240238643748,0.021796916533758634,0.10047846889952165,3
+documents,dfars_far_hard,"T0, seeded",Mills (seed ratio),width,0.36285937997984524,0.29665158967073624,0.41925523249524693,3
+documents,dfars_far_hard,"T0, seeded",Chao2,coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T0, seeded",Chao2,rel_error,0.157667004048583,0.104251012145749,0.20778508771929824,3
+documents,dfars_far_hard,"T0, seeded",Chao2,width,0.3695497796780363,0.34873990669078986,0.40312827227914183,3
+documents,dfars_far_hard,"T0, seeded",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T0, seeded",Mt (independent finders),rel_error,0.23448396469531516,0.17452808915727816,0.2832577737503075,3
+documents,dfars_far_hard,"T0, seeded",Mt (independent finders),width,0.08364359607905571,0.05263417645797639,0.0996619874867198,3
+documents,dfars_far_hard,"T0, seeded",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T0, seeded",observed (nothing missed),rel_error,0.2631578947368421,0.21052631578947367,0.2982456140350877,3
+documents,dfars_far_hard,"T0, seeded",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T2, no seeds",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T2, no seeds",capture_recapture,rel_error,0.4265590123130898,0.06928810774453616,0.6735869909743418,3
+documents,dfars_far_hard,"T2, no seeds",capture_recapture,width,4.034328408246869,1.4567253872546908,6.250552141659782,3
+documents,dfars_far_hard,"T2, no seeds",Chao2,coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T2, no seeds",Chao2,rel_error,0.09722222222222222,0.07456140350877193,0.1118421052631579,3
+documents,dfars_far_hard,"T2, no seeds",Chao2,width,0.3839174498309819,0.3268435251187692,0.4901444153656238,3
+documents,dfars_far_hard,"T2, no seeds",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T2, no seeds",Mt (independent finders),rel_error,0.1789766756842277,0.16241954561361888,0.19805765807269218,3
+documents,dfars_far_hard,"T2, no seeds",Mt (independent finders),width,0.10266401837554402,0.08703964386502934,0.1251260401407167,3
+documents,dfars_far_hard,"T2, no seeds",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T2, no seeds",observed (nothing missed),rel_error,0.21637426900584797,0.21052631578947367,0.22807017543859645,3
+documents,dfars_far_hard,"T2, no seeds",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T2, seeded",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T2, seeded",capture_recapture,rel_error,0.08828193754489198,0.014110815793378034,0.2090755816524329,3
+documents,dfars_far_hard,"T2, seeded",capture_recapture,width,1.0427693211775815,0.5740645352450378,1.8497708113962246,3
+documents,dfars_far_hard,"T2, seeded","capture_recapture, seeds ignored",coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T2, seeded","capture_recapture, seeds ignored",rel_error,0.3367008778865697,0.010941294336197714,0.5774667281775507,3
+documents,dfars_far_hard,"T2, seeded","capture_recapture, seeds ignored",width,4.363282955331151,1.4914634493912395,8.27534415614682,3
+documents,dfars_far_hard,"T2, seeded",Mills (seed ratio),coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T2, seeded",Mills (seed ratio),rel_error,0.0967533522358084,0.0808966861598441,0.12493354598617762,3
+documents,dfars_far_hard,"T2, seeded",Mills (seed ratio),width,0.38658167984288777,0.29665158967073624,0.4345214344183413,3
+documents,dfars_far_hard,"T2, seeded",Chao2,coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T2, seeded",Chao2,rel_error,0.14652132782937735,0.11171310629514963,0.18530701754385967,3
+documents,dfars_far_hard,"T2, seeded",Chao2,width,0.32394049429139105,0.25111269425837396,0.4432306735655878,3
+documents,dfars_far_hard,"T2, seeded",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T2, seeded",Mt (independent finders),rel_error,0.20411621303307714,0.14778015149459167,0.24040252773256374,3
+documents,dfars_far_hard,"T2, seeded",Mt (independent finders),width,0.09884721742631956,0.06796757419398963,0.11860016109960735,3
+documents,dfars_far_hard,"T2, seeded",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T2, seeded",observed (nothing missed),rel_error,0.23976608187134504,0.1929824561403509,0.2807017543859649,3
+documents,dfars_far_hard,"T2, seeded",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T4, no seeds",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T4, no seeds",capture_recapture,rel_error,0.31506020359478676,0.08663343869903983,0.6274085568944564,3
+documents,dfars_far_hard,"T4, no seeds",capture_recapture,width,2.5652643046761727,0.9367127341810798,5.66156883368383,3
+documents,dfars_far_hard,"T4, no seeds",Chao2,coverage,0.6666666666666666,0.0,1.0,3
+documents,dfars_far_hard,"T4, no seeds",Chao2,rel_error,0.22551169590643275,0.16337719298245615,0.34649122807017546,3
+documents,dfars_far_hard,"T4, no seeds",Chao2,width,0.2984585861111067,0.15185579727490542,0.4017055765028117,3
+documents,dfars_far_hard,"T4, no seeds",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T4, no seeds",Mt (independent finders),rel_error,0.28386354719006596,0.23364725099352768,0.36313918086851976,3
+documents,dfars_far_hard,"T4, no seeds",Mt (independent finders),width,0.06385247382219068,0.026767797637404056,0.08630339078024359,3
+documents,dfars_far_hard,"T4, no seeds",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T4, no seeds",observed (nothing missed),rel_error,0.30409356725146197,0.2631578947368421,0.3684210526315789,3
+documents,dfars_far_hard,"T4, no seeds",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T4, seeded",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,dfars_far_hard,"T4, seeded",capture_recapture,rel_error,0.08423671650402452,0.026315200064420386,0.13368731775113057,3
+documents,dfars_far_hard,"T4, seeded",capture_recapture,width,0.573271800407824,0.3971404758217263,0.8525816410988551,3
+documents,dfars_far_hard,"T4, seeded","capture_recapture, seeds ignored",coverage,0.6666666666666666,0.0,1.0,3
+documents,dfars_far_hard,"T4, seeded","capture_recapture, seeds ignored",rel_error,0.36454435581992545,0.1700282070284386,0.6417406067754163,3
+documents,dfars_far_hard,"T4, seeded","capture_recapture, seeds ignored",width,4.5418420325057225,0.272969214908614,8.335522159411164,3
+documents,dfars_far_hard,"T4, seeded",Mills (seed ratio),coverage,0.6666666666666666,0.0,1.0,3
+documents,dfars_far_hard,"T4, seeded",Mills (seed ratio),rel_error,0.11443112557663639,0.031578947368421005,0.21367521367521372,3
+documents,dfars_far_hard,"T4, seeded",Mills (seed ratio),width,0.32023899639042497,0.2075330266679628,0.42715060520639464,3
+documents,dfars_far_hard,"T4, seeded",Chao2,coverage,0.3333333333333333,0.0,1.0,3
+documents,dfars_far_hard,"T4, seeded",Chao2,rel_error,0.23426622110832632,0.10776942355889717,0.32748538011695905,3
+documents,dfars_far_hard,"T4, seeded",Chao2,width,0.3965108592942323,0.21405434333096926,0.6920455992858493,3
+documents,dfars_far_hard,"T4, seeded",Mt (independent finders),coverage,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T4, seeded",Mt (independent finders),rel_error,0.32422345642507616,0.2949972701130675,0.3609248749485188,3
+documents,dfars_far_hard,"T4, seeded",Mt (independent finders),width,0.06553553416956735,0.03292485287314967,0.10680040339422318,3
+documents,dfars_far_hard,"T4, seeded",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,dfars_far_hard,"T4, seeded",observed (nothing missed),rel_error,0.34502923976608185,0.3333333333333333,0.3684210526315789,3
+documents,dfars_far_hard,"T4, seeded",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,ics_mitigation,"T0, no seeds",capture_recapture,coverage,0.6666666666666666,0.0,1.0,3
+documents,ics_mitigation,"T0, no seeds",capture_recapture,rel_error,0.19522961946924874,0.06034135371231978,0.45728505021156546,3
+documents,ics_mitigation,"T0, no seeds",capture_recapture,width,1.4166635782824573,0.15276018071836914,2.6800400180607937,3
+documents,ics_mitigation,"T0, no seeds",Chao2,coverage,1.0,1.0,1.0,3
+documents,ics_mitigation,"T0, no seeds",Chao2,rel_error,0.029655231268134557,0.0055555555555556356,0.06912442396313374,3
+documents,ics_mitigation,"T0, no seeds",Chao2,width,0.6999551142331266,0.5393062059039924,0.8729465396859403,3
+documents,ics_mitigation,"T0, no seeds",Mt (independent finders),coverage,0.6666666666666666,0.0,1.0,3
+documents,ics_mitigation,"T0, no seeds",Mt (independent finders),rel_error,0.09722725240793202,0.05564765823941382,0.17779261040875108,3
+documents,ics_mitigation,"T0, no seeds",Mt (independent finders),width,0.12028518937760228,0.06558418273925781,0.1621333938798763,3
+documents,ics_mitigation,"T0, no seeds",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,ics_mitigation,"T0, no seeds",observed (nothing missed),rel_error,0.13516811742618196,0.09677419354838708,0.19444444444444445,3
+documents,ics_mitigation,"T0, no seeds",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,ics_mitigation,"T0, seeded",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,ics_mitigation,"T0, seeded",capture_recapture,rel_error,0.11305799737216686,0.004877286397153115,0.2030337472804883,3
+documents,ics_mitigation,"T0, seeded",capture_recapture,width,0.5988632864472502,0.2858958996698601,0.8100525880823279,3
+documents,ics_mitigation,"T0, seeded","capture_recapture, seeds ignored",coverage,1.0,1.0,1.0,3
+documents,ics_mitigation,"T0, seeded","capture_recapture, seeds ignored",rel_error,0.0622988619530322,0.03089567119737031,0.10897674031998861,3
+documents,ics_mitigation,"T0, seeded","capture_recapture, seeds ignored",width,0.6045160972284617,0.2449029097921811,1.0010886161959407,3
+documents,ics_mitigation,"T0, seeded",Mills (seed ratio),coverage,0.6666666666666666,0.0,1.0,3
+documents,ics_mitigation,"T0, seeded",Mills (seed ratio),rel_error,0.28345575818980073,0.031914893617021274,0.6041666666666666,3
+documents,ics_mitigation,"T0, seeded",Mills (seed ratio),width,1.28494781800548,0.4311841533432181,2.5709941990281178,3
+documents,ics_mitigation,"T0, seeded",Chao2,coverage,1.0,1.0,1.0,3
+documents,ics_mitigation,"T0, seeded",Chao2,rel_error,0.016258020938871968,0.0033333333333332624,0.03571428571428571,3
+documents,ics_mitigation,"T0, seeded",Chao2,width,0.5860580726943145,0.37798221838275975,0.7955875922869898,3
+documents,ics_mitigation,"T0, seeded",Mt (independent finders),coverage,0.3333333333333333,0.0,1.0,3
+documents,ics_mitigation,"T0, seeded",Mt (independent finders),rel_error,0.12641023389955444,0.04633047713983491,0.1935305595228524,3
+documents,ics_mitigation,"T0, seeded",Mt (independent finders),width,0.09174911551277636,0.06580306293602979,0.11617320022207069,3
+documents,ics_mitigation,"T0, seeded",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,ics_mitigation,"T0, seeded",observed (nothing missed),rel_error,0.15594393785883146,0.08333333333333333,0.21428571428571427,3
+documents,ics_mitigation,"T0, seeded",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,ics_mitigation,"T2, no seeds",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,ics_mitigation,"T2, no seeds",capture_recapture,rel_error,0.10243642494419143,0.018037678297984725,0.21739266311176056,3
+documents,ics_mitigation,"T2, no seeds",capture_recapture,width,0.8816621067814178,0.48247187296349686,1.482429002903297,3
+documents,ics_mitigation,"T2, no seeds",Chao2,coverage,1.0,1.0,1.0,3
+documents,ics_mitigation,"T2, no seeds",Chao2,rel_error,0.06197986004437614,0.04086021505376341,0.10285714285714291,3
+documents,ics_mitigation,"T2, no seeds",Chao2,width,0.6236727177817211,0.5849251644150193,0.6909108024155501,3
+documents,ics_mitigation,"T2, no seeds",Mt (independent finders),coverage,0.3333333333333333,0.0,1.0,3
+documents,ics_mitigation,"T2, no seeds",Mt (independent finders),rel_error,0.10108190817630104,0.02643948534993805,0.1449277095954331,3
+documents,ics_mitigation,"T2, no seeds",Mt (independent finders),width,0.11749470255128482,0.07941883200099044,0.16855824731110303,3
+documents,ics_mitigation,"T2, no seeds",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,ics_mitigation,"T2, no seeds",observed (nothing missed),rel_error,0.13789042498719917,0.0857142857142857,0.16666666666666666,3
+documents,ics_mitigation,"T2, no seeds",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,ics_mitigation,"T2, seeded",capture_recapture,coverage,0.6666666666666666,0.0,1.0,3
+documents,ics_mitigation,"T2, seeded",capture_recapture,rel_error,0.16908844599005868,0.054513552139330866,0.35730560529589894,3
+documents,ics_mitigation,"T2, seeded",capture_recapture,width,0.6340904456368451,0.31837971373452983,1.1190685526107105,3
+documents,ics_mitigation,"T2, seeded","capture_recapture, seeds ignored",coverage,1.0,1.0,1.0,3
+documents,ics_mitigation,"T2, seeded","capture_recapture, seeds ignored",rel_error,0.19479340811255805,0.06816248582916727,0.3762092849461161,3
+documents,ics_mitigation,"T2, seeded","capture_recapture, seeds ignored",width,1.3437023950895293,0.4861851637797325,2.737814433304839,3
+documents,ics_mitigation,"T2, seeded",Mills (seed ratio),coverage,0.6666666666666666,0.0,1.0,3
+documents,ics_mitigation,"T2, seeded",Mills (seed ratio),rel_error,0.30793369357199146,0.05673758865248222,0.6527777777777778,3
+documents,ics_mitigation,"T2, seeded",Mills (seed ratio),width,1.3036297204680047,0.4311841533432181,2.6489031141501815,3
+documents,ics_mitigation,"T2, seeded",Chao2,coverage,1.0,1.0,1.0,3
+documents,ics_mitigation,"T2, seeded",Chao2,rel_error,0.04086197490452808,0.0,0.11489361702127658,3
+documents,ics_mitigation,"T2, seeded",Chao2,width,0.4255665864374924,0.26795409641248896,0.6781588093869141,3
+documents,ics_mitigation,"T2, seeded",Mt (independent finders),coverage,0.3333333333333333,0.0,1.0,3
+documents,ics_mitigation,"T2, seeded",Mt (independent finders),rel_error,0.1251496361055385,0.018955342163504696,0.1935305595228524,3
+documents,ics_mitigation,"T2, seeded",Mt (independent finders),width,0.08962302149516843,0.06580306293602979,0.11485767893141426,3
+documents,ics_mitigation,"T2, seeded",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,ics_mitigation,"T2, seeded",observed (nothing missed),rel_error,0.1537768771811325,0.05555555555555555,0.21428571428571427,3
+documents,ics_mitigation,"T2, seeded",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,ics_mitigation,"T4, no seeds",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,ics_mitigation,"T4, no seeds",capture_recapture,rel_error,0.21571315440482508,0.058459024929348284,0.3617222477166975,3
+documents,ics_mitigation,"T4, no seeds",capture_recapture,width,2.0347513695274646,0.6511613963746152,3.49995450989284,3
+documents,ics_mitigation,"T4, no seeds",Chao2,coverage,1.0,1.0,1.0,3
+documents,ics_mitigation,"T4, no seeds",Chao2,rel_error,0.08050861921829665,0.014285714285714285,0.11612903225806455,3
+documents,ics_mitigation,"T4, no seeds",Chao2,width,0.753369744448891,0.4685022843593833,1.1784784622190243,3
+documents,ics_mitigation,"T4, no seeds",Mt (independent finders),coverage,0.3333333333333333,0.0,1.0,3
+documents,ics_mitigation,"T4, no seeds",Mt (independent finders),rel_error,0.14870188911898605,0.09391719660624075,0.18129971971618297,3
+documents,ics_mitigation,"T4, no seeds",Mt (independent finders),width,0.09601251382482157,0.05715277887159778,0.14653792854161676,3
+documents,ics_mitigation,"T4, no seeds",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,ics_mitigation,"T4, no seeds",observed (nothing missed),rel_error,0.17694999146612048,0.14285714285714285,0.19444444444444445,3
+documents,ics_mitigation,"T4, no seeds",observed (nothing missed),width,0.0,0.0,0.0,3
+documents,ics_mitigation,"T4, seeded",capture_recapture,coverage,1.0,1.0,1.0,3
+documents,ics_mitigation,"T4, seeded",capture_recapture,rel_error,0.162610181144647,0.08400473142371186,0.2963898073212295,3
+documents,ics_mitigation,"T4, seeded",capture_recapture,width,0.6677069393748175,0.39174544657645566,1.198725667125027,3
+documents,ics_mitigation,"T4, seeded","capture_recapture, seeds ignored",coverage,0.6666666666666666,0.0,1.0,3
+documents,ics_mitigation,"T4, seeded","capture_recapture, seeds ignored",rel_error,0.34515799567266336,0.06521643829350712,0.6283502440716292,3
+documents,ics_mitigation,"T4, seeded","capture_recapture, seeds ignored",width,1.9899075923618479,1.0955845510782702,2.540874129891928,3
+documents,ics_mitigation,"T4, seeded",Mills (seed ratio),coverage,1.0,1.0,1.0,3
+documents,ics_mitigation,"T4, seeded",Mills (seed ratio),rel_error,0.16064861720890092,0.037037037037037104,0.23214285714285712,3
+documents,ics_mitigation,"T4, seeded",Mills (seed ratio),width,0.5889329709935515,0.4213845134945086,0.9133962342409095,3
+documents,ics_mitigation,"T4, seeded",Chao2,coverage,0.6666666666666666,0.0,1.0,3
+documents,ics_mitigation,"T4, seeded",Chao2,rel_error,0.2858578183046268,0.017857142857142856,0.6666666666666666,3
+documents,ics_mitigation,"T4, seeded",Chao2,width,1.161847053839284,0.21775656701112442,2.616722834640776,3
+documents,ics_mitigation,"T4, seeded",Mt (independent finders),coverage,0.3333333333333333,0.0,1.0,3
+documents,ics_mitigation,"T4, seeded",Mt (independent finders),rel_error,0.15495716353399244,0.066007413539361,0.20462345066920484,3
+documents,ics_mitigation,"T4, seeded",Mt (independent finders),width,0.09375357807523589,0.06443776040019175,0.13572804900417093,3
+documents,ics_mitigation,"T4, seeded",observed (nothing missed),coverage,0.0,0.0,0.0,3
+documents,ics_mitigation,"T4, seeded",observed (nothing missed),rel_error,0.18533997523359225,0.1111111111111111,0.23214285714285712,3
+documents,ics_mitigation,"T4, seeded",observed (nothing missed),width,0.0,0.0,0.0,3
